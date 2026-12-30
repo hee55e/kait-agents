@@ -2,19 +2,23 @@
 
 # KAIT OS
 
-**그래프로 AI를 만들고 내 PC에서 실행하세요.** Studio에서 모델과 도구를 연결하고, 대화 화면에서 바뀐 동작을 확인하세요.
+**나만의 AI 팀을 만들고, 내 컴퓨터에서 운영하세요.**
 
-[English](README.md) · [Engine](kait_os_main/) · [Studio](kait_studio/src/) · [Desktop](kait_desktop/src/) · [Grok integration](kait_os_main/core/llm_direct/providers/grok/) · [License](LICENSE)
+Studio에서 팀원마다 모델과 도구를 정하고, 누가 누구에게 일을 맡길지 설계하세요. 로컬에서 실행하는 건 KAIT입니다. 연결한 외부 모델로는 데이터가 전송될 수 있습니다.
 
-**Windows 소스판** · 첫 그래프는 API 키 없이 Mock으로 시험할 수 있습니다.
+[English](README.md) · [설치](#windows에서-시작하기) · [첫 대화](#첫-대화) · [코드 지도](#코드-지도) · [Grok](kait_os_main/core/llm_direct/providers/grok/) · [Apache 2.0](LICENSE)
+
+![Studio에서 Atlas에 프로세서를 추가하고 그래프를 저장한 뒤 응답을 받는 과정](docs/demo.gif)
+
+*15초 · 실제 Studio 화면을 편집한 GIF입니다. 첫 에이전트 하나로 실행 경로를 확인합니다. Mock 응답에는 API 키가 필요 없습니다.*
 
 ## Windows에서 시작하기
 
 Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 Git으로 내려받고 시작 스크립트를 검토하세요. 이미 내려받았다면 저장소 루트에서 마지막 줄만 실행하세요. 첫 실행은 인터넷으로 의존성을 내려받습니다.
 
 ```powershell
-git clone https://github.com/hee55e/kait-community.git
-cd kait-community
+git clone https://github.com/hee55e/kait-agents.git
+cd kait-agents
 .\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload
 ```
 
@@ -25,6 +29,29 @@ cd kait-community
 로컬 계정을 만들고 Studio에서 새 AI에 LLM 프로세서를 추가하세요. 제공자를 mock, 모델을 `mock-model`로 설정하고 그래프를 저장한 뒤 메시지를 보내세요. `Mock response from mock-model`은 그래프 실행 경로를 확인하는 고정 응답입니다. 실제 추론은 별도 모델 연결이 필요하며 비용이 발생할 수 있습니다.
 
 개인 설정과 키는 저장소에 올리지 마세요. 서버를 외부로 열지 말고 에이전트에 필요한 도구만 연결하세요. 내부 테스트·작업 기록과 선택형 드라이버의 사전 빌드 파일은 제외했습니다. 수정과 빌드, 라이선스 정보는 [영문 안내](README.md)를 참고하세요.
+
+## 팀으로 확장하기
+
+“이번 릴리스를 소개해 줘.” 한 에이전트에게 모든 권한을 주는 대신, 아래처럼 역할을 나눌 수 있습니다.
+
+![릴리스 팀 설계 예시: 조사, 집필, 검토를 맡기고 초안을 취합](docs/brand/team.png)
+
+**설계 예시** · Atlas가 변경 기록을 바탕으로 조사 담당에게 근거 링크를, 작성 담당에게 초안을, 검토 담당에게 주의점을 요청합니다. Atlas가 결과를 모으고 공개 여부는 사람이 결정합니다. 이 팀은 기본 설치에 포함되지 않습니다.
+
+실제 팀을 구성하려면 역할별 AI를 만들고 필요한 도구만 허용하세요. 조율 담당에게 [AI Network](kait_os_main/utcp/categories/ai_os_runtime/agent/ai_network.json)를 연결하면 동료 탐색(`lookup`), 업무 위임(`delegate`), 결과 회수(`fetch_result`)를 사용할 수 있습니다. 실제 모델은 별도 설정이 필요합니다.
+
+## 코드 지도
+
+| 구성 | 역할 |
+| --- | --- |
+| [Engine](kait_os_main/) | 그래프 실행과 에이전트 간 작업 전달 |
+| [Studio](kait_studio/src/) | 에이전트 편집과 대화 |
+| [Desktop](kait_desktop/src/) | Electron 창에서 Studio 실행 |
+| [Browser extension](kait_browser_extension/) | 브라우저와 KAIT 연결 |
+| [CLI](kait_cli/) | 터미널 명령 |
+| [SDK](kait_sdk/) | Python 모델과 요청 구성 |
+| [Rust tools](kait_rust_tools/) | 네이티브 도구 소스 |
+| [Plugins](kait_plugins/) | ContextOps 플러그인 |
 
 ## 소스판 범위
 
