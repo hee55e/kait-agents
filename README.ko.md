@@ -1,12 +1,20 @@
-# KAIT OS · 소스 공개판
+![KAIT OS](docs/brand/kait.png)
 
-[AI 실행 엔진](kait_os_main/)과 [그래프 편집기](kait_studio/src/), [데스크톱 앱](kait_desktop/src/)을 한 저장소에서 수정하고 실행할 수 있습니다.
+# KAIT OS
+
+**그래프로 AI를 만들고 내 PC에서 실행하세요.** Studio에서 모델과 도구를 연결하고, 대화 화면에서 바뀐 동작을 확인하세요.
+
+[English](README.md) · [Engine](kait_os_main/) · [Studio](kait_studio/src/) · [Desktop](kait_desktop/src/) · [Grok integration](kait_os_main/core/llm_direct/providers/grok/) · [License](LICENSE)
+
+**Windows 소스판** · 첫 그래프는 API 키 없이 Mock으로 시험할 수 있습니다.
 
 ## Windows에서 시작하기
 
-Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 새 폴더에 내려받은 뒤 시작 스크립트를 확인하고 저장소 루트에서 실행하세요. 첫 실행은 인터넷으로 의존성을 내려받습니다.
+Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 Git으로 내려받고 시작 스크립트를 검토하세요. 이미 내려받았다면 저장소 루트에서 마지막 줄만 실행하세요. 첫 실행은 인터넷으로 의존성을 내려받습니다.
 
 ```powershell
+git clone https://github.com/hee55e/kait-community.git
+cd kait-community
 .\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload
 ```
 

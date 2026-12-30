@@ -1,14 +1,20 @@
+![KAIT OS](docs/brand/kait.png)
+
 # KAIT OS
 
-Build an AI as a graph, run it locally, and edit the system behind it. This is the source distribution of **KAIT OS Main, Studio and the Electron desktop shell**.
+**Build an AI as a graph. Run it on your PC.** Connect a model and tools in Studio, then switch to chat to try the graph you just built.
 
-[한국어](README.ko.md) · [Engine](kait_os_main/) · [Studio](kait_studio/src/) · [Desktop](kait_desktop/src/) · [Shared surfaces](kait_surface/src/)
+[한국어](README.ko.md) · [First graph](#first-graph-without-a-paid-api) · [Engine](kait_os_main/) · [Studio](kait_studio/src/) · [Desktop](kait_desktop/src/) · [Grok integration](kait_os_main/core/llm_direct/providers/grok/) · [License](LICENSE)
+
+**Windows source preview** · Try your first graph without an API key using the mock provider.
 
 ## Run on Windows
 
-Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. The first run downloads dependencies and creates a local environment. No hosted KAIT account is required.
+Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. If you already cloned the repository, run only the last line from its root. The first run downloads dependencies and creates a local environment. No hosted KAIT account is required.
 
 ```powershell
+git clone https://github.com/hee55e/kait-community.git
+cd kait-community
 .\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload
 ```
 
