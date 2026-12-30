@@ -33,6 +33,16 @@ from kait_os_main.services.execution.session_runnable_slot import (
 from kait_os_main.services.execution.tool_occurrence_settlement import TOOL_SETTLEMENT_POLICY
 
 
+def _normalize_process_generation(process_generation: str) -> str:
+    generation_raw = str(process_generation or "").strip()
+    if not generation_raw:
+        raise ValueError("process_generation is required")
+    try:
+        return str(UUID(generation_raw))
+    except (AttributeError, ValueError):
+        raise ValueError("process_generation must be a UUID") from None
+
+
 async def list_expired_execution_recovery_candidates(
     db: AsyncSession,
     *,
@@ -42,13 +52,7 @@ async def list_expired_execution_recovery_candidates(
 ) -> list[ExecutionState]:
     """List only expired foreign-generation RUNNING rows eligible for atomic claim."""
 
-    generation_raw = str(process_generation or "").strip()
-    if not generation_raw:
-        raise ValueError("process_generation is required")
-    try:
-        generation = str(UUID(generation_raw))
-    except (AttributeError, ValueError):
-        raise ValueError("process_generation must be a UUID") from None
+    generation = _normalize_process_generation(process_generation)
 
     now_ts = now or datetime.now(UTC)
     result = await db.execute(
@@ -60,6 +64,41 @@ async def list_expired_execution_recovery_candidates(
             ExecutionState.process_generation != generation,
             ExecutionState.lease_expires_at.is_not(None),
             ExecutionState.lease_expires_at <= now_ts,
+            ExecutionState.recovery_disposition.is_(None),
+        )
+        .order_by(ExecutionState.lease_expires_at.asc(), ExecutionState.created_at.asc())
+        .limit(max(1, int(limit)))
+    )
+    return list(result.scalars().all())
+
+
+async def list_foreign_running_lease_candidates(
+    db: AsyncSession,
+    *,
+    process_generation: str,
+    limit: int = 100,
+) -> list[ExecutionState]:
+    """List foreign-generation RUNNING rows that still hold a lease record.
+
+    This is the pre-expiry view of ``list_expired_execution_recovery_candidates``:
+    the same ownership boundary without the ``lease_expires_at <= now`` cut. The
+    post-ready startup recovery runs once; when the predecessor process died
+    shortly before this process booted, its lease can still be live at that
+    instant, so the expired scan correctly returns nothing. A bounded in-process
+    tail pass uses this view to learn whether a lease that will expire shortly
+    is still outstanding and how long it has left. It is read-only candidate
+    discovery, never admission: the atomic claim keeps the expiry predicate.
+    """
+
+    generation = _normalize_process_generation(process_generation)
+    result = await db.execute(
+        select(ExecutionState)
+        .where(
+            ExecutionState.status == ExecutionStatus.RUNNING,
+            ExecutionState.lease_owner.is_not(None),
+            ExecutionState.process_generation.is_not(None),
+            ExecutionState.process_generation != generation,
+            ExecutionState.lease_expires_at.is_not(None),
             ExecutionState.recovery_disposition.is_(None),
         )
         .order_by(ExecutionState.lease_expires_at.asc(), ExecutionState.created_at.asc())

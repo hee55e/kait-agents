@@ -118,6 +118,32 @@ function buildQuestionSignature(value: Partial<HITLRequest> | null | undefined):
     .join('|')
 }
 
+function stableStringifyRecord(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value) ?? ''
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringifyRecord(item)).join(',')}]`
+  }
+  const record = value as Record<string, unknown>
+  return `{${Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${stableStringifyRecord(record[key])}`)
+    .join(',')}}`
+}
+
+/**
+ * Signature for the projected tool arguments. Like the question set, arguments
+ * can arrive only on a later, richer projection (runtime actionability carries
+ * them after a restart). Comparing them here keeps the write that first
+ * carries them from being dropped as "no change".
+ */
+function buildSkeletonArgsSignature(value: Partial<HITLRequest> | null | undefined): string {
+  const record = extractRecord(value?.skeleton_args)
+  if (!record) return ''
+  return stableStringifyRecord(record)
+}
+
 export function buildHitlRequestIdentity(value: Partial<HITLRequest> | null | undefined): string {
   if (!value) return ''
   const resumeToken = typeof value.resume_token === 'string' ? value.resume_token.trim() : ''
@@ -174,6 +200,7 @@ export function areHitlRequestsEquivalent(
     return false
   }
   if (buildQuestionSignature(previous) !== buildQuestionSignature(next)) return false
+  if (buildSkeletonArgsSignature(previous) !== buildSkeletonArgsSignature(next)) return false
   if ((previous.choices || []).join('\u0000') !== (next.choices || []).join('\u0000')) return false
   return COMPARABLE_SCALAR_FIELDS.every(
     (field) => (previous[field] || '') === (next[field] || ''),
