@@ -1,0 +1,3 @@
+@import './components/auth/auth_login.css';
+
+@tailwind components;

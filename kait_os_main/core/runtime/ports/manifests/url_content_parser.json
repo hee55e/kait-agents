@@ -1,0 +1,8 @@
+{
+  "type_name": "url_content_parser",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.data.file_parser_service",
+  "target_symbol": "FileParserService",
+  "invoke": false
+}

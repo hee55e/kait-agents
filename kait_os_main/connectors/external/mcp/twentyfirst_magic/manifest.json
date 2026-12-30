@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "connector_id": "twentyfirst_magic",
+  "display_name": "21st.dev Magic",
+  "description": "Use 21st.dev's official hosted MCP server with dynamic OAuth registration or a manually supplied 21st.dev API key.",
+  "icon_url": "https://21st.dev/favicon.ico",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "dynamic_client_registration",
+        "application_ownership": "dynamic_registration",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "public",
+        "pkce": "s256",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "api_key",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official hosted MCP, DCR, PKCE, refresh capability, and API-key delivery are source-verified, but live registration, consent, refresh rotation, and authenticated MCP discovery remain unverified."
+  },
+  "authorization_url": "https://clerk.21st.dev/oauth/authorize",
+  "token_url": "https://clerk.21st.dev/oauth/token",
+  "oauth_issuer": "https://clerk.21st.dev",
+  "oauth_resource": "https://21st.dev/api/mcp",
+  "protected_resource_metadata_url": "https://21st.dev/.well-known/oauth-protected-resource/api/mcp",
+  "dynamic_client_registration": {
+    "enabled": true,
+    "registration_endpoint": "https://clerk.21st.dev/oauth/register",
+    "client_name": "KAIT 21st.dev Connector",
+    "token_endpoint_auth_method": "none"
+  },
+  "token_request_auth_method": "none",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "scopes": [
+    "profile",
+    "email"
+  ],
+  "token_env": "TWENTYFIRST_API_KEY",
+  "access_token_env": "TWENTYFIRST_API_KEY",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://21st.dev/api/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://21st.dev/api/mcp"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://clerk.21st.dev/oauth/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "none",
+    "body_format": "form",
+    "resource": "https://21st.dev/api/mcp",
+    "token_field_names": {
+      "access_token": "TWENTYFIRST_API_KEY",
+      "refresh_token": "TWENTYFIRST_REFRESH_TOKEN",
+      "expires_at": "TWENTYFIRST_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "twentyfirst_magic",
+    "preferred_surface": "hosted_mcp",
+    "official_url": "https://21st.dev",
+    "official_mcp_url": "https://21st.dev/api/mcp",
+    "documentation_url": "https://21st.dev/mcp",
+    "api_key_url": "https://21st.dev/magic/console",
+    "research_note": "KAIT DOCS/source/connector_auth_application_ownership_and_hosted_mcp_matrix_2026-08-03.md",
+    "token_label": "21st.dev API Key",
+    "token_delivery": [
+      "authorization_bearer"
+    ],
+    "capabilities": [
+      "ui_component_discovery",
+      "ui_component_generation",
+      "frontend_design_assistance"
+    ],
+    "runtime_boundary": {
+      "oauth_credential": "clerk_oauth_access_token",
+      "manual_credential": "21st_dev_api_key",
+      "shared_runtime_scheme": "authorization_bearer",
+      "provider_cli_selectable": false
+    },
+    "oauth_setup": {
+      "setup_urls": {
+        "service_url": "https://21st.dev/api/mcp",
+        "protected_resource_metadata": "https://21st.dev/.well-known/oauth-protected-resource/api/mcp",
+        "authorization_server_metadata": "https://clerk.21st.dev/.well-known/oauth-authorization-server"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "dynamic_client_registration": {
+        "enabled": true,
+        "public_client": true
+      },
+      "instructions": [
+        "Choose account connection to register a public client and authorize through 21st.dev's Clerk authorization server.",
+        "Choose API key to provide a 21st.dev key that the hosted endpoint accepts through Authorization Bearer.",
+        "KAIT stores either selected credential in encrypted connector state and projects only TWENTYFIRST_API_KEY to the hosted MCP runtime."
+      ]
+    },
+    "skill_surface": {
+      "contract_version": 1,
+      "summary": "Optional design workflows that complement 21st.dev Magic without changing connector authentication or tool registration.",
+      "associations": [
+        {
+          "skill": "image-taste-frontend",
+          "relationship": "recommended",
+          "description": "Turns visual references and generated design directions into implementation-ready frontend work.",
+          "requires_connection": true
+        },
+        {
+          "skill": "redesign-existing-projects",
+          "relationship": "companion",
+          "description": "Audits and upgrades an existing interface while preserving its current stack and behavior.",
+          "requires_connection": true
+        }
+      ],
+      "execution_owner_note": "Skill availability is resolved by the Skill catalog; processor binding and execution remain owned by ProcessorUnit.config.skills and the Skill runtime."
+    },
+    "runtime_notes": [
+      "The old @21st-dev/magic local stdio package is not the runtime owner for this connector.",
+      "Provider CLI session-token bootstrap is documented by 21st.dev but remains non-selectable until KAIT implements a dedicated provider_cli owner."
+    ]
+  }
+}

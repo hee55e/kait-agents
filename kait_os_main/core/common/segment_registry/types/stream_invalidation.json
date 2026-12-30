@@ -1,0 +1,53 @@
+{
+  "type_name": "stream_invalidation",
+  "version": "1.0.0",
+  "category": "runtime",
+
+  "description": "Volatile live-stream invalidation segment for replacing or removing already-emitted but non-durable assistant/output blocks before completed history is materialized.",
+
+  "schema": {
+    "type": "object",
+    "required": ["target_segment_id", "reason"],
+    "properties": {
+      "target_segment_id": {
+        "type": "string",
+        "description": "Live segment/block identifier to invalidate. This must refer to a current-turn volatile emission, not a persisted history row."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Canonical RuntimeTransitionReason value explaining why the volatile emission is invalidated."
+      },
+      "replacement_segment_id": {
+        "type": "string",
+        "description": "Optional replacement live segment/block identifier when this invalidation is part of a stream replacement."
+      },
+      "provider": { "type": "string" },
+      "model": { "type": "string" },
+      "execution_id": { "type": "string" },
+      "recursion_id": { "type": "string" }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": false,
+      "description": "Stream invalidations are live runtime repair facts and must not become completed conversation history."
+    },
+    "stream": {
+      "default": true,
+      "event_type": "stream_invalidation",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "frontend": {
+    "render_mode": "non_renderable",
+    "description": "Studio consumes this as live stream-control state; it must not own a visible block manifest or appear in completed history."
+  },
+
+  "style": {
+    "preset": "runtime_control",
+    "overridable": []
+  }
+}

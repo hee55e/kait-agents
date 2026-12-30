@@ -1,0 +1,112 @@
+{
+  "name": "kling_tts",
+  "display_name": "Kling - TTS",
+  "description": "Wraps the Kling TTS API (/v1/audio/tts) as a UTCP HTTP tool. Synthesizes spoken audio from text.",
+  "category": "media/audio",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 1000,
+        "description": "Text content for audio synthesis"
+      },
+      "voice_id": {
+        "type": "string",
+        "description": "Voice ID from Kling voice guide"
+      },
+      "voice_language": {
+        "type": "string",
+        "enum": [
+          "zh",
+          "en"
+        ],
+        "default": "zh",
+        "description": "Voice language corresponding to the selected voice_id"
+      },
+      "voice_speed": {
+        "type": "number",
+        "minimum": 0.8,
+        "maximum": 2.0,
+        "default": 1.0,
+        "description": "Speech rate. Documented valid range is 0.8-2.0."
+      }
+    },
+    "required": [
+      "text",
+      "voice_id",
+      "voice_language"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "audios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/audio/tts",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "text": "${inputs.text}",
+      "voice_id": "${inputs.voice_id}",
+      "voice_language": "${inputs.voice_language}",
+      "voice_speed": "${inputs.voice_speed}"
+    }
+  },
+  "metadata": {
+    "output_type": "audio",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "format": "mp3"
+    },
+    "timing_hints": {
+      "estimated_seconds": 15,
+      "show_progress_bar": false
+    },
+    "notes": [
+      "Based on the currently available documentation, the create response includes task_result.audios, so this is classified as a synchronous HTTP contract.",
+      "Kling can return failures via JSON code/message even with HTTP 200 responses, so json_error_contract is used as well."
+    ],
+    "tags": [
+      "audio",
+      "tts",
+      "speech",
+      "kling",
+      "sync"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "discord_remove_reaction",
+  "display_name": "Discord - Remove Reaction",
+  "description": "Discord 메시지에서 리액션을 제거합니다. 봇 자신의 리액션 또는 다른 사용자의 리액션을 제거할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "메시지가 있는 채널 ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "리액션을 제거할 메시지 ID"
+      },
+      "emoji": {
+        "type": "string",
+        "description": "제거할 이모지"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "리액션을 제거할 사용자 ID (생략 시 봇 자신의 리액션 제거)"
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id",
+      "emoji"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "리액션 제거 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "봇의 리액션 제거",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "emoji": "👍"
+        }
+      }
+    ]
+  }
+}

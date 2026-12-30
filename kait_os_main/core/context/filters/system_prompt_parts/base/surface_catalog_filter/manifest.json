@@ -1,0 +1,137 @@
+{
+  "name": "Surface Catalog Filter",
+  "author": "KAIT System",
+  "version": "0.1.0",
+  "description": "Declares the assistant presentation surfaces (kait-media layouts, kait-login, kait-secret, kait-choice and the kait-ui dynamic card) that Studio parses and renders. Read-only disclosure generated from the wire contracts; it is not a runtime registry, renderer, or authorization surface. Each surface can be switched off on its own; the default is every surface on.",
+  "entry_point": "surface_catalog_filter.py",
+  "class_name": "SurfaceCatalogFilter",
+  "filter_type": "surface_catalog",
+  "session_pinnable": true,
+  "processor_config_key": "surface_catalog",
+  "output_type": "system_prompt_parts",
+  "icon": "layout-panel-top",
+  "always_active": false,
+  "tags": [
+    "surface",
+    "a2ui",
+    "presentation",
+    "catalog",
+    "read-only",
+    "wire-contract"
+  ],
+  "features": [
+    "kait_os_main/contracts/rich_media_surface.json 단일 정본에서 kait-media 지시문 생성",
+    "kait_os_main/contracts/attach_surface.json 단일 정본에서 kait-attach 지시문 생성",
+    "kait_os_main/contracts/choice_surface.json 단일 정본에서 kait-choice 지시문 생성",
+    "kait-media 레이아웃/필드/상한을 계약에서 파생",
+    "kait-choice 옵션 수/키/상한을 계약에서 파생",
+    "kait-login은 계약 스키마가 없어 산문으로 유지",
+    "kait_os_main/contracts/secret_surface.json 단일 정본에서 kait-secret 지시문 생성",
+    "kait_os_main/contracts/ui_surface.json 단일 정본에서 kait-ui 지시문 생성",
+    "표면별 개별 온오프(기본 전부 활성, 명시적 false만 해제)",
+    "렌더러/파서/런타임 레지스트리 소유 금지",
+    "프로세서 perception_pipeline에 바인딩된 경우에만 주입(전역 강제 아님)"
+  ],
+  "config": {
+    "enabled": true,
+    "kait-media": true,
+    "kait-attach": true,
+    "kait-login": true,
+    "kait-secret": true,
+    "kait-choice": true,
+    "kait-ui": true,
+    "kait-message": false
+  },
+  "dependencies": [],
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.surface_catalog"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "전역 기본값이 아닙니다. 프로세서의 perception_pipeline에 이 필터를 바인딩한 경우에만 표면 카탈로그 지시문이 주입됩니다. Studio 필터 브라우저에서 해당 프로세서에 추가하면 됩니다. subagent worker 턴은 worker allow-list가 최종 권한이라 이 필터를 받지 않습니다.",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "활성화",
+        "description": "표면 카탈로그 지시문 전체를 시스템 프롬프트에 포함합니다",
+        "default": true
+      },
+      "kait-media": {
+        "type": "boolean",
+        "label": "kait-media (이미지 카드)",
+        "description": "이미지 레이아웃 카드를 선언할 수 있게 합니다",
+        "default": true
+      },
+      "kait-attach": {
+        "type": "boolean",
+        "label": "kait-attach (파일 첨부 카드)",
+        "description": "PDF·영상·문서처럼 건네는 파일을 이름·종류·용량·페이지 수와 함께 카드로 보여줄 수 있게 합니다",
+        "default": true
+      },
+      "kait-login": {
+        "type": "boolean",
+        "label": "kait-login (로그인 카드)",
+        "description": "보호된 사이트 로그인 카드를 띄울 수 있게 합니다",
+        "default": true
+      },
+      "kait-secret": {
+        "type": "boolean",
+        "label": "kait-secret (일회성 비밀 입력 카드)",
+        "description": "API 키·일회용 코드처럼 한 번만 입력받아 지정한 곳에 쓰고 아무것도 남기지 않는 카드를 띄울 수 있게 합니다",
+        "default": true
+      },
+      "kait-choice": {
+        "type": "boolean",
+        "label": "kait-choice (선택지 카드)",
+        "description": "누르면 그 문구가 전송되는 선택지 카드를 띄울 수 있게 합니다",
+        "default": true
+      },
+      "kait-ui": {
+        "type": "boolean",
+        "label": "kait-ui (동적 UI 카드)",
+        "description": "HTML을 실시간 렌더하는 동적 UI 카드를 띄울 수 있게 합니다",
+        "default": true
+      },
+      "kait-message": {
+        "type": "boolean",
+        "label": "kait-message (메시지 경계)",
+        "description": "응답을 말풍선 단위로 나누는 경계 표식을 쓸 수 있게 합니다. 표식을 모르는 클라이언트는 그것을 글자로 그리므로, 이 언어를 아는 프론트가 배포된 뒤에 켜세요.",
+        "default": false
+      },
+      "kait-ui-guidance": {
+        "type": "string",
+        "enum": [
+          "minimal",
+          "guided"
+        ],
+        "label": "kait-ui 지침 수준",
+        "description": "minimal = 프레임이 강제하는 사실만 알려주고 형태는 AI가 알아서 정합니다(기본). guided = 카드 형식과 판단 기준까지 안내합니다.",
+        "default": "minimal",
+        "ui_options": {
+          "allow_none": false
+        }
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

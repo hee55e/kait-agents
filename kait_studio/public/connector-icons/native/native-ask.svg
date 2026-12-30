@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-ask-title native-ask-desc">
+  <title id="native-ask-title">ASK</title>
+  <desc id="native-ask-desc">A question bubble with a confirmed owner decision on a purple app tile.</desc>
+  <defs>
+    <linearGradient id="native-ask-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#927AF6"/>
+      <stop offset="1" stop-color="#694CE3"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-ask-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M46 60c0-15.5 12.5-28 28-28h108c15.5 0 28 12.5 28 28v94c0 15.5-12.5 28-28 28h-52l-34 30v-30H74c-15.5 0-28-12.5-28-28V60Z" fill="#FFFFFF" fill-opacity=".17" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M101 91c1.8-17.2 15-26.5 32.8-26.5 19.7 0 33.2 10.8 33.2 27.5 0 13-6.8 20.4-19.2 28.2-8.9 5.6-12.3 9.9-12.3 17.8" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="135.5" cy="160" r="8" fill="#FFFFFF"/>
+    <circle cx="190" cy="184" r="31" fill="#FFFFFF"/>
+    <path d="m176 184 9 9 19-21" fill="none" stroke="#694CE3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

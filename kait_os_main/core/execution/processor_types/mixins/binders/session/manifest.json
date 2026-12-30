@@ -1,0 +1,11 @@
+{
+    "name": "session_binder",
+    "version": "1.0.0",
+    "description": "Binds World Session Participants as Communication Tools.",
+    "class_name": "SessionBinder",
+    "entry_point": "binder.py",
+    "config": {
+        "tool_pattern_direct": "ask_{name}",
+        "enable_broadcast": true
+    }
+}

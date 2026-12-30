@@ -1,0 +1,292 @@
+{
+  "name": "byteplus_modelark_generate_image",
+  "display_name": "BytePlus ModelArk - Generate Image",
+  "description": "Generate images with BytePlus ModelArk Seedream image generation models.",
+  "category": "media/image",
+  "icon_url": "https://www.byteplus.com/favicon.ico",
+  "env_keys": [
+    "BYTEPLUS_MODELARK_API_KEY"
+  ],
+  "version": "0.1.1",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "byteplus_modelark",
+    "connector_type": "rest",
+    "connector_display_name": "BytePlus ModelArk",
+    "output_type": "image",
+    "provider_identity": "byteplus_modelark",
+    "image_source": "url",
+    "image_path": "data.image_url",
+    "tags": [
+      "byteplus",
+      "modelark",
+      "seedream",
+      "image",
+      "text-to-image",
+      "image-to-image"
+    ],
+    "examples": [
+      {
+        "description": "Seedream 5.0 Lite text-to-image",
+        "input": {
+          "prompt": "A small friendly robot waving at the camera, clean background, soft studio lighting.",
+          "options": {
+            "model": "seedream-5-0-260128",
+            "size": "2K",
+            "output_format": "png",
+            "watermark": false
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Uses POST https://ark.ap-southeast.bytepluses.com/api/v3/images/generations by default.",
+      "Use options.base_url for another supported ModelArk region such as https://ark.eu-west.bytepluses.com.",
+      "For seedream-5-0-lite, size accepts 2K, 3K, 4K, or an explicit widthxheight value that satisfies ModelArk limits.",
+      "response_format=url returns temporary image URLs; save or ingest them before expiry."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.byteplus_modelark",
+    "function": "byteplus_modelark_generate_image"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text prompt for image generation. Keep under roughly 600 English words."
+      },
+      "image": {
+        "description": "Optional reference image URL/data URL/KAIT asset URL, or up to 14 reference images for supported Seedream models.",
+        "type": "string",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 14
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional ModelArk image generation settings.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "seedream-5-0-260128",
+            "description": "ModelArk image model ID or inference endpoint ID."
+          },
+          "base_url": {
+            "type": "string",
+            "description": "ModelArk base URL without /api/v3 path suffix. Defaults to ap-southeast BytePlus endpoint."
+          },
+          "request_timeout_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "default": 120
+          },
+          "size": {
+            "type": "string",
+            "default": "2K",
+            "description": "Output size, for example 2K, 3K, 4K, 2048x2048, or another model-supported widthxheight value."
+          },
+          "sequential_image_generation": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "auto"
+            ],
+            "default": "disabled",
+            "description": "Batch image generation mode for seedream-5-0-lite/4-5/4-0."
+          },
+          "sequential_image_generation_options": {
+            "type": "object",
+            "properties": {
+              "max_images": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 15
+              }
+            },
+            "additionalProperties": false
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false
+          },
+          "guidance_scale": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Supported by seedream-3-0-t2i and seededit-3-0-i2i; not sent unless provided."
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 2147483647,
+            "description": "Supported by seedream-3-0-t2i and seededit-3-0-i2i; not sent unless provided."
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "default": "png",
+            "description": "Supported by seedream-5-0-lite."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "url",
+              "b64_json"
+            ],
+            "default": "url"
+          },
+          "watermark": {
+            "type": "boolean",
+            "default": false
+          },
+          "optimize_prompt_options": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "fast"
+                ],
+                "default": "standard"
+              }
+            },
+            "additionalProperties": false
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true,
+            "description": "Register returned image URLs with the KAIT asset service when response_format=url."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 15
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 15
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 15
+          },
+          "usage": {
+            "type": "object"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

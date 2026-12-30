@@ -1,0 +1,161 @@
+{
+  "name": "Corpus Filter",
+  "author": "KAIT System",
+  "version": "3.2.1",
+  "description": "Injects query-independent self-owned corpus context. Non-empty content bodies are loaded directly, index entries remain exact locators in prefix-compressed recall routes, and hidden entries stay out of the default prompt. Semantic retrieval is an independently selectable LATE CONTEXT filter.",
+  "entry_point": "corpus_filter.py",
+  "class_name": "CorpusFilter",
+  "filter_type": "corpus",
+  "session_pinnable": true,
+  "recommended": true,
+  "output_type": "system_prompt_parts",
+  "icon": "brain",
+  "tags": [
+    "memory",
+    "knowledge",
+    "corpus",
+    "neural-imprint",
+    "long-term"
+  ],
+  "features": [
+    "stable content projection",
+    "prefix-compressed exact-path recall routes",
+    "content-projected graph neighbors",
+    "processor-scoped durable knowledge",
+    "query-sensitive retrieval delegated to corpus_retrieval",
+    "unexpected provider and database failures propagate to ContextBuilder policy"
+  ],
+  "config": {
+    "enabled": true,
+    "prompt_variables_enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.corpus_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "user_id",
+      "session_id",
+      "processor_config_fingerprint"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Stable self-corpus context settings. Retrieval selection and tuning belong to the independent corpus_retrieval filter.",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "Enable or disable stable default corpus injection.",
+        "default": true,
+        "helper": "Disabled does not delete corpus knowledge. Corpus can still be managed and recalled through explicit operations."
+      },
+      "prompt_variables_enabled": {
+        "type": "boolean",
+        "label": "프롬프트 변수",
+        "description": "컨텍스트 배치가 내용인 AI Corpus 본문에 적용합니다. 인덱스, 검색 결과, 사용자 Corpus에는 적용하지 않습니다.",
+        "default": true
+      },
+      "corpus_late_context_projection_enabled": {
+        "type": "boolean",
+        "label": "시스템 프리픽스 안정화 (Corpus를 히스토리 뒤로)",
+        "description": "Place the corpus projection in late context so it rides after conversation history instead of inside the leading system message.",
+        "default": false,
+        "helper": "Off keeps the canonical wire order [system][history][user]. On moves only this filter's projection into the current user message, so a corpus inventory change no longer invalidates the cached history prefix. Measured: corpus was the largest volatile system part (30.4% of turns, 1,491x amplification). Correctness is unchanged - the same text reaches the model in the same turn."
+      },
+      "write_default_context_projection": {
+        "type": "string",
+        "ui_type": "button_group",
+        "label": "신규 쓰기 기본 배치",
+        "description": "Default cognitive placement when a new Corpus write omits context_projection.",
+        "enum": [
+          "require_explicit",
+          "content",
+          "index",
+          "none"
+        ],
+        "default": "index",
+        "helper": "Applies only to new entries. Overwrite without context_projection preserves the existing placement; explicit input always wins. none intentionally hides the entry from default context.",
+        "ui_options": {
+          "labels": {
+            "require_explicit": "명시 필수",
+            "content": "Content",
+            "index": "Index",
+            "none": "None"
+          }
+        }
+      },
+      "_neural_management": {
+        "type": "action",
+        "ui_type": "neural_management_launcher",
+        "label": "신경 관리",
+        "icon": "brain",
+        "description": "Manage long-term knowledge and memory for this self-owned corpus.",
+        "helper": "Add, edit, activate, deactivate, or review corpus knowledge assets for the current self/processor."
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "[Corpus Scope]",
+      "[Activated Knowledge Modules]",
+      "[Relevant Memories from Corpus]",
+      "[Corpus Recall Router]"
+    ],
+    "description": "Stable self-owned corpus system context without query-sensitive semantic results."
+  },
+  "note": "This corpus belongs to the current self/processor, not shared state. Query-sensitive semantic matches are produced separately by corpus_retrieval in late_context_parts.",
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "corpus_filter": {
+        "enabled": true,
+        "write_default_context_projection": "index"
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "ai_builder/corpus_manager"
+  ],
+  "recommended_tools": [
+    "corpus"
+  ],
+  "materialized_projection": {
+    "enabled": true,
+    "revision_dependencies": [
+      "corpus_content_revision"
+    ],
+    "identity_dependencies": [
+      "processor_id",
+      "user_id"
+    ],
+    "query_dependencies": [],
+    "projection_dependencies": [
+      "processor_config_fingerprint"
+    ],
+    "materializer_version": "corpus-stable-filter-v5",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "error",
+      "chars_per_token": 4
+    }
+  }
+}

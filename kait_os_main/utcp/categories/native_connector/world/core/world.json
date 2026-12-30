@@ -1,0 +1,752 @@
+{
+  "name": "world",
+  "display_name": "World",
+  "description": "Evidence-first world connector: search/open/find/image/time/calculate and binding sets for external, time-sensitive, or source-attributed facts. When an external-fact scent appears, search locates candidates; open/find verify precise claims.",
+  "version": "0.1.4",
+  "category": "world",
+  "tags": [
+    "world",
+    "web",
+    "search",
+    "evidence",
+    "native_connector",
+    "action"
+  ],
+  "metadata": {
+    "output_type": "world_evidence",
+    "connector_id": "native-world",
+    "connector_type": "native",
+    "connector_display_name": "World",
+    "input_validation_mode": "lenient",
+    "requires_db": true,
+    "default_actions": [
+      "capabilities",
+      "resolve",
+      "run",
+      "search",
+      "open",
+      "find",
+      "passages",
+      "image_search",
+      "time",
+      "calculate",
+      "list_binding_sets",
+      "get_binding_set",
+      "upsert_binding_set",
+      "delete_binding_set",
+      "activate_binding_set"
+    ],
+    "settings_actions": [
+      "capabilities",
+      "list_binding_sets",
+      "get_binding_set",
+      "upsert_binding_set",
+      "delete_binding_set",
+      "activate_binding_set"
+    ],
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "capabilities": {
+          "fields": [
+            "binding_set",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "Inspect World route readiness for the active/default or named binding set. Summary view hides provider dependency refs and candidate lists; use options.view=full for diagnostics."
+        },
+        "list_binding_sets": {
+          "fields": [
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "List user-owned World binding sets. Summary view omits descriptions and storage diagnostics; use options.view=full deliberately."
+        },
+        "get_binding_set": {
+          "fields": [
+            "binding_set",
+            "name",
+            "options"
+          ],
+          "required_any": [
+            "binding_set",
+            "name"
+          ],
+          "additionalProperties": false,
+          "description": "Get one user-owned World binding set by id/name. The name alias avoids first-attempt mismatch with upsert_binding_set."
+        },
+        "upsert_binding_set": {
+          "fields": [
+            "binding_set",
+            "name",
+            "display_name",
+            "description",
+            "route_selections",
+            "bindings",
+            "is_default",
+            "is_active",
+            "options"
+          ],
+          "required_any": [
+            "binding_set",
+            "name"
+          ],
+          "additionalProperties": false,
+          "description": "Create or update a user-owned World binding set. route_selections and bindings are aliases; provide only one. Unknown routes, engines, and unsupported route-engine pairs fail closed."
+        },
+        "delete_binding_set": {
+          "fields": [
+            "binding_set",
+            "options"
+          ],
+          "required": [
+            "binding_set"
+          ],
+          "additionalProperties": false,
+          "description": "Delete one user-owned World binding set by id/name."
+        },
+        "activate_binding_set": {
+          "fields": [
+            "binding_set",
+            "scope",
+            "options"
+          ],
+          "required": [
+            "binding_set",
+            "scope"
+          ],
+          "additionalProperties": false,
+          "description": "Activate a binding set for the current processor or as the user default. Scope is mandatory; processor activation never mutates user_default."
+        },
+        "search": {
+          "fields": [
+            "query",
+            "max_results",
+            "domains",
+            "include_domains",
+            "exclude_domains",
+            "topic",
+            "time_range",
+            "country",
+            "start_date",
+            "end_date",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "description": "Search the web through the active/default World search binding. Search returns snippets by default; set options.include_raw_content='markdown' when full page bodies are intentionally needed. When raw_content is returned, each result includes raw_content_char_count and, for non-empty bodies, a reusable citation_ref/render_ref line span. Results carry published_at when the provider supplies a date. options.snippet_max_chars (200..20000, default 2000) bounds each snippet; truncation is reported once as warnings[].code='search_snippets_truncated' with ref_ids. A provider-generated answer, when requested, is returned as data.provider_answer with citable=false and is never a citation. Identical session+argument searches reuse the provider payload (warning world_search_cache_hit). data.evidence carries one thin evidence row per result (source_key, claim, span, date, entities). data.freshness judges dates: verdict fresh|mixed|stale|unknown, dated_count, undated_count, stale_count, oldest_age_days, newest_age_days; options.max_age_days (default 365, max 3650) sets staleness; each evidence row has date.published_age_days and date.stale (null when undated). Warnings: search_freshness_unknown when no result is dated, search_results_stale when any dated result exceeds max_age_days. data.coverage judges sufficiency: verdict ok|thin with result_count, unique_domain_count, query_coverage; warning search_coverage_thin when fewer than 3 results, fewer than 2 domains, or under half the query terms appear in the evidence."
+        },
+        "open": {
+          "fields": [
+            "url",
+            "format",
+            "query",
+            "max_chars",
+            "timeout_ms",
+            "respond_with",
+            "token_budget",
+            "no_cache",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false,
+          "description": "Read a public URL as an untrusted World document. Ordinary default reads try public HTTP then Jina Reader; engine=jina.reader selects Jina explicitly. Login gates belong in the visible browser. A verification page is an error even if HTTP=200. max_chars defaults to 50000; raise it (up to 250000) for long guides. data.document.total_char_count reports the pre-truncation length, so truncated=true with total_char_count above char_count means content was cut. options.view=full includes line_map."
+        },
+        "find": {
+          "fields": [
+            "text",
+            "url",
+            "pattern",
+            "case_sensitive",
+            "max_matches",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "pattern"
+          ],
+          "additionalProperties": false,
+          "description": "Find literal matches in provided text or in a URL opened through World. Match rows include line_start/line_end plus citation_ref/render_ref values reusable in answer citations."
+        },
+        "passages": {
+          "fields": [
+            "text",
+            "url",
+            "query",
+            "max_passages",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "description": "Select query-relevant passages from provided text or from a URL opened through World. Each passage row carries line_start/line_end plus citation_ref/render_ref spans from the document's own line_map, so a passage citation verifies against the source exactly like open/find. data.ranking reports 'embedding' or 'lexical'."
+        },
+        "image_search": {
+          "fields": [
+            "query",
+            "max_results",
+            "domains",
+            "include_domains",
+            "exclude_domains",
+            "safe_search",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "description": "Find image links. Domain constraints require a supporting engine (Tavily). options.image_mode=reference spreads pages, preferring originals and larger siblings; inspect pixels with assets before reuse."
+        },
+        "time": {
+          "fields": [
+            "timezone",
+            "utc_offset",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "Resolve the current time for an IANA timezone or UTC offset."
+        },
+        "calculate": {
+          "fields": [
+            "expression",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "required": [
+            "expression"
+          ],
+          "additionalProperties": false,
+          "description": "Evaluate a deterministic arithmetic expression in the local safe calculator."
+        },
+        "resolve": {
+          "fields": [
+            "operation",
+            "request",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "Preview whether a World operation/route is available. Default output hides bulky candidate details; use options.view=full for diagnostics."
+        },
+        "run": {
+          "fields": [
+            "operation",
+            "url",
+            "format",
+            "max_chars",
+            "timeout_ms",
+            "respond_with",
+            "token_budget",
+            "no_cache",
+            "request",
+            "binding_set",
+            "route",
+            "engine",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "Execute a World route/operation. route=jina_reader with a public url explicitly selects the Jina document reader. The result keeps action='run' and records data.operation."
+        }
+      }
+    },
+    "citation_contract": {
+      "style": "line_span",
+      "owner": "world.citation_span",
+      "citation_ref_format": "{ref_id}:L{line_start}-L{line_end}",
+      "single_line_format": "{ref_id}:L{line_start}",
+      "render_format": "【{citation_ref}】",
+      "line_map_offsets": "0-based character offsets against the unwrapped source body; line end offsets are exclusive and omit trailing newline characters.",
+      "answer_policy": "Cite answer claims with the most specific citations[].render_ref line span available.",
+      "empty_body_policy": "open returns success=false with error.code='empty_document_extracted' when extracted body char_count is 0 or whitespace-only; low-quality non-empty bodies surface warnings[].code='low_quality_document_body'."
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.world",
+    "function": "world"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "capabilities",
+          "resolve",
+          "run",
+          "search",
+          "open",
+          "find",
+          "passages",
+          "image_search",
+          "time",
+          "calculate",
+          "list_binding_sets",
+          "get_binding_set",
+          "upsert_binding_set",
+          "delete_binding_set",
+          "activate_binding_set"
+        ],
+        "description": "World action to execute; search orients, while open/find/passages verify precise external evidence for claims."
+      },
+      "query": {
+        "type": "string",
+        "description": "Search/image_search query. Query by meaning for external or time-sensitive facts; prefer primary/official sources when accuracy matters."
+      },
+      "url": {
+        "type": "string",
+        "description": "URL for open, or URL source for find; open sources after search before making precise source-attributed claims."
+      },
+      "text": {
+        "type": "string",
+        "description": "Document text for find."
+      },
+      "pattern": {
+        "type": "string",
+        "description": "Literal pattern to find; use after opening/source text when exact evidence or quotation boundaries matter."
+      },
+      "expression": {
+        "type": "string",
+        "description": "Arithmetic expression for calculate; use calculate for deterministic math instead of mental approximation."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone, e.g. Asia/Seoul; use explicit zones for time-sensitive answers."
+      },
+      "utc_offset": {
+        "type": "string",
+        "description": "UTC offset, e.g. +09:00."
+      },
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "topic": {
+        "type": "string"
+      },
+      "time_range": {
+        "type": "string",
+        "description": "Search recency window: day/week/month/year."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country code for localized search results."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Search lower date bound, usually YYYY-MM-DD."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Search upper date bound, usually YYYY-MM-DD."
+      },
+      "safe_search": {
+        "type": "string",
+        "enum": ["active", "off", "moderate", "strict"],
+        "description": "active/moderate/strict enable the provider safety filter; off disables it. Tavily receives a boolean, SerpAPI receives active/off. Unknown or unsupported values fail before provider execution."
+      },
+      "format": {
+        "type": "string"
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 250000,
+        "description": "Maximum returned body characters for the default public read and Jina. Defaults to 50000; maximum 250000. When the source is longer, data.document.truncated is true and total_char_count shows the full length."
+      },
+      "timeout_ms": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 180000,
+        "description": "Initial reader timeout in milliseconds (default 30000); Jina may retry a timeout once with a higher limit."
+      },
+      "respond_with": {
+        "type": "string",
+        "enum": ["markdown", "text", "html", "screenshot"],
+        "description": "Jina response format. Screenshot returns an external capture URL, not page text."
+      },
+      "token_budget": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000000,
+        "description": "Set Jina's X-Token-Budget; exceeding the budget is an error rather than implicit truncation."
+      },
+      "no_cache": {
+        "type": "boolean",
+        "description": "Bypass Jina's upstream cache on the first request; it does not bypass the current session's result cache."
+      },
+      "case_sensitive": {
+        "type": "boolean"
+      },
+      "max_matches": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      },
+      "max_passages": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "passages: number of passages to return (default 5)."
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "search",
+          "open",
+          "find",
+          "passages",
+          "image_search",
+          "time",
+          "calculate"
+        ]
+      },
+      "request": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Internal request envelope for resolve/run compatibility; prefer flat fields."
+      },
+      "binding_set": {
+        "type": "string",
+        "description": "Optional connector binding set; keep route/provider selection separate from the factual claim."
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "processor",
+          "user_default"
+        ]
+      },
+      "route": {
+        "type": "string",
+        "description": "World path or explicit route alias jina_reader for public document reads."
+      },
+      "engine": {
+        "type": "string"
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Action-specific controls. search: snippet_max_chars (200..20000, default 2000), include_answer, search_depth, include_raw_content. passages: target_chars (passage size, default 900), max_passages. image_search: image_mode=ranked (default) or reference (diversify source pages, prefer originals; links not fetched)."
+      },
+      "name": {
+        "type": "string"
+      },
+      "display_name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "route_selections": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "bindings": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "is_active": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "description": "Action payload. Citation-bearing actions expose stable line citation fields: open -> data.document.line_count/char_count/total_char_count/citation_ref/render_ref, with line_map in options.view=full; find -> data.matches[].line_start/line_end/citation_ref/render_ref; search(include_raw_content) -> data.results[].raw_content_char_count and, when non-empty, citation_ref/render_ref. char_count is the returned length; total_char_count is the pre-truncation source length.",
+        "additionalProperties": true
+      },
+      "sources": {
+        "type": "array",
+        "description": "Compact source provenance keyed by source_id/ref_id for World evidence rows.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "source_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "retrieved_at": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "citations": {
+        "type": "array",
+        "description": "First-class line citation spans generated by World citation SSOT. Use render_ref in final answers when citing supported claims.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "citation_id": {
+              "type": "string"
+            },
+            "citation_ref": {
+              "type": "string",
+              "description": "Stable ref such as world_doc_1:L2-L4."
+            },
+            "render_ref": {
+              "type": "string",
+              "description": "Answer-ready rendered ref such as 【world_doc_1:L2-L4】."
+            },
+            "owner": {
+              "type": "string",
+              "description": "Citation span owner; expected value is world.citation_span."
+            },
+            "ref_id": {
+              "type": "string"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "description": "document, match, or search_raw_content."
+            },
+            "line_start": {
+              "type": "integer"
+            },
+            "line_end": {
+              "type": "integer"
+            },
+            "char_start": {
+              "type": "integer"
+            },
+            "char_end": {
+              "type": "integer"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "retrieved_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "citation_ref",
+            "render_ref",
+            "owner",
+            "ref_id",
+            "line_start",
+            "line_end",
+            "char_start",
+            "char_end"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "refs": {
+        "type": "array",
+        "description": "Response-local reference handles that citations and data rows can reuse.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ref_id": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ref_id"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Recoverable evidence-quality warnings, including low_quality_document_body and empty_search_raw_content.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "char_count": {
+              "type": "integer"
+            },
+            "raw_content_char_count": {
+              "type": "integer"
+            },
+            "ref_id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "external_content": {
+        "type": "object"
+      },
+      "retrieved_at": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string",
+        "description": "Compact route provenance on successful executions or full diagnostic view."
+      },
+      "engine": {
+        "type": "object",
+        "description": "Compact engine provenance on successful executions or full diagnostic view."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code/message/details.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "summary": {
+        "type": "string"
+      },
+      "answer_citation_mode": {
+        "type": "object",
+        "description": "Answer rendering guidance for World line citations. Present when citations are available.",
+        "properties": {
+          "style": {
+            "type": "string"
+          },
+          "ref_format": {
+            "type": "string"
+          },
+          "render_format": {
+            "type": "string"
+          },
+          "claim_policy": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  },
+  "icon_url": "/tool-icons/world/default.svg"
+}

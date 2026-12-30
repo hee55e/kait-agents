@@ -1,0 +1,6 @@
+{
+  "name": "skills",
+  "display_name": "Skills",
+  "description": "Reusable prompt-workflow Skill invocation and governed acquisition tools",
+  "icon": "sparkles"
+}

@@ -1,0 +1,296 @@
+/* ========================================
+   🎨 TEXTURE TEMPLATE - 마스터 토큰 가이드
+   ========================================
+   
+   이 파일은 '텍스처(Texture)'를 제작할 때 오버라이드 가능한 모든 CSS 변수의 목록입니다.
+   텍스처는 테마(Light/Dark) 위에서 동작하는 "재질/질감" 필터 역할을 합니다.
+   
+   ✅ 작성 원칙:
+   1. 가급적 하드코딩된 색상(#000, #FFF) 대신, 테마 변수(var(--bg-primary), var(--text-primary))를 사용하세요.
+   2. 투명도 조절 시 `color-mix` 또는 `oklch(from var(...) l c h / alpha)`를 사용하면 다크/라이트 모드 모두 자연스럽습니다.
+   3. 모든 변수를 오버라이드할 필요는 없습니다. 텍스처의 컨셉에 필요한 부분만 수정하세요.
+
+   Usage: 
+   1. 이 파일을 복사하여 `new-texture.css` 생성
+   2. [data-texture="template"] -> [data-texture="new-texture"] 로 변경
+   3. index.css 에 import 추가
+   4. 텍스처가 커지면 `textures/<name>/00-*.css` 같은 partial 폴더로 분해하고,
+      `<name>.css` 는 stable entrypoint로만 유지하세요.
+   ======================================== */
+
+[data-texture="template"] {
+
+    /* ========================================
+     § 1. BACKGROUNDS & SURFACES (배경 및 표면)
+     컨셉: 재질의 기본 불투명도, 질감, 색조 결정
+     ======================================== */
+
+    /* 1.1 Panel Levels (패널 계층) */
+    --panel-bg: ;
+    /* 기본 패널 배경 (카드, 사이드바 등) */
+    --panel-bg-elevated: ;
+    /* 상위 레이어 (드롭다운, 팝오버) */
+    --panel-border: ;
+    /* 패널 외곽선 */
+
+    /* 1.2 Interactive Surfaces (상호작용) */
+    --input-bg: ;
+    /* 입력창 배경 */
+    --input-bg-focus: ;
+    /* 포커스시 배경 */
+    --btn-bg-hover: ;
+    /* 버튼 호버 배경 (보통 투명도 있는 텍스트컬러) */
+    --hover-bg: ;
+    /* 리스트 아이템 등 일반 호버 */
+
+    /* 1.3 Glass/Overlay Patterns (유리/오버레이) */
+    --glass-bg: ;
+    /* 유리 효과 배경 */
+    --glass-bg-light: ;
+    --glass-bg-heavy: ;
+    --overlay-backdrop: ;
+    /* 모달 딤(Dim) 처리 색상 */
+    --overlay-backdrop-heavy: ;
+
+    /* 1.4 App Shell (앱 전체 분위기) */
+    --shell-accent-1: ;
+    /* 배경에 퍼지는 은은한 포인트 컬러 1 */
+    --shell-accent-2: ;
+    /* 배경에 퍼지는 은은한 포인트 컬러 2 */
+    --shell-spotlight: ;
+    /* 마우스 등에 반응하는 스포트라이트 효과 */
+
+
+    /* ========================================
+     § 2. BORDERS & LINES (테두리 및 선)
+     컨셉: 구조적 선명함, 두께, 스타일
+     ======================================== */
+
+    /* 2.1 Border Colors */
+    --border-default: ;
+    /* 기본 테두리 */
+    --border-subtle: ;
+    /* 연한 테두리 (구분선) */
+    --border-strong: ;
+    /* 강조 테두리 */
+
+    /* 2.2 Special Borders */
+    --glass-border: ;
+    /* 유리 질감 테두리 (빛 반사 느낌) */
+    --glass-border-light: ;
+    --modal-glass-border: ;
+    /* 모달 전용 테두리 */
+
+    /* 2.3 Thickness & Style */
+    --border-width-default: ;
+    /* 기본 1px (Neobrutalism 등에서 키움) */
+    --border-width-thick: ;
+    /* 강조 2px */
+    --border-width-focus: ;
+    /* 포커스 링 두께 */
+
+
+    /* ========================================
+     § 3. SHADOWS & DEPTH (그림자 및 깊이감)
+     컨셉: 광원, 부유감, 입체감 (Glow 포함)
+     ======================================== */
+
+    /* 3.1 Elevation Scale */
+    --shadow-sm: ;
+    /* 1단계: 버튼, 작은 카드 */
+    --shadow-md: ;
+    /* 2단계: 드롭다운, 토스트 */
+    --shadow-lg: ;
+    /* 3단계: 모달, 패널 */
+    --shadow-xl: ;
+    /* 4단계: 큰 플로팅 요소 */
+
+    /* 3.2 Special Shadows */
+    --shadow-glow: ;
+    /* 발광 계열 효과 (Spatial 등) */
+    --panel-ambient-shadow: ;
+    /* 패널 주변의 은은한 퍼짐 */
+
+    /* 3.3 Node Visuals (그래프 노드 전용) */
+    --shadow-node: ;
+    /* 노드 기본 그림자 */
+    --shadow-node-selected: ;
+    /* 선택된 노드 (강조/발광) */
+
+    /* 3.4 Modal Specifics */
+    --modal-icon-shadow: ;
+    /* 모달 아이콘 내부 음영 (Clay 등에서 사용) */
+    --modal-glass-shadow: ;
+
+
+    /* ========================================
+     § 4. TYPOGRAPHY (서체 및 문자)
+     컨셉: 디지털(Mono) vs 아날로그(Serif) vs 모던(Sans)
+     ======================================== */
+
+    /* 4.1 Fonts */
+    --font-heading: ;
+    /* 제목용 폰트 (Monospace, Serif 등 텍스처별 선택) */
+    --font-sans: ;
+    /* 본문용 폰트 */
+    --font-mono: ;
+    /* 코드용 폰트 */
+
+    /* 4.2 Text Colors (Override if needed) */
+    /* 주의: 텍스트 색은 테마(Light/Dark)를 따르는 것이 좋으나, 
+       텍스처 컨셉상 강제하고 싶다면 오버라이드 */
+    --text-primary: ;
+    --text-secondary: ;
+    --text-muted: ;
+
+
+    /* ========================================
+     § 5. GEOMETRY (형태 및 둥글기)
+     컨셉: 부드러움(Clay/Spatial) vs 날카로움(Brutalism)
+     ======================================== */
+
+    --radius-sm: ;
+    /* 작은 요소 (버튼, 태그) */
+    --radius-md: ;
+    /* 중간 요소 (카드, 입력창) */
+    --radius-lg: ;
+    /* 큰 요소 (모달, 패널) */
+    --radius-xl: ;
+    /* 아주 큰 요소 */
+    --radius-2xl: ;
+    --radius-full: ;
+    /* 완전 원형 */
+
+
+    /* ========================================
+     § 6. EFFECTS & MATERIAL (질감 및 필터)
+     컨셉: 블러, 노이즈, 투명도
+     ======================================== */
+
+    /* 6.1 Backdrop Filters (배경 블러) */
+    --backdrop-filter-panel: ;
+    /* 패널 뒤 블러 강도 */
+    --backdrop-filter-overlay: ;
+    /* 오버레이 블러 강도 */
+    --glass-blur: ;
+    /* 유리 블러 */
+
+    /* 6.2 Noise & Grain (질감 입자) */
+    --noise-filter: ;
+    /* 노이즈 SVG URL (보통 template 사용 권장) */
+    --noise-opacity-subtle: ;
+    /* 아주 약한 노이즈 */
+    --noise-opacity-light: ;
+    /* 약한 노이즈 */
+    --noise-opacity-medium: ;
+    /* 중간 노이즈 */
+    --noise-opacity-strong: ;
+    /* 강한 노이즈 (Paper, Analog) */
+    --grain-overlay: ;
+    /* 화면 전체 노이즈 그라데이션 */
+
+    /* 6.3 Material Properties */
+    --material-matte: ;
+    /* 매트 재질 강도 */
+    --material-satin: ;
+    /* 새틴(반광) 재질 강도 */
+    --material-gloss: ;
+    /* 광택 강도 */
+
+
+    /* ========================================
+     § 7. COMPONENT SPECIFICS (컴포넌트 별)
+     ======================================== */
+
+    /* 7.1 Graph Nodes (그래프 노드 스타일) */
+    --node-bg: ;
+    /* 노드 배경 */
+    --node-border: ;
+    /* 노드 테두리 */
+    --node-border-subtle: ;
+    /* 노드 내부 연한 테두리 */
+    --node-border-selected: ;
+    /* 선택시 테두리 */
+
+    /* Node Types (LLM, Tool, etc - Semantic 색상 오버라이드 가능) */
+    --node-llm: ;
+    --node-tool: ;
+    --node-tool-inline: ;
+    --node-processor: ;
+
+    /* 7.2 Script Node (터미널/코드 블록 느낌) */
+    --script-node-bg: ;
+    /* 스크립트 노드 전용 배경 */
+    --script-node-header: ;
+    /* 헤더 색상 */
+    --script-node-border: ;
+    /* 테두리 */
+    --script-node-code: ;
+    /* 내부 코드 텍스트 색상 */
+    --script-node-inset: ;
+    /* 코드 영역 안쪽 그림자/테두리 */
+
+    /* 7.3 Minimap */
+    --minimap-mask: ;
+    /* 미니맵 뷰포트 마스크 색상 */
+
+    /* 7.4 Form Elements */
+    --select-arrow-icon: ;
+    /* 셀렉트 박스 화살표 (SVG 아이콘) */
+
+
+    /* ========================================
+     § 8. ANIMATIONS & TRANSITIONS (움직임)
+     ======================================== */
+
+    --duration-fast: ;
+    --duration-normal: ;
+    --duration-slow: ;
+    --easing-default: ;
+    --transition-colors: ;
+    /* 색상 전환 속성 */
+
+
+    /* ========================================
+     § 9. ACCENT & GRADIENTS (색조 조정)
+     컨셉: 채도, 발광 등을 텍스처에 맞게 조정
+     ======================================== */
+
+    /* 9.1 Accent Modifications (테마 색상 변형) */
+    --accent-hover: ;
+    /* 호버 시 색상 변화 */
+    --accent-active: ;
+    /* 클릭 시 색상 변화 */
+    --accent-glow: ;
+    /* 강조 색상 발광 */
+
+    /* 9.2 Gradients */
+    --gradient-primary: ;
+    /* 메인 그라데이션 */
+    --gradient-subtle: ;
+    /* 은은한 배경 그라데이션 */
+    --gradient-radial-center: ;
+    /* 중앙 방사형 그라데이션 */
+
+
+    /* ========================================
+     📝 TIPS FOR ADAPTIVE TEXTURES
+     ========================================
+     
+     1. 다크/라이트 모드 자동 대응:
+        - `var(--bg-primary)`, `var(--text-primary)` 등 테마 변수 기반으로 작성하세요.
+        - 예: border: 1px solid color-mix(in srgb, var(--text-primary), transparent 80%);
+          -> 다크모드에선 흰색(20%), 라이트모드에선 검은색(20%) 테두리가 됨.
+
+     2. 그림자 (Shadows):
+        - `oklch(from var(--text-primary) l c h / 0.2)`
+          -> 텍스트 색상을 기반으로 한 그림자는 모든 모드에서 가시성이 좋습니다.
+          -> 라이트모드(검은 글씨) -> 검은 그림자
+          -> 다크모드(흰 글씨) -> 흰 그림자 (Glow 효과처럼 보임)
+
+     3. 순수 색상 필요시:
+        - 특정 모드에서만 강제해야 한다면 미디어 쿼리 없이 변수로 해결하려 노력하되,
+          불가피한 경우에만 CSS 내부에서 분기처리 하세요.
+     ======================================== */
+
+}

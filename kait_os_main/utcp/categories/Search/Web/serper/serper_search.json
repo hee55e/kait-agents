@@ -1,0 +1,188 @@
+{
+  "name": "serper_search",
+  "display_name": "Serper Google Search",
+  "description": "Real-time Google Search via Serper API. Returns actual Google search results with titles, snippets, links, and rich metadata.\n\nWHEN TO USE:\n- Need real Google search results (not AI-optimized summaries)\n- Want Google's ranking and relevance\n- Require rich snippets, featured snippets, knowledge graph\n- Need image/video/news/shopping results\n\nVS OTHER SEARCH TOOLS:\n- Tavily: AI-optimized, best for research & full content extraction\n- Serper: Raw Google results, best for finding specific pages/sources\n- Firecrawl: For scraping specific URLs after you find them\n\nKEY FEATURES:\n- type: 'search' (web), 'images', 'videos', 'news', 'shopping', 'places'\n- num: number of results (default 10, max 100)\n- gl: country code for localized results\n- hl: language code for interface language\n- autocorrect: auto-correct spelling errors\n- Returns: organic results, knowledge graph, answer box, related searches",
+  "version": "1.0.0",
+  "category": "web_search/serper",
+  "tags": [
+    "search",
+    "google",
+    "web",
+    "serper",
+    "real-time"
+  ],
+  "icon_url": "/tool-icons/search/serper.svg",
+  "env_keys": [
+    "SERPER_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://google.serper.dev/{type}",
+    "method": "POST",
+    "headers": {
+      "X-API-KEY": "${env.SERPER_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "q": "${inputs.query}",
+      "gl": "${inputs.country}",
+      "hl": "${inputs.language}",
+      "num": "${inputs.num}",
+      "autocorrect": "${inputs.autocorrect}",
+      "page": "${inputs.page}",
+      "tbs": "${inputs.time_range}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "search",
+          "images",
+          "videos",
+          "news",
+          "shopping",
+          "places"
+        ],
+        "default": "search",
+        "description": "Search type: 'search' (web), 'images', 'videos', 'news', 'shopping', 'places'"
+      },
+      "num": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Number of results to return (1-100)"
+      },
+      "country": {
+        "type": "string",
+        "default": "us",
+        "description": "ISO country code for localized results (e.g., 'us', 'kr', 'jp')"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Language code for interface (e.g., 'en', 'ko', 'ja')"
+      },
+      "autocorrect": {
+        "type": "boolean",
+        "default": true,
+        "description": "Automatically correct spelling errors in query"
+      },
+      "page": {
+        "type": "integer",
+        "default": 1,
+        "minimum": 1,
+        "description": "Page number for pagination"
+      },
+      "time_range": {
+        "type": "string",
+        "description": "Time filter: 'qdr:h' (hour), 'qdr:d' (day), 'qdr:w' (week), 'qdr:m' (month), 'qdr:y' (year)"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "searchParameters": {
+        "type": "object",
+        "description": "Search parameters echoed back"
+      },
+      "organic": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "position": {
+              "type": "integer"
+            },
+            "date": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Organic search results"
+      },
+      "answerBox": {
+        "type": "object",
+        "description": "Featured answer box if available"
+      },
+      "knowledgeGraph": {
+        "type": "object",
+        "description": "Knowledge graph panel if available"
+      },
+      "relatedSearches": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Related search suggestions"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Basic web search",
+      "description": "Simple Google search",
+      "input": {
+        "query": "OpenAI GPT-4",
+        "num": 10
+      }
+    },
+    {
+      "name": "News search with time filter",
+      "description": "Recent news from last week",
+      "input": {
+        "query": "AI breakthrough",
+        "type": "news",
+        "time_range": "qdr:w",
+        "num": 20
+      }
+    },
+    {
+      "name": "Localized search (Korea)",
+      "description": "Korean results in Korean language",
+      "input": {
+        "query": "Samsung AI semiconductors",
+        "country": "kr",
+        "language": "ko",
+        "num": 15
+      }
+    },
+    {
+      "name": "Image search",
+      "description": "Find images",
+      "input": {
+        "query": "cute puppies",
+        "type": "images",
+        "num": 50
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from SERPER_API_KEY env variable",
+    "Free tier: 2,500 searches at serper.dev",
+    "Response includes organic results + rich features (answer box, knowledge graph)",
+    "Use 'type' parameter to switch between web/images/videos/news/shopping/places",
+    "Pagination: use 'page' parameter for additional results",
+    "Time filters: qdr:h/d/w/m/y for hour/day/week/month/year"
+  ]
+}

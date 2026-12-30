@@ -1,0 +1,342 @@
+{
+  "name": "tavily_search",
+  "display_name": "Tavily Web Search",
+  "description": "AI-optimized web search with full content extraction. Returns AI summary + source snippets by default, or full page content when needed.\n\nWHEN TO USE DEEP SEARCH:\n- Use search_depth='advanced' + include_raw_content='markdown' when:\n  • User needs detailed analysis, not just quick facts\n  • Writing reports, articles, or comprehensive summaries\n  • Comparing multiple sources in depth\n  • Technical/academic research requiring full context\n\n- Use basic search (default) when:\n  • Quick fact-checking or simple questions\n  • Getting overview of a topic\n  • Finding URLs/sources to reference\n\nKEY FEATURES:\n- topic: 'news' (recent articles), 'finance' (market data), 'general' (default)\n- time_range: 'day'/'week'/'month'/'year' for recency filtering\n- include_domains/exclude_domains: control source quality\n- include_raw_content='markdown': extracts FULL page content (essential for deep research)",
+  "version": "2.0.0",
+  "category": "web_search/tavily",
+  "tags": [
+    "search",
+    "web",
+    "news",
+    "finance",
+    "research",
+    "ai",
+    "real-time"
+  ],
+  "icon_url": "/tool-icons/search/tavily.svg",
+  "env_keys": [
+    "TAVILY_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${env.TAVILY_API_KEY}"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "topic": "${inputs.topic}",
+      "search_depth": "${inputs.search_depth}",
+      "max_results": "${inputs.max_results}",
+      "time_range": "${inputs.time_range}",
+      "include_answer": "${inputs.include_answer}",
+      "include_raw_content": "${inputs.include_raw_content}",
+      "include_images": "${inputs.include_images}",
+      "include_image_descriptions": "${inputs.include_image_descriptions}",
+      "include_domains": "${inputs.include_domains}",
+      "exclude_domains": "${inputs.exclude_domains}",
+      "country": "${inputs.country}",
+      "chunks_per_source": "${inputs.chunks_per_source}",
+      "start_date": "${inputs.start_date}",
+      "end_date": "${inputs.end_date}",
+      "include_favicon": "${inputs.include_favicon}",
+      "auto_parameters": "${inputs.auto_parameters}",
+      "exact_match": "${inputs.exact_match}",
+      "safe_search": "${inputs.safe_search}"
+    },
+    "url_template": "https://api.tavily.com/search",
+    "http_method": "POST",
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "topic",
+        "search_depth",
+        "max_results",
+        "time_range",
+        "include_answer",
+        "include_raw_content",
+        "include_images",
+        "include_image_descriptions",
+        "include_domains",
+        "exclude_domains",
+        "country",
+        "chunks_per_source",
+        "start_date",
+        "end_date",
+        "include_favicon",
+        "auto_parameters",
+        "exact_match",
+        "safe_search"
+      ]
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query string"
+      },
+      "topic": {
+        "type": "string",
+        "enum": [
+          "general",
+          "news",
+          "finance"
+        ],
+        "default": "general",
+        "description": "Search category. 'news' for recent articles, 'finance' for market data"
+      },
+      "search_depth": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "advanced",
+          "fast",
+          "ultra-fast"
+        ],
+        "default": "basic",
+        "description": "basic: fast, snippets only. advanced: deeper crawl, better for research/analysis. Use 'advanced' when user needs comprehensive information."
+      },
+      "max_results": {
+        "type": "integer",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Number of results (1-20)"
+      },
+      "time_range": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "year"
+        ],
+        "description": "Filter by publish date. Use for recent news/updates"
+      },
+      "include_answer": {
+        "type": [
+          "boolean",
+          "string"
+        ],
+        "default": true,
+        "description": "AI answer: true/false (boolean) or 'basic'/'advanced' (string) for detail level"
+      },
+      "include_raw_content": {
+        "type": [
+          "boolean",
+          "string"
+        ],
+        "default": false,
+        "description": "CRITICAL for deep research. Set to 'markdown' to extract full page content. Without this, only short snippets are returned. Use when writing reports or need complete source text."
+      },
+      "include_images": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include image URLs from search results"
+      },
+      "include_image_descriptions": {
+        "type": "boolean",
+        "default": false,
+        "description": "Add AI descriptions for images (requires include_images)"
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only search these domains (e.g., ['nytimes.com', 'bbc.com'])"
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Exclude these domains from results"
+      },
+      "country": {
+        "type": "string",
+        "description": "ISO country code for localized results (e.g., 'kr', 'us', 'jp')"
+      },
+      "chunks_per_source": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "Maximum relevant snippets per source when search_depth supports chunks."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Return results after YYYY-MM-DD."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Return results before YYYY-MM-DD."
+      },
+      "include_favicon": {
+        "type": "boolean",
+        "default": false
+      },
+      "auto_parameters": {
+        "type": "boolean",
+        "default": false
+      },
+      "exact_match": {
+        "type": "boolean",
+        "default": false
+      },
+      "safe_search": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Original search query"
+      },
+      "answer": {
+        "type": "string",
+        "description": "AI-generated answer summarizing results"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Page title"
+            },
+            "url": {
+              "type": "string",
+              "description": "Source URL"
+            },
+            "content": {
+              "type": "string",
+              "description": "Extracted content snippet"
+            },
+            "score": {
+              "type": "number",
+              "description": "Relevance score (0-1)"
+            },
+            "published_date": {
+              "type": "string",
+              "description": "Publication date if available"
+            },
+            "raw_content": {
+              "type": "string",
+              "description": "Full content if requested"
+            }
+          }
+        },
+        "description": "Search results array"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Image results if include_images=true"
+      },
+      "response_time": {
+        "type": "number",
+        "description": "API response time in seconds"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Latest news search",
+      "description": "Search recent news with AI summary",
+      "input": {
+        "query": "OpenAI GPT-5 announcement",
+        "topic": "news",
+        "time_range": "week",
+        "include_answer": "advanced",
+        "max_results": 10
+      }
+    },
+    {
+      "name": "Financial market research",
+      "description": "Search finance topics from trusted sources",
+      "input": {
+        "query": "NVIDIA stock analysis Q4 2024",
+        "topic": "finance",
+        "search_depth": "advanced",
+        "include_domains": [
+          "bloomberg.com",
+          "reuters.com",
+          "wsj.com"
+        ],
+        "max_results": 8
+      }
+    },
+    {
+      "name": "Competitive intelligence",
+      "description": "Research competitors excluding their own sites",
+      "input": {
+        "query": "Tesla Cybertruck reviews",
+        "exclude_domains": [
+          "tesla.com"
+        ],
+        "include_answer": "basic",
+        "max_results": 10
+      }
+    },
+    {
+      "name": "Visual research with images",
+      "description": "Search with image results and descriptions",
+      "input": {
+        "query": "Apple Vision Pro design",
+        "include_images": true,
+        "include_image_descriptions": true,
+        "max_results": 5
+      }
+    },
+    {
+      "name": "Localized search",
+      "description": "Korea-specific results",
+      "input": {
+        "query": "Samsung Electronics AI semiconductors",
+        "country": "kr",
+        "topic": "news",
+        "time_range": "month"
+      }
+    },
+    {
+      "name": "Deep research with full content",
+      "description": "Get markdown content for detailed analysis",
+      "input": {
+        "query": "quantum computing applications healthcare",
+        "search_depth": "advanced",
+        "include_raw_content": "markdown",
+        "max_results": 5
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from user env variable TAVILY_API_KEY",
+    "Free tier: 1,000 searches/month at tavily.com",
+    "Credits: basic=1, advanced=2 per search",
+    "topic='news' is optimized for recent articles",
+    "topic='finance' prioritizes financial sources",
+    "Use time_range for breaking news or recent updates",
+    "include_domains: max 300 domains",
+    "exclude_domains: max 150 domains",
+    "include_raw_content='markdown' for clean formatted text"
+  ]
+}

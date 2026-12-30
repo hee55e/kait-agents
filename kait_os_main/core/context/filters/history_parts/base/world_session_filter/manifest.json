@@ -1,0 +1,117 @@
+{
+  "name": "World Session Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "월드 세션(다중 AI/인간 협업 환경)의 참여자 정보, 상호작용 규칙, 대화 기록을 LLM 컨텍스트에 주입합니다.",
+  "entry_point": "world_session_filter.py",
+  "class_name": "WorldSessionFilter",
+  "filter_type": "world_session",
+  "output_type": "history_parts",
+  "icon": "users",
+  "tags": [
+    "world-session",
+    "multi-agent",
+    "collaboration",
+    "participants"
+  ],
+  "features": [
+    "세션 참여자 목록 및 역할 제공",
+    "상호작용 규칙 주입 (@멘션 시스템)",
+    "대화 기록 구조화된 메시지 형식",
+    "도구 호출 체인 복원",
+    "AI 자기 인식 (This is YOU)",
+    "UCF(Universal Content Format) 지원"
+  ],
+  "config": {
+    "enabled": true,
+    "include_history": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "custom",
+    "params": [
+      "processor_id",
+      "world_session_id",
+      "include_history",
+      "user_id",
+      "ai_instance_id"
+    ],
+    "param_mappings": {
+      "processor_id": "processor.processor_id",
+      "world_session_id": "pipeline_state.world_session_id",
+      "include_history": "config.include_history"
+    }
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "world_session_id",
+      "current_step",
+      "user_id",
+      "ai_instance_id"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "월드 세션 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "월드 세션 필터 활성화 여부",
+        "default": true
+      },
+      "include_history": {
+        "type": "boolean",
+        "label": "대화 기록 포함",
+        "description": "세션의 대화 기록을 컨텍스트에 포함",
+        "default": true
+      }
+    }
+  },
+  "auto_activation": {
+    "pipeline_state_key": "world_session_id",
+    "replaces_output_type": "history_parts",
+    "description": "world_session_id가 있으면 자동으로 chat_history_filter 대신 활성화"
+  },
+  "interaction_rules": [
+    "@이름: 특정 참여자에게 메시지 전달 (해당 AI 자동 응답)",
+    "@self/@자신이름: 자기 자신에게 다음 작업 지시",
+    "@everyone: 모든 참여자에게 알림 (자동 응답 없음)",
+    "멘션 없음: 대화 종료 (턴 넘기지 않음)"
+  ],
+  "output_types": [
+    {
+      "type": "world_session",
+      "description": "세션 정보 및 상호작용 규칙 (시스템 프롬프트)"
+    },
+    {
+      "type": "chat_history_messages",
+      "description": "구조화된 대화 기록 (메시지 리스트)"
+    }
+  ],
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "world_session_filter": {
+        "enabled": true,
+        "include_history": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

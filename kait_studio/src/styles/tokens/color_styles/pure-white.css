@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Pure White
+   Uncompromised true-white palette. Zero chroma everywhere; the base is
+   actual white and separation comes only from neutral gray steps and borders.
+   ======================================== */
+
+[data-theme="light"][data-color-style="pureWhite"] {
+  --color-base: oklch(1 0 0);
+  --color-mantle: oklch(0.990 0 0);
+  --color-crust: oklch(0.980 0 0);
+  --color-surface-0: oklch(0.970 0 0);
+  --color-surface-1: oklch(0.958 0 0);
+  --color-surface-2: oklch(0.944 0 0);
+  --color-panel-border: oklch(0.880 0 0);
+  --color-overlay-0: oklch(0.600 0 0);
+  --color-overlay-1: oklch(0.475 0 0);
+  --color-text: oklch(0.145 0 0);
+  --color-subtext-0: oklch(0.555 0 0);
+  --color-subtext-1: oklch(0.430 0 0);
+  --shell-spotlight: oklch(0 0 0 / 0.015);
+  --panel-ambient-shadow: 0 16px 42px oklch(0 0 0 / 0.06);
+}

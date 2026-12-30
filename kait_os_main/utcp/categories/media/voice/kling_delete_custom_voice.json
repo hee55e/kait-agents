@@ -1,0 +1,75 @@
+{
+  "name": "kling_delete_custom_voice",
+  "display_name": "Kling - Delete Custom Voice",
+  "description": "Creates a deletion task for a Kling custom voice.",
+  "category": "media/voice",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "voice_id": {
+        "type": "string",
+        "description": "Voice id of the custom voice to delete"
+      }
+    },
+    "required": [
+      "voice_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "task_status": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/delete-voices",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "voice_id": "${inputs.voice_id}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "notes": [
+      "The documentation does not define a separate delete-specific polling/query surface, so this is classified as a synchronous task-stub contract."
+    ],
+    "tags": [
+      "voice",
+      "kling",
+      "resource",
+      "delete",
+      "sync"
+    ]
+  }
+}

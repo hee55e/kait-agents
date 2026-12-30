@@ -1,0 +1,9 @@
+{
+  "base_url": "https://api-singapore.klingai.com",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": []
+}

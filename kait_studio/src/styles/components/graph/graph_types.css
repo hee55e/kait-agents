@@ -1,0 +1,2767 @@
+@layer components {
+
+  /* ========================================
+     Tool Node - n8n Style Compact Design
+     ======================================== */
+  .tool-node {
+    @apply relative flex flex-col items-center justify-center;
+    width: 80px;
+    min-height: 90px;
+    padding: 12px 8px 8px;
+    background-color: var(--node-bg);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+  }
+
+  .tool-node--selected {
+    outline: 2px solid var(--color-orange);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 16px color-mix(in srgb, var(--color-orange) 30%, transparent);
+  }
+
+  .tool-node-icon {
+    @apply flex items-center justify-center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 6px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-orange) 15%, transparent) 0%,
+        color-mix(in srgb, var(--color-teal) 10%, transparent) 100%);
+  }
+
+  .tool-node-label {
+    @apply text-xs font-medium text-center truncate;
+    max-width: 72px;
+    color: var(--text-primary);
+  }
+
+  /* Tool Node Await Dependencies */
+  .tool-node-await-deps {
+    @apply mt-1.5 pt-1.5 w-full;
+    border-top: 1px dashed color-mix(in srgb, var(--color-teal) 30%, transparent);
+  }
+
+  .tool-node-await-header {
+    @apply flex items-center justify-center gap-1 text-3xs font-medium mb-1;
+    color: var(--color-teal);
+  }
+
+  .tool-node-await-list {
+    @apply flex flex-wrap justify-center gap-1;
+  }
+
+  .tool-node-await-badge {
+    @apply px-1.5 py-0.5 rounded text-3xs font-medium truncate;
+    max-width: 60px;
+    background-color: color-mix(in srgb, var(--color-teal) 15%, transparent);
+    color: var(--color-teal);
+    border: 1px solid color-mix(in srgb, var(--color-teal) 30%, transparent);
+  }
+
+  /* Tool Node Footer - Persist + Output Mode */
+  .tool-node-footer {
+    @apply flex items-center justify-between gap-2 mt-1.5 pt-1.5 w-full;
+    border-top: 1px solid color-mix(in srgb, var(--color-teal) 20%, transparent);
+  }
+
+  .tool-node-persist {
+    @apply flex items-center justify-center w-4 h-4 rounded;
+    color: var(--text-muted);
+    opacity: 0.4;
+  }
+
+  .tool-node-persist.active {
+    color: var(--color-teal);
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--color-teal) 20%, transparent);
+  }
+
+  .tool-node-output-mode {
+    @apply flex items-center justify-center w-4 h-4 rounded;
+  }
+
+  .tool-node-output-mode.terminal {
+    color: var(--color-green);
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+  }
+
+  .tool-node-output-mode.ipc {
+    color: var(--color-cyan);
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+  }
+
+  .tool-node-badge {
+    @apply absolute flex items-center justify-center;
+    /* Micro-precision: 18px circle, 6px outside corner */
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    font-size: 8px;
+    box-shadow: 0 2px 6px oklch(0 0 0 / 0.25);
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .tool-node-badge:hover {
+    transform: scale(1.1);
+  }
+
+  .tool-node-badge--entry {
+    top: -5px;
+    right: -5px;
+    background-color: var(--color-yellow);
+    color: var(--color-base);
+    /* Ambient yellow glow */
+    box-shadow:
+      0 2px 6px oklch(0 0 0 / 0.25),
+      0 0 10px oklch(from var(--color-yellow) l c h / 0.4),
+      0 0 16px oklch(from var(--color-yellow) l c h / 0.2);
+  }
+
+  .tool-node-badge--terminal {
+    bottom: -5px;
+    right: -5px;
+    background-color: var(--color-green);
+    color: white;
+    /* Ambient green glow */
+    box-shadow:
+      0 2px 6px oklch(0 0 0 / 0.25),
+      0 0 8px oklch(from var(--color-green) l c h / 0.4);
+  }
+
+  .tool-node-handle {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: var(--radius-full) !important;
+    border: none !important;
+    background-color: var(--color-orange) !important;
+  }
+
+  /* Tool Node Error State - 도구 없음 */
+  .tool-node--error {
+    border-color: var(--color-red);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-red) 8%, var(--node-bg)) 0%,
+        var(--node-bg) 100%);
+  }
+
+  .tool-node-badge--error {
+    top: -5px;
+    left: -5px;
+    background-color: var(--color-red);
+    color: white;
+    /* Ambient red glow */
+    box-shadow:
+      0 2px 6px oklch(0 0 0 / 0.25),
+      0 0 10px oklch(from var(--color-red) l c h / 0.5),
+      0 0 18px oklch(from var(--color-red) l c h / 0.3);
+  }
+
+  .tool-node-error-text {
+    @apply text-xs text-center;
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ========================================
+     LLM Node - Horizontal Design with Expandable Height
+     ======================================== */
+  .llm-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-purple) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .llm-node-h:hover {
+    border-color: color-mix(in srgb, var(--color-purple) 40%, var(--node-border));
+    box-shadow: var(--shadow-node), 0 0 12px color-mix(in srgb, var(--color-purple) 15%, transparent);
+  }
+
+  .llm-node-h--selected {
+    border-color: var(--color-purple);
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-purple) 25%, transparent);
+  }
+
+  .llm-node-h--terminal {
+    /* Removed border-bottom to avoid visual artifacts */
+  }
+
+  /* 메인 행 (가로 레이아웃) */
+  .llm-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  /* 왼쪽 아이콘 영역 */
+  .llm-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-purple) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-blue) 15%, var(--node-bg)) 100%);
+    color: var(--color-purple);
+    box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-purple) 15%, transparent);
+  }
+
+  /* Entry 배지 */
+  .llm-node-h-entry {
+    background-color: var(--color-yellow);
+    color: var(--color-base);
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* 경고 배지 */
+  .llm-node-h-warning {
+    @apply absolute flex items-center justify-center;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-amber);
+    color: white;
+    z-index: 10;
+  }
+
+  /* 중앙 콘텐츠 */
+  .llm-node-h-content {
+    @apply flex flex-col min-w-0 flex-1;
+  }
+
+  .llm-node-h-label {
+    @apply text-sm font-semibold truncate;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .llm-node-h-model {
+    @apply text-xs truncate;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 오른쪽 인디케이터 영역 */
+  .llm-node-h-indicators {
+    @apply flex items-center gap-1.5 shrink-0;
+  }
+
+  .llm-node-h-badge {
+    @apply flex items-center gap-0.5 px-1.5 py-1 rounded-md text-3xs font-medium;
+    background-color: oklch(from var(--text-muted) l c h / 0.1);
+    color: var(--text-muted);
+    transition:
+      all var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .llm-node-h-badge:hover {
+    transform: scale(1.05);
+  }
+
+  .llm-node-h-badge--mode {
+    background-color: oklch(from var(--color-blue) l c h / 0.15);
+    color: var(--color-blue);
+  }
+
+  .llm-node-h-badge--tools {
+    background-color: oklch(from var(--color-orange) l c h / 0.15);
+    color: var(--color-orange);
+  }
+
+  .llm-node-h-badge--tools.active {
+    background-color: oklch(from var(--color-orange) l c h / 0.25);
+    /* Ambient orange glow */
+    box-shadow: 0 0 8px oklch(from var(--color-orange) l c h / 0.4);
+  }
+
+  .llm-node-h-badge--prompt {
+    background-color: oklch(from var(--color-purple) l c h / 0.15);
+    color: var(--color-purple);
+    box-shadow: 0 0 6px oklch(from var(--color-purple) l c h / 0.2);
+  }
+
+  /* Await 섹션 (확장 시에만 표시) */
+  .llm-node-h-await-section {
+    @apply flex flex-col gap-1.5;
+    padding: 8px 12px 10px;
+    border-top: 1px solid color-mix(in srgb, var(--node-border) 50%, transparent);
+    border-bottom-left-radius: calc(var(--radius-node) - 1px);
+    border-bottom-right-radius: calc(var(--radius-node) - 1px);
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--color-teal) 4%, transparent) 0%,
+        transparent 100%);
+  }
+
+  .llm-node-h-await-header {
+    @apply flex items-center gap-1 text-2xs font-medium uppercase tracking-wider;
+    color: var(--color-teal);
+    opacity: 0.8;
+  }
+
+  .llm-node-h-await-list {
+    @apply flex flex-col gap-1;
+  }
+
+  .llm-node-h-await-item {
+    @apply flex items-center gap-1.5 px-2 py-1.5 rounded-md;
+    background: color-mix(in srgb, var(--await-color, var(--text-muted)) 12%, transparent);
+    border-left: 2px solid var(--await-color, var(--text-muted));
+    transition: all 0.15s ease;
+  }
+
+  .llm-node-h-await-item:hover {
+    background: color-mix(in srgb, var(--await-color, var(--text-muted)) 20%, transparent);
+  }
+
+  .llm-node-h-await-label {
+    @apply text-xs truncate font-medium;
+    color: var(--text-secondary);
+    max-width: 160px;
+  }
+
+  /* 핸들 스타일 */
+  .llm-node-h-handle {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-purple) !important;
+    transition: all 0.15s ease;
+  }
+
+  .llm-node-h-handle:hover {
+    transform: scale(1.3);
+    box-shadow: 0 0 8px var(--color-purple);
+  }
+
+  .llm-node-h-handle--left {
+    left: -5px !important;
+  }
+
+  .llm-node-h-handle--right {
+    right: -5px !important;
+  }
+
+  .llm-node-h-handle--top {
+    top: -5px !important;
+  }
+
+  .llm-node-h-handle--bottom {
+    bottom: -5px !important;
+  }
+
+  /* 실행 상태 - ENHANCED VISIBILITY */
+  .llm-node-h.node-status--running {
+    animation: llm-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .llm-node-h.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  .llm-node-h.node-status--error {
+    border-color: var(--color-red);
+  }
+
+  @keyframes llm-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-purple) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-purple) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-purple);
+    }
+  }
+
+  /* ========================================
+     Tool Node - Horizontal Design (Hybrid)
+     Matches LLM Node style with Tool colors
+     ======================================== */
+  .tool-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    /* Orange-Teal gradient background */
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-orange) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tool-node-h:hover {
+    border-color: color-mix(in srgb, var(--color-orange) 40%, var(--node-border));
+    box-shadow: var(--shadow-node), 0 0 12px color-mix(in srgb, var(--color-orange) 15%, transparent);
+  }
+
+  .tool-node-h--selected {
+    border-color: var(--color-orange);
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-orange) 25%, transparent);
+  }
+
+  .tool-node-h--terminal {
+    /* Removed border-bottom to avoid visual artifacts */
+  }
+
+  /* 메인 행 */
+  .tool-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  /* 아이콘 */
+  .tool-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-orange) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-teal) 15%, var(--node-bg)) 100%);
+    color: var(--color-orange);
+    box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-orange) 15%, transparent);
+  }
+
+  /* Entry 배지 */
+  .tool-node-h-entry {
+    background-color: var(--color-yellow);
+    color: var(--color-base);
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* 경고 배지 */
+  .tool-node-h-warning {
+    @apply absolute flex items-center justify-center;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-amber);
+    color: white;
+    z-index: 10;
+  }
+
+  /* Error State */
+  .tool-node-h--error {
+    border-color: var(--color-red);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-red) 5%, var(--node-bg)) 0%,
+        var(--node-bg) 100%);
+  }
+
+  /* 콘텐츠 */
+  .tool-node-h-content {
+    @apply flex flex-col min-w-0 flex-1;
+  }
+
+  .tool-node-h-label {
+    @apply text-sm font-semibold truncate;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .tool-node-h-desc {
+    @apply text-xs truncate;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 인디케이터 */
+  .tool-node-h-indicators {
+    @apply flex items-center gap-1.5 shrink-0;
+  }
+
+  .tool-node-h-badge {
+    @apply flex items-center gap-0.5 px-1.5 py-1 rounded-md text-3xs font-medium;
+    background-color: oklch(from var(--text-muted) l c h / 0.1);
+    color: var(--text-muted);
+  }
+
+  .tool-node-h-badge:hover {
+    transform: scale(1.05);
+  }
+
+  .tool-node-h-badge--persist {
+    background-color: oklch(from var(--color-teal) l c h / 0.15);
+    color: var(--color-teal);
+  }
+
+  .tool-node-h-badge--persist.active {
+    background-color: oklch(from var(--color-teal) l c h / 0.25);
+    box-shadow: 0 0 6px oklch(from var(--color-teal) l c h / 0.2);
+  }
+
+  .tool-node-h-badge--mode {
+    background-color: oklch(from var(--color-blue) l c h / 0.15);
+    color: var(--color-blue);
+  }
+
+  /* Await 섹션 */
+  .tool-node-h-await-section {
+    @apply flex flex-col gap-1.5;
+    padding: 8px 12px 10px;
+    border-top: 1px solid color-mix(in srgb, var(--node-border) 50%, transparent);
+    border-bottom-left-radius: calc(var(--radius-node) - 1px);
+    border-bottom-right-radius: calc(var(--radius-node) - 1px);
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--color-teal) 4%, transparent) 0%,
+        transparent 100%);
+  }
+
+  .tool-node-h-await-header {
+    @apply flex items-center gap-1 text-2xs font-medium uppercase tracking-wider;
+    color: var(--color-teal);
+    opacity: 0.8;
+  }
+
+  .tool-node-h-await-list {
+    @apply flex flex-col gap-1;
+  }
+
+  .tool-node-h-await-item {
+    @apply flex items-center gap-1.5 px-2 py-1.5 rounded-md;
+    background: color-mix(in srgb, var(--await-color, var(--text-muted)) 12%, transparent);
+    border-left: 2px solid var(--await-color, var(--text-muted));
+    transition: all 0.15s ease;
+  }
+
+  .tool-node-h-await-item:hover {
+    background: color-mix(in srgb, var(--await-color, var(--text-muted)) 20%, transparent);
+  }
+
+  .tool-node-h-await-label {
+    @apply text-xs truncate font-medium;
+    color: var(--text-secondary);
+    max-width: 160px;
+  }
+
+  /* Tool Node Horizontal - Handles */
+  .tool-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .tool-node-h-handle:hover {
+    background: var(--color-teal);
+    transform: scale(1.2);
+  }
+
+  .tool-node-h-handle--left {
+    left: -5px;
+  }
+
+  .tool-node-h-handle--right {
+    right: -5px;
+  }
+
+  .tool-node-h-handle--top {
+    top: -5px;
+  }
+
+  .tool-node-h-handle--bottom {
+    bottom: -5px;
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  SUBGRAPH NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .subgraph-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-orange) 5%, var(--node-bg)) 100%);
+    /* Gold/Orange */
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .subgraph-node-h::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: var(--radius-node);
+    border: 1px solid var(--node-border);
+    background: var(--node-bg);
+    z-index: -1;
+    opacity: 0.5;
+  }
+
+  .subgraph-node-h:hover {
+    border-color: var(--color-orange);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-orange) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .subgraph-node-h--selected {
+    border-color: var(--color-orange);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-orange) 30%, transparent);
+  }
+
+  .subgraph-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .subgraph-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-orange) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-orange);
+  }
+
+  .subgraph-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .subgraph-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .subgraph-node-h-desc {
+    @apply text-xs text-ide-muted truncate mt-0.5 flex items-center gap-1;
+  }
+
+  .subgraph-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .subgraph-node-h-handle:hover {
+    background: var(--color-orange);
+    transform: scale(1.2);
+  }
+
+  .subgraph-node-h-handle--left {
+    left: -5px;
+  }
+
+  .subgraph-node-h-handle--right {
+    right: -5px;
+  }
+
+  .subgraph-node-h-handle--top {
+    top: -5px;
+  }
+
+  .subgraph-node-h-handle--bottom {
+    bottom: -5px;
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  SCRIPT NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .script-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-green) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .script-node-h:hover {
+    border-color: var(--color-green);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-green) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .script-node-h--selected {
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-green) 30%, transparent);
+  }
+
+  .script-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .script-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-green) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-green);
+    border: 1px solid color-mix(in srgb, var(--color-green) 20%, transparent);
+  }
+
+  .script-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .script-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .script-node-h-desc {
+    @apply text-xs text-ide-muted truncate mt-0.5 font-mono opacity-70;
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  API NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .api-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-blue) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .api-node-h:hover {
+    border-color: var(--color-blue);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-blue) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .api-node-h--selected {
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue) 30%, transparent);
+  }
+
+  .api-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .api-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-blue) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-blue);
+  }
+
+  .api-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .api-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  HITL NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .hitl-node-h {
+    @apply relative flex flex-col;
+    width: 220px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-orange) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hitl-node-h:hover {
+    border-color: var(--color-orange);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-orange) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .hitl-node-h--selected {
+    border-color: var(--color-orange);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-orange) 30%, transparent);
+  }
+
+  .hitl-node-h--waiting {
+    border-color: var(--color-orange);
+    box-shadow: 0 0 0 2px var(--color-orange), 0 0 20px var(--color-orange);
+    animation: tool-pulse 2s infinite;
+  }
+
+  .hitl-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .hitl-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-orange) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-orange);
+  }
+
+  .hitl-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .hitl-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .hitl-node-h-status {
+    @apply text-xs text-ide-muted mt-0.5;
+  }
+
+  /* Shared Handle Styles for New Nodes */
+  .script-node-h-handle,
+  .api-node-h-handle,
+  .hitl-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .script-node-h-handle:hover,
+  .api-node-h-handle:hover,
+  .hitl-node-h-handle:hover {
+    transform: scale(1.2);
+  }
+
+  .script-node-h-handle:hover {
+    background: var(--color-green);
+  }
+
+  .api-node-h-handle:hover {
+    background: var(--color-blue);
+  }
+
+  .hitl-node-h-handle:hover {
+    background: var(--color-orange);
+  }
+
+  .script-node-h-handle--left,
+  .api-node-h-handle--left,
+  .hitl-node-h-handle--left {
+    left: -5px;
+  }
+
+  .script-node-h-handle--right,
+  .api-node-h-handle--right,
+  .hitl-node-h-handle--right {
+    right: -5px;
+  }
+
+  .script-node-h-handle--top,
+  .api-node-h-handle--top,
+  .hitl-node-h-handle--top {
+    top: -5px;
+  }
+
+  .script-node-h-handle--bottom,
+  .api-node-h-handle--bottom,
+  .hitl-node-h-handle--bottom {
+    bottom: -5px;
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  INPUT NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .input-node-h {
+    @apply relative flex flex-col;
+    width: 200px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-cyan) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .input-node-h:hover {
+    border-color: var(--color-cyan);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-cyan) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .input-node-h--selected {
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-cyan) 30%, transparent);
+  }
+
+  .input-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .input-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-cyan) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-cyan);
+  }
+
+  .input-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .input-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .input-node-h-desc {
+    @apply text-xs text-ide-muted truncate mt-0.5 flex items-center gap-1;
+  }
+
+  .input-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .input-node-h-handle:hover {
+    background: var(--color-cyan);
+    transform: scale(1.2);
+  }
+
+  .input-node-h-await-section {
+    @apply flex flex-col gap-2 border-t bg-black/20;
+    border-color: color-mix(in srgb, var(--node-border) 50%, transparent);
+    padding: 8px 12px;
+    margin-top: -4px;
+    border-bottom-left-radius: calc(var(--radius-node) - 1px);
+    border-bottom-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  OUTPUT NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .output-node-h {
+    @apply relative flex flex-col;
+    width: 200px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-red) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .output-node-h:hover {
+    border-color: var(--color-red);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--color-red) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .output-node-h--selected {
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-red) 30%, transparent);
+  }
+
+  .output-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .output-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-red) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--color-red);
+  }
+
+  .output-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .output-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .output-node-h-desc {
+    @apply text-xs text-ide-muted truncate mt-0.5;
+  }
+
+  .output-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .output-node-h-handle:hover {
+    background: var(--color-red);
+    transform: scale(1.2);
+  }
+
+  /* 
+  -------------------------------------------------------------------------
+  MERGE NODE (Horizontal Hybrid)
+  -------------------------------------------------------------------------
+*/
+  .merge-node-h {
+    @apply relative flex flex-col;
+    width: 200px;
+    padding: 0;
+    background: linear-gradient(135deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--node-merge) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .merge-node-h:hover {
+    border-color: var(--node-merge);
+    box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--node-merge) 15%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .merge-node-h--selected {
+    border-color: var(--node-merge);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-merge) 30%, transparent);
+  }
+
+  .merge-node-h-main {
+    @apply flex items-center gap-3;
+    padding: 10px 14px;
+  }
+
+  .merge-node-h-icon {
+    @apply relative flex items-center justify-center shrink-0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-merge) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--node-bg) 100%, transparent) 100%);
+    color: var(--node-merge);
+  }
+
+  .merge-node-h-content {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .merge-node-h-label {
+    @apply text-sm font-semibold text-ide-text truncate;
+  }
+
+  .merge-node-h-desc {
+    @apply text-xs text-ide-muted truncate mt-0.5 flex items-center gap-2;
+  }
+
+  .merge-node-h-handle {
+    width: 10px;
+    height: 10px;
+    background: var(--node-border);
+    border: 2px solid var(--node-bg);
+    transition: all 0.2s ease;
+  }
+
+  .merge-node-h-handle:hover {
+    background: var(--node-merge);
+    transform: scale(1.2);
+  }
+
+  .input-node-h-handle--left,
+  .output-node-h-handle--left,
+  .merge-node-h-handle--left {
+    left: -5px;
+  }
+
+  .input-node-h-handle--right,
+  .output-node-h-handle--right,
+  .merge-node-h-handle--right {
+    right: -5px;
+  }
+
+  .input-node-h-handle--top,
+  .output-node-h-handle--top,
+  .merge-node-h-handle--top {
+    top: -5px;
+  }
+
+  .input-node-h-handle--bottom,
+  .output-node-h-handle--bottom,
+  .merge-node-h-handle--bottom {
+    bottom: -5px;
+  }
+
+  /* Status Colors */
+  .tool-node-h.node-status--running {
+    animation: tool-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .tool-node-h.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  .tool-node-h.node-status--error {
+    border-color: var(--color-red);
+  }
+
+  @keyframes tool-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-orange) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-orange) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-orange);
+    }
+  }
+
+  /* ========================================
+     Processor Nodes - Elaborate Type-Specific Designs
+     Each processor type has completely distinct visual identity
+     reflecting its role and complexity
+     ======================================== */
+
+  /* Shared Processor Badge Styles */
+  .proc-badge {
+    @apply flex items-center justify-center gap-0.5;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 600;
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .proc-badge:hover {
+    transform: scale(1.05);
+  }
+
+  .proc-badge--entry {
+    background-color: var(--color-yellow);
+    color: var(--color-base);
+    /* Ambient yellow glow */
+    box-shadow:
+      0 2px 4px oklch(0 0 0 / 0.15),
+      0 0 8px oklch(from var(--color-yellow) l c h / 0.4);
+  }
+
+  .proc-badge--terminal {
+    position: absolute;
+    bottom: -5px;
+    right: 50%;
+    transform: translateX(50%);
+    background-color: var(--color-green);
+    color: white;
+    /* Ambient green glow */
+    box-shadow:
+      0 2px 4px oklch(0 0 0 / 0.15),
+      0 0 8px oklch(from var(--color-green) l c h / 0.4);
+  }
+
+  .proc-badge--trigger {
+    background-color: var(--color-blue);
+    color: white;
+    /* Ambient blue glow */
+    box-shadow:
+      0 2px 4px oklch(0 0 0 / 0.15),
+      0 0 8px oklch(from var(--color-blue) l c h / 0.4);
+  }
+
+  /* ========================================
+     LLM Processor - "AI Brain" Design
+     Most complex processor with neural network feel
+     ======================================== */
+  .proc-llm {
+    @apply relative flex flex-col items-center;
+    width: 160px;
+    min-height: 180px;
+    padding: 8px 12px 16px;
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-purple) 5%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+  }
+
+  .proc-llm--selected {
+    outline: 2px solid var(--color-purple);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 24px color-mix(in srgb, var(--color-purple) 40%, transparent);
+  }
+
+  .proc-llm-badges {
+    @apply absolute flex items-center gap-1;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .proc-llm-header {
+    @apply flex items-center gap-1.5 w-full justify-center;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-purple);
+    text-transform: uppercase;
+  }
+
+  .proc-llm-brain {
+    @apply relative flex items-center justify-center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+  }
+
+  .proc-llm-brain-inner {
+    @apply relative flex items-center justify-center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-purple) 25%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-blue) 20%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 20px color-mix(in srgb, var(--color-purple) 20%, transparent),
+      0 4px 12px color-mix(in srgb, var(--color-purple) 15%, transparent);
+    color: var(--color-purple);
+  }
+
+  .proc-llm-sparkle {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    color: var(--color-blue);
+  }
+
+  /* Neural network dots around the brain */
+  .proc-llm-neurons {
+    position: absolute;
+    inset: 0;
+  }
+
+  .neuron {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-purple);
+    opacity: 0.4;
+  }
+
+  .neuron-1 {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .neuron-2 {
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .neuron-3 {
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .neuron-4 {
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .proc-llm-name {
+    @apply text-sm font-semibold text-center;
+    max-width: 140px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proc-llm-model {
+    @apply flex flex-col items-center gap-0.5;
+    margin-top: 6px;
+  }
+
+  .proc-llm-provider {
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .proc-llm-model-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-purple);
+  }
+
+  .proc-llm-capabilities {
+    @apply flex items-center gap-2;
+    margin-top: 8px;
+  }
+
+  .proc-llm-cap {
+    @apply flex items-center gap-1;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-purple) 12%, transparent);
+    color: var(--color-purple);
+  }
+
+  /* LLM Provider Color Variants */
+  /* Anthropic - Coral/Orange brand */
+  .proc-llm--anthropic {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-anthropic) 6%, var(--node-bg)) 100%);
+  }
+
+  .proc-llm--anthropic .proc-llm-header {
+    color: var(--color-anthropic);
+  }
+
+  .proc-llm--anthropic .proc-llm-brain-inner {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-anthropic) 25%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-anthropic-light) 20%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 20px color-mix(in srgb, var(--color-anthropic) 20%, transparent),
+      0 4px 12px color-mix(in srgb, var(--color-anthropic) 15%, transparent);
+    color: var(--color-anthropic);
+  }
+
+  .proc-llm--anthropic .proc-llm-sparkle {
+    color: var(--color-anthropic-light);
+  }
+
+  .proc-llm--anthropic .neuron {
+    background: var(--color-anthropic);
+  }
+
+  .proc-llm--anthropic .proc-llm-model-name {
+    color: var(--color-anthropic);
+  }
+
+  .proc-llm--anthropic .proc-llm-cap {
+    background: color-mix(in srgb, var(--color-anthropic) 12%, transparent);
+    color: var(--color-anthropic);
+  }
+
+  .proc-llm--anthropic.proc-llm--selected {
+    outline-color: var(--color-anthropic);
+    box-shadow: var(--shadow-node-selected), 0 0 24px color-mix(in srgb, var(--color-anthropic) 40%, transparent);
+  }
+
+  /* OpenAI - Green brand */
+  .proc-llm--openai {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-openai) 6%, var(--node-bg)) 100%);
+  }
+
+  .proc-llm--openai .proc-llm-header {
+    color: var(--color-openai);
+  }
+
+  .proc-llm--openai .proc-llm-brain-inner {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-openai) 25%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-openai-light) 20%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 20px color-mix(in srgb, var(--color-openai) 20%, transparent),
+      0 4px 12px color-mix(in srgb, var(--color-openai) 15%, transparent);
+    color: var(--color-openai);
+  }
+
+  .proc-llm--openai .proc-llm-sparkle {
+    color: var(--color-openai-light);
+  }
+
+  .proc-llm--openai .neuron {
+    background: var(--color-openai);
+  }
+
+  .proc-llm--openai .proc-llm-model-name {
+    color: var(--color-openai);
+  }
+
+  .proc-llm--openai .proc-llm-cap {
+    background: color-mix(in srgb, var(--color-openai) 12%, transparent);
+    color: var(--color-openai);
+  }
+
+  .proc-llm--openai.proc-llm--selected {
+    outline-color: var(--color-openai);
+    box-shadow: var(--shadow-node-selected), 0 0 24px color-mix(in srgb, var(--color-openai) 40%, transparent);
+  }
+
+  /* Google - Blue brand */
+  .proc-llm--google {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-google) 6%, var(--node-bg)) 100%);
+  }
+
+  .proc-llm--google .proc-llm-header {
+    color: var(--color-google);
+  }
+
+  .proc-llm--google .proc-llm-brain-inner {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-google) 25%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-google-light) 20%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 20px color-mix(in srgb, var(--color-google) 20%, transparent),
+      0 4px 12px color-mix(in srgb, var(--color-google) 15%, transparent);
+    color: var(--color-google);
+  }
+
+  .proc-llm--google .proc-llm-sparkle {
+    color: var(--color-google-light);
+  }
+
+  .proc-llm--google .neuron {
+    background: var(--color-google);
+  }
+
+  .proc-llm--google .proc-llm-model-name {
+    color: var(--color-google);
+  }
+
+  .proc-llm--google .proc-llm-cap {
+    background: color-mix(in srgb, var(--color-google) 12%, transparent);
+    color: var(--color-google);
+  }
+
+  .proc-llm--google.proc-llm--selected {
+    outline-color: var(--color-google);
+    box-shadow: var(--shadow-node-selected), 0 0 24px color-mix(in srgb, var(--color-google) 40%, transparent);
+  }
+
+  /* LLM Processor Footer - Response Segments & Output Mode */
+  .proc-llm-footer {
+    @apply flex items-center justify-between gap-2 mt-2 pt-2 w-full;
+    border-top: 1px solid color-mix(in srgb, var(--color-purple) 20%, transparent);
+  }
+
+  .proc-llm-segments {
+    @apply flex items-center gap-1;
+  }
+
+  .proc-segment-icon {
+    @apply flex items-center justify-center w-4 h-4 rounded;
+    color: var(--text-muted);
+    opacity: 0.4;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-segment-icon.active {
+    color: var(--color-purple);
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--color-purple) 15%, transparent);
+  }
+
+  .proc-output-mode {
+    @apply flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-output-mode.terminal {
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+    color: var(--color-green);
+  }
+
+  .proc-output-mode.ipc {
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+    color: var(--color-cyan);
+  }
+
+  /* Provider-specific footer colors */
+  .proc-llm--anthropic .proc-llm-footer {
+    border-top-color: color-mix(in srgb, var(--color-anthropic) 20%, transparent);
+  }
+
+  .proc-llm--anthropic .proc-segment-icon.active {
+    color: var(--color-anthropic);
+    background-color: color-mix(in srgb, var(--color-anthropic) 15%, transparent);
+  }
+
+  .proc-llm--openai .proc-llm-footer {
+    border-top-color: color-mix(in srgb, var(--color-openai) 20%, transparent);
+  }
+
+  .proc-llm--openai .proc-segment-icon.active {
+    color: var(--color-openai);
+    background-color: color-mix(in srgb, var(--color-openai) 15%, transparent);
+  }
+
+  .proc-llm--google .proc-llm-footer {
+    border-top-color: color-mix(in srgb, var(--color-google) 20%, transparent);
+  }
+
+  .proc-llm--google .proc-segment-icon.active {
+    color: var(--color-google);
+    background-color: color-mix(in srgb, var(--color-google) 15%, transparent);
+  }
+
+  /* ========================================
+     Tool Processor - "Action Executor" Design
+     Hexagonal gear motif, functional feel
+     ======================================== */
+  .proc-tool {
+    @apply relative flex flex-col items-center;
+    width: 140px;
+    min-height: 160px;
+    padding: 8px 12px 16px;
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-orange) 4%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+  }
+
+  .proc-tool--selected {
+    outline: 2px solid var(--color-orange);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-orange) 40%, transparent);
+  }
+
+  .proc-tool-badges {
+    @apply absolute flex items-center gap-1;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .proc-tool-header {
+    @apply flex items-center gap-1.5 w-full justify-center;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-orange);
+    text-transform: uppercase;
+  }
+
+  .proc-tool-hex {
+    @apply relative flex items-center justify-center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 10px;
+  }
+
+  .proc-tool-hex-inner {
+    @apply flex items-center justify-center;
+    width: 56px;
+    height: 56px;
+    /* Hexagon shape via clip-path */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-orange) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-yellow) 15%, var(--node-bg)) 100%);
+    color: var(--color-orange);
+  }
+
+  .proc-tool-exec {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .proc-tool-name {
+    @apply text-sm font-semibold text-center;
+    max-width: 120px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proc-tool-target {
+    @apply flex items-center gap-1;
+    margin-top: 6px;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-orange) 12%, transparent);
+    color: var(--color-orange);
+  }
+
+  .proc-tool-config {
+    @apply flex items-center gap-1;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .proc-tool-handle {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-orange) !important;
+  }
+
+  /* Tool Type Variants: System (built-in) vs Custom (user-created) */
+  /* System Tools - Neutral/Gray-Blue (reliable, core) */
+  .proc-tool--system {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-system-tool) 4%, var(--node-bg)) 100%);
+  }
+
+  .proc-tool--system .proc-tool-header {
+    color: var(--color-system-tool);
+  }
+
+  .proc-tool--system .proc-tool-hex-inner {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-system-tool) 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-system-tool-light) 12%, var(--node-bg)) 100%);
+    color: var(--color-system-tool);
+  }
+
+  .proc-tool--system .proc-tool-target {
+    background: color-mix(in srgb, var(--color-system-tool) 12%, transparent);
+    color: var(--color-system-tool);
+  }
+
+  .proc-tool--system .proc-tool-handle {
+    background-color: var(--color-system-tool) !important;
+  }
+
+  .proc-tool--system.proc-tool--selected {
+    outline-color: var(--color-system-tool);
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, var(--color-system-tool) 40%, transparent);
+  }
+
+  /* Custom Tools - Teal/Cyan (user-created, personal) */
+  .proc-tool--custom {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-custom-tool) 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-tool--custom .proc-tool-header {
+    color: var(--color-custom-tool);
+  }
+
+  .proc-tool--custom .proc-tool-hex-inner {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-custom-tool) 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-custom-tool-light) 12%, var(--node-bg)) 100%);
+    color: var(--color-custom-tool);
+  }
+
+  .proc-tool--custom .proc-tool-target {
+    background: color-mix(in srgb, var(--color-custom-tool) 12%, transparent);
+    color: var(--color-custom-tool);
+  }
+
+  .proc-tool--custom .proc-tool-handle {
+    background-color: var(--color-custom-tool) !important;
+  }
+
+  .proc-tool--custom.proc-tool--selected {
+    outline-color: var(--color-custom-tool);
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, var(--color-custom-tool) 40%, transparent);
+  }
+
+  /* Tool Processor Footer - Persist & Output Mode */
+  .proc-tool-footer {
+    @apply flex items-center justify-between gap-2 mt-2 pt-2 w-full;
+    border-top: 1px solid color-mix(in srgb, var(--color-orange) 20%, transparent);
+  }
+
+  .proc-tool-persist {
+    @apply flex items-center justify-center w-4 h-4 rounded;
+    color: var(--text-muted);
+    opacity: 0.4;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-tool-persist.active {
+    color: var(--color-orange);
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--color-orange) 15%, transparent);
+  }
+
+  .proc-tool-output-mode {
+    @apply flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-tool-output-mode.terminal {
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+    color: var(--color-green);
+  }
+
+  .proc-tool-output-mode.ipc {
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+    color: var(--color-cyan);
+  }
+
+  /* Tool type-specific footer colors */
+  .proc-tool--system .proc-tool-footer {
+    border-top-color: color-mix(in srgb, var(--color-system-tool) 20%, transparent);
+  }
+
+  .proc-tool--system .proc-tool-persist.active {
+    color: var(--color-system-tool);
+    background-color: color-mix(in srgb, var(--color-system-tool) 15%, transparent);
+  }
+
+  .proc-tool--custom .proc-tool-footer {
+    border-top-color: color-mix(in srgb, var(--color-custom-tool) 20%, transparent);
+  }
+
+  .proc-tool--custom .proc-tool-persist.active {
+    color: var(--color-custom-tool);
+    background-color: color-mix(in srgb, var(--color-custom-tool) 15%, transparent);
+  }
+
+  /* ========================================
+     API Processor - "Gateway" Design
+     Network/portal feel with connection lines
+     ======================================== */
+  .proc-api {
+    @apply relative flex flex-col items-center;
+    width: 150px;
+    min-height: 165px;
+    padding: 8px 12px 16px;
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, var(--color-cyan) 4%, var(--node-bg)) 100%);
+    border: 1px solid var(--node-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+  }
+
+  .proc-api--selected {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-cyan) 40%, transparent);
+  }
+
+  .proc-api-badges {
+    @apply absolute flex items-center gap-1;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .proc-api-header {
+    @apply flex items-center gap-1.5 w-full justify-center;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-cyan);
+    text-transform: uppercase;
+  }
+
+  .proc-api-gateway {
+    @apply relative flex items-center justify-center;
+    width: 100%;
+    height: 56px;
+    margin-bottom: 8px;
+  }
+
+  .proc-api-line {
+    position: absolute;
+    top: 50%;
+    width: 24px;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        var(--color-cyan) 50%,
+        transparent 100%);
+  }
+
+  .proc-api-line--left {
+    left: 8px;
+  }
+
+  .proc-api-line--right {
+    right: 8px;
+  }
+
+  .proc-api-globe {
+    @apply relative flex items-center justify-center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-cyan) 20%, var(--node-bg)) 0%,
+        color-mix(in srgb, var(--color-teal) 15%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, var(--color-cyan) 15%, transparent),
+      0 4px 12px color-mix(in srgb, var(--color-cyan) 10%, transparent);
+    color: var(--color-cyan);
+  }
+
+  .proc-api-external {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    color: var(--color-teal);
+  }
+
+  .proc-api-method {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .proc-api-method--get {
+    background: color-mix(in srgb, var(--color-green) 15%, transparent);
+    color: var(--color-green);
+  }
+
+  .proc-api-method--post {
+    background: color-mix(in srgb, var(--color-blue) 15%, transparent);
+    color: var(--color-blue);
+  }
+
+  .proc-api-method--put {
+    background: color-mix(in srgb, var(--color-yellow) 15%, transparent);
+    color: var(--color-yellow);
+  }
+
+  .proc-api-method--patch {
+    background: color-mix(in srgb, var(--color-orange) 15%, transparent);
+    color: var(--color-orange);
+  }
+
+  .proc-api-method--delete {
+    background: color-mix(in srgb, var(--color-red) 15%, transparent);
+    color: var(--color-red);
+  }
+
+  .proc-api-name {
+    @apply text-sm font-semibold text-center;
+    max-width: 130px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proc-api-endpoint {
+    @apply flex items-center gap-1;
+    margin-top: 4px;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-cyan) 10%, transparent);
+    color: var(--color-cyan);
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proc-api-handle {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-cyan) !important;
+  }
+
+  /* API Method Container Color Variants (industry standard colors) */
+  /* GET - Green (safe, read-only) */
+  .proc-api--get {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, #22C55E 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-api--get .proc-api-header {
+    color: #22C55E;
+  }
+
+  .proc-api--get .proc-api-globe {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, #22C55E 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, #4ADE80 12%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, #22C55E 15%, transparent),
+      0 4px 12px color-mix(in srgb, #22C55E 10%, transparent);
+    color: #22C55E;
+  }
+
+  .proc-api--get .proc-api-line {
+    background: linear-gradient(90deg, transparent 0%, #22C55E 50%, transparent 100%);
+  }
+
+  .proc-api--get .proc-api-external {
+    color: #4ADE80;
+  }
+
+  .proc-api--get .proc-api-endpoint {
+    background: color-mix(in srgb, #22C55E 10%, transparent);
+    color: #22C55E;
+  }
+
+  .proc-api--get .proc-api-handle {
+    background-color: #22C55E !important;
+  }
+
+  .proc-api--get.proc-api--selected {
+    outline-color: #22C55E;
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, #22C55E 40%, transparent);
+  }
+
+  /* POST - Blue (create) */
+  .proc-api--post {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, #3B82F6 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-api--post .proc-api-header {
+    color: #3B82F6;
+  }
+
+  .proc-api--post .proc-api-globe {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, #3B82F6 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, #60A5FA 12%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, #3B82F6 15%, transparent),
+      0 4px 12px color-mix(in srgb, #3B82F6 10%, transparent);
+    color: #3B82F6;
+  }
+
+  .proc-api--post .proc-api-line {
+    background: linear-gradient(90deg, transparent 0%, #3B82F6 50%, transparent 100%);
+  }
+
+  .proc-api--post .proc-api-external {
+    color: #60A5FA;
+  }
+
+  .proc-api--post .proc-api-endpoint {
+    background: color-mix(in srgb, #3B82F6 10%, transparent);
+    color: #3B82F6;
+  }
+
+  .proc-api--post .proc-api-handle {
+    background-color: #3B82F6 !important;
+  }
+
+  .proc-api--post.proc-api--selected {
+    outline-color: #3B82F6;
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, #3B82F6 40%, transparent);
+  }
+
+  /* PUT - Orange (full update) */
+  .proc-api--put {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, #F59E0B 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-api--put .proc-api-header {
+    color: #F59E0B;
+  }
+
+  .proc-api--put .proc-api-globe {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, #F59E0B 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, #FBBF24 12%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, #F59E0B 15%, transparent),
+      0 4px 12px color-mix(in srgb, #F59E0B 10%, transparent);
+    color: #F59E0B;
+  }
+
+  .proc-api--put .proc-api-line {
+    background: linear-gradient(90deg, transparent 0%, #F59E0B 50%, transparent 100%);
+  }
+
+  .proc-api--put .proc-api-external {
+    color: #FBBF24;
+  }
+
+  .proc-api--put .proc-api-endpoint {
+    background: color-mix(in srgb, #F59E0B 10%, transparent);
+    color: #F59E0B;
+  }
+
+  .proc-api--put .proc-api-handle {
+    background-color: #F59E0B !important;
+  }
+
+  .proc-api--put.proc-api--selected {
+    outline-color: #F59E0B;
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, #F59E0B 40%, transparent);
+  }
+
+  /* PATCH - Amber (partial update) */
+  .proc-api--patch {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, #D97706 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-api--patch .proc-api-header {
+    color: #D97706;
+  }
+
+  .proc-api--patch .proc-api-globe {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, #D97706 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, #F59E0B 12%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, #D97706 15%, transparent),
+      0 4px 12px color-mix(in srgb, #D97706 10%, transparent);
+    color: #D97706;
+  }
+
+  .proc-api--patch .proc-api-line {
+    background: linear-gradient(90deg, transparent 0%, #D97706 50%, transparent 100%);
+  }
+
+  .proc-api--patch .proc-api-external {
+    color: #F59E0B;
+  }
+
+  .proc-api--patch .proc-api-endpoint {
+    background: color-mix(in srgb, #D97706 10%, transparent);
+    color: #D97706;
+  }
+
+  .proc-api--patch .proc-api-handle {
+    background-color: #D97706 !important;
+  }
+
+  .proc-api--patch.proc-api--selected {
+    outline-color: #D97706;
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, #D97706 40%, transparent);
+  }
+
+  /* DELETE - Red (destructive) */
+  .proc-api--delete {
+    background: linear-gradient(180deg,
+        var(--node-bg) 0%,
+        color-mix(in srgb, #EF4444 5%, var(--node-bg)) 100%);
+  }
+
+  .proc-api--delete .proc-api-header {
+    color: #EF4444;
+  }
+
+  .proc-api--delete .proc-api-globe {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, #EF4444 18%, var(--node-bg)) 0%,
+        color-mix(in srgb, #F87171 12%, var(--node-bg)) 100%);
+    box-shadow:
+      inset 0 0 16px color-mix(in srgb, #EF4444 15%, transparent),
+      0 4px 12px color-mix(in srgb, #EF4444 10%, transparent);
+    color: #EF4444;
+  }
+
+  .proc-api--delete .proc-api-line {
+    background: linear-gradient(90deg, transparent 0%, #EF4444 50%, transparent 100%);
+  }
+
+  .proc-api--delete .proc-api-external {
+    color: #F87171;
+  }
+
+  .proc-api--delete .proc-api-endpoint {
+    background: color-mix(in srgb, #EF4444 10%, transparent);
+    color: #EF4444;
+  }
+
+  .proc-api--delete .proc-api-handle {
+    background-color: #EF4444 !important;
+  }
+
+  .proc-api--delete.proc-api--selected {
+    outline-color: #EF4444;
+    box-shadow: var(--shadow-node-selected), 0 0 20px color-mix(in srgb, #EF4444 40%, transparent);
+  }
+
+  /* API Processor Footer - Persist & Output Mode */
+  .proc-api-footer {
+    @apply flex items-center justify-between gap-2 mt-2 pt-2 w-full;
+    border-top: 1px solid color-mix(in srgb, var(--color-cyan) 20%, transparent);
+  }
+
+  .proc-api-persist {
+    @apply flex items-center justify-center w-4 h-4 rounded;
+    color: var(--text-muted);
+    opacity: 0.4;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-api-persist.active {
+    color: var(--color-cyan);
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--color-cyan) 15%, transparent);
+  }
+
+  .proc-api-output-mode {
+    @apply flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium;
+    transition: all var(--duration-fast) var(--easing-default);
+  }
+
+  .proc-api-output-mode.terminal {
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+    color: var(--color-green);
+  }
+
+  .proc-api-output-mode.ipc {
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+    color: var(--color-cyan);
+  }
+
+  /* Method-specific footer border colors */
+  .proc-api--get .proc-api-footer {
+    border-top-color: color-mix(in srgb, #22C55E 20%, transparent);
+  }
+
+  .proc-api--get .proc-api-persist.active {
+    color: #22C55E;
+    background-color: color-mix(in srgb, #22C55E 15%, transparent);
+  }
+
+  .proc-api--post .proc-api-footer {
+    border-top-color: color-mix(in srgb, #3B82F6 20%, transparent);
+  }
+
+  .proc-api--post .proc-api-persist.active {
+    color: #3B82F6;
+    background-color: color-mix(in srgb, #3B82F6 15%, transparent);
+  }
+
+  .proc-api--put .proc-api-footer {
+    border-top-color: color-mix(in srgb, #EAB308 20%, transparent);
+  }
+
+  .proc-api--put .proc-api-persist.active {
+    color: #EAB308;
+    background-color: color-mix(in srgb, #EAB308 15%, transparent);
+  }
+
+  .proc-api--patch .proc-api-footer {
+    border-top-color: color-mix(in srgb, #F97316 20%, transparent);
+  }
+
+  .proc-api--patch .proc-api-persist.active {
+    color: #F97316;
+    background-color: color-mix(in srgb, #F97316 15%, transparent);
+  }
+
+  .proc-api--delete .proc-api-footer {
+    border-top-color: color-mix(in srgb, #EF4444 20%, transparent);
+  }
+
+  .proc-api--delete .proc-api-persist.active {
+    color: #EF4444;
+    background-color: color-mix(in srgb, #EF4444 15%, transparent);
+  }
+
+  /* ========================================
+     Unknown Processor - "Warning State" Design
+     Cautionary, needs attention
+     ======================================== */
+  .proc-unknown {
+    @apply relative flex flex-col items-center;
+    width: 120px;
+    min-height: 130px;
+    padding: 8px 12px 16px;
+    background-color: var(--node-bg);
+    border: 2px dashed var(--node-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  .proc-unknown--selected {
+    outline: 2px solid var(--color-yellow);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 16px color-mix(in srgb, var(--color-yellow) 30%, transparent);
+    opacity: 1;
+  }
+
+  .proc-unknown-badges {
+    @apply absolute flex items-center gap-1;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .proc-unknown-header {
+    @apply flex items-center gap-1.5 w-full justify-center;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-yellow);
+    text-transform: uppercase;
+  }
+
+  .proc-unknown-icon {
+    @apply flex items-center justify-center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    border: 2px dashed var(--node-border);
+    background: color-mix(in srgb, var(--color-yellow) 8%, transparent);
+    color: var(--text-muted);
+  }
+
+  .proc-unknown-name {
+    @apply text-sm font-semibold text-center;
+    max-width: 100px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proc-unknown-warning {
+    @apply flex items-center gap-1;
+    margin-top: 6px;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-yellow) 15%, transparent);
+    color: var(--color-yellow);
+  }
+
+  .proc-unknown-handle {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: var(--radius-full) !important;
+    border: none !important;
+    background-color: var(--text-muted) !important;
+  }
+
+  /* API Processor Execution Status */
+  .proc-api.node-status--running {
+    animation: api-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .proc-api.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  @keyframes api-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-cyan) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-cyan) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-cyan);
+    }
+  }
+
+  /* ========================================
+     LOGIC NODES - "Glue Logic" Instrument Style
+     Icon-centric, action-oriented design
+     ======================================== */
+
+  /* ========================================
+     Script Node - Terminal/Code Style
+     Matrix Green (#00FF94), Sharp corners
+     ======================================== */
+
+.text-matrix-green {
+    color: var(--color-matrix-green);
+  }
+
+/* ========================================
+     HITL Node - Warning Light Style
+     Alert Amber (#FFB020), Pulsing animation
+     ======================================== */
+
+/* ========================================
+     Input Node - User Input Parameter
+     Cyan/Teal Theme, TextCursor icon
+     ======================================== */
+  .input-node {
+    @apply relative flex flex-col items-center justify-center p-3;
+    width: 100px;
+    min-height: 80px;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-bg) 95%, var(--color-cyan)) 0%,
+        var(--node-bg) 100%);
+    border: 1px solid var(--color-cyan);
+    border-radius: 12px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .input-node--selected {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-cyan) 40%, transparent);
+  }
+
+  .input-node-icon {
+    @apply flex items-center justify-center w-10 h-10 rounded-lg mb-1;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-cyan) 25%, transparent) 0%,
+        color-mix(in srgb, var(--color-teal) 15%, transparent) 100%);
+  }
+
+  .input-node-label {
+    @apply text-xs font-medium text-center truncate;
+    max-width: 90px;
+    color: var(--text-primary);
+  }
+
+  .input-node-mode {
+    @apply flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-3xs;
+    background: color-mix(in srgb, var(--color-cyan) 15%, transparent);
+    color: var(--color-cyan);
+  }
+
+  .input-node-await-deps {
+    @apply mt-2 pt-2 w-full;
+    border-top: 1px dashed color-mix(in srgb, var(--color-teal) 30%, transparent);
+  }
+
+  .input-node-await-header {
+    @apply flex items-center justify-center gap-1 text-3xs font-medium mb-1;
+    color: var(--color-teal);
+  }
+
+  .input-node-await-list {
+    @apply flex flex-wrap justify-center gap-1;
+  }
+
+  .input-node-await-badge {
+    @apply px-1.5 py-0.5 rounded text-3xs font-medium truncate;
+    max-width: 60px;
+    background-color: color-mix(in srgb, var(--color-teal) 15%, transparent);
+    color: var(--color-teal);
+    border: 1px solid color-mix(in srgb, var(--color-teal) 30%, transparent);
+  }
+
+  /* Input Node Execution Status */
+  .input-node.node-status--running {
+    animation: input-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .input-node.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  @keyframes input-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-cyan) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-cyan) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-cyan);
+    }
+  }
+
+  .input-node-handle {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-cyan) !important;
+  }
+
+  /* ========================================
+     Output Node - Explicit Sink
+     Gold Theme, Flag icon
+     ======================================== */
+  .output-node {
+    @apply relative flex flex-col items-center justify-center p-3;
+    width: 100px;
+    min-height: 80px;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-bg) 92%, var(--color-royal-gold)) 0%,
+        var(--node-bg) 100%);
+    border: 1px solid var(--color-royal-gold);
+    border-radius: 12px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .output-node--selected {
+    outline: 2px solid var(--color-royal-gold);
+    outline-offset: 2px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-royal-gold) 40%, transparent);
+  }
+
+  .output-node-icon {
+    @apply flex items-center justify-center w-10 h-10 rounded-lg mb-1;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-royal-gold) 25%, transparent) 0%,
+        color-mix(in srgb, var(--color-amber) 15%, transparent) 100%);
+  }
+
+  .output-node-label {
+    @apply text-xs font-medium text-center truncate;
+    max-width: 90px;
+    color: var(--text-primary);
+  }
+
+  .output-node-hint {
+    @apply mt-1 px-2 py-0.5 rounded text-3xs;
+    background: color-mix(in srgb, var(--color-royal-gold) 15%, transparent);
+    color: var(--color-royal-gold);
+  }
+
+  /* Output Node Execution Status */
+  .output-node.node-status--running {
+    animation: output-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .output-node.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  @keyframes output-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-royal-gold) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-royal-gold) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-royal-gold);
+    }
+  }
+
+  .output-node-handle {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-royal-gold) !important;
+  }
+
+  /* ========================================
+     Merge Node - Horizontal Pill Style
+     Electric Cyan (#00F0FF), Hub layout
+     ======================================== */
+  .merge-node {
+    @apply relative flex items-center;
+    width: 180px;
+    height: 56px;
+    background-color: var(--node-bg);
+    border: 1px solid var(--color-electric-cyan);
+    border-radius: 28px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+    padding: 0 16px;
+  }
+
+  .merge-node--selected {
+    outline: 2px solid var(--color-electric-cyan);
+    outline-offset: -1px;
+    box-shadow:
+      var(--shadow-node-selected),
+      0 0 20px color-mix(in srgb, var(--color-electric-cyan) 40%, transparent);
+  }
+
+  /* Merge Node Execution Status */
+  .merge-node.node-status--running {
+    animation: merge-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .merge-node.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  @keyframes merge-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-electric-cyan) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-electric-cyan) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-electric-cyan);
+    }
+  }
+
+  /* ========================================
+     API Node - Minimalist Fast Style
+     Network Blue (#2E93FA), Compact
+     ======================================== */
+  .api-node {
+    @apply relative flex flex-col;
+    width: 140px;
+    min-height: 70px;
+    background-color: var(--node-bg);
+    border: 1px solid var(--node-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-node);
+    cursor: pointer;
+  }
+
+  .text-network-blue {
+    color: var(--color-network-blue);
+  }
+
+  /* ========================================
+     SubGraph Node - Stacked Card Style
+     Royal Gold (#FFD700), Layered effect
+     ======================================== */
+  .subgraph-node {
+    @apply relative flex flex-col;
+    width: 160px;
+    min-height: 100px;
+    cursor: pointer;
+  }
+
+  /* SubGraph Node Execution Status */
+  .subgraph-node.node-status--running {
+    animation: subgraph-pulse 2s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  .subgraph-node.node-status--completed {
+    border-color: var(--color-green);
+    animation: completion-flash 0.5s ease-out;
+  }
+
+  @keyframes subgraph-pulse {
+
+    0%,
+    100% {
+      box-shadow: var(--shadow-node), 0 0 0 0 color-mix(in srgb, var(--color-royal-gold) 40%, transparent);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: var(--shadow-node), 0 0 20px 4px color-mix(in srgb, var(--color-royal-gold) 25%, transparent);
+      transform: scale(1.02);
+      border-color: var(--color-royal-gold);
+    }
+  }
+
+  .text-royal-gold {
+    color: var(--color-royal-gold);
+  }
+
+  /* ========================================
+     Universal Completion Animation
+     ======================================== */
+  @keyframes completion-flash {
+
+    0% {
+      box-shadow: 0 0 0 0 var(--color-green);
+      transform: scale(1);
+    }
+
+    30% {
+      box-shadow: 0 0 20px 4px color-mix(in srgb, var(--color-green) 40%, transparent);
+      transform: scale(1.05);
+      border-color: var(--color-green);
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+      transform: scale(1);
+      border-color: var(--color-green);
+    }
+  }
+
+/* Shadowless graph separation baseline
+     Keep node shells readable against the main graph canvas after shadow removal. */.tool-node,
+.llm-node-h,
+.tool-node-h,
+.subgraph-node-h,
+.script-node-h,
+.api-node-h,
+.hitl-node-h,
+.input-node-h,
+.output-node-h,
+.merge-node-h,
+.proc-llm,
+.proc-tool,
+.proc-api,
+.proc-unknown,
+.input-node,
+.output-node,
+.merge-node,
+.api-node {
+    border-width: 1.5px;
+    border-color: color-mix(in srgb, var(--node-border) 52%, var(--border-strong) 48%);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 78%, var(--node-bg) 22%);
+  }
+
+  .tool-node--selected,
+.llm-node-h--selected,
+.tool-node-h--selected,
+.subgraph-node-h--selected,
+.script-node-h--selected,
+.api-node-h--selected,
+.hitl-node-h--selected,
+.input-node-h--selected,
+.output-node-h--selected,
+.merge-node-h--selected,
+.proc-llm--selected,
+.proc-tool--selected,
+.proc-api--selected,
+.proc-unknown--selected,
+.input-node--selected,
+.output-node--selected,
+.merge-node--selected {
+    border-width: 2px;
+    outline-offset: -1px;
+  }
+
+}

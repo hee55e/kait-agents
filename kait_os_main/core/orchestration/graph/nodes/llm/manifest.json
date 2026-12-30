@@ -1,0 +1,159 @@
+{
+  "node_type": "llm_node",
+  "entry_point": "llm_node.py",
+  "class_name": "LLMNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "llm",
+    "name_keys": ["name", "label"],
+    "config_keys": ["llm_config", "llmConfig", "config"],
+    "name_fallback_prefix": "LLM"
+  },
+  "display_name": "LLM Node",
+  "description": "그래프 내에서 직접 LLM을 호출하는 인라인 노드",
+  "icon": "bot",
+  "color": "#8B5CF6",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력 또는 사용자 입력. 시스템 프롬프트 내에서 ${input}으로 참조됩니다."
+    },
+    "output": {
+      "type": "string",
+      "description": "LLM의 텍스트 응답. JSON 형식일 수 있으나 기본적으로 문자열입니다."
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "top"},
+        {"id": "left", "position": "left"}
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "bottom"},
+        {"id": "right", "position": "right"}
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "system_prompt",
+      "type": "textarea",
+      "label": "System Prompt",
+      "description": "LLM에게 전달할 시스템 프롬프트",
+      "placeholder": "당신은 도움이 되는 AI 어시스턴트입니다...",
+      "helper": "Expression 사용 가능: ${input}, ${user_input}, ${nodes.node_id}",
+      "rows": 4
+    },
+    {
+      "key": "enable_tool_recursion",
+      "type": "boolean",
+      "label": "도구 재귀 활성화",
+      "description": "LLM이 도구를 호출하고 결과를 받아 다시 응답할 수 있도록 허용. 비활성화 시 Single-Turn 모드로 동작합니다.",
+      "default": false,
+      "helper": "⚠️ Visual Graph에서는 명시적인 루프 구성(LLM → Tool → Cyclic Edge) 권장"
+    },
+    {
+      "key": "max_iterations",
+      "type": "number",
+      "label": "최대 반복 횟수",
+      "description": "도구 호출 루프의 최대 반복 횟수 (0 = 무제한)",
+      "default": 200,
+      "min": 0,
+      "max": 10000,
+      "step": 1,
+      "helper": "0으로 설정하면 사실상 무제한으로 동작합니다"
+    },
+    {
+      "key": "tools",
+      "type": "tool_selector",
+      "label": "허용된 도구",
+      "description": "이 LLM 노드가 사용할 수 있는 도구 목록",
+      "helper": "비워두면 도구를 사용하지 않습니다"
+    },
+    {
+      "key": "control_mode",
+      "type": "select",
+      "label": "실행 제어 모드",
+      "description": "도구 실행 시 사용자 승인 여부",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 (Auto)",
+          "helper": "도구를 자동으로 실행"
+        },
+        {
+          "value": "manual",
+          "label": "수동 (Manual)",
+          "helper": "각 도구 실행 전 사용자 승인 필요"
+        }
+      ]
+    },
+    {
+      "key": "response_segments",
+      "type": "nested_config",
+      "label": "Response Segments",
+      "description": "출력 세그먼트 캡처 및 저장 설정",
+      "nested_options": [
+        {
+          "key": "thinking",
+          "type": "boolean",
+          "label": "Thinking 캡처",
+          "description": "LLM의 추론 과정(Extended Thinking)을 캡처하여 저장",
+          "default": true
+        },
+        {
+          "key": "content",
+          "type": "boolean",
+          "label": "Content 저장",
+          "description": "최종 응답을 DB에 저장 (false = IPC 전용, 실시간 스트리밍만)",
+          "default": true
+        },
+        {
+          "key": "tool",
+          "type": "boolean",
+          "label": "Tool Calls 캡처",
+          "description": "도구 호출 정보를 캡처하여 저장",
+          "default": true
+        },
+        {
+          "key": "tool_output",
+          "type": "boolean",
+          "label": "Tool Output 캡처",
+          "description": "도구 실행 결과를 캡처하여 저장",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "expression_guide": {
+    "title": "Expression System",
+    "description": "System Prompt에서 동적 값을 사용할 수 있습니다",
+    "expressions": [
+      {
+        "pattern": "${input}",
+        "description": "이전 노드의 전체 출력"
+      },
+      {
+        "pattern": "${input.field}",
+        "description": "이전 노드 출력의 특정 필드"
+      },
+      {
+        "pattern": "${user_input}",
+        "description": "사용자의 최초 입력"
+      },
+      {
+        "pattern": "${nodes.node_id}",
+        "description": "특정 노드의 출력"
+      },
+      {
+        "pattern": "${nodes.node_id.field}",
+        "description": "특정 노드 출력의 특정 필드"
+      }
+    ]
+  }
+}

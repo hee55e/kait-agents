@@ -1,0 +1,312 @@
+{
+  "connector_id": "microsoft_graph",
+  "display_name": "Microsoft Graph",
+  "description": "Microsoft Graph API v1.0 도구 세트",
+  "base_url": "https://graph.microsoft.com/v1.0",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "microsoft_graph_list_messages",
+      "display_name": "Graph - 메일 목록",
+      "description": "받은 편지함 또는 특정 폴더의 메일 목록을 조회합니다. $top / $filter / $orderby / $select OData 쿼리를 지원합니다.",
+      "endpoint": "/me/messages",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "integer",
+            "description": "반환할 메일 수 (최대 1000)",
+            "default": 20
+          },
+          "filter": {
+            "type": "string",
+            "description": "OData $filter 식 (예: isRead eq false)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "정렬 기준 (예: receivedDateTime desc)",
+            "default": "receivedDateTime desc"
+          },
+          "search": {
+            "type": "string",
+            "description": "전체 텍스트 검색어 ($search 쿼리)"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드 목록 (콤마 구분)",
+            "default": "id,subject,from,receivedDateTime,isRead,bodyPreview"
+          }
+        }
+      },
+      "response_path": "$.value"
+    },
+    {
+      "name": "microsoft_graph_get_message",
+      "display_name": "Graph - 메일 상세",
+      "description": "특정 메일의 전체 내용을 조회합니다.",
+      "endpoint": "/me/messages/${message_id}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "메일 ID"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드 목록",
+            "default": "id,subject,from,toRecipients,ccRecipients,body,receivedDateTime,isRead"
+          }
+        },
+        "required": ["message_id"]
+      }
+    },
+    {
+      "name": "microsoft_graph_send_mail",
+      "display_name": "Graph - 메일 발송",
+      "description": "새 이메일을 즉시 발송합니다. /me/sendMail 엔드포인트를 사용하며 보낸 편지함에 자동 저장됩니다.",
+      "endpoint": "/me/sendMail",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "메일 제목"
+          },
+          "body": {
+            "type": "string",
+            "description": "메일 본문 (HTML 또는 텍스트)"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": ["Text", "HTML"],
+            "default": "Text",
+            "description": "본문 형식"
+          },
+          "toRecipients": {
+            "type": "array",
+            "description": "수신자 목록 (emailAddress.address 포함 객체)",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ccRecipients": {
+            "type": "array",
+            "description": "참조 수신자 목록",
+            "items": {
+              "type": "object"
+            }
+          },
+          "save_to_sent": {
+            "type": "boolean",
+            "description": "보낸 편지함 저장 여부",
+            "default": true
+          }
+        },
+        "required": ["subject", "body", "toRecipients"]
+      },
+      "body_template": {
+        "message": {
+          "subject": "${subject}",
+          "body": {
+            "contentType": "${content_type}",
+            "content": "${body}"
+          },
+          "toRecipients": "${toRecipients}",
+          "ccRecipients": "${ccRecipients}"
+        },
+        "saveToSentItems": "${save_to_sent}"
+      }
+    },
+    {
+      "name": "microsoft_graph_create_draft",
+      "display_name": "Graph - 메일 초안 저장",
+      "description": "메일 초안을 저장합니다 (발송하지 않음). 저장 후 반환된 id로 /me/messages/{id}/send를 호출해 발송할 수 있습니다.",
+      "endpoint": "/me/messages",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "메일 제목"
+          },
+          "body": {
+            "type": "string",
+            "description": "메일 본문"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": ["Text", "HTML"],
+            "default": "Text",
+            "description": "본문 형식"
+          },
+          "toRecipients": {
+            "type": "array",
+            "description": "수신자 목록 (emailAddress.address 포함 객체)",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": ["subject", "body", "toRecipients"]
+      },
+      "body_template": {
+        "subject": "${subject}",
+        "body": {
+          "contentType": "${content_type}",
+          "content": "${body}"
+        },
+        "toRecipients": "${toRecipients}"
+      }
+    },
+    {
+      "name": "microsoft_graph_list_events",
+      "display_name": "Graph - 일정 목록",
+      "description": "기본 캘린더의 일정을 조회합니다. $filter로 기간 범위 지정을 권장합니다 (예: start/dateTime ge '2025-01-01T00:00:00Z').",
+      "endpoint": "/me/events",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "integer",
+            "description": "반환할 일정 수",
+            "default": 20
+          },
+          "filter": {
+            "type": "string",
+            "description": "OData $filter 식 (예: start/dateTime ge '2025-01-01T00:00:00Z')"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "정렬 기준",
+            "default": "start/dateTime"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드 목록",
+            "default": "id,subject,start,end,location,organizer,isAllDay"
+          }
+        }
+      },
+      "response_path": "$.value"
+    },
+    {
+      "name": "microsoft_graph_create_event",
+      "display_name": "Graph - 일정 생성",
+      "description": "기본 캘린더에 새 일정을 생성합니다.",
+      "endpoint": "/me/events",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "일정 제목"
+          },
+          "start_datetime": {
+            "type": "string",
+            "description": "시작 시간 (ISO 8601, 예: 2025-03-15T10:00:00)"
+          },
+          "end_datetime": {
+            "type": "string",
+            "description": "종료 시간 (ISO 8601)"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "시간대 (IANA 형식)",
+            "default": "Asia/Seoul"
+          },
+          "location": {
+            "type": "string",
+            "description": "장소"
+          },
+          "body": {
+            "type": "string",
+            "description": "일정 설명"
+          },
+          "attendees": {
+            "type": "array",
+            "description": "참석자 이메일 목록",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["subject", "start_datetime", "end_datetime"]
+      },
+      "body_template": {
+        "subject": "${subject}",
+        "start": {
+          "dateTime": "${start_datetime}",
+          "timeZone": "${timezone}"
+        },
+        "end": {
+          "dateTime": "${end_datetime}",
+          "timeZone": "${timezone}"
+        },
+        "location": {
+          "displayName": "${location}"
+        },
+        "body": {
+          "contentType": "Text",
+          "content": "${body}"
+        },
+        "attendees": "${attendees}"
+      }
+    },
+    {
+      "name": "microsoft_graph_people_search",
+      "display_name": "Graph - 연락처·사람 검색",
+      "description": "조직 내 사람 및 연락처를 검색합니다. People API는 관련성 순으로 반환하며 $search 쿼리를 지원합니다.",
+      "endpoint": "/me/people",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "검색어 (이름, 이메일, 부서 등)"
+          },
+          "top": {
+            "type": "integer",
+            "description": "반환할 결과 수",
+            "default": 20
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드 목록",
+            "default": "id,displayName,emailAddresses,jobTitle,department"
+          }
+        },
+        "required": ["search"]
+      },
+      "response_path": "$.value"
+    },
+    {
+      "name": "microsoft_graph_get_me",
+      "display_name": "Graph - 내 프로필",
+      "description": "현재 인증된 사용자의 프로필 정보를 조회합니다.",
+      "endpoint": "/me",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "select": {
+            "type": "string",
+            "description": "반환할 필드 목록",
+            "default": "id,displayName,mail,jobTitle,department,officeLocation"
+          }
+        }
+      }
+    }
+  ]
+}

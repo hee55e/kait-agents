@@ -1,0 +1,331 @@
+/* v2 session timeline — owner: kait_studio/DESIGN.md "Chat Session Rendering Grammar".
+   Grammar: execution card (spine-threaded rows) → answer prose outside the card.
+   Motion discipline (G5): opacity/transform only; the only infinite motions are
+   the active spinner and the streaming caret. Rows animate in once and never
+   re-animate; state changes are crossfades. */
+@layer components {
+  .chat-tl2-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* G2 execution card */
+  .chat-tl2-card {
+    background: var(--surface-control);
+    border: 0.5px solid color-mix(in oklab, var(--border-default) 62%, transparent);
+    border-radius: 12px;
+    padding: 0.35rem 0.7rem;
+    min-width: 0;
+    overflow: hidden;
+    animation: chatTl2FadeIn 350ms ease both;
+  }
+
+  .chat-tl2-card__spine {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Spine threads through every node; clear of first/last node centers. */
+  .chat-tl2-card__spine::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 17px;
+    bottom: 17px;
+    width: 1px;
+    background: color-mix(in oklab, var(--border-default) 70%, transparent);
+  }
+
+  /* G3 row grammar: [node] [label] [detail] …… [trail] */
+  .chat-tl2-row {
+    min-width: 0;
+    animation: chatTl2RowIn 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .chat-tl2-row__line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 2px;
+    color: inherit;
+  }
+
+  .chat-tl2-row__policy-trigger {
+    border-radius: 6px;
+  }
+
+  .chat-tl2-row__disclosure {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .chat-tl2-row__disclosure:disabled {
+    cursor: default;
+  }
+
+  .chat-tl2-row__policy-trigger:focus-visible,
+  .chat-tl2-row__disclosure:focus-visible {
+    outline: 1px solid color-mix(in oklab, var(--accent-primary) 40%, transparent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* G3.1 node: 24px slot the spine passes through */
+  .chat-tl2-row__node {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: none;
+  }
+
+  .chat-tl2-row__node-icon {
+    color: var(--text-secondary);
+    transition: color 350ms ease;
+  }
+
+  .chat-tl2-row__node-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    box-shadow: 0 0 0 4px var(--surface-control);
+    transition: background-color 350ms ease;
+  }
+
+  .chat-tl2-row--active .chat-tl2-row__node-icon {
+    color: var(--accent-primary);
+  }
+
+  .chat-tl2-row--active .chat-tl2-row__node-dot {
+    background: var(--accent-primary);
+  }
+
+  /* G3.2 label + detail */
+  .chat-tl2-row__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .chat-tl2-row__label {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .chat-tl2-row__detail {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-tl2-row--error .chat-tl2-row__label {
+    color: var(--status-danger-text);
+  }
+
+  /* G3.3 trail: fixed slot, spinner ↔ chevron crossfade only */
+  .chat-tl2-row__trail {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+  }
+
+  .chat-tl2-row__trail-spin,
+  .chat-tl2-row__trail-chevron {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 300ms ease;
+  }
+
+  .chat-tl2-row__trail-spin {
+    opacity: 0;
+    color: var(--accent-primary);
+  }
+
+  .chat-tl2-row__trail-spin svg {
+    animation: chatTl2Spin 0.8s linear infinite;
+  }
+
+  .chat-tl2-row__trail-chevron {
+    opacity: 1;
+  }
+
+  .chat-tl2-row--active .chat-tl2-row__trail-spin {
+    opacity: 1;
+  }
+
+  .chat-tl2-row--active .chat-tl2-row__trail-chevron {
+    opacity: 0;
+  }
+
+  .chat-tl2-row__trail-error {
+    color: var(--status-danger-text);
+  }
+
+  /* G3.4 sub-rail expansion */
+  .chat-tl2-subrail {
+    margin: 2px 0 6px 34px;
+    padding-left: 12px;
+    border-left: 1.5px solid color-mix(in oklab, var(--border-default) 60%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .chat-tl2-subrail .markdown-content {
+    font-size: 12.5px;
+    line-height: 1.68;
+    color: var(--text-secondary);
+  }
+
+  .chat-tl2-subrail .markdown-content strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .chat-tl2-subpanel summary {
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .chat-tl2-subpanel pre {
+    margin-top: 4px;
+    max-height: 224px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .chat-tl2-result {
+    max-height: 256px;
+    overflow: auto;
+    min-width: 0;
+  }
+
+  .chat-tl2-parallel-slot__title {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  /* G4 answer prose: full width, outside cards */
+  .chat-tl2-answer {
+    min-width: 0;
+  }
+
+  .chat-tl2-passthrough {
+    min-width: 0;
+  }
+
+  /* G1 status line — one per live feed, single accent tone */
+  .chat-tl2-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .chat-tl2-status__icon {
+    flex: none;
+    color: var(--accent-primary);
+  }
+
+  .chat-tl2-status__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chat-tl2-status--compaction {
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .chat-tl2-status--compaction .chat-tl2-status__icon {
+    margin-top: 2px;
+  }
+
+  .chat-tl2-status--compaction .session-compaction-activity {
+    color: var(--text-secondary);
+  }
+
+  @keyframes chatTl2RowIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes chatTl2FadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes chatTl2Spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-tl2-card,
+    .chat-tl2-row {
+      animation: none;
+    }
+
+    .chat-tl2-row__trail-spin,
+    .chat-tl2-row__trail-chevron,
+    .chat-tl2-row__node-icon,
+    .chat-tl2-row__node-dot {
+      transition: none;
+    }
+  }
+}

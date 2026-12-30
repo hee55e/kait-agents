@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "connector_id": "x",
+  "display_name": "X",
+  "description": "Typed X user, Post, recent-search, own-timeline, mention, text-create, and own-delete tools registered through the existing REST connector provenance lifecycle.",
+  "base_url": "https://api.x.com/2",
+  "allowed_origins": [
+    "https://api.x.com"
+  ],
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "tools": [
+    "x_get_authenticated_user",
+    "x_get_user",
+    "x_get_post",
+    "x_search_recent_posts",
+    "x_get_own_posts",
+    "x_get_own_mentions",
+    "x_create_post",
+    "x_delete_own_post"
+  ]
+}

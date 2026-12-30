@@ -1,0 +1,26 @@
+{
+  "template_id": "system:tool_combo:browser_research_kit",
+  "scope": "system",
+  "family": "tool_combo",
+  "name": "Browser Research Kit",
+  "slug": "browser_research_kit",
+  "description": "Browser-oriented research tool set.",
+  "category": "research",
+  "tags": ["browser", "research"],
+  "status": "active",
+  "payload_schema_version": 1,
+  "payload": {
+    "tool_refs": ["browser", "web_search", "terminal"],
+    "resolution_policy": "require_all"
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "kait_os_main/template_catalog/system/tool_combo/browser_research_kit.json"
+  },
+  "materialization": {
+    "applies_to": ["processor_unit", "llm_node"],
+    "mode": "replace"
+  },
+  "created_at": null,
+  "updated_at": null
+}

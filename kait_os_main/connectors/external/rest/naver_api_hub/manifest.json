@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "connector_id": "naver_api_hub",
+  "display_name": "NAVER API HUB",
+  "description": "NAVER API HUB의 뉴스·블로그·웹·이미지·지역 검색과 검색어 트렌드를 제공하는 read/analysis 전용 커넥터입니다.",
+  "icon_url": "/connector-icons/naver-api-hub.svg",
+  "auth_type": "static_credential_pair",
+  "auth_modes": [
+    "static_credential_pair"
+  ],
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/naver_api_hub_connector_research_2026-07-22.md"
+    },
+    "provider_group": {
+      "id": "naver",
+      "name": "NAVER API HUB",
+      "credential_profile": "NAVER_API_HUB_CLIENT_ID + NAVER_API_HUB_CLIENT_SECRET"
+    },
+    "provider": "naver",
+    "provider_surface": "api_hub_search_and_trend",
+    "credential_profile": "naver_api_hub_application_static_pair",
+    "official_url": "https://www.ncloud.com/product/applicationService/apiSearchTrend",
+    "documentation_url": "https://guide.ncloud-docs.com/docs/en/apihub-overview",
+    "api_reference_url": "https://api.ncloud-docs.com/docs/en/naver-api-hub-overview",
+    "api_family": "NAVER API HUB Search and Search Trend APIs",
+    "base_url": "https://naverapihub.apigw.ntruss.com",
+    "service_capabilities": [
+      "news_search",
+      "blog_search",
+      "web_search",
+      "image_search",
+      "local_search",
+      "keyword_trend"
+    ],
+    "capabilities": [
+      "news_search",
+      "blog_search",
+      "web_search",
+      "image_search",
+      "local_search",
+      "keyword_trend"
+    ],
+    "credential_fields": [
+      {
+        "key": "access_key_id",
+        "label": "NAVER API HUB Client ID",
+        "env": "NAVER_API_HUB_CLIENT_ID",
+        "input_type": "password",
+        "required": true,
+        "secret": true,
+        "help_text": "NAVER Cloud Platform 콘솔의 NAVER API HUB Application에서 발급한 Client ID를 입력하세요."
+      },
+      {
+        "key": "access_key_secret",
+        "label": "NAVER API HUB Client Secret",
+        "env": "NAVER_API_HUB_CLIENT_SECRET",
+        "input_type": "password",
+        "required": true,
+        "secret": true,
+        "help_text": "같은 NAVER API HUB Application에서 발급한 Client Secret을 입력하세요."
+      }
+    ],
+    "capability_surface": {
+      "domain": "search_and_keyword_trend",
+      "read_only": true,
+      "tools": [
+        "naver_search_news",
+        "naver_search_blog",
+        "naver_search_web",
+        "naver_search_image",
+        "naver_search_local",
+        "naver_search_keyword_trend"
+      ],
+      "exclusions": [
+        "shopping_search",
+        "book_search",
+        "academic_search",
+        "shopping_insight",
+        "arbitrary_url",
+        "raw_headers",
+        "xml_output",
+        "webhook_events"
+      ]
+    },
+    "runtime_verification": {
+      "status": "not_verified_live",
+      "provider_health": "not_checked"
+    },
+    "notes": "Strict contract v1은 현재 NAVER API HUB host와 두 정적 gateway header만 사용합니다. Web Search에는 sort 입력이 없고 Local Search는 display 1..5와 start=1만 허용하며 pagination을 생성하지 않습니다. Keyword Trend는 최대 5 groups와 group당 최대 5 keywords로 보수적으로 제한합니다. 검색 결과의 강조 문자열과 외부 URL은 신뢰되지 않은 provider data입니다. 실제 credentialed provider 호출은 아직 검증하지 않았습니다."
+  }
+}

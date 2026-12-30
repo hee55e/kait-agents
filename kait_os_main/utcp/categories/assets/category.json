@@ -1,0 +1,21 @@
+{
+  "name": "assets",
+  "display_name": "Assets",
+  "description": "Unified asset lifecycle toolset for ingest, deterministic analysis, and bounded external provisioning.",
+  "icon": "🧾",
+  "order": 31,
+  "profiles": {
+    "core": {
+      "description": "Single SSOT entry point for asset ingest, analyze, and provision",
+      "tools": [
+        "assets"
+      ]
+    },
+    "full": {
+      "description": "Same single SSOT entry point as core",
+      "tools": [
+        "assets"
+      ]
+    }
+  }
+}

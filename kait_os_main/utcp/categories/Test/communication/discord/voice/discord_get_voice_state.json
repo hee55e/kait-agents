@@ -1,0 +1,84 @@
+{
+  "name": "discord_get_voice_state",
+  "display_name": "Discord - Get Voice State",
+  "description": "Discord 서버에서 특정 사용자의 음성 채널 상태를 조회합니다. 어떤 음성 채널에 있는지, 음소거 상태인지 등을 확인할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "조회할 사용자 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "현재 접속 중인 음성 채널 ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "사용자 ID"
+      },
+      "deaf": {
+        "type": "boolean",
+        "description": "서버 음소거 여부"
+      },
+      "mute": {
+        "type": "boolean",
+        "description": "서버 마이크 음소거 여부"
+      },
+      "self_deaf": {
+        "type": "boolean",
+        "description": "자체 음소거 여부"
+      },
+      "self_mute": {
+        "type": "boolean",
+        "description": "자체 마이크 음소거 여부"
+      },
+      "self_stream": {
+        "type": "boolean",
+        "description": "화면 공유 중 여부"
+      },
+      "self_video": {
+        "type": "boolean",
+        "description": "카메라 켜짐 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/voice-states/{user_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "사용자의 음성 상태 조회",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210"
+        }
+      }
+    ]
+  }
+}

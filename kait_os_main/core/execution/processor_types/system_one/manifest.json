@@ -1,0 +1,34 @@
+{
+  "type_name": "system_one",
+  "display_name": "System One",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "TypeSafe System One. evaluate: one typed evaluation of the current graph state with configured questions. tool_loop: observe, compile questions from bound tools, decide, execute through the ordinary tool gate, repeat.",
+  "entry_point": "system_one.py",
+  "class_name": "SystemOneProcessorType",
+  "category": "builtin",
+  "icon": "list-checks",
+  "color": "#16A085",
+  "tags": ["evaluation", "typesafe", "structured"],
+  "capabilities": {"streaming": true, "tools": true, "multimodal": false, "recursion": true, "context_filters": false},
+  "capture_defaults": {"content": true},
+  "config_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "provider": {"type": "string", "enum": ["typesafe"], "default": "typesafe"},
+      "model": {"type": "string", "default": "jev-latest", "minLength": 1, "description": "TypeSafe model alias or immutable model ID"},
+      "connector_id": {"type": "string", "enum": ["typesafe"], "default": "typesafe", "description": "Existing owner-scoped credential connector; never an API key"},
+      "execution_strategy": {"type": "string", "enum": ["evaluate", "tool_loop"], "default": "evaluate", "description": "evaluate: configured questions, one call. tool_loop: questions compiled per step from bound tools (allowed_tools)"},
+      "questions": {"type": "object", "minProperties": 1, "description": "Required for evaluate, forbidden for tool_loop. Question ID map. Choice: criteria map up to 255 options; Score: ordered 2–10 criteria; Noul: optional true/false criteria. Instructions accept string, object or array.", "additionalProperties": {"type": "object", "required": ["type", "instructions"], "properties": {"type": {"type": "string", "enum": ["choice", "score", "noul"]}, "instructions": {"type": ["string", "object", "array"]}, "criteria": {"type": ["object", "array"]}}}},
+      "state_source": {"type": "string", "enum": ["input", "override"], "default": "input", "description": "input uses the current graph value; override requires explicit state"},
+      "state": {"type": ["string", "object", "array"], "description": "Used only with state_source=override"},
+      "timeout": {"type": "integer", "minimum": 1, "maximum": 60, "default": 60, "description": "Deadline in seconds for each TypeSafe evaluation (local limit: 1–60)"},
+      "loop": {"type": "object", "additionalProperties": false, "description": "tool_loop only: step budget and confidence policy", "properties": {"max_steps": {"type": "integer", "minimum": 1, "maximum": 200, "default": 20}, "max_idle_steps": {"type": "integer", "minimum": 0, "maximum": 2000, "default": 60}, "confidence_floor": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8}, "done_threshold": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8}, "progress_threshold": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "stall_limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 3}}}
+    }
+  },
+  "security": {"sandbox_required": false, "network_access": true, "file_access": false, "db_access": false, "max_execution_time_seconds": 120},
+  "dependencies": {"handlers": [], "mixins": [], "providers": ["typesafe"]},
+  "is_system": true,
+  "is_extensible": false
+}

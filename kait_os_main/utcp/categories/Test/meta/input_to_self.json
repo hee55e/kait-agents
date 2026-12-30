@@ -1,0 +1,144 @@
+{
+  "name": "input_to_self",
+  "display_name": "Self Input",
+  "description": "End the current turn and start a new turn with injected input.\n\nThis tool allows AI to send input to itself, enabling:\n- Vision analysis of generated images\n- Chained content creation workflows\n- Quality verification loops\n\nIMPORTANT: This is NOT recursive. It ends the current response and starts a completely new turn. The injected input is processed exactly like a user message.\n\nUse Cases:\n1. Video chaining: Generate video → Extract last frame → Send to self with image → Generate continuation\n2. Quality check: Generate image → Send to self for vision analysis → Regenerate if needed\n3. Analysis chain: Capture screenshot → Send to self for OCR/analysis → Take action",
+  "version": "1.0.0",
+  "category": "core",
+  "tags": [
+    "input",
+    "self",
+    "multimodal",
+    "chain",
+    "vision",
+    "workflow"
+  ],
+  "icon_url": "/tool-icons/core/input_to_self.svg",
+  "metadata": {
+    "output_type": "special",
+    "turn_behavior": "ends_current_turn"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "input_to_self"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "Text message to send as the next turn's input. This will be processed as if the user typed it.",
+        "minLength": 1,
+        "maxLength": 100000
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "List of file paths to attach. Supports images, documents, and other files. Files will be processed by the existing attachment handling pipeline.",
+        "maxItems": 10,
+        "default": []
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "__type__": {
+        "type": "string",
+        "const": "INPUT_INJECTION",
+        "description": "Special type marker for Orchestrator to detect"
+      },
+      "text": {
+        "type": "string",
+        "description": "The text that will be injected as next turn's input"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "filename": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer"
+            }
+          }
+        },
+        "description": "Validated attachment information"
+      },
+      "inject_as": {
+        "type": "string",
+        "const": "user",
+        "description": "Indicates the input will be injected as user message"
+      },
+      "end_current_turn": {
+        "type": "boolean",
+        "const": false,
+        "description": "Indicates the current execution continues without forcing a new turn"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Vision analysis of generated image",
+      "description": "After generating an image, send it to self for quality verification",
+      "input": {
+        "text": "Analyze this generated image. Does it match the original request for 'a sunset over mountains'? If not, describe what's wrong.",
+        "attachments": [
+          "/tmp/generated_image.png"
+        ]
+      }
+    },
+    {
+      "name": "Video continuation workflow",
+      "description": "Extract last frame and request continuation",
+      "input": {
+        "text": "This is the last frame of the previous video segment. Generate a video that naturally continues from this scene, maintaining visual consistency.",
+        "attachments": [
+          "/workspace/last_frame.jpg"
+        ]
+      }
+    },
+    {
+      "name": "Screenshot analysis",
+      "description": "Capture and analyze a screenshot",
+      "input": {
+        "text": "Analyze this screenshot. Look for any error messages, warnings, or issues that need attention.",
+        "attachments": [
+          "/tmp/screenshot.png"
+        ]
+      }
+    },
+    {
+      "name": "Document review chain",
+      "description": "Send generated document for self-review",
+      "input": {
+        "text": "Review this document I just created. Check for:\n1. Grammatical errors\n2. Formatting issues\n3. Missing sections\nProvide specific corrections.",
+        "attachments": [
+          "/workspace/draft_report.pdf"
+        ]
+      }
+    }
+  ],
+  "permissions": {
+    "capabilities": [
+      "turn_management"
+    ]
+  },
+  "limits": {
+    "max_text_length": 100000,
+    "max_attachments": 10,
+    "max_attachment_size_mb": 100
+  }
+}

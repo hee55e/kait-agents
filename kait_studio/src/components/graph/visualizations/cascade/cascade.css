@@ -1,0 +1,188 @@
+/* Cascade visualization — lazy chunk 전용 스타일.
+   Cascade 모드가 마운트되기 전에는 로드되지 않는다. */
+
+.cascade-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cascade-root:active {
+  cursor: grabbing;
+}
+
+.cascade-floor {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  bottom: -36px;
+  height: 150%;
+  transform: perspective(760px) rotateX(56deg);
+  transform-origin: 50% 100%;
+  background-image:
+    repeating-linear-gradient(0deg, var(--border-default) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, var(--border-default) 0 1px, transparent 1px 60px);
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 86%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 86%);
+  pointer-events: none;
+}
+
+.cascade-wires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cascade-wire {
+  fill: none;
+  stroke: color-mix(in oklab, var(--text-muted) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.cascade-wire.is-critical {
+  stroke: #1D9E75;
+  stroke-width: 2.5;
+  stroke-dasharray: 9 7;
+  animation: cascadeFlow 1.1s linear infinite;
+}
+
+.cascade-wire.is-back {
+  stroke: #D85A30;
+  stroke-width: 1.75;
+  stroke-dasharray: 4 7;
+  animation: cascadeFlow 1.6s linear infinite reverse;
+}
+
+.cascade-wire.is-dimmed {
+  animation: none;
+}
+
+@keyframes cascadeFlow {
+  to { stroke-dashoffset: -32; }
+}
+
+.cascade-chip {
+  position: absolute;
+  width: 148px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in oklab, var(--cascade-node-accent, var(--border-default)) 42%, var(--border-default));
+  background: color-mix(in oklab, var(--bg-secondary) 94%, var(--cascade-node-accent, transparent));
+  color: var(--text-primary);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cascade-chip:hover {
+  border-color: color-mix(in oklab, var(--cascade-node-accent, var(--accent-primary)) 75%, var(--border-default));
+  z-index: 5;
+}
+
+.cascade-chip.is-critical {
+  box-shadow: 0 8px 18px -12px color-mix(in oklab, #1D9E75 65%, transparent);
+  border-color: color-mix(in oklab, #1D9E75 55%, var(--border-default));
+}
+
+.cascade-chip.is-selected {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-primary) 30%, transparent);
+  z-index: 6;
+}
+
+.cascade-chip-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--cascade-node-accent, var(--text-muted));
+}
+
+.cascade-chip-label {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cascade-wave-label {
+  position: absolute;
+  left: 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.cascade-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.cascade-hud-stat {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in oklab, var(--accent-primary) 8%, var(--border-default));
+  background: color-mix(in oklab, var(--bg-secondary) 92%, transparent);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.cascade-hud-stat b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cascade-hud-stat.is-critical b {
+  color: #0F6E56;
+}
+
+.cascade-hud-stat.is-back b {
+  color: #993C1D;
+}
+
+.cascade-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.cascade-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* 비활성 뷰포트/모션 최소화 환경에서는 흐름 애니메이션 정지 */
+.cascade-root.is-inactive .cascade-wire {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cascade-wire {
+    animation: none !important;
+  }
+}

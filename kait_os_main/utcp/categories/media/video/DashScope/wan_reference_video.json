@@ -1,0 +1,252 @@
+{
+    "name": "wan_reference_video",
+    "display_name": "Wan - Reference to Video",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan reference-to-video API를 UTCP HTTP LRO로 래핑합니다. 참조 이미지/비디오의 캐릭터 외형과 동작 특성을 유지한 비디오를 생성합니다.",
+    "category": "media/video",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "생성할 장면을 설명하는 프롬프트. 참조 순서에 맞춰 character1, character2 등을 사용하세요."
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.6-r2v-flash",
+                    "wan2.6-r2v"
+                ],
+                "default": "wan2.6-r2v-flash",
+                "description": "DashScope Singapore region에서 지원되는 Wan reference-to-video 모델"
+            },
+            "reference_urls": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                    "type": "string"
+                },
+                "description": "참조 이미지/비디오 URL 배열. 순서대로 character1, character2 ... 에 매핑됩니다. HTTP/HTTPS 공개 URL만 지원됩니다."
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "size": {
+                "type": "string",
+                "enum": [
+                    "1280*720",
+                    "720*1280",
+                    "960*960",
+                    "1088*832",
+                    "832*1088",
+                    "1920*1080",
+                    "1080*1920",
+                    "1440*1440",
+                    "1632*1248",
+                    "1248*1632"
+                ],
+                "default": "1920*1080",
+                "description": "출력 해상도. 720P/1080P tier의 고정 width*height 값만 지원합니다."
+            },
+            "duration": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10,
+                "default": 5,
+                "description": "출력 비디오 길이(초). 2~10의 정수만 지원합니다."
+            },
+            "shot_type": {
+                "type": "string",
+                "enum": [
+                    "single",
+                    "multi"
+                ],
+                "default": "single",
+                "description": "단일 샷 또는 멀티샷 내러티브 여부"
+            },
+            "audio": {
+                "type": "boolean",
+                "default": true,
+                "description": "오디오 생성 여부. wan2.6-r2v-flash만 false(무음)를 지원합니다."
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            }
+        },
+        "required": [
+            "prompt",
+            "reference_urls"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "description": "DashScope 비동기 작업 ID"
+            },
+            "task_status": {
+                "type": "string",
+                "description": "작업 상태"
+            },
+            "video_url": {
+                "type": "string",
+                "description": "생성된 비디오 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "prompt": "${inputs.prompt}",
+                "negative_prompt": "${inputs.negative_prompt}",
+                "reference_urls": "${inputs.reference_urls}"
+            },
+            "parameters": {
+                "size": "${inputs.size}",
+                "duration": "${inputs.duration}",
+                "shot_type": "${inputs.shot_type}",
+                "audio": "${inputs.audio}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.negative_prompt"
+            ]
+        },
+        "model_specific_overrides": {
+            "wan2.6-r2v": {
+                "remove_fields": [
+                    "parameters.audio"
+                ]
+            }
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_value": "FAILED",
+            "result_path": "output.video_url",
+            "poll_interval_seconds": 15,
+            "max_wait_seconds": 900,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "video",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "video_path": "output.video_url",
+        "preview_hints": {
+            "dimensions_from_input": "size",
+            "default_dimensions": {
+                "width": 1920,
+                "height": 1080
+            },
+            "duration_from_input": "duration",
+            "default_duration": 5,
+            "format": "mp4"
+        },
+        "timing_hints": {
+            "estimated_seconds": 240,
+            "progress_poll_interval": 15,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "단일 캐릭터 멀티샷 퍼포먼스",
+                "input": {
+                    "prompt": "Character1 gives an enthusiastic product introduction to camera, smiling and gesturing naturally.",
+                    "model": "wan2.6-r2v-flash",
+                    "reference_urls": [
+                        "https://example.com/presenter.mp4"
+                    ],
+                    "size": "1280*720",
+                    "duration": 5,
+                    "shot_type": "multi"
+                }
+            },
+            {
+                "description": "다중 캐릭터 상호작용",
+                "input": {
+                    "prompt": "Character2 sits on a chair by the window, holding character3, and plays a soothing American country folk song next to character4. Character1 says to Character2: \"that sounds great\"",
+                    "model": "wan2.6-r2v-flash",
+                    "reference_urls": [
+                        "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/en-US/20260205/aacgyk/wan-r2v-role1.mp4",
+                        "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/en-US/20260205/mmizqq/wan-r2v-role2.mp4",
+                        "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260129/qpzxps/wan-r2v-object4.png",
+                        "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260129/wfjikw/wan-r2v-backgroud5.png"
+                    ],
+                    "size": "1280*720",
+                    "duration": 10,
+                    "audio": true,
+                    "shot_type": "multi",
+                    "watermark": true
+                }
+            },
+            {
+                "description": "무음 reference-to-video",
+                "input": {
+                    "prompt": "character1 drinks bubble tea while dancing spontaneously to the music.",
+                    "model": "wan2.6-r2v-flash",
+                    "reference_urls": [
+                        "https://cdn.wanx.aliyuncs.com/static/demo-wan26/vace.mp4"
+                    ],
+                    "size": "1280*720",
+                    "duration": 5,
+                    "shot_type": "multi",
+                    "audio": false
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "참조 파일 순서가 character1, character2 ... 매핑 순서를 결정합니다. 프롬프트에서도 같은 식별자를 사용해야 합니다.",
+            "reference_urls는 최대 5개이며, 비디오는 최대 3개까지 포함할 수 있습니다.",
+            "각 참조 파일에는 주 캐릭터/객체가 하나만 있어야 합니다.",
+            "참조 비디오는 MP4/MOV, 1~30초, 최대 100MB여야 합니다.",
+            "참조 이미지는 JPEG/JPG/PNG/BMP/WEBP, 각 변 240~8000px, 최대 10MB여야 합니다.",
+            "wan2.6-r2v-flash만 audio=false를 통한 무음 비디오를 지원합니다. wan2.6-r2v는 오디오 포함 출력만 지원합니다.",
+            "2026-03-13 기준 공식 API reference에는 r2v용 prompt_extend 파라미터가 노출되지 않습니다. size, duration, shot_type, audio, watermark, seed만 문서화되어 있습니다.",
+            "이 도구는 mixed image/video reference_urls 배열의 순서가 중요하므로 첨부파일을 자동으로 배열 확장하지 않습니다. 참조 URL을 명시적으로 전달하세요.",
+            "video_url은 DashScope 응답 기준 24시간 후 만료될 수 있습니다."
+        ],
+        "tags": [
+            "video",
+            "wan",
+            "dashscope",
+            "reference-to-video",
+            "r2v",
+            "multi-character",
+            "voice-reference",
+            "async"
+        ]
+    }
+}

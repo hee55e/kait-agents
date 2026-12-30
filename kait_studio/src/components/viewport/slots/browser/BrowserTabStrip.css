@@ -1,0 +1,124 @@
+.browser-tab-strip {
+  /* Resolve role-dependent palette aliases here, not at :root where the
+     viewport's role order is not yet available. Scoped to this rail only. */
+  --browser-chrome-bg: var(--viewport-shell-workplane-bg, var(--surface-control));
+  --browser-shell-page-frame-bg: var(--viewport-shell-workplane-bg, var(--surface-control));
+  --browser-chrome-fg: var(--viewport-shell-workplane-fg, var(--text-primary));
+  --browser-chrome-muted-fg: var(--viewport-shell-workplane-muted-fg, var(--text-secondary));
+  --browser-shell-accent-base: var(--viewport-shell-accent-base, var(--accent-primary));
+  --browser-chrome-url-bg: color-mix(in oklab, var(--surface-control-inset) 88%, var(--browser-chrome-bg));
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 6px 3px;
+  color: var(--browser-chrome-muted-fg);
+  background: color-mix(in oklab, var(--browser-chrome-bg) 94%, var(--browser-chrome-fg) 6%);
+  box-shadow: inset 0 -3px var(--browser-shell-page-frame-bg);
+}
+
+.browser-tab-strip__track {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding-top: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--browser-chrome-border-strong) transparent;
+}
+
+.browser-tab-strip__track::-webkit-scrollbar { height: 3px; }
+.browser-tab-strip__track::-webkit-scrollbar-thumb { background: var(--browser-chrome-border-strong); border-radius: 3px; }
+
+.browser-tab-strip__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 180px;
+  width: 180px;
+  min-width: 124px;
+  max-width: 188px;
+  height: 32px;
+  border-radius: 9px 9px 0 0;
+}
+
+.browser-tab-strip__item:not([data-selected='true']):hover {
+  background: var(--browser-chrome-hover-bg);
+}
+
+.browser-tab-strip__item[data-selected='true'] {
+  color: var(--browser-chrome-fg);
+  background: var(--browser-shell-page-frame-bg);
+  box-shadow: 0 -1px 3px color-mix(in oklab, var(--browser-chrome-fg) 5%, transparent);
+}
+
+.browser-tab-strip__tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 3px 0 11px;
+  border: 0;
+  border-radius: 8px 3px 3px 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browser-tab-strip__item[data-selected='true'] .browser-tab-strip__tab { font-weight: 600; }
+.browser-tab-strip__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser-tab-strip__icon { position: relative; display: inline-flex; flex: 0 0 14px; color: var(--browser-chrome-muted-fg); }
+.browser-tab-strip__item[data-selected='true'] .browser-tab-strip__icon { color: var(--browser-shell-accent-base); }
+.browser-tab-strip__activity {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--browser-shell-accent-base);
+  box-shadow: 0 0 0 2px var(--browser-chrome-bg);
+}
+
+.browser-tab-strip__close,
+.browser-tab-strip__new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--browser-chrome-muted-fg);
+  background: transparent;
+  cursor: pointer;
+}
+
+.browser-tab-strip__close { margin: 0 3px 0 1px; }
+.browser-tab-strip__new { width: 28px; height: 28px; margin-top: 4px; }
+.browser-tab-strip__close:hover,
+.browser-tab-strip__new:hover:not(:disabled) { color: var(--browser-chrome-fg); background: var(--browser-chrome-hover-bg); }
+.browser-tab-strip__new:disabled { opacity: .4; cursor: not-allowed; }
+.browser-tab-strip button:focus-visible { outline: 2px solid var(--edge-focus); outline-offset: -2px; }
+
+@media (pointer: coarse) {
+  .browser-tab-strip__item { height: 40px; }
+  .browser-tab-strip__close, .browser-tab-strip__new { width: 36px; height: 36px; }
+}

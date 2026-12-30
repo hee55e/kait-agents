@@ -1,0 +1,100 @@
+{
+  "name": "exec_command",
+  "display_name": "Exec Command (Codex Compat)",
+  "description": "Execute a shell command with Codex-style input shape. Internally routed to run_command.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "shell",
+    "execute",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "exec_command"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "cmd": {
+        "type": "string",
+        "description": "Shell command to execute"
+      },
+      "workdir": {
+        "type": "string",
+        "description": "Working directory for command execution"
+      },
+      "env": {
+        "type": "object",
+        "description": "Environment variables map",
+        "properties": {
+          "PATH": {
+            "type": "string"
+          },
+          "HOME": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "yield_time_ms": {
+        "type": "integer",
+        "description": "Foreground yield threshold before the routed run_command may return a running background session; default is 15000 (15 seconds).",
+        "minimum": 0,
+        "maximum": 300000,
+        "default": 15000
+      },
+      "return_logs_tail": {
+        "type": "integer",
+        "description": "Foreground stdout/stderr tail budget in characters. Forwarded to run_command so inline truncation is explicit and caller-controllable.",
+        "minimum": 0,
+        "maximum": 200000,
+        "default": 30000
+      },
+      "background": {
+        "type": "boolean",
+        "default": false
+      },
+      "profile": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "win_utf8",
+          "win_cmd",
+          "win_powershell",
+          "posix"
+        ],
+        "description": "Execution profile forwarded to run_command."
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Response detail level forwarded to run_command."
+      }
+    },
+    "required": [
+      "cmd"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

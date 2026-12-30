@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-browser-title native-browser-desc">
+  <title id="native-browser-title">Browser</title>
+  <desc id="native-browser-desc">Browser window with an automation pointer on a cyan app tile.</desc>
+  <defs>
+    <linearGradient id="native-browser-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45C4F5"/>
+      <stop offset="1" stop-color="#1490E0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-browser-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="36" y="48" width="184" height="160" rx="22" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-width="14"/>
+    <circle cx="62" cy="72" r="7" fill="#FFFFFF" fill-opacity=".6"/>
+    <circle cx="86" cy="72" r="7" fill="#FFFFFF" fill-opacity=".6"/>
+    <rect x="106" y="60" width="92" height="24" rx="12" fill="#FFFFFF" fill-opacity=".22" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="8"/>
+    <path d="M42 96h172" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="9"/>
+    <path d="M64 128h92M64 156h58" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <path d="M146 128l67 22-28 9 14 28-14 7-14-28-19 15z" fill="#FFFFFF" stroke="#1490E0" stroke-width="9" stroke-linejoin="round"/>
+  </g>
+</svg>

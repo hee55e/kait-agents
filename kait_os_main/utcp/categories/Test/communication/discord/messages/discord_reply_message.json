@@ -1,0 +1,94 @@
+{
+  "name": "discord_reply_message",
+  "display_name": "Discord - Reply to Message",
+  "description": "Discord에서 특정 메시지에 답장합니다. 원본 메시지를 참조하여 스레드 형태로 표시됩니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "채널 ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "답장할 원본 메시지 ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "답장 내용 (최대 2000자)"
+      },
+      "mention_author": {
+        "type": "boolean",
+        "description": "원본 작성자를 멘션할지 여부",
+        "default": true
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id",
+      "content"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "생성된 메시지 ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "메시지 내용"
+      },
+      "referenced_message": {
+        "type": "object",
+        "description": "참조된 원본 메시지"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "content": "${inputs.content}",
+      "message_reference": {
+        "message_id": "${inputs.message_id}"
+      },
+      "allowed_mentions": {
+        "replied_user": "${inputs.mention_author}"
+      }
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "메시지에 답장 (멘션 포함)",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "content": "네, 확인했습니다!"
+        }
+      },
+      {
+        "description": "메시지에 답장 (멘션 없이)",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "content": "조용히 답장합니다",
+          "mention_author": false
+        }
+      }
+    ]
+  }
+}

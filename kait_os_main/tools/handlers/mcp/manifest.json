@@ -1,0 +1,24 @@
+{
+  "handler_name": "mcp",
+  "provider_types": [
+    "mcp"
+  ],
+  "entry_point": "mcp_registry_handler.py",
+  "class_name": "MCPHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "MCP Handler",
+  "description": "Model Context Protocol server integration",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": [
+      "mcp"
+    ]
+  }
+}

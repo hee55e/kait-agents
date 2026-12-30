@@ -1,0 +1,93 @@
+{
+  "type_name": "chain",
+  "display_name": "Tool Chain",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "Compose multiple UTCP tools into a reusable chain with automatic variable binding.",
+  "entry_point": "chain.py",
+  "class_name": "ChainProcessorType",
+  "category": "builtin",
+  "icon": "workflow",
+  "color": "#FF8577",
+  "tags": ["automation", "workflow", "utcp"],
+  "capabilities": {
+    "streaming": true,
+    "tools": true,
+    "multimodal": false,
+    "recursion": true,
+    "context_filters": true
+  },
+  "capture_defaults": {
+    "tool": true,
+    "content": true
+  },
+  "config_schema": {
+    "required": ["chain"],
+    "properties": {
+      "chain": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tool": {"type": "string"},
+            "args": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "output_mapping": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "loop": {
+              "type": "object",
+              "properties": {
+                "source": {"type": "string"},
+                "max": {"type": "integer", "minimum": 1}
+              }
+            }
+          },
+          "required": ["tool"],
+          "additionalProperties": true
+        },
+        "description": "Ordered list of UTCP tools to execute"
+      },
+      "stop_on_error": {
+        "type": "boolean",
+        "default": true,
+        "description": "Stop the chain when a step fails"
+      },
+      "parallel_steps": {
+        "type": "array",
+        "items": {"type": "integer"},
+        "description": "Optional step indexes that may run in parallel"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": ["detailed", "compact"],
+        "default": "detailed",
+        "description": "Structure of the final output payload"
+      },
+      "timeout_per_step": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 30,
+        "description": "Timeout in seconds for each individual tool call"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": false,
+    "db_access": false,
+    "max_execution_time_seconds": 300
+  },
+  "dependencies": {
+    "handlers": ["ToolHandler"],
+    "mixins": ["RecursionMixin"],
+    "providers": []
+  },
+  "is_system": true,
+  "is_extensible": true,
+  "documentation_url": "../PROCESSOR_TYPES_ARCHITECTURE.md#chain-processor"
+}

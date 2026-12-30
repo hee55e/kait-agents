@@ -1,0 +1,44 @@
+{
+  "name": "xbrush_get_request",
+  "icon_url": "/connector-icons/xbrush-icon.ico", "display_name": "XBRUSH - Get Request", "description": "Retrieve XBRUSH Public API request status, charged points, safe outputs, and provider error detail. This is also the internal durable Generate polling dependency.", "category": "media/xbrush_public_api", "env_keys": ["XBRUSH_PUBLIC_API_KEY"], "version": "0.1.0",
+  "metadata": {"connector_id": "xbrush", "connector_type": "rest", "provider_identity": "xbrush", "read_only": true, "provider_task_get": true},
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_get_request"},
+  "inputs": {"type": "object", "properties": {"request_id": {"type": "string", "minLength": 1}, "options": {"type": "object", "properties": {"request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 300}}, "additionalProperties": false}}, "required": ["request_id"], "additionalProperties": false},
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object", "properties": {"request_id": {"type": "string"}, "task_id": {"type": "string"}, "status": {"type": "string"}, "point_charged": {"type": "number"}, "outputs": {"type": "array", "items": {"type": "object"}, "maxItems": 100}, "output_count": {"type": "integer", "minimum": 0}, "url": {"type": "string"}, "provider_error": {"type": "object"}}, "additionalProperties": true}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }, "status_code": {"type": "integer"}}, "required": ["success", "ok"]}
+}

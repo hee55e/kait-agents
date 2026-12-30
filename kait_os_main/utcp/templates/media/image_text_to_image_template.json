@@ -1,0 +1,73 @@
+{
+  "name": "template_image_text_to_image",
+  "display_name": "Template - Text to Image",
+  "description": "텍스트 프롬프트만으로 이미지를 생성하는 기본 템플릿",
+  "category": "media/image",
+  "env_keys": [
+    "YOUR_API_KEY"
+  ],
+  "version": "0.1.0",
+  "icon_url": "🎨",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 생성 프롬프트"
+      },
+      "model": {
+        "type": "string",
+        "default": "image-model-v1"
+      },
+      "size": {
+        "type": "string",
+        "default": "1024x1024"
+      },
+      "n": {
+        "type": "integer",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 4
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.example.com/v1/images/generations",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.YOUR_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "model": "${inputs.model}",
+      "prompt": "${inputs.prompt}",
+      "size": "${inputs.size}",
+      "n": "${inputs.n}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": []
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "image_source": "url",
+    "image_path": "data[0].url",
+    "hide_tool_call": true,
+    "preview_hints": {
+      "dimensions_from_input": "size",
+      "format": "png"
+    }
+  }
+}

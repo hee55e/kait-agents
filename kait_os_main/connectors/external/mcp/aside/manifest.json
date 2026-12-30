@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "connector_id": "aside",
+  "display_name": "Aside",
+  "description": "Aside browser agent and deterministic browser automation through the official local MCP server. Uses the Aside account selected on this device; install the CLI and browser and complete sign-in in Aside before connecting. Uses this installation's local MCP setting; no additional per-connector approval is required when enabled. cloud_strict remains unavailable.",
+  "icon_url": "https://aside.com/favicon.ico",
+  "auth_type": "none",
+  "auth_modes": ["none"],
+  "connector_type": "mcp",
+  "mcp_server_config": {
+    "command": "aside",
+    "args": ["mcp"],
+    "transport": "stdio",
+    "inherit_env": false,
+    "isolate_working_directory": true
+  },
+  "metadata": {
+    "provider_identity": "aside",
+    "preferred_surface": "mcp",
+    "credential_kind": "external_cli_session",
+    "official_url": "https://aside.com",
+    "documentation_url": "https://docs.aside.com/help/developers",
+    "cli_version_checked": "1.26.916.1741",
+    "capability_surface": {
+      "domain": "browser_automation",
+      "discovery_mode": "official_mcp_server",
+      "gold_path": ["exec", "repl"],
+      "discovered_tools_checked": ["exec", "memory_search", "repl"],
+      "execution_owner_note": "Names are discovery hints, not fixed schemas or an allowlist. The installed Aside MCP server owns schemas; discovered actions are user-owned UserTools and execute through the shared Tool Execution Gate and UserMCPManager."
+    },
+    "runtime_requirements": [
+      "Use the installation-scoped Local MCP setting for this account and device. When enabled, normal tool discovery and registration require no separate timed approval. Account authentication and tool permissions remain separate; cloud_strict never admits local launches.",
+      "Install the official Aside CLI and browser on the same interactive user host as KAIT. Aside manages installation and upgrades; KAIT never installs it implicitly.",
+      "The CLI must be available to the KAIT process. On Windows the standard signed installer places it under LOCALAPPDATA/Aside/CLI/current/aside.exe.",
+      "Sign in using Aside Settings > Account or aside login. KAIT does not receive, copy, or manage Aside session credentials."
+    ],
+    "setup_instructions": [
+      "Install Aside and its CLI using the official signed installer; complete sign-in in Aside.",
+      "Confirm aside account status and aside mcp --help locally. No KAIT API token is needed; auth_type none describes only the stdio transport, not Aside account readiness.",
+      "Use the normal KAIT Aside connector connection and tool discovery flow, then register the discovered actions and bind them to the desired processor.",
+      "KAIT resolves the standard Windows CLI installation to its absolute executable before trying PATH. For a nonstandard installation, configure a custom MCP connection with the verified absolute CLI executable and args [mcp]. Do not change the global profile or restart without operator approval.",
+      "For account or host selection, use the normal custom MCP settings with args [mcp, --account, <account-id>, --host, local]. Account selection does not grant access to unapproved browser tabs."
+    ],
+    "safety_notes": [
+      "Keep Aside Guard enabled. Do not pass bypass flags or weaken KAIT tool approval policy.",
+      "exec can perform consequential browser actions and consume provider usage; registration does not authorize purchases, subscription signup, messages, or account changes.",
+      "repl executes browser JavaScript. Use only explicitly authorized pages and tasks; do not inspect unrelated existing tabs or export cookies/session secrets.",
+      "Tool discovery or transport connection alone does not prove Aside login, browser readiness, or successful browser execution. Preserve actual provider errors and verify a representative read-only call before claiming usability."
+    ]
+  }
+}

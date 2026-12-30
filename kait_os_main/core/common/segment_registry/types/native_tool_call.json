@@ -1,0 +1,128 @@
+{
+  "type_name": "native_tool_call",
+  "version": "1.0.0",
+  "category": "tool",
+
+  "description": "Native provider tool calls (Gemini grounding, Claude web search, OpenAI code interpreter)",
+
+  "schema": {
+    "type": "object",
+    "required": ["tool_name"],
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "enum": ["google_search", "web_search", "code_execution", "file_search", "image_generation", "web_fetch", "x_search", "collections_search", "computer_use"],
+        "description": "Native tool identifier"
+      },
+      "provider": {
+        "type": "string",
+        "enum": ["gemini", "claude", "openai", "anthropic", "grok"],
+        "description": "LLM provider that owns this tool"
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific input data"
+      },
+      "result": {
+        "type": "object",
+        "description": "Tool-specific result data"
+      },
+      "completed": {
+        "type": "boolean",
+        "default": false
+      },
+      "statusMessage": {
+        "type": "string",
+        "description": "Current status for streaming display"
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": true,
+      "description": "Native tool calls are provider-internal, not persisted"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "native_tool_call",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "native_tool",
+    "overridable": ["collapsed_by_default"]
+  },
+
+  "frontend": {
+    "default_template": "default",
+    "available_templates": ["web_research", "code_execution", "default"],
+    "template_hints": {
+      "web_research": "Single research segment with expandable query, source, evidence, and native provider details",
+      "code_execution": "Code input/output display with syntax highlighting",
+      "default": "Generic native tool display"
+    }
+  },
+
+  "subtype_routing": {
+    "field": "toolName",
+    "routes": {
+      "google_search": "web_research",
+      "web_search": "web_research",
+      "web_fetch": "web_research",
+      "x_search": "web_research",
+      "collections_search": "web_research",
+      "code_execution": "code_execution"
+    }
+  },
+
+  "tool_configs": {
+    "google_search": {
+      "icon": "Globe",
+      "label": "Google Search",
+      "color": "blue"
+    },
+    "web_search": {
+      "icon": "Search",
+      "label": "Web Search",
+      "color": "blue"
+    },
+    "code_execution": {
+      "icon": "Terminal",
+      "label": "Code Execution",
+      "color": "green"
+    },
+    "file_search": {
+      "icon": "Search",
+      "label": "File Search",
+      "color": "purple"
+    },
+    "image_generation": {
+      "icon": "Image",
+      "label": "Image Generation",
+      "color": "pink"
+    },
+    "web_fetch": {
+      "icon": "ExternalLink",
+      "label": "Web Fetch",
+      "color": "cyan"
+    },
+    "x_search": {
+      "icon": "Search",
+      "label": "X Search",
+      "color": "blue"
+    },
+    "collections_search": {
+      "icon": "Search",
+      "label": "Collections Search",
+      "color": "purple"
+    },
+    "computer_use": {
+      "icon": "Code",
+      "label": "Computer Use",
+      "color": "orange"
+    }
+  }
+}

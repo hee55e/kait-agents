@@ -1,0 +1,203 @@
+{
+  "name": "directory_tree",
+  "display_name": "Directory Tree",
+  "description": "Recursive directory hierarchy snapshot as nested JSON. Use for high-level project structure mapping before detailed search and read operations.",
+  "version": "2.0.0",
+  "category": "filesystem",
+  "tags": [
+    "directory",
+    "tree",
+    "structure",
+    "recursive",
+    "overview"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "icon_url": "/tool-icons/filesystem/tree.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "directory_tree"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Directory path to build tree from. Must be absolute path.",
+        "default": "."
+      },
+      "max_depth": {
+        "type": "integer",
+        "description": "Maximum depth to traverse. Keep low for large projects.",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 10
+      },
+      "include_hidden": {
+        "type": "boolean",
+        "description": "Include hidden files/directories",
+        "default": false
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Directory names to exclude (e.g., ['node_modules', '__pycache__'])"
+      },
+      "max_nodes": {
+        "type": "integer",
+        "description": "Maximum logical nodes/entries to process before truncation.",
+        "minimum": 1
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "description": "Maximum output bytes budget before truncation.",
+        "minimum": 1
+      },
+      "time_budget_ms": {
+        "type": "integer",
+        "description": "Maximum processing budget in milliseconds before truncation.",
+        "minimum": 1,
+        "maximum": 300000
+      },
+      "max_results": {
+        "type": "integer",
+        "description": "Maximum number of results to return before truncation.",
+        "minimum": 1
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Get project overview",
+      "input": {
+        "path": ".",
+        "max_depth": 2,
+        "exclude_patterns": [
+          "node_modules",
+          ".git",
+          "__pycache__"
+        ]
+      }
+    },
+    {
+      "name": "Deep dive into src folder",
+      "input": {
+        "path": "src",
+        "max_depth": 4
+      }
+    }
+  ]
+}

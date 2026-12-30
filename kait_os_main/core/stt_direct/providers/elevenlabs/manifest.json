@@ -1,0 +1,45 @@
+{
+  "provider": "elevenlabs",
+  "entry_point": "provider.py",
+  "class_name": "ElevenLabsSTTProvider",
+  "display_name": "ElevenLabs STT",
+  "version": "1.0.0",
+  "description": "ElevenLabs Speech-to-Text API",
+  "icon": "audio-waveform",
+  "color": "#2ECC71",
+  "supported_models": [
+    {
+      "id": "scribe_v2",
+      "display_name": "Scribe V2",
+      "description": "ElevenLabs 최신 배치 STT 모델",
+      "supports": [
+        "transcription",
+        "timestamps"
+      ],
+      "languages": "다국어 지원"
+    }
+  ],
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "ElevenLabs API 키가 저장된 환경변수",
+      "placeholder": "ELEVENLABS_API_KEY",
+      "helper": "https://elevenlabs.io/app/settings/api-keys 에서 발급"
+    }
+  ],
+  "api_endpoint": "https://api.elevenlabs.io",
+  "auth_type": "xi-api-key",
+  "presets": [
+    {
+      "id": "elevenlabs-scribe",
+      "display_name": "ElevenLabs Scribe",
+      "description": "ElevenLabs 고품질 STT API",
+      "config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model": "scribe_v2"
+      }
+    }
+  ]
+}

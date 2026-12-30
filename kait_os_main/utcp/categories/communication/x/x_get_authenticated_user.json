@@ -1,0 +1,83 @@
+{
+  "name": "x_get_authenticated_user",
+  "icon_url": "/connector-icons/x-logo-black.png",
+  "display_name": "X - Get My Account",
+  "description": "Read the authenticated X account using fixed bounded user fields. This is a billable User Read under the dated public X pricing contract.",
+  "category": "communication/x",
+  "env_keys": ["X_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "x",
+    "connector_type": "rest",
+    "provider_identity": "x",
+    "operation": "authenticated_user_read",
+    "risk_level": "safe",
+    "read_only": true,
+    "billable_read": true,
+    "provider_content_untrusted": true,
+    "rest_api_contract_version": 1
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.x",
+    "function": "x_get_authenticated_user"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120}
+    },
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

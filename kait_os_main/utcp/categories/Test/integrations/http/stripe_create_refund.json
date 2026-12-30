@@ -1,0 +1,88 @@
+{
+  "name": "stripe_create_refund",
+  "display_name": "Stripe Create Refund",
+  "description": "Create a refund in Stripe using form-encoded request body.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "stripe",
+    "payments",
+    "refund",
+    "finance"
+  ],
+  "icon_url": "https://stripe.com/favicon.ico",
+  "env_keys": [
+    "STRIPE_SECRET_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.stripe.com/v1/refunds",
+    "method": "POST",
+    "content_type": "application/x-www-form-urlencoded",
+    "headers": {
+      "Authorization": "Bearer ${env.STRIPE_SECRET_KEY}"
+    },
+    "body_template": {
+      "charge": "${inputs.charge_id}",
+      "payment_intent": "${inputs.payment_intent_id}",
+      "amount": "${inputs.amount}",
+      "reason": "${inputs.reason}",
+      "metadata[order_id]": "${inputs.order_id}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "charge_id": {
+        "type": "string",
+        "description": "Charge ID to refund (e.g., ch_xxx)"
+      },
+      "payment_intent_id": {
+        "type": "string",
+        "description": "PaymentIntent ID alternative to charge_id"
+      },
+      "amount": {
+        "type": "integer",
+        "description": "Refund amount in the smallest currency unit"
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "duplicate",
+          "fraudulent",
+          "requested_by_customer"
+        ],
+        "description": "Refund reason"
+      },
+      "order_id": {
+        "type": "string",
+        "description": "Optional order id to attach as metadata"
+      }
+    },
+    "required": [
+      "charge_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Refund full charge",
+      "input": {
+        "charge_id": "ch_1234567890"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "connector_type": "native",
+  "entry_point": "kait_os_main.services.connector_handlers.native_handler",
+  "class_name": "NativeConnectorHandler",
+  "display_name": "Native Connector",
+  "description": "Native connector handler"
+}

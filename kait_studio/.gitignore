@@ -1,0 +1,144 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Cache
+.cache/
+.parcel-cache/
+__pycache__/
+
+# Playwright runtime output (approved baselines live under tests/visual/__screenshots__)
+test-results/
+playwright-report/
+blob-report/
+
+# Reproducible local reasoning inference assets (prepared by scripts/prepare-reasoning-model.py)
+public/models/reasoning-en-ko/
+public/models/reasoning-runtime/
+
+# === Generation and delivery artifacts (never source) ===
+# Image-generation runs, mockups, character sheets and delivered detail pages
+# accumulate here. None of them are imported by src/ or public/, and a
+# `git add -A` would sweep them into the index and therefore into the public
+# snapshot. Keep them on disk; keep them out of Git.
+/gen/
+/characters/
+/comic/
+/comic_v2/
+/comic_v3/
+/comic_mochi/
+/wallpapers/
+/studio/
+/refs/
+/references/
+/reference-reproduction-assets/
+/website-mockup/
+/cloud/
+/cloud-sissy/
+/outfit/
+/outfits/
+/poster/
+/forge/
+/game-design/
+/bbc/
+/sheets/
+/products/
+/games/
+/bagel-detail/
+/work/
+/mascot_round*/
+/mascot_style/
+/style_test/
+/style-batch/
+/emberfall-apk/
+/veilbreak-release/
+/Aria_PPT/
+/deliverables/
+/audit-material-time/
+/audit_bundle_*.zip
+/__askcard_preview.html
+
+# Personal imagery: never belongs on a public surface.
+/hees/
+/adult/
+
+# === Pattern-based inflow stop (2026-12-12) ===
+# Measured: 244 dirs / 6,475 files / 2,341.8MB had accumulated here, and 237 of
+# them (97%) were NOT in the name-by-name rules above — every run invented a new
+# name (60 audit dirs, 60 different names). Listing past names cannot stop future
+# names, so these rules match the shape instead of the spelling.
+# Verified 2026-12-12: audit_v99, audit-newrun, .audit_x, qa_final, mascot_round99,
+# veritas_new, _veritas_audit2 all blocked. outputs2/design_v2/kait-client-vnext2
+# were NOT blocked by the old rules — these wildcards close that gap.
+
+# audit / verification runs (each run invents a new suffix)
+/*audit*/
+/*veritas*/
+/.veritas*/
+
+# generated image / design output runs
+/output*/
+/design*/
+/generated*/
+/render*/
+/qa*/
+/style*/
+/mascot*/
+/concepts*/
+/detail*/
+/comic*/
+/outfit*/
+/banner*/
+/signboard*/
+/art-direction*/
+
+# prototypes and mockups
+/kait-client-vnext*/
+/prototypes*/
+
+# scratch / temp runs
+# `/work/` exactly, not `/work*/`: `/work*/` also matches the tracked product
+# dir `workbench`, which would silently ignore new test files added there.
+/.tmp*/
+/tmp*/
+/temp*/
+/scratch*/
+/work/
+/.aria_tmp*/
+/.kait_tmp*/
+
+# test / runtime output
+/test-results*/
+/.runtime-evidence*/
+/.kait-runtime*/
+/.kait-audit*/
+/dist_types*/
+/exports*/
+
+# loose run logs, diffs and patches at this level
+/*.log
+/*.diff
+/*.patch
+/.tsbuildinfo

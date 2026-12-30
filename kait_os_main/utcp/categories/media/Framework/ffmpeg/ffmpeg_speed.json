@@ -1,0 +1,90 @@
+{
+  "name": "ffmpeg_speed",
+  "display_name": "FFmpeg Change Speed",
+  "description": "Change video playback speed (slow motion or fast forward).\n\nSpeed values:\n- 0.5 = half speed (2x slower)\n- 2.0 = double speed (2x faster)\n- 0.25 = quarter speed (4x slower)\n\nAudio pitch is preserved when slowing down.\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "speed",
+    "slow-motion",
+    "fast-forward",
+    "timelapse"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {input} -filter_complex [0:v]setpts={video_pts}*PTS[v];[0:a]atempo={audio_tempo}[a] -map [v] -map [a] {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      },
+      "video_pts": {
+        "type": "number",
+        "description": "Video PTS multiplier (1/speed, e.g., 0.5 for 2x speed, 2.0 for 0.5x speed)",
+        "default": 0.5
+      },
+      "audio_tempo": {
+        "type": "number",
+        "description": "Audio tempo (same as speed, e.g., 2.0 for 2x speed)",
+        "default": 2.0,
+        "minimum": 0.5,
+        "maximum": 2.0
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "2x speed (fast forward)",
+      "input": {
+        "input": "C:/Videos/long_video.mp4",
+        "output": "C:/Videos/fast.mp4",
+        "video_pts": 0.5,
+        "audio_tempo": 2.0
+      }
+    },
+    {
+      "name": "0.5x speed (slow motion)",
+      "input": {
+        "input": "C:/Videos/action.mp4",
+        "output": "C:/Videos/slowmo.mp4",
+        "video_pts": 2.0,
+        "audio_tempo": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Secondary / Background -->
+  <path d="M4 6.5C4 5.11929 5.11929 4 6.5 4H10.4142C10.9446 4 11.4533 4.21071 11.8284 4.58579L13.4142 6.17157C13.7893 6.54665 14.298 6.75736 14.8284 6.75736H17.5C18.8807 6.75736 20 7.87665 20 9.25736V10H4V6.5Z" fill="currentColor" fill-opacity="0.4" />
+  <!-- Primary / Foreground -->
+  <path d="M4 10H20V17.5C20 18.8807 18.8807 20 17.5 20H6.5C5.11929 20 4 18.8807 4 17.5V10Z" fill="currentColor" />
+</svg>

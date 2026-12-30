@@ -1,0 +1,342 @@
+{
+  "name": "xai_imagine_image",
+  "display_name": "xAI Grok Imagine - Generate or Edit Image",
+  "description": "Generate or edit images with xAI Grok Imagine models through the KAIT native handler. Supports text-to-image and image/reference-image editing with up to 3 source images.",
+  "category": "media/image",
+  "env_keys": [],
+  "version": "0.2.0",
+  "icon_url": "/tool-icons/external/grok.svg",
+  "metadata": {
+    "connector_id": "xai",
+    "connector_type": "rest",
+    "connector_display_name": "xAI Grok Imagine",
+    "output_type": "image",
+    "provider_identity": "xai",
+    "image_path": "data.image_url",
+    "api_surface": "xai_imagine_images_generations_and_edits",
+    "official_endpoint": "POST /v1/images/generations or POST /v1/images/edits",
+    "default_model": "grok-imagine-image-2.0",
+    "schema_validation_mode": "strict",
+    "auth_precedence": [
+      "OAuth Bearer token from Grok/xAI storage mapping",
+      "XAI_API_KEY fallback"
+    ],
+    "tags": [
+      "xai",
+      "grok",
+      "imagine",
+      "image",
+      "text-to-image",
+      "image-to-image",
+      "multi-image-editing",
+      "oauth"
+    ],
+    "notes": [
+      "Generate media auth intentionally reuses the Grok/xAI OAuth bearer path before falling back to XAI_API_KEY.",
+      "action=auto selects edits when image/reference_images are supplied, otherwise generations.",
+      "Image edits accept public image URLs, base64 data URLs, or xAI Files API file_ids ({\"file_id\": ...} or a file_-prefixed string) and the kinds can be mixed in one request; multi-image editing is capped at 3 source/reference images and output aspect ratio follows the first input unless aspect_ratio is set.",
+      "quality=low|medium is sent only for grok-imagine-image-2.0 generation; it is ignored for edits and legacy image models.",
+      "Video editing, reference-to-video, extension, and Files API workflows are not claimed by this image manual."
+    ],
+    "examples": [
+      {
+        "description": "Generate one image with the current canonical model",
+        "input": {
+          "prompt": "A collage of London landmarks in a stenciled street-art style",
+          "options": {
+            "model": "grok-imagine-image-2.0",
+            "action": "generate",
+            "quality": "medium"
+          }
+        }
+      },
+      {
+        "description": "Restyle a source image",
+        "input": {
+          "prompt": "Render this as a pencil sketch with detailed shading",
+          "options": {
+            "action": "edit",
+            "image": "data:image/png;base64,..."
+          }
+        }
+      }
+    ],
+    "credential_env_fallbacks": [
+      "XAI_OAUTH_ACCESS_TOKEN",
+      "XAI_API_KEY"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.xai_imagine",
+    "function": "xai_imagine_image"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural-language image generation/editing prompt."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional xAI Imagine settings. GenerateService passes provider-specific options in this envelope; the native handler flattens it with top-level values.",
+        "properties": {
+          "provider_payload": {
+            "type": "string",
+            "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+          }
+        },
+        "additionalProperties": true
+      },
+      "model": {
+        "type": "string",
+        "default": "grok-imagine-image-2.0",
+        "enum": [
+          "grok-imagine-image-2.0",
+          "grok-imagine-image-quality",
+          "grok-imagine-image"
+        ],
+        "description": "Image model. grok-imagine-image-2.0 is the canonical default; legacy models remain explicit compatibility options."
+      },
+      "action": {
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "generate",
+          "edit"
+        ]
+      },
+      "image": {
+        "description": "Single source image URL/data URI/object for edit mode.",
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "provider_payload": {
+                "type": "string",
+                "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "reference_images": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "provider_payload": {
+                  "type": "string",
+                  "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 3,
+        "description": "Source/reference images for xAI multi-image editing."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "provider_payload": {
+                  "type": "string",
+                  "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 3
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "Number of generated images requested."
+      },
+
+      "quality": {
+        "type": "string",
+        "default": "medium",
+        "enum": [
+          "low",
+          "medium"
+        ],
+        "description": "Generation quality for grok-imagine-image-2.0 only. Defaults to medium. Ignored for image edits and legacy image models."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "2:1",
+          "1:2",
+          "19.5:9",
+          "9:19.5",
+          "20:9",
+          "9:20"
+        ],
+        "description": "xAI-supported output aspect ratio."
+      },
+      "resolution": {
+        "type": "string",
+        "pattern": "^(?:[12][kK]|[1-9][0-9]{1,4}[xX][1-9][0-9]{1,4})$",
+        "description": "xAI image resolution. Canonical values are 1k or 2k. A common <width>x<height> pixel request is accepted and normalized to the closest xAI resolution tier while preserving a supported aspect ratio; for example, 1024x2048 becomes 2k with 1:2."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "url",
+          "b64_json"
+        ]
+      },
+      "auth_mode": {
+        "type": "string",
+        "enum": [
+          "oauth",
+          "api_key"
+        ],
+        "description": "Credential mode override: oauth or api_key."
+      },
+      "base_url": {
+        "type": "string",
+        "default": "https://api.x.ai/v1"
+      },
+      "request_timeout_seconds": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1800,
+        "default": 120
+      },
+      "oauth_token": {
+        "type": "string",
+        "description": "Optional explicit OAuth access token; normally resolved from the Grok/xAI OAuth store."
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "auth_mode": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "resolved_action": {
+            "type": "string"
+          },
+          "api_path": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "base64_image_count": {
+            "type": "integer"
+          },
+          "input_image_count": {
+            "type": "integer"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "usage": {
+            "type": "object"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

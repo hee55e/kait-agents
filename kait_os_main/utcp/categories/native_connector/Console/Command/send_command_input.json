@@ -1,0 +1,455 @@
+{
+  "name": "send_command_input",
+  "display_name": "Send Command Input",
+  "description": "Send stdin input to a running background command, or terminate it.\n\nNotes:\n- Uses the same backend runtime as `shell`.\n- Equivalent to shell action=`input`.",
+  "version": "1.2.0",
+  "category": "system",
+  "tags": [
+    "shell",
+    "stdin",
+    "interactive",
+    "terminate"
+  ],
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0
+  },
+  "icon_url": "/tool-icons/system/shell.svg",
+  "tool_provider": {
+    "provider_type": "shell"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "command_id": {
+        "type": "string",
+        "description": "Background command ID"
+      },
+      "input": {
+        "type": "string",
+        "description": "Data to send to stdin"
+      },
+      "add_newline": {
+        "type": "boolean",
+        "description": "Append newline to input",
+        "default": false
+      },
+      "terminate": {
+        "type": "boolean",
+        "description": "Terminate command instead of sending input",
+        "default": false
+      },
+      "wait_ms": {
+        "type": "integer",
+        "description": "Wait for follow-up logs/status in milliseconds (0-300000)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 300000
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Response detail level. compact(default)=core fields only, full=include runtime metadata.",
+        "default": "compact"
+      },
+      "log_compaction": {
+        "type": "object",
+        "description": "Output compaction options for follow-up status/log chunks.",
+        "properties": {
+          "strip_shell_prompt": {
+            "type": "boolean",
+            "default": true
+          },
+          "normalize_newline": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_chunk_chars": {
+            "type": "integer",
+            "default": 4000,
+            "minimum": 128,
+            "maximum": 20000
+          }
+        },
+        "additionalProperties": false
+      },
+      "return_logs_tail": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 200000,
+        "description": "Tail budget per returned follow-up log/status chunk in characters; mirrors shell(action=input, return_logs_tail=...)."
+      }
+    },
+    "required": [
+      "command_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Normalized shell action that produced this result."
+      },
+      "action_outcome": {
+        "type": "object",
+        "description": "Compact control-action outcome summary. For kill, this reports whether the kill request itself was applied separately from the subprocess exit outcome.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "capture_error": {
+        "type": "string",
+        "description": "Capture file failure detail when capture_path could not be written."
+      },
+      "capture_path": {
+        "type": "string"
+      },
+      "command_id": {
+        "type": "string"
+      },
+      "command_success": {
+        "type": "boolean",
+        "description": "Business outcome of completed command execution; false while status is running/pending and follow-up polling is required."
+      },
+      "cursor_next": {
+        "type": "integer"
+      },
+      "durability_mode": {
+        "type": "string",
+        "description": "Background command durability mode, such as ledger or memory_compat."
+      },
+      "durability_warning": {
+        "type": "string",
+        "description": "Background command durability warning when ledger recovery degraded."
+      },
+      "duration_ms": {
+        "type": "integer"
+      },
+      "started_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution started."
+      },
+      "completed_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution reached a terminal state. Omitted while still running."
+      },
+      "dependency_recovery": {
+        "type": "object",
+        "description": "Diagnostic-only guidance for a failed Python command's final stderr import exception. No interpreter probes, installations, or command retries are performed. Any install or rerun requires a separate explicit invocation subject to normal tool policy; interpreter references are not verified executables.",
+        "properties": {
+          "kind": {"type": "string", "enum": ["python_missing_module"]},
+          "import_name": {"type": "string"},
+          "package_name": {"type": "string"},
+          "automatic_install": {"type": "boolean", "const": false},
+          "recommended_action": {"type": "string", "const": "inspect_project_environment"},
+          "next_step": {"type": "string", "description": "Read-only recovery to try first. The installation recommendation applies only if installation is still needed."},
+          "environment_mismatch": {"type": "boolean"},
+          "package_name_status": {"type": "string", "enum": ["resolved", "unresolved"]},
+          "environment": {"type": "object", "additionalProperties": true}
+        },
+        "required": ["kind", "import_name", "automatic_install", "recommended_action", "environment_mismatch", "package_name_status", "environment"],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "execution_contract": {
+        "type": "string",
+        "enum": [
+          "foreground_command",
+          "background_command_start",
+          "background_command_status",
+          "background_command_logs",
+          "background_command_input",
+          "background_command_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "High-level execution/result contract shape. Separates foreground command output, background polling projections, input/control receipts, and tool errors."
+      },
+      "exit_code": {
+        "type": "integer"
+      },
+      "exit_reason": {
+        "type": "string",
+        "description": "Normalized exit reason for explicit termination flows."
+      },
+      "input_supported": {
+        "type": "boolean",
+        "description": "True when the background process can receive send_command_input."
+      },
+      "logs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "seq": {
+              "type": "integer"
+            },
+            "stream": {
+              "type": "string",
+              "enum": [
+                "stdout",
+                "stderr"
+              ]
+            },
+            "chunk": {
+              "type": "string"
+            },
+            "chunk_truncated": {
+              "type": "boolean",
+              "description": "Present and true when log_compaction shortened this chunk."
+            },
+            "chunk_truncation_strategy": {
+              "type": "string",
+              "enum": [
+                "tail"
+              ]
+            },
+            "ts": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "logs_meta": {
+        "type": "object",
+        "description": "Log pagination metadata (head/tail truncation and cursor range).",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cursor",
+              "tail",
+              "none"
+            ]
+          },
+          "requested_cursor": {
+            "type": "integer",
+            "description": "Cursor value provided by client (if any)."
+          },
+          "available_count": {
+            "type": "integer"
+          },
+          "returned_count": {
+            "type": "integer"
+          },
+          "start_seq": {
+            "type": "integer"
+          },
+          "end_seq": {
+            "type": "integer"
+          },
+          "dropped_head_count": {
+            "type": "integer"
+          },
+          "dropped_tail_count": {
+            "type": "integer"
+          },
+          "chunk_truncation": {
+            "type": "object",
+            "description": "Present when log_compaction shortened stdout, stderr, or returned log chunks.",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "tail"
+                ]
+              },
+              "max_chunk_chars": {
+                "type": "integer"
+              },
+              "truncated_chunks": {
+                "type": "integer"
+              },
+              "truncated_streams": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "stdout",
+                    "stderr"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      },
+      "pending": {
+        "type": "boolean",
+        "description": "True when a control request was recorded but is still awaiting the local owner process."
+      },
+      "process_outcome": {
+        "type": "object",
+        "description": "Compact subprocess outcome summary for control actions such as kill.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "exit_reason": {
+            "type": "string"
+          },
+          "terminated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "interpreter_executable": {
+        "type": "string",
+        "description": "Resolved Python executable used by script_text/stdin Python execution. Present when the interpreter could be verified."
+      },
+      "profile": {
+        "type": "string",
+        "description": "Resolved shell profile this command actually ran under (e.g. powershell, win_cmd, git_bash, wsl, posix). Ground truth for shell idioms - trust this over any assumption, especially with the auto profile."
+      },
+      "resolved_cwd": {
+        "type": "string",
+        "description": "Final working directory actually used after relative-path, mount, sandbox, and policy resolution."
+      },
+      "shell_result_kind": {
+        "type": "string",
+        "enum": [
+          "foreground_result",
+          "background_start",
+          "background_status",
+          "background_logs",
+          "background_input",
+          "background_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "Stable result discriminator for shell consumers. Use this before inferring from action/status/command_id."
+      },
+      "signal": {
+        "type": "string",
+        "description": "Signal/control mode used for termination, such as kill or terminate."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "done",
+          "failed",
+          "timeout",
+          "terminated",
+          "lost",
+          "not_found",
+          "error"
+        ]
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "stderr_truncated": {
+        "type": "boolean"
+      },
+      "stdin_mode": {
+        "type": "string",
+        "description": "Background stdin lifecycle mode."
+      },
+      "stdout": {
+        "type": "string"
+      },
+      "stdout_truncated": {
+        "type": "boolean"
+      },
+      "terminated": {
+        "type": "boolean",
+        "description": "True when the process was explicitly terminated by the user."
+      },
+      "tool_error": {
+        "type": "string"
+      },
+      "truncated": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Send input with newline",
+      "input": {
+        "command_id": "12345",
+        "input": "q",
+        "add_newline": true
+      }
+    },
+    {
+      "name": "Terminate command",
+      "input": {
+        "command_id": "12345",
+        "terminate": true
+      }
+    }
+  ]
+}

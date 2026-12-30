@@ -1,0 +1,61 @@
+{
+  "name": "wait",
+  "display_name": "Wait",
+  "description": "Delays execution for the specified amount of time. Provides the same functionality as n8n's Wait node.",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "utility",
+    "wait",
+    "delay",
+    "pause",
+    "sleep"
+  ],
+  "icon_url": "/tool-icons/utility/wait.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "description": "Wait duration"
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "seconds",
+          "minutes",
+          "hours",
+          "days"
+        ],
+        "default": "seconds",
+        "description": "Time unit"
+      }
+    },
+    "required": [
+      "amount"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.utility_handler",
+    "function": "wait"
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "Wait for 5 seconds",
+        "input": {
+          "amount": 5,
+          "unit": "seconds"
+        }
+      },
+      {
+        "description": "Avoid API rate limits (wait 1 minute)",
+        "input": {
+          "amount": 1,
+          "unit": "minutes"
+        }
+      }
+    ]
+  }
+}

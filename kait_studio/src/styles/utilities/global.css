@@ -1,0 +1,384 @@
+/**
+ * Custom Utilities
+ *
+ * Tailwind에 없는 커스텀 유틸리티 클래스
+ * tokens.css의 애니메이션 토큰 활용
+ */
+
+@layer utilities {
+  /* ========================================
+     Scrollbar
+     ======================================== */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) transparent;
+  }
+
+  .scrollbar-hidden,
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ========================================
+     Text
+     ======================================== */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* ========================================
+     Transitions - Optimized
+     ======================================== */
+  .transition-fast {
+    transition: var(--transition-all-fast);
+  }
+
+  .transition-normal {
+    transition: var(--transition-all-normal);
+  }
+
+  .transition-shadow {
+    transition: var(--transition-shadow);
+  }
+
+  .transition-spring {
+    transition: var(--transition-spring);
+  }
+
+  /* ========================================
+     Interactive States
+     ======================================== */
+  .hover-lift {
+    transition: var(--transition-transform), var(--transition-shadow);
+  }
+  .hover-lift:hover {
+    transform: var(--hover-lift);
+  }
+  .hover-lift:active {
+    transform: var(--active-press);
+  }
+
+  .hover-lift-lg {
+    transition: var(--transition-transform), var(--transition-shadow);
+  }
+  .hover-lift-lg:hover {
+    transform: var(--hover-lift-lg);
+  }
+  .hover-lift-lg:active {
+    transform: var(--active-press);
+  }
+
+  .hover-scale {
+    transition: var(--transition-transform);
+  }
+  .hover-scale:hover {
+    transform: var(--scale-hover);
+  }
+  .hover-scale:active {
+    transform: var(--scale-click);
+  }
+
+  .click-scale {
+    transition: var(--transition-transform);
+  }
+  .click-scale:active {
+    transform: var(--scale-click);
+  }
+
+  /* ========================================
+     Focus States
+     ======================================== */
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ========================================
+     Glass Effect Utilities
+     ======================================== */
+  .glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+  }
+
+  .glass-panel-light {
+    background: var(--glass-bg-light);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border-light);
+  }
+
+  .glass-panel-heavy {
+    background: var(--glass-bg-heavy);
+    backdrop-filter: var(--glass-blur-heavy);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* ========================================
+     Glow Effects
+     ======================================== */
+  .glow-accent {
+    box-shadow: var(--glow-accent);
+  }
+
+  .glow-purple {
+    box-shadow: var(--glow-purple);
+  }
+
+  .glow-green {
+    box-shadow: var(--glow-green);
+  }
+
+  /* ========================================
+     Gradient Text
+     ======================================== */
+
+  /* ========================================
+     Backdrop
+     ======================================== */
+
+  .backdrop-blur-sm {
+    backdrop-filter: blur(4px);
+  }
+
+  /* ========================================
+     Selection
+     ======================================== */
+  .select-none {
+    user-select: none;
+  }
+
+  /* ========================================
+     Pointer Events
+     ======================================== */
+  .pointer-events-auto {
+    pointer-events: auto;
+  }
+
+  .pointer-events-none {
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Aspect Ratio
+     ======================================== */
+  .aspect-video {
+    aspect-ratio: 16 / 9;
+  }
+
+  .aspect-square {
+    aspect-ratio: 1 / 1;
+  }
+
+  /* ========================================
+     Safe Area (for mobile/notch)
+     ======================================== */
+}
+
+/* ========================================
+   Animation Utilities (Un-layered)
+
+   Tailwind 기본 애니메이션(animate-spin, animate-pulse, animate-bounce)보다
+   우선순위를 높이기 위해 @layer 밖에 정의
+   keyframes는 tokens.css에 정의됨
+   ======================================== */
+
+/* Fade Animations */
+.animate-fade-in {
+  animation: fadeIn var(--duration-slow) var(--ease-out-quart);
+}
+
+.animate-fade-in-fast {
+  animation: fadeIn var(--duration-fast) var(--ease-out-quart);
+}
+
+.animate-fade-out {
+  animation: fadeOut var(--duration-slow) var(--ease-out-quart);
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--duration-slow) var(--ease-out-quart);
+}
+
+/* Slide Animations */
+.animate-slide-up {
+  animation: fadeInUp var(--duration-slow) var(--ease-out-quart);
+}
+
+.animate-slide-in-right {
+  animation: slideInRight var(--duration-slow) var(--ease-out-quart);
+}
+
+/* Scale Animations */
+.animate-scale-in {
+  animation: scaleIn var(--duration-normal) var(--ease-out-expo);
+}
+
+.animate-scale-out {
+  animation: scaleOut var(--duration-fast) var(--ease-out-quart);
+}
+
+/* Continuous Animations */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-spin-slow {
+  animation: spin 2s linear infinite;
+}
+
+.animate-pulse {
+  animation: pulse 2s var(--ease-in-out-quart) infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+
+.animate-glow {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+/* Feedback Animations */
+.animate-shake {
+  animation: shake 0.5s var(--ease-out-quart);
+}
+
+/* ========================================
+   Quantum UI - Soft Leap Animations
+   Signature motion: scale + blur + translateY
+   ======================================== */
+.animate-soft-leap-in {
+  animation: softLeapIn var(--duration-slow) var(--ease-out-expo) forwards;
+}
+
+.animate-soft-leap-in-fast {
+  animation: softLeapIn var(--duration-normal) var(--ease-out-expo) forwards;
+}
+
+.animate-modal-surface-in {
+  animation: modalSurfaceIn var(--duration-slow) var(--ease-out-expo) forwards;
+}
+
+/* ========================================
+   Quantum UI - Cognitive Motion
+   AI processing and focus indicators
+   ======================================== */
+
+/* Node processing state */
+.node--processing {
+  animation: cognitiveProcess 2s ease-in-out infinite;
+}
+
+.node--thinking {
+  animation: focusBreathe 2.5s ease-in-out infinite;
+}
+
+/* ========================================
+   Quantum UI - Stagger Children
+   Sequential reveal for list items
+   ======================================== */
+
+/* Fast stagger variant */
+.stagger-children-fast > * {
+  opacity: 0;
+  animation: softLeapIn var(--duration-normal) var(--ease-out-expo) forwards;
+}
+
+.stagger-children-fast > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children-fast > *:nth-child(2) { animation-delay: 30ms; }
+.stagger-children-fast > *:nth-child(3) { animation-delay: 60ms; }
+.stagger-children-fast > *:nth-child(4) { animation-delay: 90ms; }
+.stagger-children-fast > *:nth-child(5) { animation-delay: 120ms; }
+.stagger-children-fast > *:nth-child(6) { animation-delay: 150ms; }
+.stagger-children-fast > *:nth-child(7) { animation-delay: 180ms; }
+.stagger-children-fast > *:nth-child(8) { animation-delay: 210ms; }
+
+/* ========================================
+   Quantum UI - GPU Acceleration
+   Performance optimization utilities
+   ======================================== */
+.gpu-accelerated {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.contain-paint {
+  contain: paint;
+}
+
+/* ========================================
+   Quantum UI - Panel Surfaces
+   Glassmorphism and depth utilities
+   ======================================== */
+
+/* Z-depth layers - shadowless baseline */
+.depth-1,
+.depth-2,
+.depth-3,
+.depth-floating {
+  box-shadow: none;
+}
+
+/* ========================================
+   Performance Policy - Backdrop Filter
+
+   GUIDELINE:
+   - backdrop-filter is expensive (GPU intensive)
+   - Use ONLY for: modals, tooltips, dropdowns, floating panels
+   - Main panels should use solid bg-opacity fallback
+   - Prefer blur(8px) over blur(24px) when possible
+   ======================================== */
+
+/* ========================================
+   Quantum UI - Interactive States
+   OKLCH-based hover/active states
+   ======================================== */
+
+/* ========================================
+   Global Scrollbar Style
+   ======================================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-default);
+  border-radius: 9999px;
+  transition: background-color var(--duration-fast) var(--easing-default);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+/* ========================================
+   Selection Highlight
+   ======================================== */
+::selection {
+  background-color: var(--accent-primary-muted);
+  color: var(--text-primary);
+}
+
+::-moz-selection {
+  background-color: var(--accent-primary-muted);
+  color: var(--text-primary);
+}
+
+/* Remove default focus for mouse users */
+:focus:not(:focus-visible) {
+  outline: none;
+}

@@ -1,0 +1,94 @@
+{
+  "slot_type": "terminal",
+  "title": "Terminal",
+  "icon": "Terminal",
+  "description": "PTY-based terminal emulator. Supports real shell execution on the backend.",
+
+  "entry_point": "session.py",
+  "class_name": "TerminalViewportSession",
+  "version": "1.0.0",
+  "author": "KAIT Core Team",
+
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "platform_specific": {
+      "windows": "conpty",
+      "unix": "pty"
+    }
+  },
+
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "shell": {
+        "type": "string",
+        "default": "auto",
+        "description": "Shell to use (auto, bash, zsh, powershell, cmd)"
+      },
+      "shell_mode": {
+        "type": "string",
+        "default": "auto",
+        "description": "Standard integrated shell mode (auto, powershell, command_prompt, git_bash, wsl, posix)"
+      },
+      "cols": {
+        "type": "integer",
+        "default": 120,
+        "description": "Terminal columns"
+      },
+      "rows": {
+        "type": "integer",
+        "default": 30,
+        "description": "Terminal rows"
+      },
+      "cwd": {
+        "type": "string",
+        "description": "Working directory"
+      },
+      "env": {
+        "type": "object",
+        "description": "Additional environment variables"
+      },
+      "env_vars": {
+        "type": "object",
+        "description": "Alias of env. Additional environment variables."
+      }
+    }
+  },
+
+  "stream_events": [
+    "terminal_output",
+    "terminal_reconnect",
+    "terminal_keepalive",
+    "terminal_exit",
+    "terminal_resize"
+  ],
+
+  "actions": {
+    "write": {
+      "description": "Write to terminal stdin",
+      "params": {"text": "string"}
+    },
+    "resize": {
+      "description": "Resize terminal",
+      "params": {"cols": "integer", "rows": "integer"}
+    },
+    "signal": {
+      "description": "Send signal to terminal process",
+      "params": {"signal": "string"}
+    }
+  },
+
+  "tools": [
+    "viewport_terminal_run",
+    "viewport_terminal_write",
+    "viewport_terminal_resize"
+  ],
+
+  "dependencies": {
+    "python": ["pywinpty"],
+    "system": []
+  }
+}

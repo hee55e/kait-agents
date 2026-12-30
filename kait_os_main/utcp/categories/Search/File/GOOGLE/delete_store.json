@@ -1,0 +1,91 @@
+{
+  "name": "file_search_delete_store",
+  "display_name": "Delete File Search Store",
+  "description": "Delete a file search store and all its documents.\n\nUse cases:\n- Clean up unused knowledge bases\n- Remove outdated document collections\n- Free up storage resources",
+  "version": "1.0.0",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "delete",
+    "management",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_delete_rag_store"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "type": "string",
+        "description": "Store ID to delete"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable if not provided)"
+      },
+      "force": {
+        "type": "boolean",
+        "default": false,
+        "description": "Force delete even if not empty"
+      }
+    },
+    "required": [
+      "store_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "type": "string",
+        "description": "Deleted store ID"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "Whether deletion succeeded"
+      },
+      "message": {
+        "type": "string",
+        "description": "Result message"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Delete empty store",
+      "input": {
+        "store_id": "corpora/abc123"
+      }
+    },
+    {
+      "name": "Force delete",
+      "input": {
+        "store_id": "corpora/abc123",
+        "force": true
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from GEMINI_API_KEY or GOOGLE_API_KEY env variable",
+    "This action cannot be undone",
+    "Use force=true to delete non-empty stores",
+    "All documents will be permanently deleted"
+  ]
+}

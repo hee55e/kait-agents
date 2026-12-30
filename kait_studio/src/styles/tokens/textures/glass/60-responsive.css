@@ -1,0 +1,39 @@
+/* Mobile simplification for glass effects and decoration. */
+
+@media (max-width: 768px) {
+  [data-texture="glass"] {
+    --texture-glass-blur-heavy: 0; /* Disable heavy blur on mobile */
+    --texture-glass-blur: 0;
+    --glass-blur: none !important;
+    --glass-blur-soft: none !important;
+    --glass-blur-heavy: none !important;
+    --backdrop-filter-panel: none !important;
+    --backdrop-filter-overlay: none !important;
+    --kait-surface-blur: none !important;
+    --kait-surface-blur-heavy: none !important;
+    --kait-overlay-blur: none !important;
+  }
+
+  /* Disable noise/grid on mobile to save GPU fill-rate */
+  [data-texture="glass"] .app-shell::before {
+    background-image: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Blur stays disabled below 768px; on very small screens we only remove edge decoration. */
+
+  /* Remove glass edge pseudo-elements on very small screens */
+  [data-texture="glass"] .panel-surface::after,
+  [data-texture="glass"] .panel::after,
+  [data-texture="glass"] .card::after,
+  [data-texture="glass"] .right-dock-panel::after,
+  [data-texture="glass"] .panel-chrome::after,
+  [data-texture="glass"] .panel-header::after,
+  [data-texture="glass"] .app-bar::after,
+  [data-texture="glass"] .brand-chip::after,
+  [data-texture="glass"] .header-action-group::after,
+  [data-texture="glass"] .workspace-canvas-tab.is-active::after {
+    display: none;
+  }
+}

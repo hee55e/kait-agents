@@ -1,0 +1,74 @@
+{
+  "name": "discord_get_guild",
+  "display_name": "Discord - Get Guild Info",
+  "description": "Discord 서버(길드)의 정보를 조회합니다. 서버 이름, 멤버 수, 아이콘 등의 메타데이터를 반환합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "조회할 서버(길드) ID"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "서버 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "서버 이름"
+      },
+      "icon": {
+        "type": "string",
+        "description": "서버 아이콘 해시"
+      },
+      "owner_id": {
+        "type": "string",
+        "description": "서버 소유자 ID"
+      },
+      "member_count": {
+        "type": "integer",
+        "description": "멤버 수 (근사치)"
+      },
+      "description": {
+        "type": "string",
+        "description": "서버 설명"
+      },
+      "features": {
+        "type": "array",
+        "description": "서버 기능 목록"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "서버 정보 조회",
+        "input": {
+          "guild_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

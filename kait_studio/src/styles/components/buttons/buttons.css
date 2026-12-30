@@ -1,0 +1,300 @@
+@layer components {
+
+  /* ========================================
+     Buttons: Native Tonal Material controls
+     Button variants consume role tokens only.
+     ======================================== */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium focus:outline-none disabled:cursor-not-allowed;
+    min-height: 2.25rem;
+    border: 1px solid var(--edge-none);
+    border-radius: var(--radius-button);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      box-shadow var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) ease-out,
+      border-color var(--duration-fast) ease-out,
+      color var(--duration-fast) ease-out,
+      opacity var(--duration-fast) ease-out;
+  }
+
+  .btn:focus-visible {
+    animation: none;
+    box-shadow: var(--control-primary-focus);
+  }
+
+  .btn:disabled {
+    background: var(--control-disabled-bg);
+    color: var(--control-disabled-fg);
+    border-color: var(--edge-none);
+    opacity: 0.62;
+    box-shadow: none;
+  }
+
+  .btn-primary {
+    @apply btn;
+    background: var(--control-primary-bg);
+    color: var(--control-primary-fg);
+    border-color: var(--control-primary-edge);
+    box-shadow: var(--control-primary-shadow);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--control-primary-bg-hover);
+    color: var(--control-primary-fg-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    background: var(--control-primary-bg-active);
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    @apply btn;
+    background: var(--control-secondary-bg);
+    color: var(--control-secondary-fg);
+    border-color: var(--control-secondary-edge);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--control-secondary-bg-hover);
+    color: var(--control-secondary-fg-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    background: var(--control-secondary-bg-active);
+    transform: translateY(0);
+  }
+
+  .btn-ghost {
+    @apply btn;
+    background: var(--control-ghost-bg);
+    color: var(--control-ghost-fg);
+    border-color: var(--control-ghost-edge);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--control-ghost-bg-hover);
+    color: var(--control-ghost-fg-hover);
+  }
+
+  .btn-ghost:active:not(:disabled) {
+    background: var(--control-ghost-bg-active);
+  }
+
+  .btn-danger {
+    @apply btn;
+    background: var(--control-danger-bg);
+    color: var(--control-danger-fg);
+    border-color: var(--control-danger-edge);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--control-danger-bg-hover);
+  }
+
+  .btn-danger:focus-visible {
+    box-shadow: var(--control-danger-focus);
+  }
+
+  .btn-success {
+    @apply btn;
+    background: var(--control-success-bg);
+    color: var(--control-success-fg);
+    border-color: var(--control-success-edge);
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: var(--control-success-bg-hover);
+  }
+
+  .btn-success:focus-visible {
+    box-shadow: var(--control-success-focus);
+  }
+
+  .btn-icon,
+  .btn-icon-sm {
+    @apply focus:outline-none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--control-icon-fg);
+    background: var(--control-icon-bg);
+    border: 1px solid var(--control-icon-edge);
+    border-radius: var(--radius-full);
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) ease-out,
+      border-color var(--duration-fast) ease-out,
+      color var(--duration-fast) ease-out,
+      opacity var(--duration-fast) ease-out;
+    outline: none !important;
+  }
+
+  .btn-icon {
+    @apply p-2;
+  }
+
+  .btn-icon-sm {
+    @apply p-1.5;
+  }
+
+  .btn-icon:hover:not(:disabled),
+  .btn-icon-sm:hover:not(:disabled) {
+    background: var(--control-icon-bg-hover);
+    color: var(--control-icon-fg-hover);
+  }
+
+  .btn-icon:active:not(:disabled),
+  .btn-icon-sm:active:not(:disabled) {
+    background: var(--control-icon-bg-active);
+    color: var(--control-icon-fg-active);
+  }
+
+  .btn-icon:focus-visible,
+  .btn-icon-sm:focus-visible {
+    box-shadow: var(--control-primary-focus);
+  }
+
+  .btn-icon:disabled,
+  .btn-icon-sm:disabled {
+    color: var(--control-disabled-fg);
+    background: transparent;
+    opacity: 0.58;
+  }
+
+  .btn-icon-active {
+    @apply btn-icon;
+    background: var(--control-icon-bg-active);
+    border-color: var(--edge-none);
+    color: var(--control-icon-fg-active);
+  }
+
+  .btn-icon-sm-active {
+    @apply btn-icon-sm;
+    background: var(--control-icon-bg-active);
+    border-color: var(--edge-none);
+    color: var(--control-icon-fg-active);
+  }
+
+  .btn-icon-active:hover:not(:disabled),
+  .btn-icon-sm-active:hover:not(:disabled) {
+    background: var(--surface-selected-hover);
+    color: var(--on-surface-selected);
+  }
+
+  .btn-icon-danger:hover:not(:disabled) {
+    color: var(--control-danger-fg);
+    background: var(--control-danger-bg-hover);
+  }
+
+  .user-avatar-chip {
+    background: var(--control-icon-bg);
+    border: 1px solid var(--control-icon-edge);
+    transition:
+      background-color var(--duration-fast) ease-out,
+      border-color var(--duration-fast) ease-out;
+  }
+
+  .user-avatar-chip:hover {
+    background: var(--control-icon-bg-hover);
+  }
+
+  /* ========================================
+     Toggle Buttons
+     ======================================== */
+  .toggle-btn {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium;
+    background: transparent;
+    border: 0;
+    color: var(--control-toggle-fg);
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      background-color var(--duration-fast) ease-out,
+      color var(--duration-fast) ease-out;
+  }
+
+  .toggle-btn:hover {
+    background: var(--surface-quiet-hover);
+    color: var(--control-toggle-fg-hover);
+  }
+
+  /* Icon-only toggle: no standing label, so the name arrives on hover instead.
+     Kept as a modifier so text-bearing toggles elsewhere keep their padding. */
+  .toggle-btn--icon {
+    padding: 6px;
+    gap: 0;
+  }
+
+  .toggle-btn[data-tooltip] {
+    position: relative;
+  }
+
+  .toggle-btn[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px color-mix(in srgb, black 12%, transparent);
+    opacity: 0;
+    transform: translateX(-50%) translateY(-2px);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-fast) ease-out,
+      transform var(--duration-fast) ease-out;
+    z-index: var(--z-portal);
+  }
+
+  .toggle-btn[data-tooltip]:hover::after,
+  .toggle-btn[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========================================
+     Button Groups
+     ======================================== */
+  .btn-group {
+    @apply inline-flex rounded-lg overflow-hidden;
+    background: var(--surface-control-inset);
+    border: 1px solid var(--edge-control-inset);
+  }
+
+  .btn-group>button {
+    @apply px-3 py-1.5 text-sm font-medium;
+    background: transparent;
+    color: var(--text-muted);
+    border: 0;
+    transition:
+      background-color var(--duration-fast) ease-out,
+      color var(--duration-fast) ease-out;
+  }
+
+  .btn-group>button:hover:not(:disabled) {
+    background: var(--control-ghost-bg-hover);
+    color: var(--text-primary);
+  }
+
+  .btn-group>button.active {
+    background: var(--surface-selected);
+    color: var(--on-surface-selected);
+  }
+
+  /* ========================================
+     Strong action aliases
+     Keep legacy names, but route through Native Tonal role tokens.
+     ======================================== */
+
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "connector_id": "discord",
+  "display_name": "Discord",
+  "description": "Discord 대화 연동은 native Messenger Bridge의 Discord 플랫폼에서 구성합니다. 이 외부 REST 항목은 실행 커넥터가 아닌 비활성 안내 정의입니다.",
+  "icon_url": "/connector-icons/discord-symbol-blurple.svg",
+  "auth_type": "none",
+  "connector_type": "rest",
+  "is_ready": false,
+  "metadata": {
+    "provider_surface": "disabled_catalog_guidance",
+    "execution_owner": "native-messenger",
+    "execution_surface": "Messenger Bridge / Discord",
+    "settings_panel": "messenger",
+    "connection_modes": [
+      "webhook",
+      "gateway"
+    ],
+    "credential_profile": "Bot token; webhook mode additionally requires the Discord application public key.",
+    "service_capabilities": [
+      "interactions_webhook_ingress",
+      "gateway_ingress",
+      "bot_message_send",
+      "typing",
+      "reaction_add",
+      "pin_unpin"
+    ],
+    "documentation_url": "https://docs.discord.com/developers/intro",
+    "notes": "Use Messenger Bridge > Discord for bot-token conversation ingress and egress. OAuth user grants, incoming-webhook send credentials, and generic Discord REST execution are separate future surfaces and are not enabled by this definition."
+  },
+  "_note": "Use Messenger Bridge > Discord. No generic Discord OAuth/Bearer REST executor or template is enabled."
+}

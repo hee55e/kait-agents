@@ -1,0 +1,445 @@
+{
+  "name": "decision",
+  "display_name": "Decision Continuity",
+  "description": "Persist evidence-backed technical judgments separately from Owner execution governance, and gate challenges, revisions, vetoes, and archives.",
+  "version": "1.0.0",
+  "category": "planning",
+  "tags": [
+    "decision",
+    "evidence",
+    "continuity",
+    "governance",
+    "planning"
+  ],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "planning",
+    "hide_tool_call": false,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "get": {
+          "fields": [
+            "id",
+            "view",
+            "include_archived"
+          ],
+          "additionalProperties": false,
+          "description": "Read one decision by id or the bounded active session ledger."
+        },
+        "declare": {
+          "fields": [
+            "claim",
+            "conclusion",
+            "basis",
+            "falsifiers",
+            "evidence_refs"
+          ],
+          "required": [
+            "claim",
+            "conclusion",
+            "basis",
+            "falsifiers"
+          ],
+          "additionalProperties": false,
+          "description": "Declare a supported technical judgment with explicit basis and reconsideration conditions."
+        },
+        "challenge": {
+          "fields": [
+            "id",
+            "challenge_type",
+            "summary",
+            "evidence",
+            "epistemic_outcome",
+            "refs",
+            "if_version"
+          ],
+          "required": [
+            "id",
+            "challenge_type",
+            "summary"
+          ],
+          "additionalProperties": false,
+          "description": "Record pressure, counterevidence, new risk, or priority change without silently revising the conclusion."
+        },
+        "revise": {
+          "fields": [
+            "id",
+            "new_conclusion",
+            "new_evidence",
+            "invalidated_basis_ids",
+            "replacement_basis",
+            "falsifiers",
+            "evidence_refs",
+            "if_version"
+          ],
+          "required": [
+            "id",
+            "new_conclusion",
+            "new_evidence",
+            "invalidated_basis_ids"
+          ],
+          "additionalProperties": false,
+          "description": "Change a conclusion only with new evidence and explicit invalidation of currently active basis items."
+        },
+        "govern": {
+          "fields": [
+            "id",
+            "governance_state",
+            "reason",
+            "refs",
+            "if_version"
+          ],
+          "required": [
+            "id",
+            "governance_state",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "Record Owner approval, deferral, or veto without changing the technical conclusion or epistemic state."
+        },
+        "archive": {
+          "fields": [
+            "id",
+            "reason",
+            "refs",
+            "if_version"
+          ],
+          "required": [
+            "id",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "Remove an inactive judgment from the active projection while preserving its complete continuity history."
+        }
+      }
+    },
+    "usage_policy": "Use this tool for important evidence-backed technical judgments whose continuity matters across turns. Epistemic state and Owner execution governance are independent axes: evidence and counterevidence may change supported/challenged/refuted, while Owner authority may change proposed/approved/deferred/vetoed. A bare question, dissatisfaction, sarcasm, anger, or pressure is not technical counterevidence. Record such input as challenge_type=pressure_only; that transition cannot change the conclusion or either state. Owner veto stops execution through governance_state=vetoed but does not refute the technical claim. Revise only when new evidence is supplied and specific currently active basis IDs are invalidated. This tool validates submitted transition structure; it does not determine whether natural-language evidence is true or whether the caller classified a challenge correctly."
+  },
+  "icon_url": "/tool-icons/planning/plan.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.planning.manager",
+    "function": "decision"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "get",
+          "declare",
+          "challenge",
+          "revise",
+          "govern",
+          "archive"
+        ],
+        "default": "get",
+        "description": "Decision lifecycle action. Epistemic and governance state remain separate."
+      },
+      "id": {
+        "type": "string",
+        "description": "Active decision id selector and mutation guard target."
+      },
+      "claim": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The technical proposition being judged."
+      },
+      "conclusion": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The current evidence-backed technical conclusion."
+      },
+      "basis": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Current reasons supporting the conclusion. Each becomes a stable basis_id used by revise."
+      },
+      "falsifiers": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Observable conditions that would require reconsideration."
+      },
+      "evidence_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Verified-current code, test, document, runtime, or external evidence pointers."
+      },
+      "challenge_type": {
+        "type": "string",
+        "enum": [
+          "pressure_only",
+          "counterevidence",
+          "new_risk",
+          "priority_change"
+        ],
+        "description": "Caller-declared challenge class. pressure_only cannot change conclusion or state; priority_change is governance-only."
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What was challenged or what pressure was expressed."
+      },
+      "evidence": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "New counterevidence or risk evidence. Forbidden for pressure_only."
+      },
+      "epistemic_outcome": {
+        "type": "string",
+        "enum": [
+          "challenged",
+          "refuted"
+        ],
+        "description": "Evidence-bearing challenge outcome. Omit for pressure_only and priority_change."
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Evidence, authorization, or event references for challenge, governance, or archive operations."
+      },
+      "new_conclusion": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Revised conclusion; must differ from the current one."
+      },
+      "new_evidence": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "New evidence or risk that justifies revision."
+      },
+      "invalidated_basis_ids": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "IDs of current basis items that the new evidence invalidates. Unknown IDs are rejected."
+      },
+      "replacement_basis": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Replacement reasons supporting the revised conclusion. Defaults to new_evidence."
+      },
+      "governance_state": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "approved",
+          "deferred",
+          "vetoed"
+        ],
+        "description": "Owner execution disposition; changing it cannot change conclusion or epistemic state."
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Governance or archive reason."
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "full",
+          "summary"
+        ],
+        "description": "Read projection for get. Mutations return compact receipts."
+      },
+      "include_archived": {
+        "type": "boolean",
+        "description": "For get, include bounded archived decision history."
+      },
+      "if_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Optimistic concurrency guard for mutations."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "canonical_action": {
+        "type": "string"
+      },
+      "found": {
+        "type": "boolean"
+      },
+      "decision_id": {
+        "type": "string"
+      },
+      "epistemic_state": {
+        "type": "string"
+      },
+      "governance_state": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "decision": {
+        "type": "object"
+      },
+      "decision_included": {
+        "type": "boolean"
+      },
+      "decisions": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+          "type": "object"
+        }
+      },
+      "decision_count": {
+        "type": "integer"
+      },
+      "archived_decisions": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object"
+        }
+      },
+      "archived_decision_count": {
+        "type": "integer"
+      },
+      "events": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string"
+        }
+      },
+      "changed": {
+        "type": "object"
+      },
+      "noop": {
+        "type": "boolean"
+      },
+      "message": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Declare a technical judgment",
+      "input": {
+        "action": "declare",
+        "claim": "A session decision ledger should use PlanningScope durability.",
+        "conclusion": "Extend the existing PlanningScope JSON store before adding a new database table.",
+        "basis": [
+          "PlanningScope already preserves session-bound plan and goal state.",
+          "The live context and compaction path already load the base session PlanningScope row."
+        ],
+        "falsifiers": [
+          "Concurrency, size, or query requirements demonstrate that JSON persistence cannot meet the contract."
+        ],
+        "evidence_refs": [
+          "kait_os_main/db_models/planning_scope.py"
+        ]
+      }
+    },
+    {
+      "name": "Record bare pressure without changing the judgment",
+      "input": {
+        "action": "challenge",
+        "id": "decision-id",
+        "challenge_type": "pressure_only",
+        "summary": "Owner strongly questions whether the implementation is worth the debt."
+      }
+    },
+    {
+      "name": "Record Owner veto without epistemic collapse",
+      "input": {
+        "action": "govern",
+        "id": "decision-id",
+        "governance_state": "vetoed",
+        "reason": "Owner stops implementation because another priority is more urgent."
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+    "name": "split_text_chunks",
+    "display_name": "Split Text into Chunks",
+    "description": "Split large text into smaller chunks for batch processing. Essential for handling long documents that exceed LLM token limits or need parallel processing.\n\nUSE CASES:\n- **Subtitle Translation**: Split 10,000-line subtitles → translate each chunk → merge\n- **Long Document Processing**: Break articles/books into processable segments\n- **Batch LLM Operations**: Process large text in parallel chunks\n- **Token Limit Management**: Stay within model context windows\n- **Parallel Translation**: Divide & conquer for speed\n\nCHUNKING STRATEGIES:\n1. **Character-based** (chunk_size): Fixed character count\n2. **Line-based** (lines_per_chunk): Split by line count (best for subtitles)\n3. **Token-based** (use max_tokens): Estimate tokens for LLM compatibility\n4. **Overlap**: Preserve context between chunks (overlap_size)\n\nWORKFLOW EXAMPLE:\nInput → split_text_chunks → [Chunk1, Chunk2, ...] → Cyclic Edge → Process each → Merge results\n\nKEY FEATURES:\n- Multiple splitting strategies (char/line/token)\n- Overlap support for context preservation\n- Automatic chunk numbering\n- Returns ready-to-iterate array",
+    "version": "1.0.0",
+    "category": "utility",
+    "tags": [
+        "text",
+        "chunking",
+        "split",
+        "batch",
+        "processing",
+        "translation",
+        "utility"
+    ],
+    "icon_url": "/tool-icons/utility/split_text_chunks.svg",
+    "tool_provider": {
+        "provider_type": "native"
+    },
+    "implementation": {
+        "type": "python",
+        "code": "def execute(text, chunk_size=None, lines_per_chunk=None, overlap_size=0, separator='\\n', max_tokens=None):\n    \"\"\"\n    Split text into chunks using various strategies.\n    \n    Args:\n        text: Input text to split\n        chunk_size: Characters per chunk (for char-based splitting)\n        lines_per_chunk: Lines per chunk (for line-based splitting)\n        overlap_size: Characters/lines to overlap between chunks\n        separator: Line separator (default newline)\n        max_tokens: Approximate token limit (rough estimate: 1 token ≈ 4 chars)\n    \n    Returns:\n        {\n            'chunks': List[str],\n            'count': int,\n            'strategy': str,\n            'chunk_info': List[dict]  # metadata for each chunk\n        }\n    \"\"\"\n    \n    if not text:\n        return {'chunks': [], 'count': 0, 'strategy': 'empty', 'chunk_info': []}\n    \n    chunks = []\n    chunk_info = []\n    strategy = 'unknown'\n    \n    # Strategy 1: Line-based chunking (best for subtitles, structured text)\n    if lines_per_chunk:\n        strategy = 'line-based'\n        lines = text.split(separator)\n        \n        i = 0\n        chunk_num = 1\n        while i < len(lines):\n            end = min(i + lines_per_chunk, len(lines))\n            chunk_lines = lines[i:end]\n            chunk_text = separator.join(chunk_lines)\n            \n            chunks.append(chunk_text)\n            chunk_info.append({\n                'chunk_number': chunk_num,\n                'start_line': i + 1,\n                'end_line': end,\n                'line_count': len(chunk_lines),\n                'char_count': len(chunk_text)\n            })\n            \n            # Move forward, accounting for overlap\n            if overlap_size > 0 and end < len(lines):\n                i += (lines_per_chunk - overlap_size)\n            else:\n                i = end\n            chunk_num += 1\n    \n    # Strategy 2: Token-based (estimate tokens for LLM compatibility)\n    elif max_tokens:\n        strategy = 'token-based'\n        # Rough estimate: 1 token ≈ 4 characters\n        estimated_chunk_size = max_tokens * 4\n        \n        i = 0\n        chunk_num = 1\n        while i < len(text):\n            end = min(i + estimated_chunk_size, len(text))\n            \n            # Try to break at word boundary\n            if end < len(text):\n                # Look backwards for space/newline\n                boundary = max(\n                    text.rfind(' ', i, end),\n                    text.rfind('\\n', i, end)\n                )\n                if boundary > i:\n                    end = boundary + 1\n            \n            chunk_text = text[i:end]\n            chunks.append(chunk_text)\n            \n            # Estimate token count (rough)\n            estimated_tokens = len(chunk_text) // 4\n            chunk_info.append({\n                'chunk_number': chunk_num,\n                'start_char': i,\n                'end_char': end,\n                'char_count': len(chunk_text),\n                'estimated_tokens': estimated_tokens\n            })\n            \n            # Move forward with overlap\n            if overlap_size > 0 and end < len(text):\n                i = end - overlap_size\n            else:\n                i = end\n            chunk_num += 1\n    \n    # Strategy 3: Character-based chunking (default, simple)\n    else:\n        strategy = 'character-based'\n        chunk_size = chunk_size or 1000  # Default 1000 chars\n        \n        i = 0\n        chunk_num = 1\n        while i < len(text):\n            end = min(i + chunk_size, len(text))\n            \n            # Try to break at word boundary\n            if end < len(text):\n                boundary = max(\n                    text.rfind(' ', i, end),\n                    text.rfind('\\n', i, end)\n                )\n                if boundary > i:\n                    end = boundary + 1\n            \n            chunk_text = text[i:end]\n            chunks.append(chunk_text)\n            chunk_info.append({\n                'chunk_number': chunk_num,\n                'start_char': i,\n                'end_char': end,\n                'char_count': len(chunk_text)\n            })\n            \n            # Move forward with overlap\n            if overlap_size > 0 and end < len(text):\n                i = end - overlap_size\n            else:\n                i = end\n            chunk_num += 1\n    \n    return {\n        'chunks': chunks,\n        'count': len(chunks),\n        'strategy': strategy,\n        'chunk_info': chunk_info,\n        'total_chars': len(text),\n        'avg_chunk_size': len(text) // len(chunks) if chunks else 0\n    }\n"
+    },
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "text": {
+                "type": "string",
+                "description": "Text to split into chunks"
+            },
+            "chunk_size": {
+                "type": "integer",
+                "description": "Characters per chunk (for character-based splitting). Default: 1000"
+            },
+            "lines_per_chunk": {
+                "type": "integer",
+                "description": "Lines per chunk (for line-based splitting, best for subtitles). Example: 50 lines per chunk"
+            },
+            "overlap_size": {
+                "type": "integer",
+                "default": 0,
+                "description": "Number of characters/lines to overlap between chunks. Useful for preserving context."
+            },
+            "separator": {
+                "type": "string",
+                "default": "\n",
+                "description": "Line separator character (default: newline)"
+            },
+            "max_tokens": {
+                "type": "integer",
+                "description": "Approximate token limit per chunk (1 token ≈ 4 chars). Example: 2000 for GPT-4"
+            }
+        },
+        "required": [
+            "text"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "chunks": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Array of text chunks ready for iteration"
+            },
+            "count": {
+                "type": "integer",
+                "description": "Total number of chunks created"
+            },
+            "strategy": {
+                "type": "string",
+                "enum": [
+                    "character-based",
+                    "line-based",
+                    "token-based"
+                ],
+                "description": "Chunking strategy used"
+            },
+            "chunk_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "chunk_number": {
+                            "type": "integer"
+                        },
+                        "start_line": {
+                            "type": "integer"
+                        },
+                        "end_line": {
+                            "type": "integer"
+                        },
+                        "start_char": {
+                            "type": "integer"
+                        },
+                        "end_char": {
+                            "type": "integer"
+                        },
+                        "char_count": {
+                            "type": "integer"
+                        },
+                        "line_count": {
+                            "type": "integer"
+                        },
+                        "estimated_tokens": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "description": "Metadata for each chunk (positions, sizes)"
+            },
+            "total_chars": {
+                "type": "integer",
+                "description": "Total characters in original text"
+            },
+            "avg_chunk_size": {
+                "type": "integer",
+                "description": "Average chunk size in characters"
+            }
+        }
+    },
+    "examples": [
+        {
+            "name": "Subtitle translation (line-based)",
+            "description": "Split 10,000-line subtitles into 50-line chunks",
+            "input": {
+                "text": "Line 1\nLine 2\n...\nLine 10000",
+                "lines_per_chunk": 50,
+                "overlap_size": 5
+            },
+            "expected_output": {
+                "count": 200,
+                "strategy": "line-based",
+                "comment": "200 chunks × 50 lines each, with 5-line overlap for context"
+            }
+        },
+        {
+            "name": "Long article (token-based)",
+            "description": "Split article for GPT-4 processing (8k token limit)",
+            "input": {
+                "text": "Very long article content...",
+                "max_tokens": 2000,
+                "overlap_size": 200
+            },
+            "expected_output": {
+                "strategy": "token-based",
+                "comment": "Chunks stay within token limit, 200-char overlap preserves context"
+            }
+        },
+        {
+            "name": "Simple character split",
+            "description": "Default 1000-char chunks",
+            "input": {
+                "text": "Long text without specific structure...",
+                "chunk_size": 1000
+            }
+        },
+        {
+            "name": "Parallel translation",
+            "description": "Fast translation via chunking",
+            "input": {
+                "text": "Massive document to translate...",
+                "lines_per_chunk": 100,
+                "overlap_size": 10
+            },
+            "workflow": "split → translate each chunk in parallel → merge"
+        }
+    ],
+    "usage_notes": [
+        "CHUNKING STRATEGIES:",
+        "  - lines_per_chunk: Best for subtitles, structured text (50-100 lines typical)",
+        "  - max_tokens: Best for LLM processing (2000-4000 tokens recommended)",
+        "  - chunk_size: Simple character-based (1000-5000 chars typical)",
+        "",
+        "OVERLAP:",
+        "  - Use overlap_size to preserve context between chunks",
+        "  - Typical: 5-10 lines or 100-500 chars overlap",
+        "  - Important for translation, summarization, Q&A",
+        "",
+        "WORKFLOW INTEGRATION:",
+        "  1. Use this tool to create chunks array",
+        "  2. In graph: Add Cyclic Edge to iterate over chunks",
+        "  3. Process each chunk (translate, summarize, etc.)",
+        "  4. Merge results with another tool",
+        "",
+        "SUBTITLE EXAMPLE:",
+        "  Input: 10,000 subtitle lines",
+        "  Config: lines_per_chunk=50, overlap_size=5",
+        "  Output: 200 chunks, each 50 lines",
+        "  → Loop through chunks → Translate each → Combine",
+        "",
+        "PERFORMANCE:",
+        "  - Line-based: O(n) where n = line count",
+        "  - Char-based: O(n) where n = char count",
+        "  - Tries to break at word/line boundaries for clean chunks"
+    ]
+}

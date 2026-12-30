@@ -1,0 +1,22 @@
+{
+  "handler_name": "http_stream",
+  "provider_types": [
+    "http_stream"
+  ],
+  "entry_point": "http_stream_handler.py",
+  "class_name": "HTTPStreamHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "HTTP Stream Handler",
+  "description": "HTTP chunked transfer encoding streaming",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": [
+      "httpx"
+    ]
+  }
+}

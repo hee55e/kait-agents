@@ -1,0 +1,27 @@
+{
+  "type": "tool_output",
+  "label": "Tool Output",
+  "category": "tool",
+  "templates": {
+    "json": {
+      "label": "JSON",
+      "description": "Structured JSON-like tool output",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    },
+    "text": {
+      "label": "Text",
+      "description": "Plain-text tool output",
+      "component": "./DefaultStyle.tsx"
+    },
+    "code": {
+      "label": "Code",
+      "description": "Code-formatted tool output",
+      "component": "./DefaultStyle.tsx"
+    }
+  },
+  "props": {
+    "required": ["block"],
+    "optional": ["expanded", "setExpanded", "isLast", "isStreaming"]
+  }
+}

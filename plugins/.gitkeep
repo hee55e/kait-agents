@@ -1,0 +1,6 @@
+# plugins/ 는 빈 디렉터리라 git 이 붙잡지 못했고, fresh clone 에서 사라졌다.
+# 그런데 이 경로는 세 곳에서 실재를 전제한다:
+#   - workbench/automation/plugin_contract_gate.py DEFAULT_ROOTS 의 탐색 루트
+#   - KAIT DOCS/0. 아키텍처/ARCHITECTURE_DOCS_MANIFEST.json 의 LX_EXTENSION_PACKAGE owned path
+#   - .github/workflows/kait_quality.yml 의 plugins/** 트리거
+# 이 파일은 디렉터리를 git 에 고정하기 위한 것이다. 지우지 말 것.

@@ -1,0 +1,671 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.pylibs/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+*.manifest
+*.spec
+# Handwritten client entrypoint used by the tracked compatibility wrapper.
+!/kait_os_main/platforms/client/kait_engine.spec
+# === Project Specific (Excludes) ===
+External sources/*
+!External sources/_reference_system/
+!External sources/_reference_system/**
+External sources/_reference_system/LATEST_SYNC_REPORT.md
+extract_imports.py
+clean_reqs.py
+*.bak
+*.tmp
+directory_structure.md
+# === Environment & Secrets ===
+.env*
+!.env.example
+*.secrets
+credentials.json
+*.pem
+*.key
+*.pfx
+*.p12
+# === Runtime Data & Logs ===
+*.log
+log.md
+logs/
+recordings/
+mcp_state/
+files/
+ai_artifacts/
+temp/
+tmp/
+user_data/
+chroma_data/
+storage/
+assets/
+!assets/.gitkeep
+# Product documentation assets (README demo screenshots). The global `assets/`
+# ignore above otherwise makes a product README impossible: every screenshot
+# referenced from README.md would be untracked and render as a broken image.
+!/docs/assets/
+!/docs/assets/**
+!/kait-site/public/assets/
+!/kait-site/public/assets/**
+!/kait_os_main/skills/**/assets/
+!/kait_os_main/skills/**/assets/**
+!/kait_os_main/services/assets/
+!/kait_os_main/services/assets/**
+!/kait_os_main/tools/handlers/assets/
+!/kait_os_main/tools/handlers/assets/**
+!/kait_os_main/utcp/categories/assets/
+!/kait_os_main/utcp/categories/assets/**
+
+# Canonical vendored page-translation runtime imported by Studio browser injection.
+!/kait_desktop/assets/
+!/kait_desktop/assets/vendor/
+!/kait_desktop/assets/vendor/twp/
+!/kait_desktop/assets/vendor/twp/**
+
+
+# Canonical default asset-tool icon referenced by UTCP manifests.
+!/kait_studio/public/tool-icons/assets/
+/kait_studio/public/tool-icons/assets/*
+!/kait_studio/public/tool-icons/assets/default.svg
+/engine_state.json
+/.coverage
+/.coverage.*
+/terminal/*.sqlite3
+/terminal/*.txt
+/terminal/restart_operations.json
+/terminal/restart_dispatch.lock
+/kait_os_main/terminal/restart_operations.json
+/kait_os_main/terminal/restart_dispatch.lock
+# === Documentation allowlist for ignored runtime dirs ===
+!kait_os_main/mcp_state/
+kait_os_main/mcp_state/**
+!kait_os_main/mcp_state/README.md
+!kait_os_main/mcp_state/META.md
+!kait_os_main/recordings/
+kait_os_main/recordings/**
+!kait_os_main/recordings/README.md
+!kait_os_main/recordings/META.md
+!kait_os_main/user_data/
+kait_os_main/user_data/**
+!kait_os_main/user_data/README.md
+!kait_os_main/user_data/META.md
+# === Local Generated ===
+# Local generated decks/assets and tool smoke logs are delivery artifacts, not source.
+/generated_art/
+/sparkclaw_assets/
+/KAIT_SparkClaw_IR_Deck.html
+/tool_test.md
+
+# Local public-repo draft checkout has its own .git; never commit it as a gitlink/submodule.
+/workbench/kait-public-repo-draft/
+/workbench/scroll_media_expansion_site/
+
+# Repository-root intake is local-only. Promote reusable scripts, fixtures, and
+# curated evidence into a canonical owner before they become source.
+/scratch/
+/attachments/
+/generated/
+/runtime/
+/terminal/
+/.kait_tmp/
+/kait_os_main-[0-9]*/
+/kait_studio/scratch/
+/search-*.html
+/$null
+/preflight_git_state.txt
+/skill_browser_files.txt
+/tmp_db_lifetime_existing.diff
+
+.hypothesis/
+/.codex_registry_probe/
+/.codex_pytest_tmp/
+/.codex_pytest_local/
+/.playwright-mcp/
+/.pytest_temp/
+/.pytest_debug_root/
+/.pytest_temp_run/
+/.pytest_temp*/
+/.pytest_tmp*/
+/pytest_temp*/
+/_tmp_repro_seq_state/
+/workbench/.venv_wsl/
+/workbench/_artifacts/
+/workbench/artifacts/
+/workbench/reports/
+/workbench/reports/**
+!/workbench/reports/
+!/workbench/reports/architecture/
+!/workbench/reports/architecture/**
+!/workbench/reports/dependency_audit_2026_04_10/
+!/workbench/reports/dependency_audit_2026_04_10/**
+!/workbench/reports/runtime_maintenance/
+!/workbench/reports/runtime_maintenance/**
+!/workbench/reports/stress/
+!/workbench/reports/stress/**
+# Curated historical evidence bundles with explicit Workbench report owners.
+!/workbench/reports/dashboard-control-plane/
+!/workbench/reports/dashboard-control-plane/**
+!/workbench/reports/browser/
+/workbench/reports/browser/**
+!/workbench/reports/browser/page-overview/
+!/workbench/reports/browser/page-overview/**
+/kait_studio/workbench/reports/
+/workbench/**/__pycache__/
+/workbench/.pytest_cache/
+/workbench/**/*.pyc
+/workbench/*.db
+/workbench/arch_metrics.json
+/workbench/arch_metrics_capture.txt
+/workbench/asset_test_materialized.txt
+/workbench/asset_test_sample.txt
+/workbench/terminal_plan_buffer.txt
+/workbench/arch_metrics*.json
+/workbench/arch_metrics*.txt
+/workbench/asset_test_*.txt
+/workbench/tmp_assets_*.json
+/workbench/tmp_assets_*.py
+/workbench/tmp_assets_*.txt
+/workbench/tmp_assets_*.png
+/workbench/transaction_test.json
+workbench_output.log
+workbench_errors.log
+workbench_results.json
+recursion_debug.txt
+*_output*.txt
+my_workbench_run.txt
+/audit_log*.txt
+/report*.txt
+/workbench*_report*.txt
+/_review_*.diff
+/diff_*.txt
+/diff_*.patch
+/pytest_out.txt
+/output*.txt
+/tmp*.txt
+/tmp_*.json
+/tmp_*.err
+/tmp_*.py
+/tmp_*.log
+/.tmp*.txt
+/.tmp*.md
+/.tmp*/
+/test_results*.txt
+/upgrade.pypython
+/verify_fix.py
+/caliber_test_dir/
+/kait_os_main/utcp/big.txt
+/kait_studio/eslint_report*.txt
+/kait_studio/full-test-output.txt
+/kait_studio/lint_*.txt
+/kait_studio/lumina_playground.json
+/kait_studio/tmp_*.txt
+/kait_studio/tsc-out.txt
+/runtime/pytest_browser_bundle/
+/test_assets/
+# Browser-use source checkout/build scratch; committed contract is vendor/wheels/*.whl referenced by requirements-browser-use-pinned.txt.
+/kait_os_main/vendor/browser_use/
+
+# === Local Runtime / QA Scratch Outputs ===
+/browser_deep_test_assets/
+/browser_tool_qa/
+/browser_tool_deep_test/
+/browser_tool_probe/
+/kait_os_main/.browser_tool_deep_test/
+/kait_os_main/tmp_browser_tool_test/
+/workbench/browser_tool_deep_test/captures/
+/workbench/browser_tool_deep_test/downloads/
+/workbench/browser_deep_test/
+/edit/
+/output/
+/video_edit_projects/
+/gomoku.html
+/rg_hits.txt
+/qa_rg.txt
+/tmp_browser_qa_fixture/
+/test_broken.py
+/test_valid.py
+/mobile-login-*.png
+/workbench/caliber_multimodal_screenshot_copy.png
+/workbench/caliber_multimodal_visual_test.html
+/tmp_*.png
+/workbench/caliber_video_edit_qa_20260423/
+/kait_os_main/utcp/qa_browser_test/*.log
+/kait_os_main/terminal/*.sqlite3
+/kait_os_main/terminal/*.sqlite3-*
+/kait_os_main/vendor/browser_use/examples/**/output/
+# === IDE & OS ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.project
+.pydevproject
+.settings/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.kait-runtime/
+# === Local Backup ===
+**/백업/
+# === Build Artifacts ===
+kait_os_main/dist/
+kait_os_main/build/
+kait_desktop/dist-app/
+kait_studio/dist/
+kait_studio/build/
+/kait_studio/.lighthouseci/
+node_modules/
+*.tsbuildinfo
+kait_rust_tools/target/
+tmp_androidbrowserhelper/
+kait_studio/twa/*.idsig
+*.snap.new
+.pytest_fs_collect.txt
+# === Local Temp Fixtures ===
+kait_os_main/temp_instance.json
+kait_os_main/temp_request.json
+kait_os_main/*.db
+kait_studio/.tmp-vitest-*.json
+kait_studio/*console.error*
+kait_studio/*PW_LAUNCH_FAIL*
+workbench/tmp_*.json
+workbench/tmp_*.py
+workbench/tmp_*.txt
+workbench/openai_codex_latest/
+CLAUDE.md
+GEMINI.md
+지시사항 모음/
+
+# Keep the canonical hub index while local instruction payloads remain excluded.
+!/KAIT DOCS/지시사항 모음/
+/KAIT DOCS/지시사항 모음/**
+!/KAIT DOCS/지시사항 모음/README.md
+STEDRA/
+# === Skills ===
+# Do not ignore arbitrary **/skills folders: provider/agent exporters can otherwise
+# hide duplicate Skill payloads under paths like kait_os_main/.claude/skills.
+# KAIT Skill runtime implementation is kait_os_main/core/skills/.
+# KAIT explicit system/bundled Skill root is kait_os_main/skills/.
+# Repo-local project Skills should use <project-root>/.kait/skills/.
+Agents_Workspace/
+AI_Workspace/
+kait_os_main/AI_Workspace/
+kait_studio/terminal/*.sqlite3
+
+# === Local AI/tooling and runtime scratch (2026-06 cleanup) ===
+
+# Repository-local AI client settings and operational evidence are machine-local.
+/.claude/
+/KAIT DOCS/99. 운영일지/
+/tools/jq/
+/tools/just/
+.codex/
+.cursor/
+.gemini/
+.zed/
+.mcp.json
+.kait-runtime-*
+.kait-runtimeshelltool-*
+.kait-runtimemarker_*
+/kait_os_main/.kait-runtimemarker_*
+/kait_os_main/.tmp_*.json
+/kait_os_main/tmp_*.json
+/kait_os_main/tmp_*.txt
+/kait_os_main/.artifacts/
+/kait_os_main/workbench/
+/kait_studio/.analysis/
+/kait_studio/.claude/
+/kait_studio/.kait-impeccable-context.json
+/kait_studio/tmp_*.json
+/routers_*_routes.csv
+/ai_network_*probe*.txt
+/artifacts/
+/browser_dogfood_2048/
+/browser_full_contract_test/
+/browser_restart_verify/
+/browser_smoke/
+/config/
+/kait_desktop/*.tap
+/workbench/*probe*.txt
+/workbench/accent-issue.png
+/workbench/browser_click_harness/
+/workbench/browser_deep_*/
+/workbench/browser_smoke/
+/workbench/doublezero_edit_verification/
+/workbench/skill-smoke-test/
+/workbench/tool_action_smoke_caliber/
+
+
+# === Broad checkpoint exclusions (2026-07-19) ===
+# Preserve source/tests/docs/prototypes broadly; exclude only obvious local,
+# reproducible captures, runtime downloads, tokens, and command transcripts.
+/workbench/runtime/cloudflared/
+/frame_*.jpg
+/pHstb0JGGhE-*.mp4
+/pHstb0JGGhE.*.vtt
+/_tmp_compuzone_search.html
+/transcript_windows.txt
+/audit_targeted_diff.txt
+/clean_stage_transcript.txt
+/.tmp_*.diff
+/KAIT DOCS/_tmp_*.py
+/kait_os_main/.tmp_*.txt
+/kait_os_main/.tmp_*.diff
+/kait_studio/.tmp_*.txt
+/kait_studio/.tmp_*.diff
+/kait_studio/caliber_full_tool_qa_*/
+/kait_studio/designer_cat_preview.png
+/workbench/caliber_file_diff_existing_*.patch
+/workbench/caliber_nonexistent_video_smoke/
+/workbench/caliber_tool_smoke_*/
+# Legacy operation journals are preserved under ignored .kait-runtime/evidence/.
+
+
+# === Local visual prototypes / review evidence (2026-07-26 Owner checkpoint boundary) ===
+# Keep these Owner artifacts on the local machine, but do not package them into
+# repository checkpoints. Canonical product code/assets live under owned source
+# roots such as kait_studio/src, kait_studio/public, kait_core*, and kait_os_main.
+/algora.html
+/kait_studio/.runtime-evidence/
+/kait_studio/_forensics/
+/kait_studio/audit_native_board/
+/kait_studio/concepts/
+/kait_studio/design/
+/kait_studio/design-showcase/
+/kait_studio/generated/
+/kait_studio/kait-client-vnext/
+/kait_studio/neon-breaker/
+/kait_studio/prototypes/
+/kait_studio/throne-hub/
+/kait_studio/browser-start-redesign.png
+/kait_studio/profile/kimi3_avatar.png
+/kait_studio/profiles/grok-logo-icon.png
+/workbench/browser_debug_20260725/
+/workbench/browser_full_action_qa_20260721/
+/workbench/browser_qa_20260722/
+/workbench/browser_debug_20260726_action_matrix.md
+
+/workbench/visible_browser_debug_current_screen.png
+
+/workbench/restart_recovery_terminal_*.txt
+/workbench/admin_*_20260725.txt
+/workbench/ai_network_qa_*.txt
+/workbench/assets_visible_media_dedup_targeted_*.txt
+/workbench/board_viewport_redesign_backend_baseline_*.txt
+/workbench/generate_qa_*
+
+# === 2026-07-29 메인 복귀 위생: 생성 산출물 배제, 소스는 보존 ===
+# 원칙: 디렉터리 통째 배제는 그 안에 손으로 쓴 소스가 없다고 확인된 경우에만 쓴다.
+# kait_core_desktop/ 과 kait_studio/twa/app/ 은 여기 없다 — 각자 자체 .gitignore가
+# node_modules/dist/build 를 이미 막고 있고, 남는 파일은 전부 실제 앱 소스다.
+
+# 생성 산출물 — 빌드 스크립트와 설계 문서만 남기고 배제
+/kait_studio/deliverables/**
+!/kait_studio/deliverables/**/
+!/kait_studio/deliverables/**/*.py
+!/kait_studio/deliverables/**/*.md
+/kait_studio/artifacts/**
+!/kait_studio/artifacts/**/
+!/kait_studio/artifacts/**/*.py
+!/kait_studio/artifacts/**/*.md
+/outputs/**
+!/outputs/**/
+!/outputs/**/*.py
+!/outputs/**/*.md
+
+# 순수 산출물 디렉터리 (손으로 쓴 소스 0건 확인)
+/kait_studio/output/
+/kait_studio/outputs/
+/kait_studio/exports/
+/kait_studio/analysis/
+/kait_studio/inspection/
+/kait_studio/momo/
+/kait_studio/momo-detail/
+/kait_studio/aereth/
+/kait_studio/detail_page_orotdam/
+/kait_studio/powpow-detail-bundle/
+/kait_studio/detail-page-assets/
+# Delivered detail-page renders (65 tracked files, up to 15MB PNGs) are Owner
+# deliverables, not source. They stay on the local machine; the public snapshot
+# already excluded them by prefix, so tracking them only fed the blob gate.
+/detail-page/
+/kait_studio/dubai-dessert-assets/
+/kait_studio/marmee-jam-assets/
+/kait_studio/matcha-detail-assets/
+/kait_studio/nomen-assets/
+/kait_studio/ongyeol-assets/
+/kait_studio/powpow-assets/
+/kait_studio/yuwoledam-detail-assets/
+/detail_page_orotdam_final/
+/KAIT DOCS/output/
+/KAIT DOCS/workbench/
+
+# 마케팅 상세페이지 산출물 (vite 빌드 엔트리 아님, 코드 참조 0건)
+/kait_studio/lumora-game-detail.html
+/kait_studio/ongyeol-tea-detail-v2.html
+/kait_studio/orbit-bloom.html
+# 고아 파일 (확장자는 png인데 실제 JPEG, 참조 0건)
+/kait_studio/public/hero-telescope.png
+
+# 외부 upstream 클론(중첩 git) / 런타임 스냅샷
+/workbench/apify-mcp-source/
+/workbench/kait_desktop_leveldb_snapshot/
+
+# 워크벤치 일회성 실행 로그·덤프.
+# 기존 규칙은 접두사 열거식(/diff_*, arch_metrics*, asset_test_*)이라
+# 접미사형(*_diff_20260726.txt, *_fix_20260728.diff)을 계속 놓쳤다. 디렉터리 단위로 올린다.
+# .md 는 제외하지 않는다 — workbench 루트의 영수증 문서는 손으로 쓴 소스다.
+/workbench/*.txt
+/workbench/*.diff
+/workbench/*.patch
+/workbench/*.png
+/workbench/apify-favicon.svg
+/kait_studio/workbench/*.txt
+
+
+# === Local checkpoint archives / forensic replay (2026-08-03) ===
+# These preserve machine-local rollback, audit, and replay material. They are not
+# canonical product source and must not be admitted by broad `git add -A`.
+/.audit/
+/_evidence_tmp/
+/audit/
+/tmp_primary_pdfs/
+/alphaproof_nature.pdf
+/.audit_*.diff
+/.tmp_*.patch
+/.veritas_*.txt
+/Skill_Catalog_Archives/
+/audit_bundle/
+/KAIT DOCS/.tmp_doc_audit/
+/KAIT DOCS/artifacts/welcome-view-generation/
+/KAIT DOCS/audit_local/
+/KAIT DOCS/docs/automation/evidence/*.zip
+/kait_os_main/.audit/
+/kait_os_main/.tmp_*
+/kait_os_main/.veritas_*
+/kait_studio/.aria_tmp/
+/kait_studio/.audit-final*/
+/kait_studio/.audit*/
+/kait_studio/.kait-audit/
+/kait_studio/.veritas*/
+/kait_studio/.veritas*
+/kait_studio/_veritas_audit/
+/kait_studio/_luma_visual_qa/
+/kait_studio/audit/
+/kait_studio/audit*/
+/kait_studio/*audit*/
+/kait_studio/audit-inputs/
+/kait_studio/audit_bundle/
+/kait_studio/audit_bundle_*/
+/kait_studio/audit_final*/
+/kait_studio/audit_inputs/*
+/kait_studio/audit_work/
+/kait_studio/connector_profile_audit/
+/kait_studio/final*_audit_inputs/
+/kait_studio/infographic*/
+/kait_studio/qa*/
+/kait_studio/research_inputs/
+/kait_studio/review*/
+/kait_studio/veritas*/
+/kait_studio/workbench/
+/kait_studio/*audit*.diff
+/kait_studio/*.diff
+/kait_studio/*.patch
+/kait_studio/*audit*.md
+/kait_studio/*audit*.txt
+/kait_studio/*evidence*.zip
+/kait_studio/*supplement*.md
+/kait_studio/muhyeong-check.html
+/kait_studio/xbrush_audit_bundle.zip
+/kait_desktop/.tmp-*.txt
+/workbench/browser_debug_*/
+/workbench/browser_nonactivating_window_*.jsonl
+/workbench/browser_nonactivating_window_*.py
+/.codex-tmp/
+/.codex_work/
+/docx-review/
+/kait_studio/aletheia_review/
+/kait_studio/docx-review/
+/workbench/ui_app_qa_*/
+/.kait_skill_identity_*.diff
+/.kait_skill_identity_*.patch
+/kised_page.html
+/'2026-07-30
+/'message'
+/'service_tier'
+/3
+
+
+# === Local visual iteration / review workspaces (2026-08-31 cleanup) ===
+# Generated comparison sheets and rejected skill-authoring workspaces are local
+# evidence, not canonical product source. Promote selected assets explicitly.
+/kait_studio/visual-qa/
+/kait_studio/art_qa/
+/kait_studio/ui-review/
+/kait_studio/roster_review/
+/kait_studio/visual_qc/
+/kait_studio/Captures/
+/kait_studio/aria_style_translation/
+/skill-workspaces/
+
+# === 2026-11-01 checkpoint: machine-local review and generated video tests ===
+# Keep curated source packages and top-level test result JSON; fixture/output
+# directories contain generated media and temporary installed-script copies.
+/KAIT DOCS/VIDEO/2026-09-15-curated-skills/tests/*/
+/.kait-review/
+/.kait-runtimeauditclio_final_audit_final_*.txt
+/parallel-improvements-20260907/workspace-review/
+/KAIT DOCS/$null
+
+# === 2026-12-12 main promotion: local probe, crop and build artifacts ===
+# Single-use investigation output written to the repo root. This is local
+# evidence, not product source. Promote one explicitly if it becomes a fixture;
+# do not let them accumulate untracked.
+/_probe_*.py
+/probe_*.json
+/crop_row_*.png
+/_bench_*/
+/_slotreg/
+
+# Android release binaries are distributed through the download page, not git.
+/*.apk
+/*.apk.idsig
+/*.aab
+
+# Audio analysis runs write per-run reports and rendered figures.
+/tools/audio-lab/out/
+
+# Frontend build/typecheck scratch output.
+/kait_studio/dist_types/
+/kait_studio/build_after_media_audio.txt
+/kait_studio/typecheck_after_media_audio.txt
+
+# One-off comparison page and probe test kept out of the tree.
+/kait_studio/public/hover-compare.html
+/kait_studio/src/components/common/markdown/__tmp_probe.test.ts
+
+# === Local art workspaces (2026-12-12) ===
+# Character/scene iteration output and unreferenced image drops. Same class as
+# the visual-qa / roster_review exclusions above: local evidence, not product
+# source. Files stay on disk; promote one explicitly if it becomes an asset.
+/kait_studio/art-direction/
+/kait_studio/banner/
+/kait_studio/beck/
+/kait_studio/comics/
+/kait_studio/grina/
+/kait_studio/hee/
+/kait_studio/kait_shots/
+/kait_studio/makima-portfolio/
+/kait_studio/miyabi/
+/kait_studio/render/
+/kait_studio/signboard/
+/kait_studio/vesper/
+/kait_studio/vintage365/
+/kait_studio/그리나/
+/kait_studio/public/img/
+
+# --- kait_studio generated artifacts (2026-12-12) ---
+# Measured 2026-12-12: 373 files / 636.7MB of generated imagery, mockups,
+# build outputs and personal avatar sets had accumulated under kait_studio.
+# None of them are referenced by shipped code, build steps or manifests.
+# They are excluded from the public surface by public_surface_policy.py, but
+# that filter is a publication gate, not a commit gate — so they kept being
+# committed. These rules stop the inflow at the source.
+/kait_studio/gen/
+/kait_studio/characters/
+/kait_studio/comic/
+/kait_studio/comic_v2/
+/kait_studio/comic_v3/
+/kait_studio/wallpapers/
+/kait_studio/studio/
+/kait_studio/refs/
+/kait_studio/website-mockup/
+/kait_studio/cloud/
+/kait_studio/cloud-sissy/
+/kait_studio/outfit/
+/kait_studio/poster/
+/kait_studio/forge/
+/kait_studio/game-design/
+/kait_studio/bbc/
+/kait_studio/sheets/
+/kait_studio/products/
+/kait_studio/games/
+/kait_studio/references/
+/kait_studio/reference-reproduction-assets/
+/kait_studio/벡/
+/kait_studio/adult/
+/kait_studio/hees/
+/kait_studio/emberfall-apk/
+/kait_studio/veilbreak-release/
+/kait_studio/vintage365/
+/kait_studio/kept-site/
+/kait_studio/Haeon_Hospital_Website/
+/kait_studio/r4_inputs/
+/kait_studio/audit_inputs/
+/kait_studio/world_review/
+/kait_studio/artifacts/
+/kait_studio/NOVA_review/
+/kait_studio/analysis-input/
+/kait_studio/fixture-review/
+/kait_studio/review_cycle01/
+/kait_studio/_veritas_audit/
+/kait_studio/icons/hee/
+/kait_studio/icons/beck/
+/kait_studio/icons/hee_*
+/kait_studio/icons/beck_*

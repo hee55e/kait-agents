@@ -1,0 +1,14 @@
+# Ruff configuration for KAIT OS
+line-length = 120
+indent-width = 4
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "B", "I", "N"]
+ignore = ["E501"] # Ignore long lines as we have many complex tool definitions
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

@@ -1,0 +1,57 @@
+{
+  "type": "native_tool_call",
+  "label": "Native Tool Call",
+  "category": "tool",
+
+  "templates": {
+    "web_research": {
+      "label": "Web Research",
+      "description": "Transcript-native inline research row with expandable query, source, evidence, and native provider details",
+      "component": "./WebResearchStyle.tsx",
+      "match": {
+        "toolName": ["web_search", "google_search", "web_fetch", "x_search", "collections_search"]
+      }
+    },
+    "code_execution": {
+      "label": "Code Execution",
+      "description": "Code input/output display with syntax highlighting",
+      "component": "./CodeExecutionStyle.tsx",
+      "match": {
+        "toolName": ["code_execution"]
+      }
+    },
+    "default": {
+      "label": "Default",
+      "description": "Generic native tool display",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    }
+  },
+
+  "subtype_routing": {
+    "field": "toolName",
+    "routes": {
+      "google_search": "web_research",
+      "web_search": "web_research",
+      "web_fetch": "web_research",
+      "x_search": "web_research",
+      "collections_search": "web_research",
+      "code_execution": "code_execution"
+    }
+  },
+
+  "tool_configs": {
+    "google_search": { "icon": "Globe", "label": "Google Search", "color": "blue" },
+    "web_search": { "icon": "Search", "label": "Web Search", "color": "blue" },
+    "code_execution": { "icon": "Terminal", "label": "Code Execution", "color": "green" },
+    "file_search": { "icon": "Search", "label": "File Search", "color": "purple" },
+    "image_generation": { "icon": "Image", "label": "Image Generation", "color": "pink" },
+    "web_fetch": { "icon": "ExternalLink", "label": "Web Fetch", "color": "cyan" },
+    "computer_use": { "icon": "Code", "label": "Computer Use", "color": "orange" }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["expanded", "setExpanded"]
+  }
+}

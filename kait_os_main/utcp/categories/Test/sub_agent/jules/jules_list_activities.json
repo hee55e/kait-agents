@@ -1,0 +1,31 @@
+{
+  "name": "jules_list_activities",
+  "description": "Lists activities in a Jules session. AI responses appear as activities.",
+  "icon_url": "/tool-icons/external_agent/jules_list_activities.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url": "https://jules.googleapis.com/v1alpha/sessions/{session_id}/activities",
+    "headers": {
+      "x-goog-api-key": "${env.JULES_API_KEY}",
+      "Content-Type": "application/json"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "The ID of the session."
+      },
+      "pageSize": {
+        "type": "integer",
+        "default": 30
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "category": "external_agent"
+}

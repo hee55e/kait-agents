@@ -1,0 +1,85 @@
+{
+  "name": "Discord System Prompt Filter",
+  "author": "KAIT Team",
+  "version": "1.0.0",
+  "description": "Discord 채널 컨텍스트를 시스템 프롬프트에 자동 주입합니다. 멤버 상태, 응답 형식 규칙, Discord 도구 사용 가이드라인을 포함합니다.",
+  "entry_point": "discord_system_prompt_filter.py",
+  "class_name": "DiscordSystemPromptFilter",
+  "filter_type": "discord_system_prompt",
+  "output_type": "system_prompt_parts",
+  "icon": "settings",
+  "tags": [
+    "system-prompt",
+    "discord",
+    "context",
+    "auto-activate",
+    "guidelines"
+  ],
+  "features": [
+    "Discord 채널/서버 정보 주입",
+    "멤버 상태별 목록 (온라인/자리비움/방해금지/오프라인)",
+    "응답 형식 가이드라인 (헤더 작성 금지)",
+    "Discord 도구 사용 가이드라인",
+    "봇 역할 및 부여 가능한 역할 정보",
+    "pipeline_state에서 자동 활성화"
+  ],
+  "auto_activation": {
+    "pipeline_state_key": "discord_channel_id",
+    "replaces_output_type": "system_prompt_parts",
+    "mode": "replace_only"
+  },
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Discord 시스템 프롬프트 필터 설정 (자동 활성화 필터)",
+    "properties": {},
+    "additionalInfo": "이 필터는 pipeline_state에 discord_channel_id가 있을 때 자동 활성화됩니다. 별도 설정이 필요하지 않습니다."
+  },
+  "comparison": {
+    "vs_system_prompt_filter": "system_prompt_filter는 범용, discord_system_prompt는 Discord 환경 특화"
+  },
+  "usage_example": {
+    "note": "Discord Bot에서 자동 활성화됨",
+    "pipeline_state": {
+      "discord_channel_id": "123456789",
+      "discord_server_name": "My Server",
+      "discord_channel_name": "general",
+      "discord_members_by_status": {
+        "online": [
+          "user1",
+          "user2"
+        ],
+        "offline": [
+          "user3"
+        ]
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "communication/discord"
+  ]
+}

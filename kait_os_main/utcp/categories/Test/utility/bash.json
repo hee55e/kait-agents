@@ -1,0 +1,119 @@
+{
+  "name": "bash",
+  "display_name": "Bash Executor",
+  "description": "Execute bash/shell commands on the system. Useful for file operations, system commands, development tasks, and automation.\n\nBehavior for code tasks:\n- Run the command yourself instead of asking the user to run it.\n- Report stdout/stderr so results are verifiable.\n- If a command fails, use the logs to decide next steps.\n\nCommon use cases:\n- File operations (ls, cat, grep, find, etc.)\n- Git operations (status, commit, push, etc.)\n- Package management (npm, pip, apt, etc.)\n- Build and test commands\n- System information (df, ps, top, etc.)\n- Text processing (sed, awk, cut, etc.)\n\nSecurity:\n- Dangerous commands are automatically blocked\n- Executes with current user permissions\n- Has configurable timeout to prevent hanging\n\nNote: This executes real commands on the host system. Use with caution.",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "bash",
+    "shell",
+    "command",
+    "terminal",
+    "cli",
+    "execute",
+    "system"
+  ],
+  "icon_url": "/tool-icons/system/shell.svg",
+  "metadata": {
+    "tool_timeout_seconds": 0
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "bash_executor"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string",
+        "description": "Bash command to execute"
+      },
+      "working_directory": {
+        "type": "string",
+        "description": "Working directory for command execution (optional, defaults to current directory)"
+      },
+      "timeout": {
+        "type": "integer",
+        "description": "Timeout in seconds (optional, default: 30)",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 300
+      }
+    },
+    "required": ["command"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string",
+        "description": "Standard output from command"
+      },
+      "stderr": {
+        "type": "string",
+        "description": "Standard error from command"
+      },
+      "exit_code": {
+        "type": "integer",
+        "description": "Command exit code"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List files",
+      "input": {
+        "command": "ls -la"
+      }
+    },
+    {
+      "name": "Git status",
+      "input": {
+        "command": "git status"
+      }
+    },
+    {
+      "name": "Search in files",
+      "input": {
+        "command": "grep -r 'TODO' src/"
+      }
+    },
+    {
+      "name": "Install npm package",
+      "input": {
+        "command": "npm install axios",
+        "working_directory": "/path/to/project"
+      }
+    },
+    {
+      "name": "Run tests with timeout",
+      "input": {
+        "command": "npm test",
+        "timeout": 60
+      }
+    },
+    {
+      "name": "Disk usage",
+      "input": {
+        "command": "df -h"
+      }
+    },
+    {
+      "name": "Find Python files",
+      "input": {
+        "command": "find . -name '*.py' -type f"
+      }
+    }
+  ],
+  "security": {
+    "blocked_patterns": [
+      "rm -rf /",
+      "dd if=",
+      ":(){ :|:& };:",
+      "chmod -R 777 /",
+      "mkfs.",
+      "> /dev/sda"
+    ],
+    "notes": "Dangerous commands are automatically blocked. Executes with current user permissions only."
+  }
+}

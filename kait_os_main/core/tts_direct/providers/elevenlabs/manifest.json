@@ -1,0 +1,363 @@
+{
+  "provider": "elevenlabs",
+  "entry_point": "provider.py",
+  "class_name": "ElevenLabsTTSProvider",
+  "display_name": "ElevenLabs",
+  "version": "1.0.0",
+  "description": "ElevenLabs 고품질 AI 음성 합성",
+  "icon": "audio-waveform",
+  "color": "#2ECC71",
+  "supported_models": [
+    {
+      "id": "eleven_v3",
+      "display_name": "Eleven v3",
+      "description": "70개 이상 언어를 지원하는 고표현력 TTS 모델. Flash 계열보다 지연이 높아 실시간 대화 기본값에는 부적합",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "expressive"
+      ]
+    },
+    {
+      "id": "eleven_multilingual_v2",
+      "display_name": "Multilingual V2",
+      "description": "29개 언어 지원, 고품질 다국어 모델",
+      "supports": [
+        "streaming",
+        "multilingual"
+      ],
+      "languages": [
+        "ko",
+        "en",
+        "ja",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "ru",
+        "ar",
+        "hi",
+        "pl",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "ms",
+        "vi",
+        "th",
+        "ro",
+        "uk",
+        "el",
+        "cs",
+        "fi",
+        "hr",
+        "sk",
+        "da"
+      ]
+    },
+    {
+      "id": "eleven_turbo_v2_5",
+      "display_name": "Turbo V2.5",
+      "description": "저지연 고속 모델 (32개 언어)",
+      "supports": [
+        "streaming",
+        "low_latency",
+        "multilingual"
+      ],
+      "languages": [
+        "ko",
+        "en",
+        "ja",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "ru",
+        "pl",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "ms",
+        "vi",
+        "th",
+        "ro",
+        "uk",
+        "el",
+        "cs",
+        "fi",
+        "hr",
+        "sk",
+        "da",
+        "ta",
+        "hu",
+        "no",
+        "bg",
+        "he"
+      ]
+    },
+    {
+      "id": "eleven_turbo_v2",
+      "display_name": "Turbo V2",
+      "description": "저지연 모델 (영어 최적화)",
+      "supports": [
+        "streaming",
+        "low_latency"
+      ],
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "eleven_flash_v2_5",
+      "display_name": "Flash V2.5",
+      "description": "초고속 저지연 모델",
+      "supports": [
+        "streaming",
+        "ultra_low_latency"
+      ],
+      "languages": [
+        "en",
+        "ko",
+        "ja",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt"
+      ]
+    },
+    {
+      "id": "eleven_flash_v2",
+      "display_name": "Flash V2",
+      "description": "초고속 저지연 모델 (영어)",
+      "supports": [
+        "streaming",
+        "ultra_low_latency"
+      ],
+      "languages": [
+        "en"
+      ]
+    }
+  ],
+  "voices": {
+    "premade": [
+      {
+        "id": "21m00Tcm4TlvDq8ikWAM",
+        "name": "Rachel",
+        "description": "미국 여성, 차분함"
+      },
+      {
+        "id": "AZnzlk1XvdvUeBnXmlld",
+        "name": "Domi",
+        "description": "미국 여성, 강인함"
+      },
+      {
+        "id": "EXAVITQu4vr4xnSDxMaL",
+        "name": "Bella",
+        "description": "미국 여성, 부드러움"
+      },
+      {
+        "id": "ErXwobaYiN019PkySvjV",
+        "name": "Antoni",
+        "description": "미국 남성, 친근함"
+      },
+      {
+        "id": "MF3mGyEYCl7XYWbV9V6O",
+        "name": "Elli",
+        "description": "미국 여성, 젊음"
+      },
+      {
+        "id": "TxGEqnHWrfWFTfGW9XjX",
+        "name": "Josh",
+        "description": "미국 남성, 깊은 목소리"
+      },
+      {
+        "id": "VR6AewLTigWG4xSOukaG",
+        "name": "Arnold",
+        "description": "미국 남성, 나레이션"
+      },
+      {
+        "id": "pNInz6obpgDQGcFmaJgB",
+        "name": "Adam",
+        "description": "미국 남성, 깊고 풍부함"
+      },
+      {
+        "id": "yoZ06aMxZJJ28mfd3POQ",
+        "name": "Sam",
+        "description": "미국 남성, 젊음"
+      },
+      {
+        "id": "jBpfuIE2acCO8z3wKNLl",
+        "name": "Gigi",
+        "description": "미국 여성, 애니메이션"
+      },
+      {
+        "id": "oWAxZDx7w5VEj9dCyTzz",
+        "name": "Grace",
+        "description": "미국 여성, 따뜻함"
+      }
+    ],
+    "note": "커스텀 음성은 ElevenLabs 콘솔에서 생성 후 Voice ID로 사용"
+  },
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "ElevenLabs API 키가 저장된 환경변수",
+      "placeholder": "ELEVENLABS_API_KEY",
+      "helper": "https://elevenlabs.io/app/settings/api-keys 에서 발급"
+    },
+    {
+      "key": "voice_id",
+      "type": "voice_select",
+      "label": "음성 선택",
+      "description": "TTS 음성 (Voice ID)",
+      "default": "21m00Tcm4TlvDq8ikWAM",
+      "helper": "프리메이드 또는 커스텀 Voice ID"
+    },
+    {
+      "key": "stability",
+      "type": "range",
+      "label": "안정성",
+      "description": "음성 안정성 (낮을수록 감정적)",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "similarity_boost",
+      "type": "range",
+      "label": "유사도",
+      "description": "원본 음성 유사도",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "style",
+      "type": "range",
+      "label": "스타일",
+      "description": "음성 스타일 강도 (V2 모델만)",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "use_speaker_boost",
+      "type": "boolean",
+      "label": "스피커 부스트",
+      "description": "음성 선명도 향상",
+      "default": true
+    },
+    {
+      "key": "output_format",
+      "type": "select",
+      "label": "오디오 형식",
+      "description": "출력 오디오 포맷",
+      "default": "mp3_44100_128",
+      "options": [
+        {
+          "value": "mp3_22050_32",
+          "label": "MP3 22kHz 32kbps (저용량)"
+        },
+        {
+          "value": "mp3_44100_64",
+          "label": "MP3 44.1kHz 64kbps"
+        },
+        {
+          "value": "mp3_44100_96",
+          "label": "MP3 44.1kHz 96kbps"
+        },
+        {
+          "value": "mp3_44100_128",
+          "label": "MP3 44.1kHz 128kbps (기본)"
+        },
+        {
+          "value": "mp3_44100_192",
+          "label": "MP3 44.1kHz 192kbps (고품질)"
+        },
+        {
+          "value": "pcm_16000",
+          "label": "PCM 16kHz (무손실)"
+        },
+        {
+          "value": "pcm_22050",
+          "label": "PCM 22.05kHz (무손실)"
+        },
+        {
+          "value": "pcm_24000",
+          "label": "PCM 24kHz (무손실)"
+        },
+        {
+          "value": "pcm_44100",
+          "label": "PCM 44.1kHz (무손실)"
+        },
+        {
+          "value": "ulaw_8000",
+          "label": "μ-law 8kHz (전화)"
+        }
+      ]
+    },
+    {
+      "key": "optimize_streaming_latency",
+      "type": "select",
+      "label": "스트리밍 지연 최적화",
+      "description": "낮을수록 빠르지만 품질 저하",
+      "default": "3",
+      "options": [
+        {
+          "value": "0",
+          "label": "비활성화 (최고 품질)"
+        },
+        {
+          "value": "1",
+          "label": "레벨 1 (중간)"
+        },
+        {
+          "value": "2",
+          "label": "레벨 2 (빠름)"
+        },
+        {
+          "value": "3",
+          "label": "레벨 3 (더 빠름)"
+        },
+        {
+          "value": "4",
+          "label": "레벨 4 (최저 지연)"
+        }
+      ]
+    }
+  ],
+  "dynamic_voices": {
+    "enabled": true,
+    "endpoint": "/v1/voices",
+    "description": "ElevenLabs API에서 사용 가능한 음성 목록을 동적으로 로드"
+  },
+  "api_endpoint": "https://api.elevenlabs.io",
+  "auth_type": "xi-api-key",
+  "documentation_url": "https://elevenlabs.io/docs/api-reference",
+  "presets": [
+    {
+      "id": "elevenlabs-multilingual",
+      "display_name": "ElevenLabs Multilingual",
+      "description": "ElevenLabs 고품질 다국어 음성",
+      "config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model": "eleven_multilingual_v2",
+        "voice": "pNInz6obpgDQGcFmaJgB"
+      }
+    }
+  ]
+}

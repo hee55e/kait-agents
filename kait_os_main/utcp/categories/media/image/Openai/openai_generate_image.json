@@ -1,0 +1,475 @@
+{
+  "name": "openai_generate_image",
+  "display_name": "OpenAI - Generate or Edit Image",
+  "description": "Generate or edit images with OpenAI GPT Image models through one KAIT image tool. Supports the public Images API with OPENAI_API_KEY and the existing ChatGPT/Codex OAuth account through the Responses image_generation transport.",
+  "category": "media/image",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "0.2.0",
+  "icon_url": "/tool-icons/external/openai.svg",
+  "metadata": {
+    "connector_id": "openai",
+    "connector_type": "rest",
+    "connector_display_name": "OpenAI",
+    "output_type": "image",
+    "provider_identity": "openai",
+    "credential_validation": "native_handler",
+    "credential_env_fallbacks": [
+      "OPENAI_OAUTH_ACCESS_TOKEN"
+    ],
+    "auth_modes": [
+      "auto",
+      "api_key",
+      "oauth",
+      "device_code"
+    ],
+    "image_source": "images_api_b64_json_or_url_or_codex_responses_gallery_asset",
+    "image_path": "data.image_url",
+    "api_surface": "image_api_generations_and_edits_or_codex_responses_image_generation",
+    "official_endpoint": "API key: POST /v1/images/generations or POST /v1/images/edits; OAuth: existing ChatGPT Codex Responses transport with hosted image_generation",
+    "model_default_source": "inputs.properties.model.default",
+    "schema_validation_mode": "strict",
+    "tags": [
+      "openai",
+      "gpt-image",
+      "gpt-image-2",
+      "image",
+      "text-to-image",
+      "image-to-image",
+      "edit",
+      "generate"
+    ],
+    "examples": [
+      {
+        "description": "Fast draft image using gpt-image-2",
+        "input": {
+          "prompt": "A friendly robot waving at the camera, clean background, soft studio lighting.",
+          "model": "gpt-image-2",
+          "quality": "low",
+          "size": "1024x1024",
+          "output_format": "png",
+          "register_asset": true
+        }
+      },
+      {
+        "description": "Edit or restyle the attached/current image through KAIT multimodal JIT attachments",
+        "input": {
+          "prompt": "Keep the same composition but make it look like a premium product photo on a warm studio background.",
+          "action": "auto",
+          "quality": "medium",
+          "output_format": "png",
+          "register_asset": true
+        }
+      }
+    ],
+    "notes": [
+      "One KAIT image tool covers generation and edit/reference workflows: action=auto selects edits when input images are supplied, otherwise generations.",
+      "The API-key branch uses the OpenAI Image API generations endpoint for text-only requests and edits endpoint for requests with image attachments/references.",
+      "Runtime image inputs are gathered from the explicit images field. KAIT context attachments are a selectable pool and are used only when the AI opts in with use_context_attachments, selected_attachment_ids, or attachment_selection.",
+      "Masks can be supplied with mask or attachment role mask/image_mask; masks apply to the first image per OpenAI Image API semantics.",
+      "gpt-image-2 supports low/medium/high/auto quality and valid 16px-multiple sizes within documented limits.",
+      "OpenAI's Image API has no aspect_ratio request field. KAIT accepts aspect_ratio as a compatibility alias and converts it to size before the provider call.",
+      "auth_mode=auto prefers an available stored/default OpenAI OAuth account and falls back to OPENAI_API_KEY; auth_mode=api_key skips OAuth; explicit oauth/device_code fails closed when no OAuth credential is available.",
+      "ChatGPT/Codex OAuth tokens are never forwarded to the public /v1/images endpoints. OAuth execution reuses DirectLLM's OpenAICodexOAuthProvider and Responses hosted image_generation transport.",
+      "OAuth execution requires an explicitly selected account-supported oauth_responses_model for the text-capable Responses invocation; there is no universal subscription caller default. This caller is separate from the image model. inputs.properties.model declares API and auth-specific defaults; saved/request choices win. Catalog presence is not account entitlement.",
+      "OAuth currently supports one output per invocation and no mask; n must be 1 and mask requests fail explicitly.",
+      "gpt-image-2 does not support transparent background; transparent is rejected for that model.",
+      "Generated/edited base64 image outputs are materialized into KAIT image assets when register_asset=true.",
+      "The default request model for both API key and Codex OAuth is gpt-image-2.6-flare; Codex manages actual image model selection. Explicit model IDs pass unchanged, but Codex responses do not attest the served image version: HTTP 200/completion or a requested-model echo does not prove 2.6. Complexity is forwarded only when explicitly supplied; dedicated image jobs omit outer reasoning. OAuth serializes GIF/frame controls but not SVG author selection, markup, safety_identifier or user; these are local transport gaps, not model/account bans. Provider rejection remains authoritative.",
+      "Accepted SVG output preserves original UTF-8 bytes under a bounded static-vector allowlist with sandbox CSP; active/CSS/external-resource SVG fails closed. No SVG raster thumbnails are generated.",
+      "The public Images API branch does not expose streaming/partial_images or Responses multi-turn state. The OAuth branch consumes the existing Responses stream internally and returns the same normalized KAIT image result envelope."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.openai_images",
+    "function": "openai_generate_image"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32000,
+        "description": "Text prompt for image generation."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "generate",
+          "edit"
+        ],
+        "default": "auto",
+        "description": "auto edits when explicit input images are supplied; generate forces /images/generations; edit forces /images/edits and requires at least one selected input image. Ambient attachments are selectable context, not forced edit inputs."
+      },
+      "auth_mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "api_key",
+          "oauth",
+          "device_code"
+        ],
+        "default": "auto",
+        "description": "Credential/transport selection. auto prefers a stored/default ChatGPT/Codex OAuth account and falls back to the existing OPENAI_API_KEY Images API path. api_key skips OAuth. Explicit oauth/device_code fails closed when no OAuth credential is available."
+      },
+      "oauth_profile_id": {
+        "type": "string",
+        "description": "Optional stored OpenAI OAuth profile id. When supplied, that profile is resolved through ProviderOAuthService; raw OAuth tokens are not accepted as tool input."
+      },
+      "oauth_responses_model": {
+        "type": "string",
+        "description": "Required for OAuth execution: choose an invocation model supported by the selected ChatGPT/Codex account from the existing OpenAI model catalog. No implicit default or cross-provider inheritance. Separate from model, which remains the GPT Image tool model."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": [
+            "object",
+            "string"
+          ]
+        },
+        "description": "Optional explicit input images for edits. Use a list even for a single image; items may be attachment dicts, data URLs/base64 strings, HTTP URLs, or local paths available to the backend."
+      },
+      "mask": {
+        "type": [
+          "object",
+          "string"
+        ],
+        "description": "Optional edit mask image. It must match the first input image size/format and contain alpha channel according to OpenAI Image API requirements."
+      },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "default": "gpt-image-2.6-flare",
+        "x-preserve-explicit": true,
+        "suggested_values": [
+          {"value": "gpt-image-2.6-flare", "label": "GPT Image 2.6 Flare"},
+          {"value": "gpt-image-2.6-sunburst", "label": "GPT Image 2.6 Sunburst"},
+          {"value": "gpt-image-2.5-flare", "label": "GPT Image 2.5 Flare"},
+          {"value": "gpt-image-2.5-sunburst", "label": "GPT Image 2.5 Sunburst"},
+          {"value": "gpt-image-2", "label": "GPT Image 2"}
+        ],
+        "description": "An omitted model defaults to gpt-image-2.6-flare on both auth paths. API key sends the model to the Image API; Codex OAuth forwards it as the hosted image tool request, without attesting which image model the service actually ran. Explicit saved/request IDs are preserved as requests, not proof of the served version. Suggestions are advisory, not account entitlement."
+      },
+      "base_url": {
+        "type": "string",
+        "default": "https://api.openai.com/v1",
+        "description": "OpenAI-compatible API base URL without the /images/generations suffix."
+      },
+      "request_timeout_seconds": {
+        "type": "number",
+        "minimum": 1,
+        "description": "Optional provider request timeout override. When omitted, the handler uses quality-aware defaults: low=120s, medium/auto=180s, high/xhigh/max=360s."
+      },
+      "size": {
+        "type": "string",
+        "x-preserve-explicit": true,
+        "default": "auto",
+        "description": "Output size such as auto, 1024x1024, 1536x1024, 1024x1536, 2048x2048, 3840x2160, or another gpt-image-2-valid widthxheight. Codex OAuth accepts the same serializer dimensions independently of the requested model spelling, including 1024x3072 for standard, 2.5, 2.6 and custom IDs; malformed or locally unserializable sizes fail explicitly. Provider/account acceptance remains upstream-owned. data.output_size reports observed byte dimensions separately from requested size; warnings identify mismatches or unverified dimensions. No automatic resizing or upscaling is performed."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "1:3",
+          "3:1"
+        ],
+        "description": "KAIT size alias, not a provider field or model entitlement. 1:3 maps to 1024x3072 and 3:1 maps to 3072x1024; other presets map to their documented dimensions. Image API and Codex OAuth receive size, never aspect_ratio. If size is also supplied, both must describe the same ratio. Actual output dimensions are reported separately."
+      },
+      "quality": {
+        "type": "string",
+        "x-preserve-explicit": true,
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "auto"
+        ],
+        "default": "auto",
+        "description": "Rendering quality, separate from planning complexity. Image API supports xhigh/max on GPT Image 2.5/2.6. OAuth forwards explicit valid quality values without inferring account/model support; real provider rejection is authoritative."
+      },
+      "output_format": {
+        "type": "string",
+        "x-preserve-explicit": true,
+        "enum": [
+          "png",
+          "jpeg",
+          "webp",
+          "gif",
+          "svg"
+        ],
+        "default": "png",
+        "description": "GIF and frame controls serialize through Image API or the existing Codex OAuth hosted Responses tool; actual model/account/route access is provider-enforced, not inferred from this schema. GIF: no masks/compression/image streaming/partials; outer Responses transport streaming is separate. SVG remains Image API-only in KAIT's current serializer, conservatively generations-only, n=1, no compression/streaming/partials. Catalog presence is not entitlement."
+      },
+      "complexity": {
+        "type": "string", "enum": ["low", "medium", "high"],
+        "description": "Image planning complexity, separate from rendering quality. Explicit low/medium/high passes unchanged to Image API or OAuth Responses image_generation without a local model allowlist. Dedicated KAIT image invocations omit outer reasoning entirely; omitted complexity remains omitted and uses the service's own default, not an inherited caller effort. Ordinary agent turns retain their separate reasoning behavior. KAIT never synthesizes image complexity. Upstream determines model/account acceptance."
+      },
+      "frame_count": {
+        "type": "integer", "minimum": 2, "maximum": 16,
+        "description": "GIF only. Provider default 9; total n/frame/pixel budget remains provider-enforced."
+      },
+      "frame_duration_ms": {
+        "type": "integer", "minimum": 20, "maximum": 2000,
+        "description": "GIF only. Provider default 200ms, rounds to nearest 10ms. No JSON Schema default: explicit 200ms must survive argument pruning while omission stays omitted. Guide and current Responses reference both specify 20..2000ms."
+      },
+      "markup": {
+        "type": ["string", "object"],
+        "description": "Implemented in KAIT's Image API edit branch for GPT Image 2.5/2.6; OAuth markup serialization is not implemented (not an official API-only claim). Separate transparent PNG source locator or JSON object with exactly one image_url/file_id. No mask. Same oriented dimensions as first image, each <=16777216 pixels, overlay <=50MB. Local/URL bytes validated before call; file_id validation delegated to provider. For durable tasks use managed URL or provider file_id, not ephemeral local paths."
+      },
+      "svg": {
+        "type": "object", "required": ["model"], "additionalProperties": false,
+        "properties": {
+          "model": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "reasoning": {"type": "object", "additionalProperties": false, "properties": {"effort": {"enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max", null]}}}
+        },
+        "description": "Optional SVG author selection. Only with output_format=svg and project SVG model-selection access. Omit by default; author token charges are separate and reported as svg_usage."
+      },
+      "safety_identifier": {
+        "type": "string", "maxLength": 128,
+        "description": "Image API safety identifier; send privacy-preserving hash, not raw email/name. Nonempty value takes precedence over deprecated user. Not forwarded to OAuth."
+      },
+      "user": {
+        "type": "string", "deprecated": true,
+        "description": "Deprecated Image API identifier. Prefer a hashed safety_identifier. Not forwarded to OAuth."
+      },
+      "output_compression": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Compression level for jpeg/webp outputs."
+      },
+      "background": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "opaque",
+          "transparent"
+        ],
+        "default": "auto",
+        "description": "transparent is rejected for gpt-image-2 because that model does not support it."
+      },
+      "moderation": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low"
+        ],
+        "default": "auto"
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "default": 1
+      },
+      "register_asset": {
+        "type": "boolean",
+        "default": true,
+        "description": "Register/materialize returned images with KAIT asset storage."
+      },
+      "use_context_attachments": {
+        "type": "boolean",
+        "default": false,
+        "description": "When true, use all image attachments from the current KAIT tool execution context as edit/reference inputs. Defaults false so attachments are not forced into edit mode."
+      },
+      "selected_attachment_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Optional attachment ids/filenames/indexes selected by the AI from the current context attachment pool. Only selected context attachments become edit/reference inputs."
+      },
+      "attachment_selection": {
+        "type": "string",
+        "enum": [
+          "none",
+          "all",
+          "auto_all"
+        ],
+        "default": "none",
+        "description": "Explicit context attachment selection policy. none is default; all/auto_all opt into using current context attachments."
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "output_format": {"type": "string"},
+          "mime_type": {"type": "string"},
+          "svg_usage": {"type": "object"},
+          "model": {
+            "type": "string"
+          },
+          "requested_model": {"type": "string", "description": "Requested configuration, never an attestation of served version."},
+          "model_source": {"type": "string"},
+          "model_selection_mode": {"type": "string", "description": "Codex OAuth is service_managed; explicit version requests do not prove served identity."},
+          "served_image_model": {"type": ["string", "null"]},
+          "model_selection_verified": {"type": "boolean"},
+          "output_size": {"type": "object", "description": "Requested size and byte-observed output dimensions/match status, separately reported without resizing."},
+          "image_url": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "revised_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 10
+          },
+          "usage": {
+            "type": "object"
+          },
+          "resolved_action": {
+            "type": "string"
+          },
+          "api_path": {
+            "type": "string"
+          },
+          "auth_mode": {
+            "type": "string"
+          },
+          "responses_model": {
+            "type": "string"
+          },
+          "oauth_profile_id": {
+            "type": "string"
+          },
+          "openai_response_id": {
+            "type": "string"
+          },
+          "input_image_count": {
+            "type": "integer"
+          },
+          "selected_context_attachment_count": {
+            "type": "integer"
+          },
+          "has_mask": {
+            "type": "boolean"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

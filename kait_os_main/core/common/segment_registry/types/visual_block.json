@@ -1,0 +1,83 @@
+{
+  "type_name": "visual_block",
+  "version": "1.0.0",
+  "category": "media",
+
+  "description": "UVIP Visual Block for rich media components (carousels, charts, etc.)",
+
+  "schema": {
+    "type": "object",
+    "required": ["component"],
+    "properties": {
+      "component": {
+        "type": "string",
+        "description": "Visual component type (e.g., image_carousel, stock_chart)"
+      },
+      "component_version": {
+        "type": "string",
+        "default": "1.0"
+      },
+      "schema_version": {
+        "type": "string",
+        "default": "1.0"
+      },
+      "data": {
+        "type": "object",
+        "description": "Inline data for the component"
+      },
+      "data_ref": {
+        "type": "object",
+        "description": "Reference to external data (tool_result, artifact, file)",
+        "properties": {
+          "kind": { "type": "string", "enum": ["tool_result", "artifact", "file"] },
+          "tool_call_id": { "type": "string" },
+          "artifact_id": { "type": "string" },
+          "selector": { "type": "string", "description": "JSONPath selector" }
+        }
+      },
+      "title": {
+        "type": "string",
+        "description": "UI header title"
+      },
+      "interactive": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "oneOf": [
+      { "required": ["data"] },
+      { "required": ["data_ref"] }
+    ]
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": true,
+      "description": "Visual blocks can be persisted if they contain important data"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "visual_block",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "visual_block",
+    "overridable": ["collapsible", "max_height"]
+  },
+
+  "frontend": {
+    "default_template": "uvip",
+    "available_templates": ["uvip"],
+    "template_hints": {
+      "uvip": "UVIP Visual Block Renderer with component registry"
+    }
+  },
+
+  "component_registry": {
+    "description": "Visual components are registered separately in VisualBlockRenderer",
+    "reference": "kait_studio/src/components/visual/VisualBlockRenderer.jsx"
+  }
+}

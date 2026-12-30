@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-device-platform-android",
+  "display_name": "Android Edge Runtime",
+  "description": "Android 기기의 파일/미디어, 브라우저/intent, 알림, 동기화, 선택적 telephony capability를 device mesh에 노출합니다.",
+  "icon_url": "/connector-icons/native/native-device-platform-android.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_categories": [
+      "device",
+      "communication"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "owner_backed_runtime_surface",
+      "summary": "Android capability inventory and privileged permission boundaries are projected through the Device Mesh control plane; KAIT does not invent a generic Android UTCP tool.",
+      "actions": [
+        {
+          "id": "manage-android-edge-runtime",
+          "label": "Manage Android edge runtime",
+          "description": "Inspect and manage Android device capability advertisements, presence, pairing, and task envelopes while the Android runtime remains the platform permission/execution owner.",
+          "execution_owner": "Android edge runtime + kait_os_main/routers/device_mesh.py + kait_os_main/services/device_mesh/**",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "device_mesh.platform_capability_advertisement",
+        "android.platform_permission_boundary",
+        "device_mesh.task_envelopes"
+      ]
+    },
+    "device_mesh": {
+      "role": "platform",
+      "platform_family": "android",
+      "contract_version": 1,
+      "requires": [
+        "native-device-core"
+      ],
+      "supported_platforms": [
+        "android"
+      ],
+      "capability_namespaces": [
+        "android.files",
+        "android.media",
+        "android.browser",
+        "android.intents",
+        "android.notifications",
+        "android.runtime",
+        "android.sync",
+        "android.telephony",
+        "android.sensors",
+        "android.share"
+      ],
+      "capabilities": [
+        "android.files.list",
+        "android.files.read_meta",
+        "android.files.organize",
+        "android.files.export_reference",
+        "android.media.photos.list",
+        "android.media.photos.pick",
+        "android.media.documents.pick",
+        "android.browser.open",
+        "android.browser.capture_context",
+        "android.intents.open_uri",
+        "android.intents.open_app",
+        "android.intents.share_to_app",
+        "android.notifications.show",
+        "android.runtime.status",
+        "android.runtime.health",
+        "android.runtime.battery",
+        "android.runtime.network",
+        "android.runtime.foreground_state",
+        "android.sync.push_cursor",
+        "android.sync.pull_delta",
+        "android.share.export_to_desktop",
+        "android.share.import_from_desktop"
+      ],
+      "privileged_capabilities": [
+        {
+          "name": "android.telephony.sms.send",
+          "requires": [
+            "android_permission_send_sms"
+          ]
+        },
+        {
+          "name": "android.telephony.sms.list",
+          "requires": [
+            "default_sms_role_or_read_sms_policy"
+          ]
+        },
+        {
+          "name": "android.telephony.sms.reply",
+          "requires": [
+            "default_sms_role_or_send_sms_policy"
+          ]
+        },
+        {
+          "name": "android.telephony.call.dial",
+          "requires": [
+            "dial_intent_or_dialer_role"
+          ]
+        },
+        {
+          "name": "android.telephony.call.screen",
+          "requires": [
+            "call_screening_role"
+          ]
+        },
+        {
+          "name": "android.sensors.location.get",
+          "requires": [
+            "location_permission"
+          ]
+        }
+      ],
+      "forbidden_owners": [
+        "generic_device_hidden_android_privilege",
+        "desktop_filesystem_semantics",
+        "raw_remote_db_access"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# 환경변수 파일 (보안상 Git에 포함하지 않음)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+!vendor/wheels/
+vendor/wheels/*
+!vendor/wheels/browser_use-0.12.5+kait.5-py3-none-any.whl
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Runtime Data (sensitive - user data, credentials)
+mcp_state/**
+!mcp_state/README.md
+!mcp_state/META.md
+recordings/**
+!recordings/README.md
+!recordings/META.md
+files/
+ai_artifacts/

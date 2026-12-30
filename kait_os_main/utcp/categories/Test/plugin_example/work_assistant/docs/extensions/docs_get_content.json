@@ -1,0 +1,125 @@
+{
+  "name": "docs_get_content",
+  "display_name": "Docs Get Content",
+  "description": "Read Notion block children for a page/block. block_id should come from docs_search result id or Notion page/block URL, and the page must be shared to the integration.",
+  "version": "1.0.0",
+  "category": "work_assistant/docs",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "NOTION_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url_template": "https://api.notion.com/v1/blocks/{block_id}/children",
+    "headers": {
+      "Authorization": "Bearer ${env.NOTION_API_KEY}",
+      "Notion-Version": "2022-06-28",
+      "Content-Type": "application/json"
+    },
+    "query": {
+      "page_size": "${inputs.limit}",
+      "start_cursor": "${inputs.start_cursor}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "block_id": {
+        "type": "string",
+        "description": "Notion block/page id. Obtain from docs_search result id (recommended) or page URL."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 50
+      },
+      "start_cursor": {
+        "type": "string",
+        "description": "Pagination cursor. Use only when next_cursor is returned."
+      }
+    },
+    "required": [
+      "block_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object"
+            }
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "notion"
+  ]
+}

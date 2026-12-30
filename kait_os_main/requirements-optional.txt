@@ -1,0 +1,47 @@
+# Optional feature dependencies.
+# Install only when enabling corresponding feature paths.
+
+# Voice/WebRTC transport (optional routes: /api/v1/voice/*)
+aiortc>=1.9.0
+av>=13.1.0
+
+# Local STT (Whisper provider)
+openai-whisper==20250625
+torch==2.10.0
+
+# Memory/RAG (MEMORY_ENABLED=true)
+chromadb==1.5.9
+
+# Optional TTS/OCR providers
+dashscope>=1.22.0
+azure-cognitiveservices-vision-computervision>=0.9.0
+msrest>=0.7.1
+
+# Document & multimodal parsing extras
+odfpy>=1.4.1
+pdf2image>=1.17.0
+readability-lxml>=0.8.1
+striprtf>=0.0.29
+trafilatura>=1.12.2
+pytesseract==0.3.13
+EbookLib==0.20
+extract-msg==0.55.0
+msoffcrypto-tool==6.0.0
+oletools==0.60.2
+pcodedmp==1.2.6
+RTFDE==0.1.2.2
+compressed-rtf==1.0.7
+ebcdic==1.1.1
+red-black-tree-mod==1.22
+xlsxwriter==3.2.9
+
+# Web/media extraction extras
+newspaper3k==0.2.8
+yt-dlp==2026.2.4
+
+# Browser/render automation extras
+selenium==4.40.0
+weasyprint==68.1
+
+# Public source edition: optional private Browser-Use wheel not distributed.
+

@@ -1,0 +1,143 @@
+{
+  "name": "kling_virtual_try_on_image",
+  "display_name": "Kling - Virtual Try-On",
+  "description": "Kling Kolors virtual try-on API(/v1/images/kolors-virtual-try-on)를 UTCP HTTP LRO로 래핑합니다. 인물 이미지와 의류 이미지를 조합해 가상 착용 이미지를 생성합니다.",
+  "category": "media/image",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "model_name": {
+        "type": "string",
+        "enum": [
+          "kolors-virtual-try-on-v1",
+          "kolors-virtual-try-on-v1-5"
+        ],
+        "default": "kolors-virtual-try-on-v1",
+        "description": "Kolors virtual try-on model version"
+      },
+      "human_image": {
+        "type": "string",
+        "description": "Reference human image URL or raw base64 string. If omitted, the first attached image is used."
+      },
+      "cloth_image": {
+        "type": "string",
+        "description": "Reference clothing image URL or raw base64 string. If omitted, the second attached image is used."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "reference_filenames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2,
+        "description": "첨부 우선순위 파일명 목록"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/images/kolors-virtual-try-on",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "model_name": "${inputs.model_name}",
+      "human_image": "${inputs.human_image}",
+      "cloth_image": "${inputs.cloth_image}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "human_image": "${attachments.images[0].base64}",
+        "cloth_image": "${attachments.images[1].base64}"
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "human_image",
+        "cloth_image",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/images/kolors-virtual-try-on/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 600
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "connector_id": "kling",
+    "connector_type": "rest",
+    "connector_display_name": "Kling",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 45,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "첫 번째 첨부 이미지는 human_image로, 두 번째 첨부 이미지는 cloth_image로 자동 주입할 수 있습니다.",
+      "완료 시 전체 poll payload를 반환하고, media/image 후처리가 task_result.images[*].url을 재귀적으로 수집합니다.",
+      "management용 query/list endpoint는 별도 lifecycle 도구로 분리 가능하지만 현재 범위는 실행 surface 하나로 제한합니다."
+    ],
+    "tags": [
+      "image",
+      "editing",
+      "kling",
+      "try-on",
+      "async"
+    ]
+  }
+}

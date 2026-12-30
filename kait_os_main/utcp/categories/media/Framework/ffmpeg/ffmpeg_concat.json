@@ -1,0 +1,68 @@
+{
+  "name": "ffmpeg_concat",
+  "display_name": "FFmpeg Concatenate Videos",
+  "description": "Concatenate multiple video files into one.\n\nNote: Videos should have same codec, resolution, and frame rate for best results.\nUse the concat demuxer method (requires a text file listing videos).\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "concat",
+    "join",
+    "merge",
+    "combine"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -f concat -safe 0 -i {list_file} -c copy {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "list_file": {
+        "type": "string",
+        "description": "Path to text file containing list of videos (each line: file 'path/to/video.mp4')"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      }
+    },
+    "required": [
+      "list_file",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Concatenate videos from list",
+      "description": "First create a text file (videos.txt) with content:\nfile 'C:/Videos/part1.mp4'\nfile 'C:/Videos/part2.mp4'\nfile 'C:/Videos/part3.mp4'",
+      "input": {
+        "list_file": "C:/Videos/videos.txt",
+        "output": "C:/Videos/combined.mp4"
+      }
+    }
+  ]
+}

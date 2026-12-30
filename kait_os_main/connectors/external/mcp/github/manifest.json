@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "connector_id": "github",
+  "display_name": "GitHub",
+  "description": "GitHub repositories, issues, and pull requests through the official remote MCP endpoint, restricted to read-only operations by default.",
+  "icon_url": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "personal_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "The official remote MCP endpoint and read-only admission headers are locally verified, but OAuth consent/refresh and authenticated hosted MCP discovery remain provider-live unverified."
+  },
+  "authorization_url": "https://github.com/login/oauth/authorize",
+  "token_url": "https://github.com/login/oauth/access_token",
+  "oauth_issuer": "https://github.com/login/oauth",
+  "oauth_resource": "https://api.githubcopilot.com/mcp/",
+  "protected_resource_metadata_url": "https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/",
+  "scopes": [
+    "repo",
+    "read:user"
+  ],
+  "client_id_env": "GITHUB_CLIENT_ID",
+  "client_secret_env": "GITHUB_CLIENT_SECRET",
+  "token_request_auth_method": "client_secret_post",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "token_env": "GITHUB_ACCESS_TOKEN",
+  "access_token_env": "GITHUB_ACCESS_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://api.githubcopilot.com/mcp/",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headers": {
+      "X-MCP-Toolsets": "repos,issues,pull_requests",
+      "X-MCP-Readonly": "true"
+    }
+  },
+  "post_oauth_tool_registration": true,
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://github.com/login/oauth/access_token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "client_secret_post",
+    "body_format": "form",
+    "resource": "https://api.githubcopilot.com/mcp/",
+    "token_field_names": {
+      "access_token": "GITHUB_ACCESS_TOKEN",
+      "refresh_token": "GITHUB_REFRESH_TOKEN",
+      "expires_at": "GITHUB_TOKEN_EXPIRES_AT"
+    },
+    "env_aliases": {
+      "GITHUB_TOKEN": "GITHUB_ACCESS_TOKEN"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "github",
+    "preferred_surface": "mcp",
+    "official_mcp_url": "https://api.githubcopilot.com/mcp/",
+    "documentation_url": "https://github.com/github/github-mcp-server/blob/main/docs/host-integration.md",
+    "research_note": "KAIT DOCS/source/connector_auth_application_ownership_and_hosted_mcp_matrix_2026-08-03.md",
+    "runtime_boundary": {
+      "oauth_application": "deployment_pre_registered_github_app_or_oauth_app",
+      "manual_credential": "github_personal_access_token",
+      "shared_runtime_scheme": "authorization_bearer",
+      "dynamic_registration_supported": false,
+      "workload_identity_selectable": false
+    },
+    "legacy_projection_migration": {
+      "contract_version": 1,
+      "expected_tool_count": 26,
+      "source": "connector",
+      "provider_type": "mcp",
+      "server_name": "github",
+      "stdio_server": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-github"
+        ],
+        "env_placeholders": [
+          "GITHUB_CLIENT_ID",
+          "GITHUB_CLIENT_SECRET",
+          "GITHUB_ACCESS_TOKEN",
+          "GITHUB_REFRESH_TOKEN"
+        ]
+      }
+    },
+    "capability_surface": {
+      "domain": "software_development",
+      "toolsets": [
+        "repos",
+        "issues",
+        "pull_requests"
+      ],
+      "read_only": true,
+      "execution_owner_note": "Tools are discovered from GitHub's official remote MCP endpoint and executed through the MCP runtime. The read-only header is part of the runtime admission contract."
+    },
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://github.com/settings/developers",
+        "documentation_url": "https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "protected_resource_metadata": "https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": false,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Set the OAuth App Authorization callback URL to the KAIT callback URL. GitHub uses the configured callback URL when redirect_uri is omitted and validates redirect_uri when KAIT sends one."
+        ]
+      },
+      "instructions": [
+        "A deployment administrator must create or select a GitHub App/OAuth App and configure the KAIT callback URL.",
+        "Choose account connection for OAuth, or choose personal access token for the official hosted endpoint's supported Bearer fallback.",
+        "GitHub App installation tokens are not selectable until KAIT implements their distinct workload-identity lifecycle."
+      ]
+    }
+  }
+}

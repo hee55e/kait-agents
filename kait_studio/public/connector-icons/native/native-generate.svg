@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-generate-title native-generate-desc">
+  <title id="native-generate-title">GENERATE</title>
+  <desc id="native-generate-desc">Generative spark cluster of three stars on a magenta app tile.</desc>
+  <defs>
+    <linearGradient id="native-generate-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F472B6"/>
+      <stop offset="1" stop-color="#DB2777"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-generate-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M112 44l19 61 61 19-61 19-19 61-19-61-61-19 61-19z" fill="#FFFFFF"/>
+    <path d="M196 42l10 20 20 10-20 10-10 20-10-20-20-10 20-10z" fill="#FFFFFF" fill-opacity=".75"/>
+    <path d="M196 158l7 15 15 7-15 7-7 15-7-15-15-7 15-7z" fill="#FFFFFF" fill-opacity=".55"/>
+  </g>
+</svg>

@@ -1,0 +1,217 @@
+{
+  "name": "fal_nano_banana_2_generate_image",
+  "display_name": "fal Nano Banana 2 - Generate Image",
+  "description": "fal Model APIs의 Nano Banana 2 queue endpoint를 통해 텍스트 기반 이미지를 생성합니다.",
+  "category": "media/image",
+  "icon_url": "https://fal.ai/favicon.ico",
+  "env_keys": [
+    "FAL_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 생성 프롬프트"
+      },
+      "num_images": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 1,
+        "description": "생성할 이미지 개수"
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 위한 시드"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "4:1",
+          "1:4",
+          "8:1",
+          "1:8"
+        ],
+        "default": "auto",
+        "description": "출력 이미지 종횡비"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png",
+          "webp"
+        ],
+        "default": "png",
+        "description": "출력 이미지 포맷"
+      },
+      "safety_tolerance": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "default": "4",
+        "description": "콘텐츠 moderation 허용치. 1이 가장 엄격합니다."
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "0.5K",
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "1K",
+        "description": "출력 해상도"
+      },
+      "limit_generations": {
+        "type": "boolean",
+        "default": true,
+        "description": "프롬프트 내 다중 결과 지시를 무시하고 각 라운드의 생성 수를 1로 제한합니다."
+      },
+      "enable_web_search": {
+        "type": "boolean",
+        "description": "최신 웹 정보를 검색해 생성에 반영할지 여부"
+      },
+      "thinking_level": {
+        "type": "string",
+        "enum": [
+          "minimal",
+          "high"
+        ],
+        "description": "모델의 reasoning 강도"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "low"
+        ],
+        "default": "normal",
+        "description": "fal queue 우선순위"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "content_type": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "description": {
+        "type": "string"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://queue.fal.run/fal-ai/nano-banana-2",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Key ${env.FAL_KEY}",
+      "Content-Type": "application/json",
+      "X-Fal-Queue-Priority": "${inputs.priority}"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "num_images": "${inputs.num_images}",
+      "seed": "${inputs.seed}",
+      "aspect_ratio": "${inputs.aspect_ratio}",
+      "output_format": "${inputs.output_format}",
+      "safety_tolerance": "${inputs.safety_tolerance}",
+      "resolution": "${inputs.resolution}",
+      "limit_generations": "${inputs.limit_generations}",
+      "enable_web_search": "${inputs.enable_web_search}",
+      "thinking_level": "${inputs.thinking_level}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "seed",
+        "enable_web_search",
+        "thinking_level"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://queue.fal.run/fal-ai/nano-banana-2/requests/${operation_name}/status",
+      "result_url_template": "https://queue.fal.run/fal-ai/nano-banana-2/requests/${operation_name}/response",
+      "operation_path": "request_id",
+      "completion_field": "status",
+      "completion_value": "COMPLETED",
+      "failure_path": "error",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 300
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "image_source": "url",
+    "image_path": "images[0].url",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "default_dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "format": "png"
+    },
+    "timing_hints": {
+      "estimated_seconds": 20,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "2026-03-20 기준 fal Nano Banana 2 API 문서의 queue status/result 분리 계약을 사용합니다.",
+      "fal queue status는 COMPLETED여도 error 필드를 포함할 수 있으므로 failure_path=error를 사용합니다.",
+      "최종 결과의 media URL은 fal CDN public URL이며 만료 전에 다운로드해야 합니다."
+    ],
+    "tags": [
+      "image",
+      "fal",
+      "nano-banana",
+      "queue",
+      "text-to-image"
+    ]
+  }
+}

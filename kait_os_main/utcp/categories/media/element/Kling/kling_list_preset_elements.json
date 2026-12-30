@@ -1,0 +1,76 @@
+{
+  "name": "kling_list_preset_elements",
+  "display_name": "Kling - List Preset Elements",
+  "description": "Retrieves the list of Kling preset elements with pagination.",
+  "category": "media/element",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "pageNum": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "default": 1,
+        "description": "Page number"
+      },
+      "pageSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 30,
+        "description": "Number of items per page"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/advanced-presets-elements",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "query_params": {
+      "pageNum": "${inputs.pageNum}",
+      "pageSize": "${inputs.pageSize}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "tags": [
+      "element",
+      "kling",
+      "resource",
+      "preset",
+      "list",
+      "sync"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+    "name": "function_binder",
+    "version": "1.0.0",
+    "description": "Binds local Native Tools (UTCP) defined in Processor config to the LLM.",
+    "class_name": "FunctionBinder",
+    "entry_point": "binder.py",
+    "config": {
+        "enable_standard_tools": true
+    }
+}

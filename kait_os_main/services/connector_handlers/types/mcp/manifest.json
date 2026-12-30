@@ -1,0 +1,7 @@
+{
+  "connector_type": "mcp",
+  "entry_point": "kait_os_main.services.connector_handlers.mcp_handler",
+  "class_name": "MCPConnectorHandler",
+  "display_name": "MCP Connector",
+  "description": "MCP 기반 커넥터 핸들러"
+}

@@ -1,0 +1,145 @@
+{
+  "name": "market_get_product",
+  "display_name": "Market Get Product",
+  "description": "Get one public market product in detail by slug. Use this after browse or search when you need manifest-derived public detail.",
+  "version": "1.0.0",
+  "category": "market",
+  "icon_url": "/tool-icons/utility/market.svg",
+  "tags": [
+    "market",
+    "catalog",
+    "detail",
+    "product"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.market.read",
+    "function": "market_get_product"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "description": "Public product slug from market_list_products or compare inputs."
+      }
+    },
+    "required": [
+      "slug"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "object",
+            "properties": {
+              "product_id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "product_kind": {
+                "type": "string"
+              },
+              "verification_tier": {
+                "type": "string"
+              },
+              "display": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "provider": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "classification": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "pricing": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "integration": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "market": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "source_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  }
+}

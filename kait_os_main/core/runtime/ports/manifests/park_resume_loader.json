@@ -1,0 +1,8 @@
+{
+  "type_name": "park_resume_loader",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.park_evidence",
+  "target_symbol": "load_park_resume",
+  "invoke": true
+}

@@ -1,0 +1,125 @@
+{
+  "name": "ask",
+  "display_name": "Ask",
+  "description": "Ask the owner and continue the same turn with their response. Use it when the owner's decision, approval, or judgment is needed.",
+  "version": "1.0.0",
+  "category": "ask",
+  "tags": ["ask", "owner", "question", "decision", "hitl"],
+  "metadata": {
+    "requires_db": false,
+    "output_type": "json",
+    "hide_tool_call": false,
+    "risk_level": "safe",
+    "serial_execution": true,
+    "serial_execution_mode": "always",
+    "serial_execution_scope": "process",
+    "distributed_lock": false,
+    "share_db_session": false,
+    "interrupt_contract": {
+      "interrupt_type": "question",
+      "resolution_endpoint": "POST /conversation/hitl/resolve",
+      "resolution_field": "answer",
+      "terminates_turn": false,
+      "summary": "The first invocation raises a question interrupt instead of returning. The recursion loop registers a pending HITL capability, streams hitl_required with interrupt_type='question', and re-invokes this tool once the owner resolves. The answer is delivered through the scoped tool execution context, never by rewriting tool arguments."
+    },
+    "usage_policy": "One to four questions per call, two to four options each. Ask everything needed in a single call; consecutive ask calls make the owner answer one modal at a time. Do not use it to ask permission to run a tool - that is the approval gate, not a question. Do not use it to report progress or to confirm work already agreed to."
+  },
+  "icon_url": "/tool-icons/ask/ask.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ask.handler",
+    "function": "ask"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "description": "Questions to put to the owner. All of them are presented together as one decision surface.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The complete question. Clear, specific, and self-contained. If multi_select is true, phrase it accordingly."
+            },
+            "header": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "description": "Very short label shown as a chip, at most 12 characters. Also the key this question's answer is returned under, so it must be unique within the call."
+            },
+            "multi_select": {
+              "type": "boolean",
+              "default": false,
+              "description": "Allow more than one option to be selected. Use when the choices are not mutually exclusive."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "description": "Distinct choices. An 'Other' free-text escape is always offered by the surface and must not be listed here.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Display text for the choice, one to five words. Unique within the question."
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What this option means or what happens if it is chosen, including trade-offs."
+                  }
+                },
+                "required": ["label", "description"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["question", "header", "options"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["questions"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "description": "Owner selection, or a structured ask error.",
+    "properties": {
+      "status": {"type": "string", "enum": ["ok", "error"]},
+      "ok": {"type": "boolean"},
+      "resolution": {
+        "type": "string",
+        "enum": ["answered", "cancelled"],
+        "description": "'answered' carries selections. 'cancelled' means the owner explicitly dismissed the question; the turn continues and nothing was decided. ASK questions do not inherit approval timeouts."
+      },
+      "answers": {
+        "type": "array",
+        "maxItems": 4,
+        "description": "One entry per posed question, in the order asked. Empty when the resolution is not 'answered'.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "header": {"type": "string"},
+            "question": {"type": "string"},
+            "selected": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+            "other": {"type": "string", "description": "Free-text answer when the owner chose none of the listed options. Omitted when the owner picked from the offered options."},
+            "notes": {"type": "string", "description": "Free-text the owner added alongside their selection. Omitted when they added none."}
+          }
+        }
+      },
+      "by_header": {
+        "type": "object",
+        "description": "Convenience projection: header -> selected labels (free text included).",
+        "additionalProperties": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

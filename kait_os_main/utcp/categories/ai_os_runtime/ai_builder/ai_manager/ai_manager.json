@@ -1,0 +1,1146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ai_manager",
+  "display_name": "AI Manager",
+  "description": "Plan, apply, inspect, catalog, handshake, provision, verify, and smoke-test authenticated caller-owned AI assemblies through one canonical flat action surface. Legacy AI creation/profile tools remain available for compatibility.",
+  "version": "0.7.0",
+  "category": "ai_builder/ai_manager",
+  "tags": [
+    "ai_manager",
+    "ai_builder",
+    "assembly",
+    "plan_apply",
+    "handshake",
+    "provision",
+    "verification",
+    "owner_scoped"
+  ],
+  "icon_url": "/tool-icons/profile/edit.svg",
+  "tool_provider": {
+    "provider_type": "ai_manager",
+    "handler": "ai_manager"
+  },
+  "metadata": {
+    "requires_db": true,
+    "output_type": "json",
+    "hide_tool_call": false,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "tool_timeout_seconds": 360,
+    "mutating_actions": [
+      "plan",
+      "apply",
+      "test",
+      "provision",
+      "verify"
+    ],
+    "lock_arg_keys": [
+      "idempotency_key",
+      "plan_id",
+      "target_ai_id",
+      "processor_id"
+    ],
+    "lock_include_action": false,
+    "implementation_status": "catalog_inspect_plan_apply_test_handshake_provision_verify_active",
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "catalog": {
+          "fields": [
+            "kinds",
+            "query",
+            "limit",
+            "cursor"
+          ],
+          "additionalProperties": false,
+          "description": "Read bounded owner-backed catalogs with secret-bearing configuration redacted."
+        },
+        "plan": {
+          "fields": [
+            "operation",
+            "target_scope",
+            "target_ai_id",
+            "processor_id",
+            "spec"
+          ],
+          "required": [
+            "operation",
+            "spec"
+          ],
+          "additionalProperties": false,
+          "description": "Validate desired state and persist only a user-owned plan artifact; never mutate managed AI resources. target_scope defaults to self."
+        },
+        "apply": {
+          "fields": [
+            "plan_id",
+            "plan_version",
+            "plan_digest"
+          ],
+          "required": [
+            "plan_id",
+            "plan_version",
+            "plan_digest"
+          ],
+          "additionalProperties": false,
+          "description": "Apply only a persisted validated plan guarded by its identity, version, and canonical digest. The plan response reports the same value as plan_digest, so it can be passed back unchanged."
+        },
+        "inspect": {
+          "fields": [
+            "target_scope",
+            "target_ai_id",
+            "processor_id",
+            "view"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "description": "Read a bounded projection for self or an authenticated caller-owned AI. target_scope defaults to self."
+        },
+        "test": {
+          "fields": [
+            "plan_id",
+            "plan_version",
+            "plan_digest",
+            "target_scope",
+            "target_ai_id",
+            "input",
+            "timeout_seconds",
+            "max_output_chars"
+          ],
+          "required": [
+            "input"
+          ],
+          "additionalProperties": false,
+          "description": "Request one bounded Layer 2 smoke execution. This runs the target's real graph execution, so its context filters run too, not only the input. target_scope defaults to self. For SIWC onboarding pass the applied plan guards with no target AI or processor IDs; the target is derived from the owner receipt."
+        },
+        "handshake": {
+          "fields": [],
+          "additionalProperties": false,
+          "description": "Report loaded and filesystem contract identities, supported fields, and restart requirements."
+        },
+        "provision": {
+          "fields": [
+            "operation",
+            "target_scope",
+            "target_ai_id",
+            "processor_id",
+            "spec",
+            "idempotency_key",
+            "request_digest",
+            "verification"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "description": "Idempotently create or continue one owner-scoped plan, apply, inspect, and optional-smoke workflow in a single call. idempotency_key defaults to a digest of the request, so a one-shot create needs only operation and spec. New requests may omit request_digest because the server derives it; continuation-only calls must provide the returned request_digest."
+        },
+        "verify": {
+          "fields": [
+            "target_scope",
+            "target_ai_id",
+            "processor_id",
+            "verification"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "description": "Check configured requirements, inspect or run optional Layer 2 smoke checks. verification.requires alone returns missing bindings with no model execution; a mismatch blocks smokes. Check verification.status, not transport success."
+        }
+      }
+    },
+    "usage_policy": "Owner-scoped plan/apply/inspect/test/handshake/provision/verify. create requires profile, simple graph, one LLM processor, raw provider/model IDs. auth refs/raw config remain forbidden. apply accepts only persisted plan guards; provision reuses them and never rolls back a committed mutation after verification failure. delete is unsupported."
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "catalog",
+          "plan",
+          "apply",
+          "inspect",
+          "test",
+          "handshake",
+          "provision",
+          "verify"
+        ]
+      },
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "provider",
+            "model",
+            "auth_readiness",
+            "context_filter",
+            "tool",
+            "skill",
+            "ai"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 7,
+        "uniqueItems": true
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update"
+        ]
+      },
+      "target_scope": {
+        "type": "string",
+        "enum": [
+          "self",
+          "user_owned"
+        ],
+        "description": "Self forbids target ID."
+      },
+      "target_ai_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "processor_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Required: spec.processor update."
+      },
+      "spec": {
+        "$ref": "#/$defs/assembly_spec"
+      },
+      "plan_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "plan_version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "plan_digest": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9:_-]+$"
+      },
+      "view": {"$ref": "#/$defs/view"},
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120
+      },
+      "max_output_chars": {
+        "description": "test action only",
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 20000
+      },
+      "idempotency_key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "request_digest": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9:_-]+$",
+        "description": "Resume without spec."
+      },
+      "verification": {
+        "$ref": "#/$defs/verification_spec"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "patch_text": {"type": ["string", "null"], "maxLength": 200000},
+      "bindings": {
+        "type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 120},
+        "maxItems": 100, "uniqueItems": true
+      },
+      "view": {"type": "string", "enum": ["summary", "profile", "processor", "graph", "tools", "skills", "readiness"]},
+      "verification_smoke_case": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 120},
+          "input": {"type": "string", "minLength": 1, "maxLength": 8000},
+          "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120},
+          "max_output_chars": {"type": "integer", "minimum": 256, "maximum": 20000}
+        },
+        "required": ["input"],
+        "additionalProperties": false
+      },
+      "required_names": {
+        "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "^\\S(?:.*\\S)?$"}
+      },
+      "verification_spec": {
+        "type": "object",
+        "properties": {
+          "requires": {
+            "type": "object", "minProperties": 1, "additionalProperties": false,
+            "description": "Exact stored/effective match.",
+            "properties": {
+              "tool_names": {"$ref": "#/$defs/required_names"},
+              "native_tool_names": {"$ref": "#/$defs/required_names"},
+              "skill_names": {"$ref": "#/$defs/required_names"},
+              "overflow_recovery_mode": {"enum": ["compaction", "trim", "hybrid"]},
+              "input_token_limit": {"type": "integer", "minimum": 1},
+              "auth_ready": {"type": "boolean", "const": true}
+            }
+          },
+          "views": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/view"},
+            "maxItems": 7,
+            "uniqueItems": true
+          },
+          "smoke_cases": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/verification_smoke_case"},
+            "maxItems": 3
+          },
+          "stop_on_failure": {"type": "boolean"},
+          "max_total_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 180}
+        },
+        "additionalProperties": false
+      },
+      "profile_patch": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "name",
+              "description",
+              "purpose"
+            ]
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "append",
+              "prepend",
+              "remove",
+              "insert_before",
+              "insert_after"
+            ]
+          },
+          "oldText": {"$ref": "#/$defs/patch_text"},
+          "anchor": {"$ref": "#/$defs/patch_text"},
+          "content": {"$ref": "#/$defs/patch_text"},
+          "newText": {"$ref": "#/$defs/patch_text"},
+          "value": {"$ref": "#/$defs/patch_text"},
+          "replace_all": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "assembly_spec": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "purpose": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 8000
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "profile_image_url": {
+                "type": [
+                  "string",
+                  "object",
+                  "null"
+                ],
+                "maxLength": 200000
+              },
+              "patches": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/$defs/profile_patch"
+                }
+              }
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          },
+          "processor": {
+            "type": "object",
+            "description": "Update: pass processor_id.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "processor_type": {
+                "const": "llm"
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "provider": {
+                "enum": ["custom", "openai-siwc"],
+                "description": "Create; no refs/auth_mode."
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Model ID or SIWC slug"
+              },
+              "siwc_account_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Saved SIWC ID"
+              },
+              "custom_connection": {
+                "type": "object",
+                "description": "HTTPS/loopback; no secrets.",
+                "properties": {
+                  "base_url": {"type": "string", "minLength": 1, "maxLength": 2048},
+                  "api_key_env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,127}$"}
+                },
+                "required": ["base_url"],
+                "additionalProperties": false
+              },
+              "provider_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "model_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "auth_mode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "Method ID, no credentials."
+              },
+              "reasoning_profile": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "overflow_recovery_mode": {"enum": ["compaction", "trim", "hybrid"]},
+              "input_token_limit": {"type": "integer", "minimum": 1},
+              "reasoning_effort": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "native_tool_names": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "maxItems": 50,
+                "uniqueItems": true
+              },
+              "filter_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "maxItems": 50,
+                "uniqueItems": true
+              },
+              "tool_names": {"$ref": "#/$defs/bindings"},
+              "skill_names": {"$ref": "#/$defs/bindings"}
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          },
+          "graph_mode": {
+            "const": "simple"
+          }
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "catalog",
+          "plan",
+          "apply",
+          "inspect",
+          "test",
+          "handshake",
+          "provision",
+          "verify"
+        ]
+      },
+      "data": {
+        "$ref": "#/$defs/safe_result"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "success",
+      "action"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "catalog_item": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "model",
+              "auth_readiness",
+              "context_filter",
+              "tool",
+              "skill",
+              "ai"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "readiness": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready",
+              "unknown"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "default_template": {
+        "type": "object",
+        "properties": {
+          "processor_type": {
+            "type": "string",
+            "enum": ["llm"]
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 100
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "streaming_enabled": {"type": "boolean"},
+              "max_iterations": {"type": "integer", "minimum": 1},
+              "enable_tool_recursion": {"type": "boolean"}
+            },
+            "required": ["streaming_enabled", "max_iterations", "enable_tool_recursion"],
+            "additionalProperties": false
+          },
+          "connector_extension": {
+            "type": "object",
+            "properties": {
+              "owner": {"type": "string", "maxLength": 120},
+              "flow": {
+                "type": "array",
+                "items": {"type": "string", "maxLength": 80},
+                "maxItems": 10
+              },
+              "binding_granularity": {"type": "string", "maxLength": 120}
+            },
+            "required": ["owner", "flow", "binding_granularity"],
+            "additionalProperties": false
+          },
+          "excluded_by_default": {
+            "type": "array",
+            "items": {"type": "string", "maxLength": 120},
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "processor_type",
+          "allowed_tools",
+          "config",
+          "connector_extension",
+          "excluded_by_default"
+        ],
+        "additionalProperties": false
+      },
+      "plan_summary": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plan_digest": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "current_state_fingerprint": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxItems": 50
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "plan_id",
+          "version",
+          "plan_digest",
+          "current_state_fingerprint"
+        ],
+        "additionalProperties": false
+      },
+      "apply_receipt": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plan_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "already_applied"
+            ]
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "ai_instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "processor_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "plan_id",
+          "plan_version",
+          "status",
+          "replayed"
+        ],
+        "additionalProperties": false
+      },
+      "inspection": {
+        "type": "object",
+        "properties": {
+          "ai_instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "processor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 8000
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 255
+          },
+
+          "profile_image_url": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "profile_image_embedded": {
+            "type": "boolean"
+          },
+          "motion_avatar": {
+            "type": "object",
+            "description": "Stored motion slots as authored, including the open activity keys.",
+            "additionalProperties": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 100
+          },
+          "provider_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "model_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "auth_ready": {
+            "type": "boolean"
+          },
+          "auth_mode": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "token_settings": {"$ref": "#/$defs/processor_token_settings"},
+          "reasoning": {
+            "type": "object",
+            "properties": {
+              "effort": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "summary": {
+                "type": ["string", "boolean"]
+              },
+              "mode": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "context": {
+                "type": ["string", "number", "boolean", "object", "array"]
+              }
+            },
+            "additionalProperties": false
+          },
+          "tool_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 100
+          },
+          "native_tool_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 100
+          },
+          "skill_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "maxItems": 100
+          },
+          "graph_summary": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "ai_instance_id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "test_result": {
+        "type": "object",
+        "properties": {
+          "admission": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "denied"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed",
+              "timed_out",
+              "cancelled"
+            ]
+          },
+          "terminal": {
+            "type": "boolean"
+          },
+          "output_summary": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "failure_reason": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "timed_out": {
+            "type": "boolean"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "admission",
+          "status",
+          "terminal"
+        ],
+        "additionalProperties": false
+      },
+      "handshake": {
+        "type": "object",
+        "properties": {
+          "contract_version": {"type": "string", "maxLength": 80},
+          "filesystem_contract_version": {"type": "string", "maxLength": 80},
+          "implementation_version": {"type": "string", "maxLength": 80},
+          "implementation_digest": {"type": "string", "maxLength": 128},
+          "filesystem_implementation_digest": {"type": "string", "maxLength": 128},
+          "implementation_digest_available": {"type": "boolean", "description": "Whether loaded and filesystem source-file digests are available; false in source-less native builds."},
+          "implementation_digest_scope": {"const": "source_file"},
+          "handler_manifest_version": {"type": "string", "maxLength": 80},
+          "filesystem_handler_manifest_version": {"type": "string", "maxLength": 80},
+          "loaded_at": {"type": "string", "maxLength": 80},
+          "process_id": {"type": "integer", "minimum": 0},
+          "supported_actions": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 20},
+          "contract_actions": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 20},
+          "supported_processor_fields": {"type": "array", "items": {"type": "string", "maxLength": 120}, "maxItems": 50},
+          "restart_required": {"type": "boolean"},
+          "restart_reasons": {"type": "array", "items": {"type": "string", "maxLength": 120}, "maxItems": 10}
+        },
+        "required": ["contract_version", "filesystem_contract_version", "implementation_version", "implementation_digest", "filesystem_implementation_digest", "handler_manifest_version", "filesystem_handler_manifest_version", "loaded_at", "process_id", "supported_actions", "contract_actions", "supported_processor_fields", "restart_required", "restart_reasons"],
+        "additionalProperties": false
+      },
+      "overflow_recovery_mode": {"type": "string", "enum": ["compaction", "trim", "hybrid"]},
+      "input_token_limit": {"type": "integer", "minimum": 1},
+      "processor_token_settings": {
+        "type": "object", "additionalProperties": false, "required": ["stored", "effective"],
+        "properties": {
+          "stored": {"type": "object", "additionalProperties": false, "properties": {"overflow_recovery_mode": {"$ref": "#/$defs/overflow_recovery_mode"}, "input_token_limit": {"$ref": "#/$defs/input_token_limit"}}},
+          "effective": {
+            "type": "object", "additionalProperties": false, "required": ["overflow_recovery_mode", "input_token_limit"],
+            "properties": {"overflow_recovery_mode": {"$ref": "#/$defs/overflow_recovery_mode"}, "input_token_limit": {"anyOf": [{"$ref": "#/$defs/input_token_limit"}, {"type": "null"}]}}
+          }
+        }
+      },
+      "missing_names": {
+        "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1, "maxLength": 120}
+      },
+      "verification_check": {
+        "type": "object",
+        "properties": {
+          "kind": {"type": "string", "enum": ["inspect", "smoke"]},
+          "missing": {
+            "type": "object", "additionalProperties": false, "minProperties": 1,
+            "properties": {
+              "tool_names": {"$ref": "#/$defs/missing_names"},
+              "native_tool_names": {"$ref": "#/$defs/missing_names"},
+              "skill_names": {"$ref": "#/$defs/missing_names"},
+              "overflow_recovery_mode": {"$ref": "#/$defs/overflow_recovery_mode"},
+              "input_token_limit": {"$ref": "#/$defs/input_token_limit"},
+              "auth_ready": {"const": true}
+            }
+          },
+          "name": {"type": "string", "maxLength": 120},
+          "status": {"type": "string", "enum": ["passed", "failed"]},
+          "inspection": {"$ref": "#/$defs/inspection"},
+          "test": {"$ref": "#/$defs/test_result"},
+          "failure_reason": {"type": "string", "maxLength": 2000}
+        },
+        "required": ["kind", "name", "status"],
+        "additionalProperties": false
+      },
+      "verification_result": {
+        "type": "object",
+        "properties": {
+          "schema": {"type": "string", "maxLength": 120},
+          "status": {"type": "string", "enum": ["passed", "failed"]},
+          "total": {"type": "integer", "minimum": 0, "maximum": 10},
+          "passed": {"type": "integer", "minimum": 0, "maximum": 10},
+          "failed": {"type": "integer", "minimum": 0, "maximum": 10},
+          "checks": {"type": "array", "items": {"$ref": "#/$defs/verification_check"}, "maxItems": 10},
+          "observation_budget_seconds": {"type": "integer", "minimum": 0, "maximum": 180},
+          "smoke_identities_reserved": {"type": "integer", "minimum": 0, "maximum": 3},
+          "truncated": {"type": "boolean"},
+          "omitted_count": {"type": "integer", "minimum": 0}
+        },
+        "required": ["schema", "status", "total", "passed", "failed", "checks", "observation_budget_seconds", "smoke_identities_reserved"],
+        "additionalProperties": false
+      },
+      "workflow_failure": {
+        "type": "object",
+        "properties": {
+          "stage": {"type": "string", "maxLength": 80},
+          "code": {"type": "string", "maxLength": 120},
+          "message": {"type": "string", "maxLength": 2000},
+          "retryable": {"type": "boolean"},
+          "restart_required": {"type": "boolean"}
+        },
+        "required": ["stage", "code", "message", "retryable", "restart_required"],
+        "additionalProperties": false
+      },
+      "workflow_continuation": {
+        "type": "object",
+        "properties": {
+          "action": {"const": "provision"},
+          "idempotency_key": {"type": "string", "maxLength": 160},
+          "request_digest": {"type": "string", "maxLength": 128}
+        },
+        "required": ["action", "idempotency_key", "request_digest"],
+        "additionalProperties": false
+      },
+      "workflow_receipt": {
+        "type": "object",
+        "properties": {
+          "idempotency_key": {"type": "string", "maxLength": 160},
+          "request_digest": {"type": "string", "maxLength": 128},
+          "stage": {"type": "string", "maxLength": 80},
+          "mutation_state": {"type": "string", "maxLength": 80},
+          "verification_state": {"type": "string", "maxLength": 80},
+          "replayed": {"type": "boolean"},
+          "operation": {"type": "string", "maxLength": 40},
+          "plan": {"$ref": "#/$defs/plan_summary"},
+          "receipt": {"$ref": "#/$defs/apply_receipt"},
+          "verification": {"$ref": "#/$defs/verification_result"},
+          "failure": {"$ref": "#/$defs/workflow_failure"},
+          "continuation": {"$ref": "#/$defs/workflow_continuation"},
+          "truncated": {"type": "boolean"},
+          "omitted_count": {"type": "integer", "minimum": 0}
+        },
+        "required": ["idempotency_key", "request_digest", "stage", "mutation_state", "verification_state", "replayed", "operation", "continuation"],
+        "additionalProperties": false
+      },
+      "safe_result": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/catalog_item"
+            },
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "default_template": {
+            "$ref": "#/$defs/default_template"
+          },
+          "plan": {
+            "$ref": "#/$defs/plan_summary"
+          },
+          "receipt": {
+            "$ref": "#/$defs/apply_receipt"
+          },
+          "inspection": {
+            "$ref": "#/$defs/inspection"
+          },
+          "test": {
+            "$ref": "#/$defs/test_result"
+          },
+          "handshake": {
+            "$ref": "#/$defs/handshake"
+          },
+          "workflow": {
+            "$ref": "#/$defs/workflow_receipt"
+          },
+          "verification": {
+            "$ref": "#/$defs/verification_result"
+          }
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

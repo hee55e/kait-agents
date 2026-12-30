@@ -1,0 +1,54 @@
+{
+  "name": "discord_delete_channel",
+  "display_name": "Discord - Delete Channel",
+  "description": "Discord 서버에서 채널을 삭제합니다. **주의**: 이 작업은 되돌릴 수 없습니다. 채널 내 모든 메시지도 함께 삭제됩니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "삭제할 채널 ID"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "삭제된 채널 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "삭제된 채널 이름"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "채널 삭제",
+        "input": {
+          "channel_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

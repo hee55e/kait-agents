@@ -1,0 +1,91 @@
+{
+  "name": "upbit_ws_subscribe_ticker",
+  "display_name": "Upbit WebSocket Ticker",
+  "description": "Subscribe to Upbit ticker stream for a market code via WebSocket.",
+  "version": "1.0.0",
+  "category": "integrations/realtime",
+  "tags": [
+    "upbit",
+    "websocket",
+    "ticker",
+    "crypto"
+  ],
+  "icon_url": "https://upbit.com/favicon.ico",
+  "tool_provider": {
+    "provider_type": "websocket",
+    "url": "wss://api.upbit.com/websocket/v1",
+    "payload": [
+      {
+        "ticket": "kait-upbit-ticker"
+      },
+      {
+        "type": "ticker",
+        "codes": [
+          "${inputs.market}"
+        ],
+        "isOnlyRealtime": "${inputs.is_only_realtime}"
+      },
+      {
+        "format": "${inputs.format}"
+      }
+    ],
+    "send_message": true
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "market": {
+        "type": "string",
+        "default": "KRW-BTC",
+        "description": "Market code (e.g., KRW-BTC, BTC-ETH)"
+      },
+      "is_only_realtime": {
+        "type": "boolean",
+        "default": true,
+        "description": "Receive realtime ticks only"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "DEFAULT",
+          "SIMPLE_LIST"
+        ],
+        "default": "DEFAULT",
+        "description": "Upbit response format"
+      }
+    },
+    "required": [
+      "market"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "Event type"
+      },
+      "code": {
+        "type": "string",
+        "description": "Market code"
+      },
+      "trade_price": {
+        "type": "number",
+        "description": "Latest trade price"
+      },
+      "timestamp": {
+        "type": "integer",
+        "description": "Event timestamp"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "KRW-BTC ticker",
+      "input": {
+        "market": "KRW-BTC",
+        "format": "DEFAULT"
+      }
+    }
+  ]
+}

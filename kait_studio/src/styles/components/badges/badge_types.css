@@ -1,0 +1,320 @@
+@layer components {
+/* ========================================
+     Badges & Tags
+     ======================================== */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md;
+  }
+
+  .badge-purple {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-purple) 20%, transparent);
+    color: var(--color-purple);
+    border: 1px solid color-mix(in srgb, var(--color-purple) 30%, transparent);
+  }
+
+  .badge-green {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+    color: var(--color-green);
+    border: 1px solid color-mix(in srgb, var(--color-green) 30%, transparent);
+  }
+
+  .badge-blue {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-blue) 20%, transparent);
+    color: var(--color-blue);
+    border: 1px solid color-mix(in srgb, var(--color-blue) 30%, transparent);
+  }
+
+  .badge-yellow {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-yellow) 20%, transparent);
+    color: var(--color-yellow);
+    border: 1px solid color-mix(in srgb, var(--color-yellow) 30%, transparent);
+  }
+
+  .badge-orange {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-orange) 20%, transparent);
+    color: var(--color-orange);
+    border: 1px solid color-mix(in srgb, var(--color-orange) 30%, transparent);
+  }
+
+  .badge-cyan {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+    color: var(--color-cyan);
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 30%, transparent);
+  }
+
+  .badge-emerald {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-teal) 20%, transparent);
+    color: var(--color-teal);
+    border: 1px solid color-mix(in srgb, var(--color-teal) 30%, transparent);
+  }
+
+  .badge-gray {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-overlay-0) 20%, transparent);
+    color: var(--color-overlay-1);
+    border: 1px solid color-mix(in srgb, var(--color-overlay-0) 30%, transparent);
+  }
+
+  .badge-red {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--accent-error) 20%, transparent);
+    color: var(--accent-error);
+    border: 1px solid color-mix(in srgb, var(--accent-error) 30%, transparent);
+  }
+
+  /* Provider badges */
+  .badge-openai {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-openai) 15%, transparent);
+    color: var(--color-openai);
+    border: 1px solid color-mix(in srgb, var(--color-openai) 30%, transparent);
+  }
+
+  .badge-anthropic {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-anthropic) 15%, transparent);
+    color: var(--color-anthropic);
+    border: 1px solid color-mix(in srgb, var(--color-anthropic) 30%, transparent);
+  }
+
+  .badge-google {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-google) 15%, transparent);
+    color: var(--color-google);
+    border: 1px solid color-mix(in srgb, var(--color-google) 30%, transparent);
+  }
+
+  /* ========================================
+     Category Icon Colors
+     ======================================== */
+  .icon-category-ai {
+    color: var(--category-ai);
+  }
+
+  .icon-category-processor {
+    color: var(--category-processor);
+  }
+
+  .icon-category-tool-custom {
+    color: var(--category-tool-custom);
+  }
+
+  .icon-category-tool-system {
+    color: var(--category-tool-system);
+  }
+
+  .icon-category-filter {
+    color: var(--category-filter);
+  }
+
+  /* Processor Type Icons (for sidebar items) */
+  .icon-processor-llm {
+    color: var(--node-llm);
+  }
+
+  .icon-processor-tool {
+    color: var(--node-tool);
+  }
+
+  .icon-processor-api {
+    color: var(--node-api);
+  }
+
+  /* Logic Nodes Category & Icon Colors */
+  .icon-category-logic {
+    color: var(--color-cyan);
+  }
+
+  .icon-matrix-green {
+    color: var(--color-matrix-green);
+  }
+
+  .icon-alert-amber {
+    color: var(--color-alert-amber);
+  }
+
+  .icon-electric-cyan {
+    color: var(--color-electric-cyan);
+  }
+
+  .icon-network-blue {
+    color: var(--color-network-blue);
+  }
+
+  .icon-royal-gold {
+    color: var(--color-royal-gold);
+  }
+
+  /* ========================================
+     Node Type Colors
+     ======================================== */
+  .text-node-llm {
+    color: var(--node-llm);
+  }
+
+  .text-node-tool {
+    color: var(--node-tool);
+  }
+
+  .text-node-processor {
+    color: var(--node-processor);
+  }
+
+  .text-node-api {
+    color: var(--node-api);
+  }
+
+  .bg-node-llm {
+    background-color: var(--node-llm);
+  }
+
+  .bg-node-tool {
+    background-color: var(--node-tool);
+  }
+
+  .bg-node-processor {
+    background-color: var(--node-processor);
+  }
+
+  .bg-node-api {
+    background-color: var(--node-api);
+  }
+
+  /* ========================================
+     Color Badges (for node/edge types)
+     ======================================== */
+  .badge-red {
+    @apply badge;
+    background-color: color-mix(in srgb, var(--color-red) 20%, transparent);
+    color: var(--color-red);
+    border: 1px solid color-mix(in srgb, var(--color-red) 30%, transparent);
+  }
+
+  /* Inline color accents */
+  .accent-purple {
+    color: var(--color-purple);
+  }
+
+  .accent-blue {
+    color: var(--color-blue);
+  }
+
+  .accent-green {
+    color: var(--color-green);
+  }
+
+  .accent-yellow {
+    color: var(--color-yellow);
+  }
+
+  .accent-orange {
+    color: var(--color-orange);
+  }
+
+  .accent-cyan {
+    color: var(--color-cyan);
+  }
+
+  .accent-red {
+    color: var(--color-red);
+  }
+
+  .accent-teal {
+    color: var(--color-teal);
+  }
+
+  /* Accent backgrounds */
+  .accent-bg-primary {
+    background-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  }
+
+  .accent-bg-purple {
+    background-color: color-mix(in srgb, var(--color-purple) 20%, transparent);
+  }
+
+  .accent-bg-blue {
+    background-color: color-mix(in srgb, var(--color-blue) 20%, transparent);
+  }
+
+  .accent-bg-green {
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+  }
+
+  .accent-bg-yellow {
+    background-color: color-mix(in srgb, var(--color-yellow) 20%, transparent);
+  }
+
+  .accent-bg-orange {
+    background-color: color-mix(in srgb, var(--color-orange) 20%, transparent);
+  }
+
+  .accent-bg-cyan {
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+  }
+
+  .accent-bg-red {
+    background-color: color-mix(in srgb, var(--color-red) 20%, transparent);
+  }
+
+  .accent-bg-teal {
+    background-color: color-mix(in srgb, var(--color-teal) 20%, transparent);
+  }
+
+  /* Accent borders */
+  .accent-border-purple {
+    border-color: var(--color-purple);
+  }
+
+  .accent-border-blue {
+    border-color: var(--color-blue);
+  }
+
+  .accent-border-green {
+    border-color: var(--color-green);
+  }
+
+  .accent-border-yellow {
+    border-color: var(--color-yellow);
+  }
+
+  .accent-border-orange {
+    border-color: var(--color-orange);
+  }
+
+  .accent-border-cyan {
+    border-color: var(--color-cyan);
+  }
+
+  .accent-border-red {
+    border-color: var(--color-red);
+  }
+
+  .accent-border-teal {
+    border-color: var(--color-teal);
+  }
+
+  /* Left border accent (for callouts) */
+  .border-l-accent-purple {
+    border-left-color: var(--color-purple);
+  }
+
+  .border-l-accent-green {
+    border-left-color: var(--color-green);
+  }
+
+  .border-l-accent-blue {
+    border-left-color: var(--color-blue);
+  }
+
+  .border-l-accent-yellow {
+    border-left-color: var(--color-yellow);
+  }
+
+}

@@ -1,0 +1,34 @@
+{
+  "template_id": "system:trigger:daily_summary_cron",
+  "scope": "system",
+  "family": "trigger",
+  "name": "Daily Summary Cron",
+  "slug": "daily_summary_cron",
+  "description": "Daily scheduled trigger example.",
+  "category": "automation",
+  "tags": ["schedule", "cron"],
+  "status": "active",
+  "payload_schema_version": 1,
+  "payload": {
+    "trigger_type": "schedule",
+    "config": {
+      "schedule_kind": "cron",
+      "cron": "0 9 * * *",
+      "timezone": "Asia/Seoul"
+    },
+    "input_payload": {
+      "user_input": "Run daily summary"
+    },
+    "max_invocations": 30
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "kait_os_main/template_catalog/system/trigger/daily_summary_cron.json"
+  },
+  "materialization": {
+    "applies_to": ["trigger_definition"],
+    "mode": "instantiate"
+  },
+  "created_at": null,
+  "updated_at": null
+}

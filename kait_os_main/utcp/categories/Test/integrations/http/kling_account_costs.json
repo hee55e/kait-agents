@@ -1,0 +1,128 @@
+{
+  "name": "kling_account_costs",
+  "display_name": "Kling - Account Costs",
+  "description": "Retrieves the list of resource packages in a Kling account and their remaining quantities.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "icon_url": "/tool-icons/media/kling.svg",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "start_time": {
+        "type": "integer",
+        "description": "Query start time as Unix timestamp in milliseconds"
+      },
+      "end_time": {
+        "type": "integer",
+        "description": "Query end time as Unix timestamp in milliseconds"
+      },
+      "resource_pack_name": {
+        "type": "string",
+        "description": "Optional exact resource package name filter"
+      }
+    },
+    "required": [
+      "start_time",
+      "end_time"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "resource_pack_subscribe_infos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "resource_pack_name": {
+                  "type": "string"
+                },
+                "resource_pack_id": {
+                  "type": "string"
+                },
+                "resource_pack_type": {
+                  "type": "string"
+                },
+                "total_quantity": {
+                  "type": "number"
+                },
+                "remaining_quantity": {
+                  "type": "number"
+                },
+                "purchase_time": {
+                  "type": "integer"
+                },
+                "effective_time": {
+                  "type": "integer"
+                },
+                "invalid_time": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/account/costs",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": [
+      {
+        "code_path": "code",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 400
+      },
+      {
+        "code_path": "data.code",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "data.msg",
+        "default_status": 400
+      }
+    ],
+    "query_params": {
+      "start_time": "${inputs.start_time}",
+      "end_time": "${inputs.end_time}",
+      "resource_pack_name": "${inputs.resource_pack_name}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "notes": [
+      "The documentation describes this as a free lookup API, but it explicitly specifies a QPS<=1 limit.",
+      "According to the documentation, remaining_quantity may be delayed by up to 12 hours.",
+      "The response is validated using both outer code/message and data.code/msg."
+    ],
+    "tags": [
+      "kling",
+      "account",
+      "billing",
+      "quota",
+      "sync"
+    ]
+  }
+}

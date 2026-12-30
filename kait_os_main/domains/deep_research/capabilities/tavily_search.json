@@ -1,0 +1,51 @@
+{
+    "name": "tavily_search",
+    "description": "Perform a deep web search using Tavily API optimized for LLMs",
+    "tool_provider": {
+        "provider_type": "http",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "body_template": {
+            "api_key": "${env.TAVILY_API_KEY}",
+            "query": "${query}",
+            "search_depth": "${search_depth:advanced}",
+            "include_answer": true,
+            "max_results": 5
+        }
+    },
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": "The search query"
+            },
+            "search_depth": {
+                "type": "string",
+                "enum": [
+                    "basic",
+                    "advanced"
+                ],
+                "default": "advanced",
+                "description": "Depth of search"
+            }
+        },
+        "required": [
+            "query"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "answer": {
+                "type": "string"
+            },
+            "results": {
+                "type": "array"
+            }
+        }
+    }
+}

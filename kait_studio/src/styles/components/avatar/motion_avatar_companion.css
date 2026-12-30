@@ -1,0 +1,125 @@
+/* Motion avatar companion — the animated AI character that sits beside the dossier profile
+   and, in the desktop overlay window, on the desktop itself. One owner for both surfaces so
+   the character silhouette, contact shadow, and quick actions stay identical everywhere.
+   Unlayered on purpose: the overlay entry has no Tailwind layer directives. */
+
+/* Video lane for an activity slot (motion_avatar.slots[].media === 'video').
+   Shares the canvas geometry so the character keeps the same footprint whether
+   it is drawn from an atlas or played from a clip. The poster is what makes a
+   phone show a frame before playback: mobile Chromium does not paint the first
+   frame from preload="metadata" alone. */
+.motion-slot-video {
+  background: transparent;
+  border-radius: 12px;
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+/* A slot that declares no surface belongs to the profile surface only, so the
+   transparent desktop overlay must never paint a square video background. */
+.motion-avatar-companion[data-overlay='true'] .motion-slot-video {
+  border-radius: 0;
+}
+
+.motion-avatar-companion {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.motion-avatar-companion__stage {
+  line-height: 0;
+  overflow: visible;
+  position: relative;
+}
+
+.motion-avatar-companion__canvas {
+  /* Tight ambient shadow that hugs the character silhouette. */
+  filter: drop-shadow(0 4px 5px oklch(0 0 0 / 0.3));
+  height: 100%;
+  image-rendering: auto;
+  object-fit: contain;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+  transform-origin: 50% 100%;
+}
+
+/* The atlas already owns idle motion. Do not add a second whole-canvas
+   breathe transform: even a one-pixel translate makes a mostly-static pose
+   look like the companion itself is jittering around the desktop. */
+.motion-avatar-companion[data-status='idle'] .motion-avatar-companion__canvas {
+  transform: none;
+}
+
+/* One soft contact shadow directly under the feet, so the character reads as
+   standing on the ground rather than floating. */
+.motion-avatar-companion__shadow {
+  background: radial-gradient(ellipse at center, oklch(0 0 0 / 0.32) 0%, transparent 72%);
+  border-radius: 999px;
+  bottom: 0;
+  height: 8px;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 56%;
+  z-index: 0;
+}
+
+.motion-avatar-companion__quick-action {
+  align-items: center;
+  background: color-mix(in oklab, var(--panel-bg-elevated) 92%, transparent);
+  border: 1px solid color-mix(in oklab, var(--panel-border) 82%, transparent);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px oklch(0 0 0 / 0.24);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  right: -2px;
+  top: 2px;
+  transition: opacity 140ms ease, transform 140ms ease;
+  width: 24px;
+  z-index: 3;
+}
+
+.motion-avatar-companion:hover .motion-avatar-companion__quick-action,
+.motion-avatar-companion:focus-visible .motion-avatar-companion__quick-action {
+  opacity: 1;
+}
+
+.motion-avatar-companion__quick-action:hover {
+  transform: translateY(-1px);
+}
+
+.motion-avatar-companion__status {
+  background: oklch(0.77 0.19 151);
+  border: 2px solid color-mix(in oklab, var(--panel-bg-elevated) 90%, transparent);
+  border-radius: 999px;
+  bottom: 10px;
+  box-shadow: 0 0 14px oklch(0.77 0.19 151 / 0.55);
+  height: 12px;
+  position: absolute;
+  right: 8px;
+  width: 12px;
+  z-index: 3;
+}
+
+.motion-avatar-overlay-empty {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  height: 100vh;
+  justify-content: center;
+  width: 100vw;
+}

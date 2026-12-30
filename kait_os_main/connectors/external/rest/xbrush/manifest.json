@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "connector_id": "xbrush",
+  "display_name": "XBRUSH Public API",
+  "description": "Canonical XBRUSH Public API connector with connector-native image/video generation and editing plus dynamic model, request-status, folder, output, and balance tools. Media actions delegate to durable GenerateTask execution.",
+  "icon_url": "/connector-icons/xbrush-icon.ico",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "XBRUSH_PUBLIC_API_KEY",
+  "access_token_env": "XBRUSH_PUBLIC_API_KEY",
+  "connector_type": "rest",
+  "base_url": "https://api.xbrush.ai/v1",
+  "is_ready": true,
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "The public model catalog and official API contract are verified, but no real connector-owned credential or billable provider call was available for protected live verification."
+  },
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/xbrush_public_api_research_2026-08-01.md"
+    },
+    "provider_group": {
+      "id": "xbrush",
+      "name": "XBRUSH",
+      "credential_profile": "XBRUSH_PUBLIC_API_KEY"
+    },
+    "provider_surface": "xbrush_public_api_v1",
+    "credential_profile": "xbrush_public_api_team_key",
+    "official_url": "https://xbrush.ai",
+    "documentation_url": "https://xbrush.ai/en/api-doc/",
+    "api_reference_url": "https://xbrush.ai/en/api-doc/",
+    "api_family": "XBRUSH Public API",
+    "base_url": "https://api.xbrush.ai/v1",
+    "token_label": "XBRUSH Public API Key",
+    "token_setup_guide_url": "https://xbrush.ai/en/api-doc/",
+    "token_setup_instructions": "Create a team Public API key for api.xbrush.ai and store it here. KAIT projects it only as XBRUSH_PUBLIC_API_KEY and never reuses the legacy api.xbrush.run MCP credential.",
+    "lifecycle": {
+      "status": "current",
+      "primary": true,
+      "legacy_connector_id": "xbrush_run_mcp"
+    },
+    "api_compatibility": {
+      "base_url": "https://api.xbrush.ai/v1",
+      "legacy_base_url": "https://api.xbrush.run",
+      "legacy_compatible": false,
+      "credentials_shared": false,
+      "reason": "The canonical Public API and legacy MCP use different hosts, credentials, routes, response contracts, readiness, and tool surfaces."
+    },
+    "service_capabilities": [
+      "dynamic_models",
+      "balance",
+      "request_status",
+      "request_workspace_move_trash",
+      "folder_workspace_management",
+      "output_workspace_move_trash",
+      "connector_native_image_video_generation_and_editing"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "domain": "creative_media_generation_and_workspace",
+      "operating_pattern": "connector_native_generate_task_front_door",
+      "summary": "Create and edit media directly from the XBRUSH connector while durable GenerateTask remains the execution, polling, retry, and materialization owner.",
+      "actions": [
+        {
+          "id": "generate_image",
+          "tool": "xbrush_generate_image",
+          "label": "Generate image",
+          "description": "Create an image with a dynamically validated XBRUSH model through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "edit_image",
+          "tool": "xbrush_edit_image",
+          "label": "Edit image",
+          "description": "Edit an image or image set with a dynamically validated XBRUSH model through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "upscale_image",
+          "tool": "xbrush_upscale_image",
+          "label": "Upscale image",
+          "description": "Upscale an image with a dynamically validated XBRUSH model through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "remove_image_background",
+          "tool": "xbrush_remove_image_background",
+          "label": "Remove image background",
+          "description": "Remove an image background with a dynamically validated XBRUSH model through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "generate_video",
+          "tool": "xbrush_generate_video",
+          "label": "Generate video",
+          "description": "Create a video from text or an image with a dynamically validated XBRUSH model through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "upscale_video",
+          "tool": "xbrush_upscale_video",
+          "label": "Upscale video",
+          "description": "Upscale a completed XBRUSH video request through a durable GenerateTask.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "workspace_status",
+          "label": "Models, status, and workspace tools",
+          "description": "Dynamic model discovery, provider request status, balance, folders, request organization, and output organization.",
+          "collapsed": true,
+          "tools": [
+            "xbrush_list_models",
+            "xbrush_get_balance",
+            "xbrush_get_request",
+            "xbrush_move_request",
+            "xbrush_trash_request",
+            "xbrush_list_folders",
+            "xbrush_create_folder",
+            "xbrush_update_folder",
+            "xbrush_delete_folder",
+            "xbrush_move_output",
+            "xbrush_trash_output"
+          ]
+        }
+      ],
+      "internal_generate_dependencies": [
+        "xbrush_submit_image_generate",
+        "xbrush_submit_image_edit",
+        "xbrush_submit_image_upscale",
+        "xbrush_submit_image_background_remove",
+        "xbrush_submit_video_generate",
+        "xbrush_submit_video_upscale"
+      ],
+      "remote_generation_cancel": false,
+      "request_delete_semantics": "workspace_trash_not_cancel"
+    },
+    "notes": "GET /models is public dynamic schema authority. Protected tools use X-API-Key. Connector-native media tools are public discovery/registration front doors that create durable GenerateTasks; raw xbrush_submit_* tools remain internal provider dependencies and are not registered from the connector template."
+  }
+}

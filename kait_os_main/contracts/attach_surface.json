@@ -1,0 +1,110 @@
+{
+  "schema": "kait.attach_surface.v1",
+  "language": "kait-attach",
+  "wireVersion": 1,
+  "maxPayloadBytes": 32768,
+  "urlMaxLength": 8192,
+  "maxItems": 12,
+  "blockKeys": [
+    "version",
+    "title",
+    "items"
+  ],
+  "requiredBlockKeys": [
+    "version",
+    "items"
+  ],
+  "blockFieldTypes": {
+    "version": "int",
+    "title": "string",
+    "items": "array"
+  },
+  "itemKeys": [
+    "asset",
+    "name",
+    "kind",
+    "bytes",
+    "pages",
+    "title",
+    "description",
+    "meta",
+    "badge"
+  ],
+  "requiredItemKeys": [
+    "asset",
+    "name"
+  ],
+  "itemFieldTypes": {
+    "asset": "string",
+    "name": "string",
+    "kind": "string",
+    "bytes": "int",
+    "pages": "int",
+    "title": "string",
+    "description": "string",
+    "meta": "string[]",
+    "badge": "string"
+  },
+  "limits": {
+    "title": 200,
+    "name": 255,
+    "description": 1000,
+    "badge": 80,
+    "metaMaxEntries": 6,
+    "metaMaxLength": 200
+  },
+  "kinds": [
+    "pdf",
+    "video",
+    "audio",
+    "image",
+    "doc",
+    "sheet",
+    "slide",
+    "archive",
+    "text",
+    "other"
+  ],
+  "defaultKind": "other",
+  "extensionKinds": {
+    "pdf": "pdf",
+    "mp4": "video",
+    "mov": "video",
+    "webm": "video",
+    "m4v": "video",
+    "mkv": "video",
+    "mp3": "audio",
+    "wav": "audio",
+    "m4a": "audio",
+    "flac": "audio",
+    "ogg": "audio",
+    "png": "image",
+    "jpg": "image",
+    "jpeg": "image",
+    "gif": "image",
+    "webp": "image",
+    "svg": "image",
+    "doc": "doc",
+    "docx": "doc",
+    "rtf": "doc",
+    "odt": "doc",
+    "xls": "sheet",
+    "xlsx": "sheet",
+    "csv": "sheet",
+    "ods": "sheet",
+    "ppt": "slide",
+    "pptx": "slide",
+    "odp": "slide",
+    "zip": "archive",
+    "tar": "archive",
+    "gz": "archive",
+    "7z": "archive",
+    "rar": "archive",
+    "txt": "text",
+    "md": "text",
+    "json": "text",
+    "log": "text"
+  },
+  "bytesMin": 0,
+  "pagesMin": 1
+}

@@ -1,0 +1,232 @@
+{
+  "name": "firecrawl_scrape",
+  "display_name": "Firecrawl Web Scraper",
+  "description": "Advanced web scraping with Firecrawl. Extracts clean, structured content from any URL.\n\nWHEN TO USE:\n- After finding URLs via search (Serper/Tavily)\n- Need clean markdown/HTML from specific pages\n- Want to scrape multiple pages from a domain\n- Require screenshot or full page content\n- Need to handle JavaScript-heavy sites\n\nVS OTHER TOOLS:\n- Serper: Find URLs → Firecrawl: Scrape their content\n- Tavily: Includes content in search → Firecrawl: Dedicated scraping\n- Jina Reader: Simple markdown → Firecrawl: Advanced extraction\n\nKEY FEATURES:\n- formats: ['markdown', 'html', 'rawHtml', 'links', 'screenshot']\n- onlyMainContent: extract main article (removes ads, nav, footer)\n- includeTags/excludeTags: CSS selector filtering\n- waitFor: wait for specific elements to load\n- Mobile/Desktop user agent switching",
+  "version": "1.0.0",
+  "category": "web_search/firecrawl",
+  "tags": [
+    "scraping",
+    "web",
+    "extraction",
+    "firecrawl",
+    "content"
+  ],
+  "icon_url": "/tool-icons/search/firecrawl.svg",
+  "env_keys": [
+    "FIRECRAWL_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.firecrawl.dev/v1/scrape",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.FIRECRAWL_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "url": "${inputs.url}",
+      "formats": "${inputs.formats}",
+      "onlyMainContent": "${inputs.only_main_content}",
+      "includeTags": "${inputs.include_tags}",
+      "excludeTags": "${inputs.exclude_tags}",
+      "headers": "${inputs.headers}",
+      "waitFor": "${inputs.wait_for}",
+      "mobile": "${inputs.mobile}",
+      "timeout": "${inputs.timeout}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL to scrape (must include http:// or https://)"
+      },
+      "formats": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "html",
+            "rawHtml",
+            "links",
+            "screenshot"
+          ]
+        },
+        "default": [
+          "markdown"
+        ],
+        "description": "Output formats: markdown (clean text), html (cleaned), rawHtml (original), links (all links), screenshot (PNG)"
+      },
+      "only_main_content": {
+        "type": "boolean",
+        "default": true,
+        "description": "Extract only main content (removes ads, navigation, footer). Highly recommended."
+      },
+      "include_tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "CSS selectors to include (e.g., ['article', '.content']). Only these elements will be scraped."
+      },
+      "exclude_tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "CSS selectors to exclude (e.g., ['.ads', 'nav', 'footer'])"
+      },
+      "headers": {
+        "type": "object",
+        "description": "Custom HTTP headers (e.g., {'User-Agent': 'CustomBot'})",
+        "properties": {
+          "User-Agent": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "wait_for": {
+        "type": "integer",
+        "description": "Milliseconds to wait before scraping (for JS-heavy sites, e.g., 3000)"
+      },
+      "mobile": {
+        "type": "boolean",
+        "default": false,
+        "description": "Use mobile user agent instead of desktop"
+      },
+      "timeout": {
+        "type": "integer",
+        "default": 30000,
+        "description": "Request timeout in milliseconds (default 30s)"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether scraping succeeded"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "description": "Clean markdown content"
+          },
+          "html": {
+            "type": "string",
+            "description": "Cleaned HTML"
+          },
+          "rawHtml": {
+            "type": "string",
+            "description": "Original HTML"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "All links found"
+          },
+          "screenshot": {
+            "type": "string",
+            "description": "Base64 PNG screenshot"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "sourceURL": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Basic scraping (clean markdown)",
+      "description": "Extract main content as markdown",
+      "input": {
+        "url": "https://example.com/article",
+        "formats": [
+          "markdown"
+        ],
+        "only_main_content": true
+      }
+    },
+    {
+      "name": "Screenshot + content",
+      "description": "Get both visual and text",
+      "input": {
+        "url": "https://news.ycombinator.com",
+        "formats": [
+          "markdown",
+          "screenshot"
+        ],
+        "only_main_content": false
+      }
+    },
+    {
+      "name": "Selective scraping",
+      "description": "Only scrape article tags, exclude ads",
+      "input": {
+        "url": "https://blog.example.com/post",
+        "formats": [
+          "markdown",
+          "links"
+        ],
+        "include_tags": [
+          "article",
+          ".post-content"
+        ],
+        "exclude_tags": [
+          ".advertisement",
+          "nav",
+          "footer"
+        ]
+      }
+    },
+    {
+      "name": "JavaScript-heavy site",
+      "description": "Wait for dynamic content to load",
+      "input": {
+        "url": "https://spa-app.example.com",
+        "formats": [
+          "markdown"
+        ],
+        "wait_for": 3000,
+        "only_main_content": true
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from FIRECRAWL_API_KEY env variable",
+    "Free tier: 500 requests/month at firecrawl.dev",
+    "Use after Serper/Tavily to scrape found URLs",
+    "onlyMainContent=true removes 80% of noise (ads, nav, footer)",
+    "For JS apps, use wait_for (3000-5000ms recommended)",
+    "Screenshot format returns base64 PNG (can be large)",
+    "Best practice: Search (Serper) → Scrape (Firecrawl) → Analyze (LLM)"
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "name": "calendar_list_events",
+  "display_name": "Calendar List Events",
+  "description": "List Google Calendar events by time range.",
+  "version": "1.0.0",
+  "category": "work_assistant/calendar",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "GOOGLE_CALENDAR_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url_template": "https://www.googleapis.com/calendar/v3/calendars/{calendar_id}/events",
+    "headers": {
+      "Authorization": "Bearer ${env.GOOGLE_CALENDAR_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "query": {
+      "timeMin": "${inputs.start_iso}",
+      "timeMax": "${inputs.end_iso}",
+      "maxResults": "${inputs.limit}",
+      "singleEvents": "true",
+      "orderBy": "startTime",
+      "timeZone": "${inputs.timezone}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "type": "string",
+        "default": "primary"
+      },
+      "start_iso": {
+        "type": "string"
+      },
+      "end_iso": {
+        "type": "string"
+      },
+      "timezone": {
+        "type": "string",
+        "default": "Asia/Seoul"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      }
+    },
+    "required": [
+      "start_iso",
+      "end_iso"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "google_calendar"
+  ]
+}

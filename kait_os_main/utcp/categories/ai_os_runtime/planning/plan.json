@@ -1,0 +1,724 @@
+{
+  "name": "plan",
+  "display_name": "Plan",
+  "description": "Manage execution plans, steps, todos, and progress; use goal for persistent cross-turn objectives.",
+  "version": "4.0.0",
+  "category": "planning",
+  "tags": [
+    "plan",
+    "task",
+    "todo",
+    "action"
+  ],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "planning",
+    "hide_tool_call": false,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "get": {
+          "fields": [
+            "plan_key",
+            "return_plan",
+            "view"
+          ],
+          "additionalProperties": false
+        },
+        "set": {
+          "fields": [
+            "title",
+            "steps",
+            "todos",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "steps"
+            ],
+            [
+              "todos"
+            ]
+          ],
+          "description": "Replace steps/todos while preserving phase order and evidence gates."
+        },
+        "append": {
+          "fields": [
+            "title",
+            "steps",
+            "todos",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "steps"
+            ],
+            [
+              "todos"
+            ]
+          ],
+          "description": "Append steps/todos without replacing the active execution spine."
+        },
+        "update": {
+          "fields": [
+            "step_id",
+            "step_index",
+            "todo_id",
+            "todo_index",
+            "text",
+            "status",
+            "notes",
+            "refs",
+            "done",
+            "priority",
+            "due_date",
+            "step_updates",
+            "todo_updates",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Patch one step/todo or batch updates; completed requires evidence of the intended state.",
+          "requirements": [
+            {
+              "mode": "any_of",
+              "field_groups": [
+                [
+                  "step_updates"
+                ],
+                [
+                  "todo_updates"
+                ],
+                [
+                  "step_id"
+                ],
+                [
+                  "step_index"
+                ],
+                [
+                  "todo_id"
+                ],
+                [
+                  "todo_index"
+                ]
+              ]
+            }
+          ],
+          "field_descriptions": {
+            "refs": "Step refs for scalar step updates; requires step_id or step_index."
+          }
+        },
+        "progress": {
+          "fields": [
+            "mode",
+            "step_id",
+            "step_index",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Complete current/target step; advance may move cursor but should not skip cleanup, invariant tests, or owner resolution.",
+          "field_descriptions": {
+            "notes": "Completion notes with evidence, risk, or unblock conditions.",
+            "refs": "Verified-current evidence refs attached atomically to the completed step."
+          }
+        },
+        "clear": {
+          "fields": [
+            "plan_key"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "usage_policy": "Plan owns the tactical execution spine: ordered steps, parked todos, current progress, and evidence refs. Use the dedicated goal tool only for a persistent objective obligation that must outlive its declaring turn. Completing this plan does not itself complete any active goal."
+  },
+  "icon_url": "/tool-icons/planning/plan.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.planning.manager",
+    "function": "plan"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "get",
+          "set",
+          "append",
+          "update",
+          "progress",
+          "clear"
+        ],
+        "default": "get",
+        "description": "Planning action; preserve phase/order and use the latest Owner request for intent plus verified owner/SSOT evidence for facts."
+      },
+      "plan_key": {
+        "type": "string",
+        "description": "Optional multi-plan selector."
+      },
+      "return_plan": {
+        "type": "boolean",
+        "description": "Include plan body for get; mutations return receipts."
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "full",
+          "summary"
+        ],
+        "description": "Read projection for get."
+      },
+      "title": {
+        "type": "string"
+      },
+      "steps": {
+        "type": "array",
+        "description": "Steps for set/append; verifiable transitions, not report-only endings.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "in_progress",
+                "completed",
+                "failed",
+                "skipped"
+              ]
+            },
+            "notes": {
+              "type": "string"
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "verified-current spec/evidence refs; do not embed bodies."
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "todos": {
+        "type": "array",
+        "description": "New todos for action=set/append only; never action=update. Patch existing todos with todo_updates and todo_id/todo_index. For step edits plus new todos, call update then append.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "due_date": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "step_id": {
+        "type": "string",
+        "description": "Step id."
+      },
+      "step_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "0-based step index."
+      },
+      "text": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "in_progress",
+          "completed",
+          "failed",
+          "skipped"
+        ],
+        "description": "Step status; completed only after verified intended state."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Step/todo notes with evidence, risk, or unblock conditions."
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Step refs for scalar updates or progress completion; verified-current spec/evidence refs, do not embed bodies."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "complete",
+          "advance"
+        ],
+        "description": "Progress only: complete/advance one current or targeted step."
+      },
+      "step_updates": {
+        "type": "array",
+        "description": "For action=update only: batch/targeted step patches; refs attach evidence/spec links.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "step_id": {
+              "type": "string"
+            },
+            "step_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "in_progress",
+                "completed",
+                "failed",
+                "skipped"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "verified-current spec/evidence refs; do not embed bodies."
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "step_id"
+              ],
+              "not": {
+                "required": [
+                  "step_index"
+                ]
+              }
+            },
+            {
+              "required": [
+                "step_index"
+              ],
+              "not": {
+                "required": [
+                  "step_id"
+                ]
+              }
+            }
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "required": [
+                "notes"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "todo_updates": {
+        "description": "For action=update only: batch/targeted todo patches.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "todo_id": {
+              "type": "string"
+            },
+            "todo_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "text": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "due_date": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "todo_id"
+              ],
+              "not": {
+                "required": [
+                  "todo_index"
+                ]
+              }
+            },
+            {
+              "required": [
+                "todo_index"
+              ],
+              "not": {
+                "required": [
+                  "todo_id"
+                ]
+              }
+            }
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "done"
+              ]
+            },
+            {
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "required": [
+                "priority"
+              ]
+            },
+            {
+              "required": [
+                "due_date"
+              ]
+            },
+            {
+              "required": [
+                "notes"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "done": {
+        "type": "boolean",
+        "description": "Explicit todo done boolean."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "due_date": {
+        "type": "string"
+      },
+      "todo_id": {
+        "type": "string",
+        "description": "Todo id."
+      },
+      "todo_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "0-based todo index."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "Planning action success flag."
+      },
+      "action": {
+        "type": "string",
+        "description": "Requested planning action for this response."
+      },
+      "canonical_action": {
+        "type": "string",
+        "description": "Canonical planning action resolved for this response."
+      },
+      "summary": {
+        "type": "string",
+        "description": "Compact count summary, for example steps/completed/todos/done. Summary-view read responses use plan_outline for title/status/version facts."
+      },
+      "plan": {
+        "type": "object",
+        "description": "Plan body. Included by action=get when return_plan is true; mutation actions omit this body."
+      },
+      "plan_outline": {
+        "type": "object",
+        "description": "Compact label-bearing outline for action=get summary/no-body reads. Mutation actions use refs instead of echoing plan bodies."
+      },
+      "plan_included": {
+        "type": "boolean",
+        "description": "Whether the full plan body is present in this response."
+      },
+      "found": {
+        "type": "boolean",
+        "description": "Whether a persisted plan existed for the resolved scope."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Machine-readable reason when a requested plan body is absent, for example no_plan_found."
+      },
+      "removed": {
+        "type": "boolean",
+        "description": "Whether clear removed an active plan."
+      },
+      "previous_summary": {
+        "type": "string",
+        "description": "Summary of the plan state removed by clear, when available."
+      },
+      "active_plan_id": {
+        "type": "string",
+        "description": "Active sibling plan id when preserved backlog metadata is available and an active id exists."
+      },
+      "preserved_plan_count": {
+        "type": "integer",
+        "description": "Number of preserved sibling plans in the current planning store."
+      },
+      "has_preserved_plans": {
+        "type": "boolean",
+        "description": "Whether the current planning store has preserved sibling plans."
+      },
+      "planning_store_updated_at": {
+        "type": "string",
+        "description": "Planning store update timestamp surfaced in summary view."
+      },
+      "preserved_plans": {
+        "type": "array",
+        "description": "Compact index of preserved sibling plans in full get responses. Archived plan bodies are intentionally omitted.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "archive_id": {
+              "type": "string"
+            },
+            "plan_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "archived_at": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "events": {
+        "type": "array",
+        "description": "Action-level event trace emitted by the dispatcher.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "changed": {
+        "type": "object",
+        "description": "Structured mutation summary for the action."
+      },
+      "noop": {
+        "type": "boolean",
+        "description": "True when the request was accepted but made no state change."
+      },
+      "message": {
+        "type": "string",
+        "description": "Supplementary user-meaning success/no-op message. Prefer this for visible UX over internal events/changed traces."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "allowed_actions": {
+        "type": "array",
+        "description": "Supported canonical actions returned for unsupported_action failures.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "refs": {
+        "type": "object",
+        "description": "Compact mutation receipt references such as plan_id, version, current_step_index, current_step_id, item counts, and append-only appended_step_ids/appended_todo_ids. Does not echo step/todo bodies."
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Inspect current plan",
+      "input": {
+        "action": "get",
+        "view": "summary"
+      }
+    },
+    {
+      "name": "Replace plan with explicit steps",
+      "input": {
+        "action": "set",
+        "title": "Runtime hardening",
+        "steps": [
+          {
+            "text": "Inspect current state"
+          },
+          {
+            "text": "Patch contract drift"
+          },
+          {
+            "text": "Run targeted regressions"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Append a todo item",
+      "input": {
+        "action": "append",
+        "todos": [
+          {
+            "text": "Re-run planning regressions after patch",
+            "priority": "high"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Patch one step by index",
+      "input": {
+        "action": "update",
+        "step_index": 1,
+        "status": "in_progress",
+        "notes": "Focus on the failing contract first."
+      }
+    },
+    {
+      "name": "Complete the current step",
+      "input": {
+        "action": "progress",
+        "mode": "complete"
+      }
+    }
+  ]
+}

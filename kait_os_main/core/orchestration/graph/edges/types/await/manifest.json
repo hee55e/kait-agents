@@ -1,0 +1,20 @@
+{
+  "type_name": "await",
+  "display_name": "Await Inputs",
+  "description": "Wait for selected nodes to complete, then use their outputs as my input.",
+  "class_name": "AwaitEdge",
+  "entry_point": "await_edge.py",
+  "priority": 98,
+  "category": "data_flow",
+  "icon": "clock",
+  "target_mode": "multiple_inbound",
+  "ui_config": {
+    "color": "#14b8a6",
+    "line_style": "dashed",
+    "marker_end": "arrow-closed",
+    "direction": "inbound",
+    "properties_schema": {
+      "include_in_input": {"type": "boolean", "default": true, "label": "Include in input"}
+    }
+  }
+}

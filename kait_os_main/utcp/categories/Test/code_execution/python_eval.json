@@ -1,0 +1,71 @@
+{
+  "name": "python_eval",
+  "display_name": "Python Expression Evaluator",
+  "description": "Execute Python code and return printed output.\n\n**IMPORTANT**: Always use print() to output results. Code without print() will return empty output.\n\nUse cases:\n- Calculate mathematical expressions: print(1+2+3)\n- Format dates: from datetime import datetime; print(datetime.now())\n- String manipulation: print('hello'.upper())\n- Quick data processing: print([x**2 for x in range(5)])",
+  "version": "1.0.0",
+  "category": "code_execution",
+  "tags": [
+    "cli",
+    "python",
+    "calculator",
+    "eval"
+  ],
+  "icon_url": "/tool-icons/code_execution/python_eval.svg",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "python",
+    "param_style": "named",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "c": {
+        "type": "string",
+        "description": "Python code to execute. MUST use print() to see output. Example: print(1+2+3)"
+      }
+    },
+    "required": [
+      "c"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string",
+        "description": "Execution output"
+      },
+      "exit_code": {
+        "type": "integer",
+        "description": "Exit code"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Calculate",
+      "input": {
+        "c": "print(2**10)"
+      }
+    },
+    {
+      "name": "Current date",
+      "input": {
+        "c": "from datetime import datetime; print(datetime.now().strftime('%Y-%m-%d'))"
+      }
+    },
+    {
+      "name": "List comprehension",
+      "input": {
+        "c": "print([x**2 for x in range(10)])"
+      }
+    }
+  ],
+  "usage_notes": [
+    "Executes Python code via CLI",
+    "Use print() to see output",
+    "Keep expressions simple and safe",
+    "Uses system Python installation"
+  ]
+}

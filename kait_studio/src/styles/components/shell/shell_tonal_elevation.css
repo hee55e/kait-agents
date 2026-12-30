@@ -1,0 +1,347 @@
+@layer components {
+  /* Shell prior-shape restoration
+     -----------------------------
+     Target: the earlier KAIT native shell shown in the reference screenshot.
+     Surfaces are soft neutral material with one subtle rim and a small inner
+     highlight. Accent appears only on selected/active states. No black-looking
+     text-derived borders, no stacked seams, no glow, no blur, no hover lift. */
+
+  html:not([data-texture="glass"]) :is(.activity-rail.panel-surface, .panel-surface-left, .panel-surface-right, .right-dock-panel) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Light shell panels: warm neutral rim like the reference rail, not a dark
+     outline. */
+  :root[data-theme="light"]:not([data-texture="glass"]) :is(.panel-surface-left, .panel-surface-right, .right-dock-panel) {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--bg-primary) 90%, var(--panel-bg-elevated) 10%) 0%,
+        color-mix(in oklab, var(--bg-secondary) 72%, var(--bg-primary) 28%) 100%
+      ) !important;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 34%, var(--bg-primary) 66%) !important;
+    box-shadow: var(--elevation-raised) !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail.panel-surface {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--bg-primary) 92%, var(--panel-bg-elevated) 8%) 0%,
+        color-mix(in oklab, var(--bg-secondary) 78%, var(--bg-primary) 22%) 100%
+      ) !important;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 38%, var(--bg-primary) 62%) !important;
+    /* The rail is a narrow, full-height dock. The shared vertical-drop elevation
+       (--elevation-raised) only reads on wide panels; on a ~48px rail the drop
+       lands on the short bottom edge and disappears, so it looks flat next to
+       the wider docks. Add the horizontal analog — a crisp right separation rim
+       plus a soft rightward ambient — so the rail reads as equally raised. */
+    box-shadow:
+      var(--elevation-raised),
+      1px 0 0 color-mix(in oklab, var(--panel-border) 50%, transparent),
+      7px 0 18px -12px color-mix(in oklab, var(--text-primary) 22%, transparent) !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .panel-chrome {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--bg-primary) 88%, var(--panel-bg-elevated) 12%) 0%,
+        color-mix(in oklab, var(--panel-bg) 76%, var(--bg-primary) 24%) 100%
+      ) !important;
+    border-bottom: none !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 88%, transparent) !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: color-mix(in oklab, var(--text-muted) 90%, var(--accent-primary) 10%) !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button:hover {
+    background: color-mix(in oklab, var(--surface-control-hover) 72%, var(--bg-primary) 28%) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 42%, var(--bg-primary) 58%) !important;
+    color: color-mix(in oklab, var(--text-primary) 78%, var(--accent-primary) 22%) !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 82%, transparent) !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button-active {
+    color: var(--accent-primary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button-active:hover {
+    color: var(--accent-primary) !important;
+    background: color-mix(in oklab, var(--accent-primary) 7%, transparent) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button-active svg {
+    filter: none;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-button-active::before {
+    content: none;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-avatar-button {
+    background: color-mix(in oklab, var(--bg-primary) 88%, var(--surface-control) 12%) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 44%, var(--bg-primary) 56%) !important;
+    /* Raised depth to match .sidebar-ai-avatar. The previous 0 7px 14px -16px
+       spread collapsed to a near-invisible smudge, so the rail read as flat. */
+    box-shadow:
+      0 1px 2px -0.5px color-mix(in oklab, black 30%, transparent),
+      0 2px 6px -3px color-mix(in oklab, black 24%, transparent) !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-texture="glass"]) .activity-rail-avatar-button:hover {
+    background: color-mix(in oklab, var(--surface-control-hover) 70%, var(--bg-primary) 30%) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 54%, var(--bg-primary) 46%) !important;
+    transform: none !important;
+  }
+
+  /* Dark shell panels: same shape, quieter edge. The rim is derived from panel
+     material, never text/black. */
+  :root[data-theme="dark"]:not([data-texture="glass"]) :is(.panel-surface-left, .panel-surface-right, .right-dock-panel) {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 78%, var(--bg-secondary) 22%) 0%,
+        color-mix(in oklab, var(--panel-bg) 90%, var(--bg-primary) 10%) 100%
+      ) !important;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 26%, var(--panel-bg) 74%) !important;
+    box-shadow: var(--elevation-raised) !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail.panel-surface {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 82%, var(--bg-secondary) 18%) 0%,
+        color-mix(in oklab, var(--panel-bg) 88%, var(--bg-primary) 12%) 100%
+      ) !important;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 32%, var(--panel-bg) 68%) !important;
+    /* Narrow full-height rail: the shared vertical drop does not read at this
+       width. Give it the horizontal analog — right separation rim + soft
+       rightward ambient — using a neutral dark cast so nested surfaces do not
+       pick up an elevation glow. */
+    box-shadow:
+      var(--elevation-raised),
+      1px 0 0 color-mix(in oklab, var(--panel-border) 42%, transparent),
+      7px 0 18px -12px color-mix(in oklab, black 46%, transparent) !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .panel-chrome {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 68%, var(--panel-bg) 32%) 0%,
+        color-mix(in oklab, var(--panel-bg) 92%, var(--bg-primary) 8%) 100%
+      ) !important;
+    border-bottom: none !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--panel-bg-elevated) 24%, transparent) !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: color-mix(in oklab, var(--text-muted) 92%, var(--accent-primary) 8%) !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button:hover {
+    background: color-mix(in oklab, var(--surface-control-hover) 54%, transparent) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 28%, transparent) !important;
+    color: color-mix(in oklab, var(--text-primary) 82%, var(--accent-primary) 18%) !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--panel-bg-elevated) 24%, transparent) !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button-active {
+    color: var(--accent-primary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button-active:hover {
+    color: var(--accent-primary) !important;
+    background: color-mix(in oklab, var(--accent-primary) 7%, transparent) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button-active svg {
+    filter: none;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-button-active::before {
+    content: none;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-avatar-button {
+    background: color-mix(in oklab, var(--surface-control) 58%, transparent) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 30%, transparent) !important;
+    /* Raised depth to match .sidebar-ai-avatar (the ::after adds the top highlight). */
+    box-shadow:
+      0 1px 2px -0.5px color-mix(in oklab, black 30%, transparent),
+      0 2px 6px -3px color-mix(in oklab, black 24%, transparent) !important;
+    transform: none !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]) .activity-rail-avatar-button:hover {
+    background: color-mix(in oklab, var(--surface-control-hover) 62%, transparent) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 38%, transparent) !important;
+    transform: none !important;
+  }
+
+  /* Reference-led ambient shell. Only the default light/clean scene owns
+     this palette; custom media, glass and dark materials retain their owners.
+     Static gradients need no blur layer, animation or extra compositor seat. */
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) {
+    --studio-ambient-top: var(--studio-ambient-custom-top, #f6e9e5);
+    --studio-ambient-glow: var(--studio-ambient-custom-glow, #f1eaf6);
+    --studio-ambient-bottom: var(--studio-ambient-custom-bottom, #e9f3f9);
+    --studio-ambient-base: #f5f7fb;
+    --studio-ambient-scene:
+      radial-gradient(ellipse at 0% 0%, var(--studio-ambient-top) 0%, transparent 48%),
+      radial-gradient(ellipse at 64% 0%, var(--studio-ambient-glow) 0%, transparent 54%),
+      radial-gradient(ellipse at 0% 100%, var(--studio-ambient-bottom) 0%, transparent 58%),
+      var(--studio-ambient-base);
+    /* Opaque vertical wash: do not compound diagonal alpha ramps with the
+       shell's radial gradients; this avoids a diagonal contouring source. */
+    --studio-ambient-nav:
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--studio-ambient-top) 34%, white) 0%,
+        #fafafb 48%,
+        color-mix(in srgb, var(--studio-ambient-bottom) 68%, white) 100%);
+    --studio-ambient-contact: 0 2px 8px rgb(30 40 60 / 0.025);
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"])[data-ambient-lighting="accent"] {
+    --studio-ambient-top: color-mix(in oklab, var(--accent-primary) 10%, var(--bg-primary));
+    --studio-ambient-glow: color-mix(in oklab, var(--accent-primary) 6%, var(--bg-primary));
+    --studio-ambient-bottom: color-mix(in oklab, var(--accent-primary) 8%, var(--bg-secondary));
+    --studio-ambient-base: var(--bg-primary);
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"])[data-ambient-lighting="accent"][data-accent="neutral"] {
+    --studio-ambient-top: oklch(from var(--bg-primary) l 0 h);
+    --studio-ambient-glow: oklch(from var(--bg-primary) l 0 h);
+    --studio-ambient-bottom: oklch(from var(--bg-secondary) l 0 h);
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .app-shell {
+    background: var(--studio-ambient-scene);
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .app-shell :is(.main-layout-solid, .main-layout-canvas, .workspace-canvas-shell) {
+    background: transparent;
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) :is(.activity-rail.panel-surface, .panel-surface-left) {
+    background: var(--studio-ambient-nav) !important;
+    border-color: rgb(255 255 255 / 0.64) !important;
+    box-shadow: none !important;
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .main-layout-solid :is(.right-dock-panel, .canvas-shell),
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .panel-surface-right {
+    background: #ffffff !important;
+    border-color: rgb(34 44 60 / 0.045) !important;
+    box-shadow: var(--studio-ambient-contact) !important;
+  }
+
+  :root[data-theme="light"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) :is(.panel-surface-left, .right-dock-panel, .panel-surface-right) > :is(.panel-chrome, .label-surface) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Dark ambient translation: retain palette luminance, tint only the shell.
+     Custom swatches are attenuated rather than painted as bright pastels. */
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) {
+    --studio-ambient-top: color-mix(in oklab, var(--studio-ambient-custom-top, #f6e9e5) 7%, var(--bg-secondary));
+    --studio-ambient-glow: color-mix(in oklab, var(--studio-ambient-custom-glow, #f1eaf6) 4%, var(--bg-secondary));
+    --studio-ambient-bottom: color-mix(in oklab, var(--studio-ambient-custom-bottom, #e9f3f9) 6%, var(--bg-secondary));
+    --studio-ambient-scene:
+      radial-gradient(ellipse at 0% 0%, var(--studio-ambient-top), transparent 48%),
+      radial-gradient(ellipse at 64% 0%, var(--studio-ambient-glow), transparent 54%),
+      radial-gradient(ellipse at 0% 100%, var(--studio-ambient-bottom), transparent 58%),
+      var(--bg-primary);
+    /* Navigation is an opaque panel, not a second copy of the scene floor. */
+    --studio-ambient-nav: linear-gradient(180deg,
+      color-mix(in oklab, var(--panel-bg) 88%, var(--studio-ambient-top)) 0%,
+      var(--panel-bg) 48%,
+      color-mix(in oklab, var(--panel-bg) 88%, var(--studio-ambient-bottom)) 100%);
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"])[data-ambient-lighting="accent"] {
+    --studio-ambient-top: color-mix(in oklab, var(--accent-primary) 12%, var(--bg-secondary));
+    --studio-ambient-glow: color-mix(in oklab, var(--accent-primary) 6%, var(--bg-secondary));
+    --studio-ambient-bottom: color-mix(in oklab, var(--accent-primary) 9%, var(--bg-secondary));
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"])[data-ambient-lighting="accent"][data-accent="neutral"] {
+    --studio-ambient-top: oklch(from var(--bg-primary) l 0 h);
+    --studio-ambient-glow: oklch(from var(--bg-primary) l 0 h);
+    --studio-ambient-bottom: oklch(from var(--bg-secondary) l 0 h);
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .app-shell {
+    background: var(--studio-ambient-scene);
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .app-shell :is(.main-layout-solid, .main-layout-canvas, .workspace-canvas-shell) {
+    background: transparent;
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) :is(.activity-rail.panel-surface, .panel-surface-left) {
+    background: var(--studio-ambient-nav) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 26%, var(--panel-bg)) !important;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.16) !important;
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .main-layout-solid :is(.right-dock-panel, .canvas-shell),
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) .panel-surface-right {
+    background: var(--panel-bg) !important;
+    border-color: color-mix(in oklab, var(--panel-border) 26%, var(--panel-bg)) !important;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.16) !important;
+  }
+
+  :root[data-theme="dark"][data-texture="clean"][data-background-type="none"]:not([data-ambient-lighting="off"]) :is(.panel-surface-left, .right-dock-panel, .panel-surface-right) > :is(.panel-chrome, .label-surface) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Off means a flat shell, including the navigation's default tonal wash. */
+  :root[data-texture="clean"][data-background-type="none"][data-ambient-lighting="off"] :is(.activity-rail.panel-surface, .panel-surface-left) {
+    background: var(--panel-bg) !important;
+  }
+
+  /* Custom backgrounds keep their chosen material while using the same soft rim
+     logic so custom images do not create black outlines. */
+  :root[data-theme="light"]:not([data-texture="glass"]):not([data-background-type="none"]) :is(.activity-rail.panel-surface, .panel-surface-left, .panel-surface-right, .right-dock-panel) {
+    border-color: color-mix(in oklab, var(--kait-custom-bg-border) 48%, var(--bg-primary) 52%) !important;
+    box-shadow: var(--elevation-panel) !important;
+  }
+
+  :root[data-theme="dark"]:not([data-texture="glass"]):not([data-background-type="none"]) :is(.activity-rail.panel-surface, .panel-surface-left, .panel-surface-right, .right-dock-panel) {
+    border-color: color-mix(in oklab, var(--kait-custom-bg-border) 38%, transparent) !important;
+    box-shadow: var(--elevation-panel) !important;
+  }
+}

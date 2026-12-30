@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-device-platform-desktop",
+  "display_name": "Desktop Device Runtime",
+  "description": "Windows/macOS/Linux 데스크탑 노드의 파일, 브라우저, 터미널, 앱, 자산 capability를 device mesh에 노출합니다.",
+  "icon_url": "/connector-icons/native/native-device-platform-desktop.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_categories": [
+      "device",
+      "filesystem",
+      "browser",
+      "terminal"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "owner_backed_runtime_surface",
+      "summary": "Desktop capability inventory is projected through the Device Mesh control plane while the desktop node remains the platform execution owner; no synthetic cross-device UTCP tool is declared.",
+      "actions": [
+        {
+          "id": "manage-desktop-device-runtime",
+          "label": "Manage desktop device runtime",
+          "description": "Inspect and manage desktop node capability advertisements, presence, pairing, and task envelopes without re-owning filesystem, browser, terminal, app, or asset execution.",
+          "execution_owner": "Desktop device runtime + kait_os_main/routers/device_mesh.py + kait_os_main/services/device_mesh/**",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "device_mesh.platform_capability_advertisement",
+        "desktop.platform_execution_boundary",
+        "device_mesh.task_envelopes"
+      ]
+    },
+    "device_mesh": {
+      "role": "platform",
+      "platform_family": "desktop",
+      "contract_version": 1,
+      "requires": [
+        "native-device-core"
+      ],
+      "supported_platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "capability_namespaces": [
+        "desktop.files",
+        "desktop.browser",
+        "desktop.terminal",
+        "desktop.apps",
+        "desktop.runtime",
+        "desktop.sync",
+        "desktop.notifications",
+        "desktop.assets"
+      ],
+      "capabilities": [
+        "desktop.files.list",
+        "desktop.files.read",
+        "desktop.files.write",
+        "desktop.files.move",
+        "desktop.files.delete",
+        "desktop.files.mkdir",
+        "desktop.files.search",
+        "desktop.files.organize",
+        "desktop.files.watch",
+        "desktop.browser.open",
+        "desktop.browser.navigate",
+        "desktop.browser.extract",
+        "desktop.browser.screenshot",
+        "desktop.browser.download",
+        "desktop.terminal.spawn",
+        "desktop.terminal.send",
+        "desktop.terminal.read",
+        "desktop.terminal.kill",
+        "desktop.apps.launch",
+        "desktop.apps.focus",
+        "desktop.apps.open_with",
+        "desktop.notifications.show",
+        "desktop.assets.import",
+        "desktop.assets.export",
+        "desktop.assets.reference.resolve"
+      ],
+      "forbidden_owners": [
+        "android_permission_policy",
+        "mobile_sandbox_policy",
+        "remote_device_raw_storage"
+      ]
+    }
+  }
+}

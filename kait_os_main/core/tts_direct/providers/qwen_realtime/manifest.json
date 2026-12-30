@@ -1,0 +1,320 @@
+{
+  "provider": "qwen_realtime",
+  "aliases": [
+    "qwen-tts-realtime",
+    "dashscope-qwen-realtime",
+    "alibaba-qwen-realtime"
+  ],
+  "entry_point": "provider.py",
+  "class_name": "QwenRealtimeTTSProvider",
+  "display_name": "Alibaba DashScope Qwen Realtime TTS",
+  "version": "2.0.0",
+  "description": "Alibaba Cloud DashScope Qwen realtime speech synthesis provider. Supports Qwen3 realtime TTS, instruction control, and Qwen voice design/cloning customization.",
+  "icon": "vocal",
+  "color": "#0F62FE",
+  "supported_models": [
+    {
+      "id": "qwen3-tts-instruct-flash-realtime",
+      "display_name": "Qwen3 TTS Instruct Flash Realtime",
+      "description": "Stable realtime TTS model with instruction control, streaming text input/output, and multilingual voices.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "instruct",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-instruct-flash-realtime-2026-01-22",
+      "display_name": "Qwen3 TTS Instruct Flash Realtime 2026-01-22",
+      "description": "Latest instruct snapshot for realtime multilingual synthesis with natural-language voice control.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "instruct",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vd-realtime-2026-01-15",
+      "display_name": "Qwen3 TTS Voice Design Realtime 2026-01-15",
+      "description": "Latest realtime voice-design model for custom voices created from text descriptions.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "voice_design",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vd-realtime-2025-12-16",
+      "display_name": "Qwen3 TTS Voice Design Realtime 2025-12-16",
+      "description": "Earlier voice-design snapshot for custom voices created from text descriptions.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "voice_design",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vc-realtime-2026-01-15",
+      "display_name": "Qwen3 TTS Voice Cloning Realtime 2026-01-15",
+      "description": "Latest realtime voice-cloning model for voices created from audio samples.",
+      "supports": [
+        "streaming",
+        "voice_cloning",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vc-realtime-2025-11-27",
+      "display_name": "Qwen3 TTS Voice Cloning Realtime 2025-11-27",
+      "description": "Earlier realtime voice-cloning snapshot for voices created from audio samples.",
+      "supports": [
+        "streaming",
+        "voice_cloning",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash-realtime",
+      "display_name": "Qwen3 TTS Flash Realtime",
+      "description": "Stable realtime multilingual TTS model with streaming text input/output and built-in voice catalog.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash-realtime-2025-11-27",
+      "display_name": "Qwen3 TTS Flash Realtime 2025-11-27",
+      "description": "Latest Qwen3 flash realtime snapshot with multilingual and dialect voice output.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash-realtime-2025-09-18",
+      "display_name": "Qwen3 TTS Flash Realtime 2025-09-18",
+      "description": "Earlier Qwen3 flash realtime snapshot for streaming speech synthesis.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-realtime",
+      "display_name": "Qwen TTS Realtime",
+      "description": "Legacy Beijing-only realtime TTS stable model.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-realtime-latest",
+      "display_name": "Qwen TTS Realtime Latest",
+      "description": "Legacy Beijing-only latest alias for Qwen TTS Realtime.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-realtime-2025-07-15",
+      "display_name": "Qwen TTS Realtime 2025-07-15",
+      "description": "Legacy Beijing-only snapshot for Qwen realtime TTS.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    }
+  ],
+  "voices": {
+    "prebuilt": [],
+    "dynamic": true
+  },
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "DashScope API 키가 저장된 환경변수",
+      "placeholder": "DASHSCOPE_API_KEY",
+      "helper": "https://www.alibabacloud.com/help/en/model-studio/get-api-key"
+    },
+    {
+      "key": "voice_name",
+      "type": "text",
+      "label": "음성 이름",
+      "description": "Qwen 시스템 음성 또는 생성된 custom voice 이름",
+      "default": "Cherry"
+    },
+    {
+      "key": "mode",
+      "type": "select",
+      "label": "세션 모드",
+      "description": "server_commit 또는 commit 모드",
+      "default": "server_commit",
+      "options": [
+        {
+          "value": "server_commit",
+          "label": "Server Commit"
+        },
+        {
+          "value": "commit",
+          "label": "Commit"
+        }
+      ]
+    },
+    {
+      "key": "response_format",
+      "type": "select",
+      "label": "오디오 포맷",
+      "description": "Qwen realtime TTS 출력 포맷",
+      "default": "pcm",
+      "options": [
+        {
+          "value": "pcm",
+          "label": "PCM (기본)"
+        },
+        {
+          "value": "wav",
+          "label": "WAV"
+        },
+        {
+          "value": "mp3",
+          "label": "MP3"
+        },
+        {
+          "value": "opus",
+          "label": "Opus"
+        }
+      ]
+    },
+    {
+      "key": "sample_rate",
+      "type": "select",
+      "label": "샘플레이트",
+      "description": "오디오 샘플링 레이트 (Hz)",
+      "default": "24000",
+      "options": [
+        {
+          "value": "8000",
+          "label": "8kHz"
+        },
+        {
+          "value": "16000",
+          "label": "16kHz"
+        },
+        {
+          "value": "24000",
+          "label": "24kHz (기본)"
+        },
+        {
+          "value": "48000",
+          "label": "48kHz"
+        }
+      ]
+    },
+    {
+      "key": "instructions",
+      "type": "text",
+      "label": "발화 지시문",
+      "description": "qwen3-tts-instruct-flash-realtime 계열에서 사용할 자연어 음성 제어 지시문"
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": "리전",
+      "description": "DashScope API 서비스 리전",
+      "default": "singapore",
+      "options": [
+        {
+          "value": "singapore",
+          "label": "Singapore (International)"
+        },
+        {
+          "value": "beijing",
+          "label": "Beijing (Chinese Mainland)"
+        }
+      ]
+    }
+  ],
+  "api_endpoint": "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime",
+  "auth_type": "api_key",
+  "documentation_url": "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-realtime",
+  "related_docs": [
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-realtime-api-reference/",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-cloning",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-design"
+  ],
+  "presets": [
+    {
+      "id": "qwen3-tts-flash-realtime",
+      "display_name": "Qwen3 TTS Flash Realtime",
+      "description": "DashScope Singapore 기본 실시간 음성 합성",
+      "config": {
+        "api_key_env": "DASHSCOPE_API_KEY",
+        "model": "qwen3-tts-flash-realtime",
+        "voice": "Cherry",
+        "region": "singapore",
+        "mode": "server_commit",
+        "response_format": "pcm"
+      }
+    }
+  ]
+}

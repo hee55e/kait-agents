@@ -1,0 +1,126 @@
+{
+  "type_name": "llm",
+  "display_name": "LLM (AI Model)",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "Execute large language models with optional tool recursion and multimodal perception.",
+  "entry_point": "orchestrator.py",
+  "class_name": "LLMProcessorType",
+  "category": "builtin",
+  "icon": "cpu",
+  "color": "#5B8DEF",
+  "tags": [
+    "ai",
+    "llm",
+    "reasoning",
+    "multimodal"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "tools": true,
+    "multimodal": true,
+    "recursion": true,
+    "context_filters": true
+  },
+  "capture_defaults": {
+    "thinking": true,
+    "content": true,
+    "tool": true,
+    "tool_output": true
+  },
+  "config_schema": {
+    "required": [
+      "provider",
+      "model"
+    ],
+    "properties": {
+      "provider": {
+        "type": "string",
+        "description": "Provider identifier (e.g., openai, anthropic, google, custom)",
+        "examples": [
+          "openai",
+          "anthropic",
+          "google"
+        ]
+      },
+      "model": {
+        "type": "string",
+        "description": "Primary model name to invoke",
+        "examples": [
+          "gpt-4o",
+          "claude-3-opus",
+          "gemini-1.5-pro"
+        ]
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0.7,
+        "description": "Sampling temperature for the model"
+      },
+      "max_tokens": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 4096,
+        "description": "Maximum tokens to generate per response"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "System instruction that defines the model persona"
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Whitelisted UTCP tool patterns"
+      },
+      "enable_tool_recursion": {
+        "type": "boolean",
+        "default": true,
+        "description": "Allow the model to re-enter the executor after tool calls"
+      },
+      "max_iterations": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000,
+        "default": 200,
+        "description": "Maximum reasoning iterations before forcing a final answer (0 = unlimited)"
+      },
+      "multimodal": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable multimodal inputs (vision/audio) when supported by the provider"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": false,
+    "db_access": false,
+    "max_execution_time_seconds": 600
+  },
+  "dependencies": {
+    "handlers": [
+      "LLMHandler",
+      "ToolHandler",
+      "FilterChecker",
+      "StreamingHandler",
+      "MultimodalHandler"
+    ],
+    "mixins": [
+      "RecursionMixin"
+    ],
+    "providers": [
+      "openai",
+      "anthropic",
+      "google",
+      "custom"
+    ]
+  },
+  "is_system": true,
+  "is_extensible": true,
+  "documentation_url": "../PROCESSOR_TYPES_ARCHITECTURE.md#llm-processor"
+}

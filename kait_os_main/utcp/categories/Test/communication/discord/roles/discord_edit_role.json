@@ -1,0 +1,118 @@
+{
+  "name": "discord_edit_role",
+  "display_name": "Discord - Edit Role",
+  "description": "Discord 서버의 기존 역할을 수정합니다. 역할 이름, 색상, 권한, 멘션 가능 여부 등을 변경할 수 있습니다. **주의**: 봇 역할보다 낮은 순위의 역할만 수정 가능합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "role_id": {
+        "type": "string",
+        "description": "수정할 역할 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "새 역할 이름 (변경 시)"
+      },
+      "color": {
+        "type": "integer",
+        "description": "새 역할 색상 (10진수, 예: 빨강=16711680)"
+      },
+      "hoist": {
+        "type": "boolean",
+        "description": "멤버 목록에서 별도 표시 여부"
+      },
+      "mentionable": {
+        "type": "boolean",
+        "description": "멘션 가능 여부"
+      },
+      "permissions": {
+        "type": "string",
+        "description": "새 권한 비트마스크"
+      }
+    },
+    "required": [
+      "guild_id",
+      "role_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "역할 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "역할 이름"
+      },
+      "color": {
+        "type": "integer",
+        "description": "역할 색상"
+      },
+      "position": {
+        "type": "integer",
+        "description": "역할 순위"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/roles/{role_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "name": "${inputs.name}",
+      "color": "${inputs.color}",
+      "hoist": "${inputs.hoist}",
+      "mentionable": "${inputs.mentionable}",
+      "permissions": "${inputs.permissions}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "역할 색상을 파란색으로 변경",
+        "input": {
+          "guild_id": "1234567890",
+          "role_id": "9876543210",
+          "color": 255
+        }
+      },
+      {
+        "description": "역할 이름과 색상 동시 변경",
+        "input": {
+          "guild_id": "1234567890",
+          "role_id": "9876543210",
+          "name": "프리미엄 VIP",
+          "color": 16766720
+        }
+      }
+    ],
+    "color_reference": {
+      "red": 16711680,
+      "orange": 16744448,
+      "yellow": 16776960,
+      "green": 65280,
+      "cyan": 65535,
+      "blue": 255,
+      "purple": 9109759,
+      "pink": 16711935,
+      "white": 16777215,
+      "black": 0
+    }
+  }
+}

@@ -1,0 +1,5 @@
+export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'full'
+export type ModalFooterAlign = 'left' | 'center' | 'right' | 'between'
+export type ConfirmDialogVariant = 'default' | 'danger' | 'warning'
+export type ModalTransition = 'softLeap' | 'fade' | 'scale' | 'none'
+export type ModalMobileLayout = 'dialog' | 'sheet' | 'fullscreen'

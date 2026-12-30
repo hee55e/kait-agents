@@ -1,0 +1,79 @@
+{
+  "name": "livekit_cli_dispatch",
+  "display_name": "LiveKit CLI Dispatch",
+  "description": "Dispatch a participant to a LiveKit room using lk CLI command.",
+  "version": "1.0.0",
+  "category": "integrations/cli",
+  "tags": [
+    "livekit",
+    "webrtc",
+    "cli",
+    "realtime"
+  ],
+  "icon_url": "https://livekit.io/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "lk",
+    "param_style": "template",
+    "output_format": "text",
+    "command_template": "room participants add --url {server_url} --api-key {api_key} --api-secret {api_secret} --room {room_name} --identity {identity}"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "server_url": {
+        "type": "string",
+        "description": "LiveKit server URL"
+      },
+      "api_key": {
+        "type": "string",
+        "description": "LiveKit API key"
+      },
+      "api_secret": {
+        "type": "string",
+        "description": "LiveKit API secret"
+      },
+      "room_name": {
+        "type": "string",
+        "description": "Target room name"
+      },
+      "identity": {
+        "type": "string",
+        "description": "Participant identity"
+      }
+    },
+    "required": [
+      "server_url",
+      "api_key",
+      "api_secret",
+      "room_name",
+      "identity"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dispatch bot participant",
+      "input": {
+        "server_url": "https://my-livekit.example.com",
+        "api_key": "LKAPIKEY",
+        "api_secret": "LKAPISECRET",
+        "room_name": "daily-standup",
+        "identity": "ai-note-taker"
+      }
+    }
+  ]
+}

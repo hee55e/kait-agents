@@ -1,0 +1,125 @@
+{
+  "name": "ffmpeg_compress",
+  "display_name": "FFmpeg Compress Video",
+  "description": "Compress video file to reduce size using FFmpeg.\n\nUses H.264/H.265 encoding with configurable quality (CRF).\nCRF values: 18 (high quality) - 28 (smaller file). Default: 23\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "compress",
+    "reduce",
+    "size",
+    "h264",
+    "h265"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {input} -c:v {codec} -preset {preset} -crf {crf} -c:a aac -b:a {audio_bitrate} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      },
+      "codec": {
+        "type": "string",
+        "description": "Video codec (libx264, libx265, libvpx-vp9)",
+        "default": "libx264",
+        "enum": [
+          "libx264",
+          "libx265",
+          "libvpx-vp9"
+        ]
+      },
+      "preset": {
+        "type": "string",
+        "description": "Encoding preset (slower = better compression)",
+        "default": "medium",
+        "enum": [
+          "ultrafast",
+          "superfast",
+          "veryfast",
+          "faster",
+          "fast",
+          "medium",
+          "slow",
+          "slower",
+          "veryslow"
+        ]
+      },
+      "crf": {
+        "type": "integer",
+        "description": "Constant Rate Factor (18-28, lower = better quality)",
+        "default": 23,
+        "minimum": 0,
+        "maximum": 51
+      },
+      "audio_bitrate": {
+        "type": "string",
+        "description": "Audio bitrate",
+        "default": "128k"
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Compress with default settings",
+      "input": {
+        "input": "C:/Videos/large_video.mp4",
+        "output": "C:/Videos/compressed.mp4"
+      }
+    },
+    {
+      "name": "High compression (smaller file)",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/small.mp4",
+        "crf": 28,
+        "preset": "slow"
+      }
+    },
+    {
+      "name": "High quality with H.265",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/hq_hevc.mp4",
+        "codec": "libx265",
+        "crf": 20,
+        "preset": "medium"
+      }
+    }
+  ]
+}

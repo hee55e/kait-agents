@@ -1,0 +1,8 @@
+{
+  "type_name": "recursion_hitl_structured_resume_schema",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.recursion_hitl_resume_admission",
+  "target_symbol": "RECURSION_HITL_STRUCTURED_RESUME_SCHEMA",
+  "invoke": false
+}

@@ -1,0 +1,97 @@
+{
+  "name": "template_image_edit_with_attachments",
+  "display_name": "Template - Image Edit with Attachments",
+  "description": "첨부 이미지를 참조하여 이미지 편집/합성하는 기본 템플릿",
+  "category": "media/image",
+  "env_keys": [
+    "YOUR_API_KEY"
+  ],
+  "version": "0.1.0",
+  "icon_url": "🪄",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 편집 지시 프롬프트"
+      },
+      "model": {
+        "type": "string",
+        "default": "image-edit-model-v1"
+      },
+      "n": {
+        "type": "integer",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 4
+      },
+      "filename": {
+        "type": "string",
+        "description": "우선 참조할 첨부 이미지 파일명/URL"
+      },
+      "reference_filenames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3,
+        "description": "참조 우선순위 파일명 목록"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.example.com/v1/images/edits",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.YOUR_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "model": "${inputs.model}",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "${_multimodal_content}"
+          }
+        ]
+      },
+      "parameters": {
+        "n": "${inputs.n}"
+      }
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "_multimodal_content": [
+          {
+            "image": "${attachments.images[0].url}"
+          },
+          {
+            "image": "${attachments.images[1].url}"
+          },
+          {
+            "image": "${attachments.images[2].url}"
+          },
+          {
+            "text": "${inputs.prompt}"
+          }
+        ]
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "input.messages[0].content[*].image"
+      ]
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "image_source": "url",
+    "image_path": "data[0].url",
+    "hide_tool_call": true
+  }
+}

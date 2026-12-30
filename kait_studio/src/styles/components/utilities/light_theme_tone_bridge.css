@@ -1,0 +1,255 @@
+/* Light theme tone bridge
+   Structural owner for compact semantic badges/chips that used dark-theme Tailwind shade utilities.
+   Keep color as token-owned state, not per-component fluorescent utility literals. */
+
+.expression-token-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.375rem;
+  border: 1px solid var(--expression-token-border, var(--border-default));
+  background: var(--expression-token-surface, var(--bg-tertiary));
+  color: var(--expression-token-text, var(--text-primary));
+  padding: 0.125rem 0.375rem;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.expression-token-badge--input,
+.expression-token-chip--input {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 86%, var(--color-blue-100) 14%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 62%, var(--color-blue-700) 38%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 60%, var(--color-blue-700) 40%);
+}
+
+.expression-token-badge--user,
+.expression-token-chip--user {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 87%, var(--color-purple-100, var(--color-purple)) 13%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 62%, var(--color-purple-700) 38%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 60%, var(--color-purple-700) 40%);
+}
+
+.expression-token-badge--await,
+.expression-token-chip--await {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 87%, var(--color-amber-100) 13%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 62%, var(--color-amber-700) 38%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 60%, var(--color-amber-700) 40%);
+}
+
+.expression-token-badge--step {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 86%, var(--color-slate-200) 14%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 58%, var(--color-slate-700) 42%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 68%, var(--color-slate-700) 32%);
+}
+
+.expression-token-badge--node,
+.expression-token-chip--node,
+.expression-token-badge--script,
+.expression-token-chip--script {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-green-100) 12%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 64%, var(--color-green-700) 36%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-green-700) 38%);
+}
+
+.expression-token-badge--tool,
+.expression-token-chip--tool {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-orange-100) 12%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 64%, var(--color-orange-700) 36%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-orange-700) 38%);
+}
+
+.expression-token-badge--merge,
+.expression-token-chip--merge {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-cyan-100) 12%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 64%, var(--color-cyan-700) 36%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-cyan-700) 38%);
+}
+
+.expression-token-badge--io,
+.expression-token-chip--io {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-teal-100) 12%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 64%, var(--color-teal-700) 36%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-teal-700) 38%);
+}
+
+.expression-token-badge--api,
+.expression-token-chip--api,
+.expression-token-badge--unknown {
+  --expression-token-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-red-100) 12%);
+  --expression-token-border: color-mix(in oklab, var(--border-default) 64%, var(--color-red-700) 36%);
+  --expression-token-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-red-700) 38%);
+}
+
+.expression-token-chip {
+  border: 1px solid var(--expression-token-border, var(--border-default));
+  background: var(--expression-token-surface, var(--bg-tertiary));
+  color: var(--expression-token-text, var(--text-primary));
+}
+
+.kait-status-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 0.25rem;
+  border: 1px solid var(--status-badge-border, transparent);
+  background: var(--status-badge-surface, transparent);
+  color: var(--status-badge-text, var(--text-muted));
+  padding: 0.0625rem 0.375rem;
+  font-size: var(--text-2xs);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.kait-status-badge--success {
+  --status-badge-surface: var(--status-success-surface);
+  --status-badge-border: var(--status-success-border);
+  --status-badge-text: var(--status-success-text);
+}
+
+.kait-status-badge--warning {
+  --status-badge-surface: var(--status-warning-surface);
+  --status-badge-border: var(--status-warning-border);
+  --status-badge-text: var(--status-warning-text);
+}
+
+.kait-status-badge--muted {
+  --status-badge-surface: var(--status-neutral-surface);
+  --status-badge-border: var(--status-neutral-border);
+  --status-badge-text: var(--status-neutral-text);
+}
+
+.kait-status-badge--info {
+  --status-badge-surface: var(--status-info-surface);
+  --status-badge-border: var(--status-info-border);
+  --status-badge-text: var(--status-info-text);
+}
+
+.kait-status-text--success {
+  color: var(--status-success-text-muted);
+}
+
+.kait-status-text--warning {
+  color: var(--status-warning-text-muted);
+}
+
+.kait-status-callout {
+  border: 1px solid var(--status-callout-border, var(--border-default));
+  border-radius: 0.375rem;
+  background: var(--status-callout-surface, var(--bg-tertiary));
+  color: var(--status-callout-text, var(--text-muted));
+}
+
+.kait-status-callout--warning {
+  --status-callout-surface: var(--status-warning-surface);
+  --status-callout-border: var(--status-warning-border);
+  --status-callout-text: var(--status-warning-text);
+}
+
+.kait-status-callout--muted {
+  --status-callout-surface: var(--status-neutral-surface);
+  --status-callout-border: var(--status-neutral-border);
+  --status-callout-text: var(--status-neutral-text);
+}
+
+.kait-segment-icon--thinking {
+  color: color-mix(in oklab, var(--text-primary) 60%, var(--color-purple-700) 40%);
+}
+
+.kait-segment-icon--content {
+  color: var(--status-success-text);
+}
+
+.kait-segment-icon--tool {
+  color: var(--status-warning-text);
+}
+
+.kait-segment-icon--tool-output {
+  color: var(--status-info-text);
+}
+
+.kait-native-tool-card {
+  border-color: var(--border-default);
+  background: color-mix(in oklab, var(--bg-primary) 76%, var(--bg-secondary) 24%);
+}
+
+.kait-native-tool-card:hover {
+  background: color-mix(in oklab, var(--bg-secondary) 82%, var(--bg-tertiary) 18%);
+}
+
+.kait-native-tool-card--enabled {
+  border-color: color-mix(in oklab, var(--accent-primary) 34%, var(--border-default) 66%);
+  background: color-mix(in oklab, var(--bg-secondary) 88%, var(--accent-primary) 12%);
+}
+
+.kait-native-tool-dot {
+  border-color: color-mix(in oklab, var(--text-muted) 58%, var(--border-default) 42%);
+  background: var(--bg-secondary);
+}
+
+.kait-native-tool-dot--enabled {
+  border-color: color-mix(in oklab, var(--accent-primary) 72%, var(--text-primary) 28%);
+  background: color-mix(in oklab, var(--accent-primary) 86%, var(--text-primary) 14%);
+}
+
+[data-theme="light"] .expression-token-badge,
+[data-theme="light"] .expression-token-chip,
+[data-theme="light"] .kait-status-badge,
+[data-theme="light"] .kait-native-tool-card,
+[data-theme="light"] .kait-native-tool-dot {
+  box-shadow: none;
+}
+
+/* Legacy daylight compatibility
+   Some older surfaces still combine a translucent Tailwind hue with a 50/100/200
+   foreground chosen for dark UI. In light theme the same pair becomes pale-on-pale.
+   Keep dark fixed substrates (for example bg-*-950) untouched; only known translucent
+   light-surface pairs are folded back into semantic status roles. */
+[data-theme="light"] :is(
+  [class~="bg-amber-400/10"],
+  [class~="bg-amber-400/15"],
+  [class~="bg-amber-500/8"],
+  [class~="bg-amber-500/10"],
+  [class~="bg-amber-500/12"],
+  [class~="bg-amber-500/14"],
+  [class~="bg-amber-500/20"],
+  [class~="bg-yellow-500/10"]
+):is(
+  [class~="text-amber-50"],
+  [class~="text-amber-100"],
+  [class~="text-amber-100/85"],
+  [class~="text-amber-100/90"],
+  [class~="text-amber-200"],
+  [class~="text-yellow-200"]
+) {
+  border-color: var(--status-warning-border);
+  background-color: var(--status-warning-surface);
+  color: var(--status-warning-text);
+}
+
+[data-theme="light"] :is(
+  [class~="bg-emerald-400/10"],
+  [class~="bg-emerald-500/10"],
+  [class~="bg-emerald-500/12"]
+):is(
+  [class~="text-emerald-100"],
+  [class~="text-emerald-200"]
+) {
+  border-color: var(--status-success-border);
+  background-color: var(--status-success-surface);
+  color: var(--status-success-text);
+}
+
+[data-theme="light"] :is(
+  [class~="bg-sky-400/10"],
+  [class~="bg-sky-500/10"],
+  [class~="bg-sky-500/12"]
+):is(
+  [class~="text-sky-50"],
+  [class~="text-sky-100"],
+  [class~="text-sky-200"]
+) {
+  border-color: var(--status-info-border);
+  background-color: var(--status-info-surface);
+  color: var(--status-info-text);
+}

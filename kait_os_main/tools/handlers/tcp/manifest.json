@@ -1,0 +1,20 @@
+{
+  "handler_name": "tcp",
+  "provider_types": [
+    "tcp"
+  ],
+  "entry_point": "tcp_handler.py",
+  "class_name": "TCPHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "TCP Handler",
+  "description": "Raw TCP socket communication",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

@@ -1,0 +1,500 @@
+@layer components {
+
+  /* ========================================
+     Node Type Buttons (Graph Canvas)
+     ======================================== */
+
+  /* ========================================
+     Node Dot Indicators
+     ======================================== */
+
+  /* ========================================
+     Node Card Styles
+     ======================================== */
+  /* Border colors */
+  .border-node-llm {
+    border-color: var(--node-llm);
+  }
+
+  .border-node-tool {
+    border-color: var(--node-tool);
+  }
+
+  .border-node-processor {
+    border-color: var(--node-processor);
+  }
+
+  .border-node-api {
+    border-color: var(--node-api);
+  }
+
+  /* Background gradients for node cards */
+  .bg-node-llm-gradient,
+  .bg-node-tool-gradient,
+  .bg-node-processor-gradient,
+  .bg-node-api-gradient {
+    border-radius: calc(var(--radius-node) - 1px);
+  }
+
+  .bg-node-llm-gradient {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-llm) 15%, transparent),
+        color-mix(in srgb, var(--node-llm) 5%, transparent));
+  }
+
+  .bg-node-tool-gradient {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-tool) 15%, transparent),
+        color-mix(in srgb, var(--node-tool) 5%, transparent));
+  }
+
+  .bg-node-processor-gradient {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-processor) 15%, transparent),
+        color-mix(in srgb, var(--node-processor) 5%, transparent));
+  }
+
+  .bg-node-api-gradient {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-api) 15%, transparent),
+        color-mix(in srgb, var(--node-api) 5%, transparent));
+  }
+
+  /* Header backgrounds for nodes */
+  .bg-node-llm-header,
+  .bg-node-tool-header,
+  .bg-node-processor-header,
+  .bg-node-api-header {
+    border-top-left-radius: calc(var(--radius-node) - 1px);
+    border-top-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  .bg-node-llm-header {
+    background-color: color-mix(in srgb, var(--node-llm) 10%, transparent);
+  }
+
+  .bg-node-tool-header {
+    background-color: color-mix(in srgb, var(--node-tool) 10%, transparent);
+  }
+
+  .bg-node-processor-header {
+    background-color: color-mix(in srgb, var(--node-processor) 10%, transparent);
+  }
+
+  .bg-node-api-header {
+    background-color: color-mix(in srgb, var(--node-api) 10%, transparent);
+  }
+
+/* ========================================
+     Node Styles (Moved from input_controls.css)
+     ======================================== */
+
+  /* Base Node */
+  .base-node {
+    @apply min-w-[200px] max-w-[260px];
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 74%, var(--node-bg) 26%);
+    border: 1.5px solid color-mix(in srgb, var(--node-border) 52%, var(--border-strong) 48%);
+    border-radius: var(--radius-node);
+    box-shadow: var(--shadow-node);
+    /* No transitions - instant state changes to avoid selection flicker */
+  }
+
+  /* Node Type Variants */
+  .base-node--processor {
+    background-color: var(--node-processor-header);
+  }
+
+  .base-node--llm {
+    background:
+      linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--text-primary) 2%, transparent) 100%),
+      var(--node-bg);
+  }
+
+  .base-node--tool {
+    background:
+      linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--text-primary) 2%, transparent) 100%),
+      var(--node-bg);
+    max-width: 240px;
+  }
+
+  /* Node Selection */
+  .base-node--selected {
+    outline: 2px solid var(--color-purple);
+    outline-offset: -1px;
+    border-color: var(--color-purple);
+    border-width: 2px;
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-purple) 18%);
+  }
+
+  /* Accent-specific outline colors */
+  .base-node--selected.accent-purple {
+    outline-color: var(--color-purple);
+    border-color: var(--color-purple);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-purple) 18%);
+  }
+
+  .base-node--selected.accent-green {
+    outline-color: var(--color-green);
+    border-color: var(--color-green);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-green) 18%);
+  }
+
+  .base-node--selected.accent-blue {
+    outline-color: var(--color-blue);
+    border-color: var(--color-blue);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-blue) 18%);
+  }
+
+  .base-node--selected.accent-cyan {
+    outline-color: var(--color-cyan);
+    border-color: var(--color-cyan);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-cyan) 18%);
+  }
+
+  .base-node--selected.accent-orange,
+  .base-node--selected.accent-amber {
+    outline-color: var(--color-orange);
+    border-color: var(--color-orange);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 82%, var(--color-orange) 18%);
+  }
+
+  .base-node--selected.accent-gray {
+    outline-color: var(--color-overlay-1);
+    border-color: var(--color-overlay-1);
+    background-color: color-mix(in srgb, var(--node-bg-elevated) 88%, var(--color-overlay-1) 12%);
+  }
+
+  /* Node Handle */
+  .node-handle {
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: var(--radius-full) !important;
+    border: 2px solid var(--node-bg) !important;
+    background-color: var(--color-purple) !important;
+    transition: transform 0.15s ease-out;
+  }
+
+  .node-handle:hover {
+    transform: scale(1.15);
+  }
+
+  .node-handle--source {
+    background-color: var(--color-green) !important;
+  }
+
+  /* Node Header */
+  .node-header {
+    @apply relative flex items-center justify-between px-4 py-3;
+    border-radius: calc(var(--radius-node) - 1px) calc(var(--radius-node) - 1px) 0 0;
+    border-bottom: 1px solid var(--node-border-subtle);
+  }
+
+  .node-header--processor {
+    background-color: var(--node-processor-header);
+    border-top-left-radius: calc(var(--radius-node) - 1px);
+    border-top-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  .node-header--llm {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-purple) 25%, transparent) 0%,
+        color-mix(in srgb, var(--color-blue) 20%, transparent) 100%);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-purple) 30%, transparent);
+    border-top-left-radius: calc(var(--radius-node) - 1px);
+    border-top-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  .node-header--tool {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--node-tool-header) 18%, transparent) 0%,
+        color-mix(in srgb, var(--color-teal) 12%, transparent) 100%);
+    border-bottom: 1px solid color-mix(in srgb, var(--node-tool-header) 25%, transparent);
+    border-top-left-radius: calc(var(--radius-node) - 1px);
+    border-top-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  .node-header--default {
+    background-color: var(--node-bg-elevated);
+    border-top-left-radius: calc(var(--radius-node) - 1px);
+    border-top-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  /* Inline Node Body */
+  /* Background moved to base-node variants to respect border-radius without overflow:hidden */
+  .base-node--llm .node-body,
+  .base-node--tool .node-body {
+    background: transparent;
+  }
+
+  /* Node Indicator */
+  .node-indicator {
+    @apply absolute left-0 top-2 bottom-2 w-1 rounded-r-full;
+  }
+
+  .node-indicator--purple {
+    background-color: var(--color-purple);
+  }
+
+  .node-indicator--green {
+    background-color: var(--color-green);
+  }
+
+  .node-indicator--blue {
+    background-color: var(--color-blue);
+  }
+
+  .node-indicator--cyan {
+    background-color: var(--color-cyan);
+  }
+
+  .node-indicator--orange,
+  .node-indicator--amber {
+    background-color: var(--color-orange);
+  }
+
+  .node-indicator--gray {
+    background-color: var(--color-overlay-1);
+  }
+
+  /* Node Icon Wrapper */
+  .node-icon-wrap {
+    @apply p-1.5 rounded-lg;
+  }
+
+  .node-icon-wrap--purple {
+    background-color: color-mix(in srgb, var(--color-purple) 20%, transparent);
+  }
+
+  .node-icon-wrap--green {
+    background-color: color-mix(in srgb, var(--color-green) 20%, transparent);
+  }
+
+  .node-icon-wrap--blue {
+    background-color: color-mix(in srgb, var(--color-blue) 20%, transparent);
+  }
+
+  .node-icon-wrap--cyan {
+    background-color: color-mix(in srgb, var(--color-cyan) 20%, transparent);
+  }
+
+  .node-icon-wrap--orange,
+  .node-icon-wrap--amber {
+    background-color: color-mix(in srgb, var(--color-orange) 20%, transparent);
+  }
+
+  .node-icon-wrap--gray {
+    background-color: color-mix(in srgb, var(--color-overlay-1) 20%, transparent);
+  }
+
+  /* Node Icon Colors */
+  .node-icon--purple {
+    color: var(--color-purple);
+  }
+
+  .node-icon--green {
+    color: var(--color-green);
+  }
+
+  .node-icon--blue {
+    color: var(--color-blue);
+  }
+
+  .node-icon--cyan {
+    color: var(--color-cyan);
+  }
+
+  .node-icon--orange,
+  .node-icon--amber {
+    color: var(--color-orange);
+  }
+
+  .node-icon--gray {
+    color: var(--color-overlay-1);
+  }
+
+  /* Trigger Badge */
+  .trigger-badge {
+    @apply flex items-center justify-center w-5 h-5 rounded-md;
+    border: 1px solid color-mix(in srgb, var(--color-orange) 40%, transparent);
+    color: var(--color-orange);
+    background: transparent;
+  }
+
+  .trigger-badge:hover {
+    background-color: color-mix(in srgb, var(--color-orange) 10%, transparent);
+  }
+
+  .trigger-badge-count {
+    @apply text-3xs;
+    color: var(--color-orange);
+  }
+
+/* Node Body */
+  .node-body {
+    @apply px-3 py-3 space-y-2;
+  }
+
+  .node-body--compact {
+    @apply px-2.5 py-2 space-y-1.5;
+  }
+
+  /* Ensure body rounds corners if it's the last element (no footer) */
+  .node-body:last-child {
+    border-bottom-left-radius: calc(var(--radius-node) - 1px);
+    border-bottom-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  /* Node Label */
+  .node-label {
+    @apply text-sm font-medium truncate;
+    color: var(--text-primary);
+  }
+
+  /* Node Info */
+  .node-info {
+    @apply flex items-center gap-1.5 text-xs;
+    color: var(--text-muted);
+  }
+
+  /* Node Footer */
+  .node-footer {
+    @apply flex items-center gap-1.5 pt-1;
+    border-bottom-left-radius: calc(var(--radius-node) - 1px);
+    border-bottom-right-radius: calc(var(--radius-node) - 1px);
+  }
+
+  /* React Flow MiniMap */
+  .react-flow__minimap {
+    background-color: var(--panel-bg) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: var(--radius-panel) !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  .react-flow__minimap-mask {
+    fill: var(--color-base);
+    fill-opacity: 0.85;
+  }
+
+  .react-flow__minimap-node {
+    fill: var(--color-overlay-0);
+    stroke: none;
+  }
+
+  /* React Flow Controls */
+  .react-flow__controls {
+    background-color: var(--panel-bg) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: var(--radius-panel) !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+
+  .react-flow__controls-button {
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--panel-border) !important;
+    fill: var(--text-muted) !important;
+    transition: all 0.15s ease-out !important;
+  }
+
+  .react-flow__controls-button:last-child {
+    border-bottom: none !important;
+  }
+
+  .react-flow__controls-button:hover {
+    background-color: var(--bg-hover) !important;
+    fill: var(--text-primary) !important;
+  }
+
+  /* Graph Canvas Background
+     Keep the canvas visually quiet and stable. */
+  .graph-canvas-bg {
+    background-color: var(--bg-primary);
+    background-image: none;
+    transition: background-color 0.15s ease;
+  }
+
+  /* Interaction mode: flatten paint-heavy fills while preserving geometry.
+     React render cost here is already low; the expensive part is browser-side
+     compositing/paint during pan + drag on higher quality presets. */
+  .graph-canvas-bg--interaction {
+    background-image: none;
+  }
+
+  .graph-canvas-bg--interaction .base-node,
+  .graph-canvas-bg--interaction .base-node--selected,
+  .graph-canvas-bg--interaction .base-node--selected.accent-purple,
+  .graph-canvas-bg--interaction .base-node--selected.accent-green,
+  .graph-canvas-bg--interaction .base-node--selected.accent-blue,
+  .graph-canvas-bg--interaction .base-node--selected.accent-cyan,
+  .graph-canvas-bg--interaction .base-node--selected.accent-orange,
+  .graph-canvas-bg--interaction .base-node--selected.accent-amber,
+  .graph-canvas-bg--interaction .base-node--selected.accent-gray,
+  .graph-canvas-bg--interaction .react-flow__node.selected .base-node,
+  .graph-canvas-bg--interaction .glass-edge-label,
+  .graph-canvas-bg--interaction .glass-edge-label--selected,
+  .graph-canvas-bg--interaction .react-flow__edge.edge--active .glass-edge-label,
+  .graph-canvas-bg--interaction .glass-edge-label.edge--active {
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  .graph-canvas-bg--interaction .react-flow__edge.animated path,
+  .graph-canvas-bg--interaction .edge-activity-pulse {
+    animation: none !important;
+  }
+
+  .graph-canvas-bg--interaction .react-flow__edge.animated path:not(.react-flow__edge-interaction) {
+    stroke-dasharray: none !important;
+  }
+
+  .graph-canvas-bg--interaction .base-node--llm,
+  .graph-canvas-bg--interaction .base-node--tool {
+    background-image: none !important;
+    background-color: var(--node-bg) !important;
+  }
+
+  .graph-canvas-bg--interaction .node-header,
+  .graph-canvas-bg--interaction .node-header--default,
+  .graph-canvas-bg--interaction .node-header--processor,
+  .graph-canvas-bg--interaction .node-header--llm,
+  .graph-canvas-bg--interaction .node-header--tool {
+    background-image: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  .graph-canvas-bg--interaction .node-header--default,
+  .graph-canvas-bg--interaction .node-header--processor,
+  .graph-canvas-bg--interaction .node-header--llm,
+  .graph-canvas-bg--interaction .node-header--tool {
+    background-color: var(--node-bg-elevated) !important;
+  }
+
+  /* React Flow Background */
+  .react-flow__background {
+    background-color: transparent !important;
+  }
+
+  .react-flow__background circle,
+  .react-flow__background path {
+    fill: var(--grid-dots) !important;
+    stroke: var(--grid-dots) !important;
+  }
+
+  /* React Flow Panel */
+  .react-flow__panel {
+    margin: 12px !important;
+  }
+
+  /* Attribution */
+  .react-flow__attribution {
+    display: none !important;
+  }
+
+  /* Custom Controls Spacing */
+  .controls-styled {
+    margin-bottom: 140px !important;
+  }
+
+}

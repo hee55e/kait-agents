@@ -1,0 +1,31 @@
+{
+  "type": "thinking",
+  "label": "Thinking Process",
+  "category": "cognitive",
+
+  "templates": {
+    "dynamic": {
+      "label": "Dynamic Phases",
+      "description": "Animated phase display with streaming support",
+      "component": "./DynamicStyle.tsx",
+      "default": true,
+      "features": ["phase_parsing", "streaming_animation", "raw_toggle"]
+    },
+    "minimal": {
+      "label": "Minimal",
+      "description": "Collapsed single-line indicator",
+      "component": "./MinimalStyle.tsx"
+    },
+    "debug": {
+      "label": "Debug",
+      "description": "Always-visible raw thinking content for debugging",
+      "component": "./DebugStyle.tsx",
+      "features": ["raw_content"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["expanded", "setExpanded", "isActive", "isLast", "isStreaming"]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-ai-manager",
+  "display_name": "AI Manager",
+  "description": "Canonical AI catalog, validated plan/apply, safe inspection, implementation handshake, idempotent provisioning, and bounded verification/smoke management surface.",
+  "icon_url": "/connector-icons/native/native-ai-manager.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "ai_manager",
+      "ai_profile",
+      "agent_create",
+      "ai_create"
+    ],
+    "capabilities": [
+      "ai.manager.action",
+      "ai.catalog",
+      "ai.plan.validated",
+      "ai.apply.idempotent",
+      "ai.inspect.safe_projection",
+      "ai.test.bounded",
+      "ai.handshake.contract_attestation",
+      "ai.provision.idempotent",
+      "ai.verify.bounded",
+      "ai.profile",
+      "ai.create"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "canonical_action_tool_with_compat_primitives",
+      "summary": "AI Manager exposes ai_manager(action=catalog|plan|apply|inspect|test|handshake|provision|verify) as the canonical owner-facing surface. Existing ai_profile, agent_create, and ai_create tools remain compatibility primitives during binding migration.",
+      "actions": [
+        {
+          "id": "ai_manager",
+          "tool": "ai_manager",
+          "label": "AI Manager",
+          "description": "Catalog safe capabilities/readiness, plan or apply with guards, inspect, attest loaded contracts, idempotently provision, or run bounded smoke/verification lifecycles.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "compat_primitives",
+          "label": "Compatibility primitive tools",
+          "collapsed": true,
+          "tools": [
+            "ai_profile",
+            "agent_create",
+            "ai_create"
+          ],
+          "description": "Legacy direct clients and rollback paths remain available. ai_profile stays self-only; agent_create stays caller-template clone oriented; ai_create stays a lower-level AI shell primitive. New callers should prefer ai_manager(action=...)."
+        },
+        {
+          "id": "authority_boundary",
+          "label": "Authority and lifecycle boundary",
+          "collapsed": true,
+          "tools": [
+            "ai_manager"
+          ],
+          "description": "Target authority is authenticated self or user_owned only. Category, purpose, admin flags, HITL, and target identifier possession are not ownership. Delete is not exposed until the shared AI lifecycle service exists. Session, Corpus, Tool Manager, credential storage, and Skill artifacts keep their existing owners."
+        }
+      ],
+      "policy_surfaces": [
+        "AI_MANAGER_CONFIG",
+        "ai_manager.dangerous_actions",
+        "ai_manager.target_scope",
+        "ai_manager.profile_fields",
+        "ai_manager.plan_identity",
+        "ai_manager.state_fingerprint",
+        "ai_manager.apply_once",
+        "ai_manager.smoke_deadline",
+        "ai_manager.creation_overrides"
+      ]
+    },
+    "settings_panel": "ai_manager",
+    "settings_schema": {
+      "env_key": "AI_MANAGER_CONFIG",
+      "format": "json",
+      "title": "AI Manager policy",
+      "description": "Runtime policy for canonical catalog/plan/apply/inspect/test/handshake/provision/verify actions and ai_profile, agent_create, ai_create compatibility primitives. Session, Corpus, Tool Manager, credentials, and Skill storage remain separately owned.",
+      "sections": [
+        "dangerous_actions",
+        "profile",
+        "creation"
+      ]
+    }
+  }
+}

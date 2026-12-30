@@ -1,0 +1,453 @@
+{
+  "name": "subagent",
+  "display_name": "Subagent",
+  "description": "Typed workers of this AI on durable child sessions. Spawn one to do a side task in its own context window and get back only its final output — use it when the work would flood this conversation with search results, logs, or file contents you will not reference again, or when a judgement must be made by someone who cannot see your reasoning. A worker keeps its own transcript: you can resume it with a follow-up prompt, check status, read its result, or cancel it by worker_id. It is still this AI (no separate identity), keeps no ticket, and creates no obligation; for a task that must be answerable by another AI after this turn, use ai_network instead. Foreground spawn blocks until the worker finishes (or wait_timeout_seconds elapses, after which it continues in the background). Background spawn returns a worker_id at once and the terminal result arrives as a tool_background_task journal fact — do not poll merely to wait. A definition may also declare permissionMode (narrowing only: plan/ask_all turns every Owner allow into ask, dontAsk/deny_on_ask turns every ask into deny; widening modes are refused), hooks (PreToolUse/PostToolUse/Stop entries naming registered tools inside the worker's own tools; PreToolUse may veto, others observe), memory (user/project/local: a private Corpus namespace under /memory/agents/<type> the worker's corpus calls are confined to; it grants no tool) and isolation: worktree (the worker's shell cwd and project mount are bound to its own git worktree of this turn's trusted workspace; an unchanged worktree is removed when the turn ends, a changed one is preserved and its path is returned).",
+  "version": "0.3.0",
+  "category": "agent",
+  "tags": [
+    "subagent",
+    "worker",
+    "context-isolation",
+    "adversarial-review",
+    "background"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.agent.subagent",
+    "function": "subagent"
+  },
+  "metadata": {
+    "requires_db": true,
+    "risk": "medium",
+    "structured_failure_passthrough": true,
+    "creates_obligation": false,
+    "creates_ai_instance": false,
+    "context_isolated": true,
+    "tool_timeout_seconds": 0,
+    "background_task": {
+      "compatible": true,
+      "contract_version": "tool_background_task.v1",
+      "adapter": "subagent_worker",
+      "task_handle": "worker_id",
+      "immediate_ack_result_kind": "background_start",
+      "terminal_journal_event": "tool_background_task",
+      "terminal_actor_kind": "tool_result",
+      "terminal_result_delivery": "execution_journal_tool_result_actor_wake",
+      "polling_role": "manual_inspection_live_tail_recovery_control",
+      "semantic_cache_boundary": "background_mode_excluded"
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "list": [
+          {
+            "fields": [],
+            "required": [],
+            "additionalProperties": false
+          }
+        ],
+        "spawn": [
+          {
+            "fields": [
+              "subagent_type",
+              "prompt",
+              "background",
+              "fork_context",
+              "isolation",
+              "wait_timeout_seconds"
+            ],
+            "required": [
+              "subagent_type",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "fields": [
+              "definition",
+              "prompt",
+              "background",
+              "fork_context",
+              "isolation",
+              "wait_timeout_seconds"
+            ],
+            "required": [
+              "definition",
+              "prompt"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "status": [
+          {
+            "fields": [
+              "worker_id"
+            ],
+            "required": [
+              "worker_id"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "result": [
+          {
+            "fields": [
+              "worker_id",
+              "wait",
+              "wait_timeout_seconds"
+            ],
+            "required": [
+              "worker_id"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "resume": [
+          {
+            "fields": [
+              "worker_id",
+              "prompt",
+              "background",
+              "wait_timeout_seconds"
+            ],
+            "required": [
+              "worker_id",
+              "prompt"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "message": [
+          {
+            "fields": [
+              "worker_id",
+              "prompt",
+              "background",
+              "wait_timeout_seconds"
+            ],
+            "required": [
+              "worker_id",
+              "prompt"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "cancel": [
+          {
+            "fields": [
+              "worker_id"
+            ],
+            "required": [
+              "worker_id"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "list",
+          "spawn",
+          "status",
+          "result",
+          "resume",
+          "message",
+          "cancel"
+        ],
+        "description": "list shows the subagent types this processor may spawn; spawn starts a worker; status/result inspect it; resume starts a new turn on an idle worker (refused while it runs); message delivers a follow-up to the worker whatever its state: a running turn is steered in place, an idle worker gets a new turn; cancel stops its current turn."
+      },
+      "subagent_type": {
+        "type": "string",
+        "description": "Name of the subagent type to run, as shown by action=list. Required for spawn unless definition is given."
+      },
+      "definition": {
+        "type": "object",
+        "description": "Inline, session-scoped definition. Before using, call action=list and check the public allow_inline_definitions boolean (the raw metadata.limits copy is compatibility-only); if false, choose a listed subagent_type instead. Only the Owner can enable this gate; activation is not permission. Fields mirror a definition file: prompt (worker system prompt, required), description, tools, disallowedTools, model, effort, maxTurns, background, context ('fork' inherits this conversation's transcript), permissionMode (plan | dontAsk | default; narrowing only), hooks ({PreToolUse|PostToolUse|Stop: [{matcher, hooks: [{type: 'tool', tool, args}]}]}), memory (user | project | local), isolation ('worktree'), skills (preloaded skill names) and connectors (connector capability scopes).",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disallowedTools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model": {
+            "type": "string"
+          },
+          "effort": {
+            "type": "string"
+          },
+          "maxTurns": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "background": {
+            "type": "boolean"
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "fork",
+              "isolated"
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Skill names preloaded into the worker's first turn (same resolution as a definition file's `skills:`); an unknown skill refuses the spawn."
+          },
+          "connectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connector": {
+                  "type": "string"
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "connector",
+                "capabilities"
+              ],
+              "additionalProperties": false
+            },
+            "description": "KAIT connector scopes the worker may reach: catalog capability ids per connector, optionally narrowed to within-tool actions. Never widens the caller's own tools."
+          },
+          "permissionMode": {
+            "type": "string",
+            "description": "Narrowing-only permission mode: plan/manual/ask_all (every Owner allow becomes ask), dontAsk/deny_on_ask (every Owner ask becomes deny), default. acceptEdits/auto/bypassPermissions are refused."
+          },
+          "hooks": {
+            "type": "object",
+            "description": "Lifecycle hooks keyed by PreToolUse, PostToolUse or Stop. Each entry: {matcher?: regex on the tool name, hooks: [{type: 'tool', tool: <registered tool inside this worker's tools>, args?: {..., '{{tool_name}}', '{{tool_input}}', '{{tool_response}}', '{{final_output}}' placeholders}]}. PreToolUse hooks may veto; others observe. Shell 'command' hooks are not supported.",
+            "additionalProperties": true
+          },
+          "memory": {
+            "type": [
+              "string",
+              "boolean"
+            ],
+            "description": "user | project | local (true = user): a private Corpus namespace under /memory/agents/<type>. Grants no tool; confines the worker's corpus calls."
+          },
+          "isolation": {
+            "type": "string",
+            "enum": [
+              "worktree"
+            ]
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "isolation": {
+        "type": "string",
+        "enum": [
+          "worktree"
+        ],
+        "description": "spawn: run the worker in its own git worktree of this turn's trusted workspace (Claude Code Agent isolation parity). Overrides the definition's isolation. Requires a workspace root the server admitted for this turn; the worktree is removed when the turn ends unless it has changes."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "spawn: the worker's task. It is the worker's entire input: the worker cannot see this conversation (unless fork_context), so state the goal, the material to look at, and what a finished answer looks like. For a reviewer, give it what to review and the pass criteria — never why you built it that way. resume/message: the follow-up for a worker that already has a transcript."
+      },
+      "worker_id": {
+        "type": "string",
+        "description": "Worker handle returned by spawn. Required for status, result, resume, message, cancel."
+      },
+      "background": {
+        "type": "boolean",
+        "description": "spawn/resume: return immediately with the worker_id and receive the terminal result as a tool_background_task fact. Default comes from the definition, then the processor profile (foreground)."
+      },
+      "fork_context": {
+        "type": "boolean",
+        "description": "spawn: the worker starts from a snapshot of this conversation's transcript (Claude Code fork parity). Default comes from the definition's context field."
+      },
+      "wait": {
+        "type": "boolean",
+        "description": "result: block until the worker's current turn is terminal (bounded by wait_timeout_seconds)."
+      },
+      "wait_timeout_seconds": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3600,
+        "description": "Foreground wait cap in seconds for spawn/resume/result. Default 600. When it elapses the worker keeps running in the background."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "description": "list returns the approved subagent type roster; spawn/resume/result return the worker's status and, when terminal, only its final output; background spawn/resume return a tool_background_task ack carrying worker_id.",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "worker_id": {
+        "type": "string",
+        "description": "Durable worker handle (the worker's child session id)."
+      },
+      "execution_id": {
+        "type": "string",
+        "description": "The worker turn's execution id."
+      },
+      "subagent_type": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "pending | running | completed | partial | cancelled | failed | timeout | background_running. Only completed means the worker finished its answer; partial/cancelled/timeout carry whatever output was persisted."
+      },
+      "result_ready": {
+        "type": "boolean"
+      },
+      "content": {
+        "type": "string",
+        "description": "The worker's final (or persisted partial) output. Its intermediate reasoning and tool traffic never leave its child session."
+      },
+      "subagent_types": {
+        "type": "array",
+        "description": "action=list only. Types approved for this processor.",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "source_kind": {
+              "type": "string"
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "capabilities": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "turns": {
+        "type": "integer"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "permission_mode": {
+        "type": "string",
+        "description": "ask_all | deny_on_ask | null (worker receipt)."
+      },
+      "hooks": {
+        "type": "object",
+        "description": "Declared hook counts per event (worker receipt)."
+      },
+      "memory": {
+        "type": "object",
+        "description": "{scope, namespace} of the worker's Corpus memory (worker receipt)."
+      },
+      "worktree": {
+        "type": "object",
+        "description": "{path, branch, state, changes?} of the worker's git worktree; state preserved means it holds changes and was kept at its path (worker receipt)."
+      },
+      "reason": {
+        "type": "string"
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "handle": {
+        "type": "object",
+        "description": "Background ack only: {field: 'worker_id', id}."
+      },
+      "tool_background_task": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "icon_url": "/tool-icons/agent/subagent.svg"
+}

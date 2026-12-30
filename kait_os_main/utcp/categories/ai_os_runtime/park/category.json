@@ -1,0 +1,22 @@
+{
+  "name": "park",
+  "display_name": "Park",
+  "description": "Suspend a turn on one exact tool occurrence and resume it when the watcher, the Owner, or the deadline settles the wait.",
+  "icon": "⏸️",
+  "order": 42,
+  "profiles": {
+    "core": {
+      "description": "Park a turn instead of ending it: wait for the Owner or a polled condition, bounded by a mandatory deadline.",
+      "tools": [
+        "park"
+      ]
+    },
+    "full": {
+      "description": "Watched and unwatched parks with a mandatory deadline; the watcher, the Owner's next message, or the deadline resumes the turn.",
+      "tools": [
+        "park"
+      ]
+    }
+  },
+  "icon_url": "/tool-icons/park/category.svg"
+}

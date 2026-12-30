@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Porcelain Mint
+   Cool porcelain white with a quiet mint ceramic cast.
+   Mint is environmental material temperature, not success/status ownership.
+   ======================================== */
+
+[data-theme="light"][data-color-style="porcelainMint"] {
+  --color-base: oklch(0.988 0.006 176);
+  --color-mantle: oklch(0.964 0.010 174);
+  --color-crust: oklch(0.938 0.014 172);
+  --color-surface-0: oklch(0.904 0.018 170);
+  --color-surface-1: oklch(0.868 0.022 168);
+  --color-surface-2: oklch(0.826 0.026 166);
+  --color-panel-border: oklch(0.760 0.028 166);
+  --color-overlay-0: oklch(0.552 0.032 168);
+  --color-overlay-1: oklch(0.420 0.030 170);
+  --color-text: oklch(0.226 0.026 170);
+  --color-subtext-0: oklch(0.516 0.030 168);
+  --color-subtext-1: oklch(0.402 0.028 170);
+  --shell-spotlight: oklch(0.895 0.038 166 / 0.045);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.32 0.020 170 / 0.068);
+}

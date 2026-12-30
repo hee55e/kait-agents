@@ -1,0 +1,21 @@
+{
+  "handler_name": "native",
+  "provider_types": [
+    "native"
+  ],
+  "entry_point": "native_handler.py",
+  "class_name": "NativeToolsHandler",
+  "category": "context",
+  "required_extras": [],
+  "display_name": "Native Tools Handler",
+  "description": "Python function execution (filesystem, visual_block, etc.)",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  },
+  "note": "Composite handler that delegates to sub-handlers"
+}

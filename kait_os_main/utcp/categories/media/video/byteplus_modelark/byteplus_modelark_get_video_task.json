@@ -1,0 +1,261 @@
+{
+  "name": "byteplus_modelark_get_video_task",
+  "display_name": "BytePlus ModelArk - Get Video Task",
+  "description": "Retrieve a BytePlus ModelArk video generation task by task_id.",
+  "category": "media/video",
+  "icon_url": "https://www.byteplus.com/favicon.ico",
+  "env_keys": [
+    "BYTEPLUS_MODELARK_API_KEY"
+  ],
+  "version": "0.1.0",
+  "metadata": {
+    "connector_id": "byteplus_modelark",
+    "connector_type": "rest",
+    "connector_display_name": "BytePlus ModelArk",
+    "output_type": "video",
+    "provider_identity": "byteplus_modelark",
+    "tags": [
+      "byteplus",
+      "modelark",
+      "seedance",
+      "video",
+      "async"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.byteplus_modelark",
+    "function": "byteplus_modelark_get_video_task"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional ModelArk request/runtime settings. Keep provider-specific knobs grouped here to avoid public root-field sprawl.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "dreamina-seedance-2-0-260128"
+          },
+          "base_url": {
+            "type": "string",
+            "description": "Optional ModelArk base URL. Defaults to ap-southeast BytePlus endpoint."
+          },
+          "request_timeout_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "default": 60
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "default": "720p"
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "21:9",
+              "adaptive"
+            ],
+            "default": "adaptive"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 15,
+            "default": 5
+          },
+          "frames": {
+            "type": "integer"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": -1
+          },
+          "camera_fixed": {
+            "type": "boolean"
+          },
+          "watermark": {
+            "type": "boolean",
+            "default": false
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "default": true
+          },
+          "return_last_frame": {
+            "type": "boolean",
+            "default": false
+          },
+          "service_tier": {
+            "type": "string",
+            "enum": [
+              "default",
+              "flex"
+            ],
+            "default": "default"
+          },
+          "execution_expires_after": {
+            "type": "integer",
+            "minimum": 3600,
+            "maximum": 259200
+          },
+          "draft": {
+            "type": "boolean",
+            "default": false
+          },
+          "callback_url": {
+            "type": "string"
+          },
+          "safety_identifier": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "poll_interval_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "default": 5
+          },
+          "max_wait_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "default": 900
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true
+          },
+          "last_frame_image_url": {
+            "type": "string",
+            "description": "Optional last-frame image URL/data URL/KAIT asset URL for first+last-frame image-to-video."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 9,
+            "description": "Seedance 2.0 multimodal reference image URLs. Use with prompt; role is reference_image."
+          },
+          "reference_video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Seedance 2.0 reference video URLs. Role is reference_video."
+          },
+          "reference_audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "Seedance 2.0 reference audio URLs. Cannot be used alone; include at least one reference image or video."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

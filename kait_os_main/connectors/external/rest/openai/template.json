@@ -1,0 +1,54 @@
+{
+  "connector_id": "openai",
+  "display_name": "OpenAI",
+  "description": "OpenAI API key-backed REST connector. The template exposes low-risk model inspection plus selected existing KAIT OpenAI media tools as system tool references.",
+  "base_url": "https://api.openai.com/v1",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "tools": [
+    {
+      "name": "openai_list_models",
+      "display_name": "OpenAI - List Models",
+      "description": "List OpenAI API models visible to the connected API key. Use this as a low-risk credential/access preflight before running media generation tools.",
+      "endpoint": "/models",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {}
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "openai_retrieve_model",
+      "display_name": "OpenAI - Retrieve Model",
+      "description": "Retrieve metadata for a single OpenAI model ID visible to the connected API key.",
+      "endpoint": "/models/${model}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "OpenAI model ID, for example gpt-5, gpt-image-2, or sora-2."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    "openai_generate_image",
+    "openai_tts_generate",
+    "openai_transcribe_audio",
+    "openai_video_read",
+    "sora_generate_video",
+    "sora_get_video_status",
+    "sora_list_videos",
+    "sora_delete_video",
+    "sora_remix_video"
+  ]
+}

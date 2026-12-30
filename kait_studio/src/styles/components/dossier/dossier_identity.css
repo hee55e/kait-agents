@@ -1,0 +1,72 @@
+@layer components {
+/* ================================================
+   Squircle Core - 30%+ 초타원 곡률 + Core Glow
+   ================================================ */
+.glowing-squircle {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 16px;
+}
+
+/* Core Glow - 맥동하는 심장 효과 */
+.glowing-squircle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 36%;
+  background: radial-gradient(circle at 50% 50%,
+      oklch(0.6 0.25 295 / 0.22) 0%,
+      oklch(0.7 0.15 250 / 0.14) 60%,
+      transparent 100%);
+  filter: blur(6px);
+  opacity: 0.6;
+  z-index: -1;
+}
+
+/* Inner Accent Ring */
+.glowing-squircle::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 34%;
+  background: linear-gradient(135deg,
+      oklch(0.6 0.25 295 / 0.16),
+      oklch(0.7 0.15 250 / 0.1),
+      oklch(0.6 0.25 295 / 0.16));
+  z-index: 0;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .glowing-squircle {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 10px;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .glowing-squircle::before {
+  inset: -6px;
+  filter: blur(8px);
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .glowing-squircle::after {
+  inset: -2px;
+}
+
+@media (max-width: 980px), (hover: none) and (pointer: coarse) {
+  .ai-instance-editor-shell .glowing-squircle {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 10px;
+  }
+
+  .ai-instance-editor-shell .glowing-squircle::before {
+    inset: -6px;
+    filter: blur(8px);
+  }
+
+  .ai-instance-editor-shell .glowing-squircle::after {
+    inset: -2px;
+  }
+}
+
+}

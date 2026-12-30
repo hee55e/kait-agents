@@ -1,0 +1,56 @@
+{
+  "name": "discord_delete_message",
+  "display_name": "Discord - Delete Message",
+  "description": "Discord 메시지를 삭제합니다. 봇이 전송한 메시지 또는 권한이 있는 경우 다른 사용자의 메시지를 삭제할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "메시지가 있는 채널 ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "삭제할 메시지 ID"
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "메시지 삭제 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "메시지 삭제",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210"
+        }
+      }
+    ]
+  }
+}

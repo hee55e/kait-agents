@@ -1,0 +1,13 @@
+{
+  "name": "corpus_manager",
+  "display_name": "Corpus Manager",
+  "description": "Manipulate the active processor's own corpus (knowledge/memory) through the single tool `corpus(action=...)`.",
+  "icon_url": "/tool-icons/corpus/category.svg",
+  "tags": [
+    "corpus",
+    "knowledge",
+    "memory",
+    "ai_builder",
+    "processor_scope"
+  ]
+}

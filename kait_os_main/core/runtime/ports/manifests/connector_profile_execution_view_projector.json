@@ -1,0 +1,8 @@
+{
+  "type_name": "connector_profile_execution_view_projector",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.connector_profiles.resolver",
+  "target_symbol": "project_execution_view",
+  "invoke": true
+}

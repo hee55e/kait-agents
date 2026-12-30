@@ -1,0 +1,100 @@
+{
+  "name": "read_session_history",
+  "category": "ai_os_runtime/History",
+  "version": "1.0.0",
+  "description": "Read a full or paged conversation history message/turn by Message ID. Use search_session_history first to locate copy-safe IDs, then read to verify exact continuity evidence. Use read_scope='turn_summary' for compact large-turn rendering.",
+  "icon_url": "/tool-icons/memory/search_session_history.svg",
+  "tool_provider": {
+    "provider_type": "session_history",
+    "action": "read"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "description": "Full Message ID UUID copied from search_session_history output."
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Optional full Session ID UUID copied from search_session_history output. When provided, read is additionally constrained to this session.",
+        "nullable": true
+      },
+      "read_scope": {
+        "type": "string",
+        "description": "Read the target message, surrounding canonical turn, or compact turn summary to verify continuity evidence.",
+        "enum": [
+          "message",
+          "turn",
+          "turn_summary"
+        ],
+        "default": "message"
+      },
+      "options": {
+        "type": "object",
+        "description": "Read rendering and paging options.",
+        "properties": {
+          "context_window": {
+            "type": "integer",
+            "description": "For read_scope=message, include N adjacent message-order rows before/after the target (0-5). Ignored for turn reads.",
+            "minimum": 0,
+            "maximum": 5,
+            "default": 0
+          },
+          "include_tools": {
+            "type": "string",
+            "description": "Tool activity detail level for assistant/tool rows.",
+            "enum": [
+              "none",
+              "summary",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "include_canonical_turn_transcript": {
+            "type": "boolean",
+            "description": "When reading a turn, include the stored canonical_turn_transcript if present.",
+            "default": true
+          },
+          "include_metadata": {
+            "type": "boolean",
+            "description": "Include full message metadata JSON. Defaults to false to avoid noisy/runtime fields.",
+            "default": false
+          },
+          "max_chars": {
+            "type": "integer",
+            "description": "Maximum characters returned for this page. Hard-capped by the handler.",
+            "minimum": 500,
+            "maximum": 60000,
+            "default": 12000
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Character offset cursor for paging large reads. Use next_cursor from the previous result.",
+            "minimum": 0,
+            "maximum": 10000000,
+            "default": 0,
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "nullable": true
+      }
+    },
+    "required": [
+      "message_id"
+    ]
+  },
+  "outputs": {
+    "type": "string",
+    "description": "Human-readable full/paged history content with total_chars and next_cursor metadata. Reads authoritative chat history rows, not the search index."
+  },
+  "metadata": {
+    "category": "ai_builder",
+    "subcategory": "memory_manager",
+    "version": "1.0.0",
+    "author": "KAIT System",
+    "requires_db": true,
+    "data_sovereignty": true
+  }
+}

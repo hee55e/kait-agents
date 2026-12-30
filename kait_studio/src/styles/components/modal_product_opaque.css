@@ -1,0 +1,536 @@
+@layer components {
+  /* Product modal opacity contract
+     ------------------------------
+     Custom background mode intentionally makes the root workspace transparent
+     and may alpha-mix broad shell tokens. Product dialogs are different: they
+     are task-owning transient surfaces and must never inherit a glass/veil fill.
+     Use palette-solid Tonal Material roles, not --bg-* or glass aliases. */
+  .modal-surface-solid.modal-product-opaque {
+    background: var(--surface-product-modal-solid) !important;
+    background-color: color-mix(in oklab, var(--color-mantle) 82%, var(--color-base) 18%) !important;
+    border-color: var(--edge-product-modal) !important;
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-theme="light"] .modal-surface-solid.modal-product-opaque {
+    border-color: var(--edge-product-modal) !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque.world-platform-modal {
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in oklab, oklch(0.72 0.1 198) 10%, transparent) 0 20rem, transparent 38rem),
+      radial-gradient(circle at 88% 4%, color-mix(in oklab, oklch(0.64 0.13 292) 8%, transparent) 0 18rem, transparent 34rem),
+      linear-gradient(135deg,
+        color-mix(in oklab, var(--surface-product-modal-solid) 94%, oklch(0.72 0.1 198) 6%),
+        color-mix(in oklab, var(--surface-product-modal-solid) 96%, oklch(0.7 0.1 148) 4%)
+      ) !important;
+    background-color: color-mix(in oklab, var(--color-mantle) 78%, oklch(0.72 0.1 198) 6%) !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque::before {
+    z-index: 0 !important;
+    background: var(--surface-product-modal-solid) !important;
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .modal-surface-solid.modal-product-opaque :is(
+    .connector-modal-header,
+    .connector-details-modal-header,
+    .generate-platform-header,
+    .world-platform-header
+  ) {
+    background: var(--surface-product-modal-raised) !important;
+    background-color: color-mix(in oklab, var(--color-crust) 72%, var(--color-mantle) 28%) !important;
+    border-color: var(--edge-product-modal) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-theme="light"] .modal-surface-solid.modal-product-opaque :is(
+    .connector-modal-header,
+    .connector-details-modal-header,
+    .generate-platform-header,
+    .world-platform-header
+  ) {
+    border-color: color-mix(in oklab, var(--edge-product-modal) 72%, transparent) !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque :is(
+    .connector-modal-content,
+    .connector-list-shell,
+    .connector-tier-section,
+    .connector-provider-group,
+    .generate-platform-workbench-body,
+    .world-platform-workbench-body,
+    .world-connector-panel--platform,
+    .generate-ops-header,
+    .generate-ops-sets,
+    .generate-ops-editor,
+    .generate-ops-capabilities,
+    .world-connector-panel--platform .settings-group,
+    .world-connector-panel--platform .world-connector-savebar
+  ) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque :is(
+    .connector-tier-sidebar,
+    .connector-list-shell,
+    .connector-tier-section,
+    .connector-provider-group,
+    .generate-ops-header,
+    .generate-ops-sets,
+    .generate-ops-editor,
+    .generate-ops-capabilities,
+    .world-connector-panel--platform .settings-group,
+    .world-connector-panel--platform .world-connector-savebar
+  ) {
+    border-color: color-mix(in oklab, var(--edge-product-modal) 64%, transparent) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 3.2%, transparent),
+      0 12px 30px -28px color-mix(in oklab, var(--text-primary) 16%, transparent) !important;
+  }
+
+  :root[data-theme="light"] .modal-surface-solid.modal-product-opaque :is(
+    .connector-tier-sidebar,
+    .connector-list-shell,
+    .connector-tier-section,
+    .connector-provider-group,
+    .generate-ops-header,
+    .generate-ops-sets,
+    .generate-ops-editor,
+    .generate-ops-capabilities,
+    .world-connector-panel--platform .settings-group,
+    .world-connector-panel--platform .world-connector-savebar
+  ) {
+    border-color: color-mix(in oklab, var(--edge-product-modal) 52%, transparent) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 2.6%, transparent),
+      0 10px 26px -25px color-mix(in oklab, var(--text-primary) 12%, transparent) !important;
+  }
+
+  :root[data-theme="light"] .modal-surface-solid.modal-product-opaque .connector-tier-sidebar {
+    outline: 1px solid color-mix(in oklab, var(--color-base) 86%, var(--color-panel-border) 14%);
+    outline-offset: -2px;
+  }
+
+  :root[data-theme="light"] .modal-surface-solid.modal-product-opaque {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 5%, transparent),
+      0 24px 64px -46px color-mix(in oklab, var(--text-primary) 28%, transparent) !important;
+  }
+
+  :root[data-theme="dark"] .modal-surface-solid.modal-product-opaque,
+  :root:not([data-theme="light"]) .modal-surface-solid.modal-product-opaque {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 4%, transparent),
+      0 28px 74px -52px color-mix(in oklab, var(--color-crust) 78%, transparent) !important;
+  }
+
+  /* Connectors modal — flat, borderless capability surface.
+     Scoped to .connector-modal only, so the shared product-modal chrome above
+     (panel borders, tinted crust header, inset/raised shadows) is neutralised
+     here without touching the generate / world / details modals. One solid
+     mantle fill; children are transparent and float directly on it. The modal
+     stays a solid object (opacity/backdrop invariants preserved above). */
+  .modal-surface-solid.modal-product-opaque.connector-modal {
+    background: var(--color-mantle) !important;
+    background-color: var(--color-mantle) !important;
+    border: 0 !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque.connector-modal :is(
+    .connector-modal-header,
+    .connector-modal-content,
+    .connector-tier-sidebar,
+    .connector-list-shell,
+    .connector-tier-section,
+    .connector-provider-group
+  ) {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  .modal-surface-solid.modal-product-opaque.connector-modal .connector-modal-header {
+    border-bottom: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent) !important;
+  }
+
+  /* Connector catalog desktop refinement
+     ------------------------------------
+     The catalog is a dense working surface, not a stack of outlined panels.
+     Grouping is owned by rhythm, alignment and quiet fills; borders remain
+     reserved for focus and exceptional states. The mobile contract continues
+     to be owned by debug_console.css below 861px. */
+  @media (min-width: 861px) {
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell {
+      width: min(1100px, 94vw);
+      min-width: min(1100px, 94vw);
+      height: min(800px, 90vh);
+      max-height: 90vh;
+      border-radius: 26px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-header {
+      gap: 0;
+      padding: 18px 22px 12px;
+      border-bottom: 0 !important;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-heading-row {
+      gap: 12px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-title {
+      gap: 11px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: color-mix(in oklab, var(--accent-primary) 9%, transparent);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-title h2 {
+      font-size: 17px;
+      line-height: 1.2;
+      font-weight: 650;
+      letter-spacing: -0.012em;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-title p {
+      max-width: 42ch;
+      margin-top: 2px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      opacity: 0.66;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-close-btn {
+      width: 30px;
+      height: 30px;
+      color: var(--text-muted);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-close-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-content {
+      gap: 18px;
+      padding: 10px 20px 18px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-sidebar {
+      width: 114px;
+      min-width: 114px;
+      gap: 2px;
+      padding: 3px 0 0;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-btn {
+      min-height: 30px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      line-height: 1;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-btn--active {
+      background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-btn-count {
+      min-width: 0;
+      height: auto;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.62;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-divider {
+      height: 10px;
+      margin-top: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-main-panel {
+      gap: 9px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-search-field {
+      height: 34px;
+      gap: 7px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+      box-shadow: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-search-field:focus-within {
+      background: color-mix(in oklab, var(--text-primary) 6.5%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-primary) 20%, transparent);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-search-icon {
+      width: 14px;
+      height: 14px;
+      opacity: 0.72;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-search-input {
+      font-size: 12px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-grid-toolbar {
+      min-height: 28px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-grid-toolbar-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--text-primary);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-add-custom-btn {
+      gap: 5px;
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 9px;
+      background: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+      font-size: 11px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-add-custom-btn:hover,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-add-custom-btn--active {
+      border: 0;
+      color: var(--text-primary);
+      background: color-mix(in oklab, var(--text-primary) 7%, transparent);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-list-shell {
+      padding: 0 3px 8px 0;
+      scrollbar-color: color-mix(in oklab, var(--text-primary) 12%, transparent) transparent;
+    }
+
+:root .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell :is(
+      .connector-tier-sidebar,
+      .connector-list-shell,
+      .connector-tier-section,
+      .connector-provider-group
+    ) {
+      border: 0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-list-shell {
+      scrollbar-width: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-list-shell::-webkit-scrollbar {
+      display: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-sections {
+      gap: 20px;
+      padding-top: 2px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-installed-strip-section {
+      gap: 7px;
+      padding: 0 2px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-installed-strip {
+      gap: 10px;
+      padding: 1px 2px 5px;
+      scrollbar-width: none;
+      overscroll-behavior-inline: contain;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-installed-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-installed-item:hover {
+      transform: translateY(-1px);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-installed-item .connector-squircle {
+      width: 38px;
+      height: 38px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-section {
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-section-header {
+      min-height: 20px;
+      padding-inline: 0;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-section-title {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-tier-section-count {
+      font-size: 10.5px;
+      opacity: 0.7;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell :is(
+      .connector-grid,
+      .connector-provider-group-grid
+    ) {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1px 24px;
+      padding-top: 0;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-provider-group {
+      gap: 5px;
+      padding: 0 0 7px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-provider-group-header {
+      min-height: 16px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-provider-group-name,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-provider-group-count,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-provider-group-profile {
+      font-size: 9.5px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card {
+      gap: 11px;
+      padding: 7px 6px;
+      border: 0;
+      border-radius: 11px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card--clickable:hover,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card--clickable:focus-visible {
+      border: 0;
+      background: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-squircle,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell :is(
+      .connector-squircle--tier-native,
+      .connector-squircle--tier-mcp,
+      .connector-squircle--tier-external,
+      .connector-squircle--tier-preview
+    ) {
+      width: 42px;
+      height: 42px;
+      border-radius: 25%;
+      background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+      box-shadow: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-squircle--app-tile {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card:hover .connector-squircle,
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card:focus-visible .connector-squircle {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-squircle img,
+.modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-squircle-content svg,
+.modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card--tier-native .connector-squircle img,
+.modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card--tier-native .connector-squircle-content svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-monogram {
+      font-size: 16px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card-name {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-card-description {
+      margin-top: 1px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell:not(.connector-modal--binding) .connector-card-tags {
+      display: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-status-dot {
+      top: calc(50% - 21px);
+      left: 43px;
+      width: 7px;
+      height: 7px;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-status-dot--connected {
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-green) 18%, transparent);
+      animation: none;
+    }
+
+.modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell :is(
+      .connector-status-dot--connected,
+      .connector-status-dot--disconnected
+    ) {
+      display: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-action-btn {
+      width: 24px;
+      height: 24px;
+      border: 0;
+    }
+
+    /* A connected row already opens its detail surface. The repeated settings
+       gear is therefore duplicate chrome; keep only the destructive action,
+       revealed on hover/focus. Disconnected rows retain their explicit add action. */
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell:not(.connector-modal--binding) .connector-card-actions > .connector-action-btn:first-child {
+      display: none;
+    }
+
+    .modal-surface-solid.modal-product-opaque.connector-modal.modal-mobile-native-shell .connector-modal-footer:not(.connector-modal-footer--binding) {
+      display: none;
+    }
+  }
+}

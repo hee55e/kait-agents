@@ -1,0 +1,3621 @@
+[
+ {
+  "event": "authenticated",
+  "data": {
+   "user_id": "00000000-0000-4000-8000-000000000000",
+   "username": "Alex"
+  }
+ },
+ {
+  "event": "connected",
+  "data": {
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "status": "running",
+   "current_node": null,
+   "ws_connection_id": "e6b1bd99-89e3-4778-a524-6254b0821a5f",
+   "transport": "websocket"
+  }
+ },
+ {
+  "event": "execution_reentry_snapshot",
+  "data": {
+   "contract_version": "kait.live_turn_reentry.v1",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "turn_id": null,
+   "ai_instance_id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+   "user_id": "00000000-0000-4000-8000-000000000000",
+   "status": "running",
+   "projection_state": "streaming",
+   "journal_watermark": 2,
+   "sequence_scope": "execution_journal",
+   "terminalized": false,
+   "committed": false,
+   "completeness": "journal_reconstructed",
+   "lanes": {
+    "assistant": [],
+    "tools": [],
+    "workers": [],
+    "parallel": [],
+    "steering": [],
+    "execution_progress": [
+     {
+      "journal_seq": 1,
+      "source_event": "execution_started",
+      "status": "running",
+      "reason": null
+     },
+     {
+      "journal_seq": 2,
+      "source_event": "execution_status_changed",
+      "status": "running",
+      "reason": null
+     }
+    ]
+   },
+   "pending_input": {
+    "count": 0,
+    "revision": 0,
+    "injections": []
+   },
+   "hitl": {
+    "actionability": null,
+    "residue": null
+   },
+   "finality": {
+    "terminal_observed": false,
+    "durable_commit_observed": false,
+    "terminal_event_type": null,
+    "terminal_status": null,
+    "terminal_reason": null
+   },
+   "updated_at": "2026-07-11T15:15:58.253006+00:00",
+   "ignored_event_count": 0
+  }
+ },
+ {
+  "event": "session_initialized",
+  "data": {
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764"
+  }
+ },
+ {
+  "event": "session_updated",
+  "data": {
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "name": "두 번째 마크다운 테스트입니다. 제목(#), 리스트(-…",
+   "message_count": 1
+  }
+ },
+ {
+  "event": "pipeline_start",
+  "data": {
+   "pipeline_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "total_steps": 1,
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "turn_id": "adfcb401-18b9-4a09-a0c9-1790c562cfce",
+   "event_id": "9a6fb88f-50f6-4e81-8f63-1706f4b18f82"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "running",
+   "timestamp": "2026-07-11T15:16:01.972208+00:00",
+   "step": 0,
+   "event_id": "606da7c7-510e-4de0-83c0-233c71b18f26",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "running",
+   "timestamp": "2026-07-11T15:16:01.972208+00:00",
+   "step": 0
+  }
+ },
+ {
+  "event": "processor_start",
+  "data": {
+   "step": 1,
+   "name": "GROK",
+   "is_terminal": true,
+   "is_graph_terminal": true,
+   "processor_name": "GROK",
+   "processor_type": "llm",
+   "node_id": "node_1781577436362_1_i247",
+   "sequence": 1,
+   "event_id": "26bd3afd-7f53-4ee1-885f-b4511c2d7b43",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "running",
+   "timestamp": "2026-07-11T15:16:01.991829+00:00",
+   "step": 1,
+   "event_id": "3871e8c7-1ad8-4b07-b638-5c32c1aeaf20",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "running",
+   "timestamp": "2026-07-11T15:16:01.991829+00:00",
+   "step": 1
+  }
+ },
+ {
+  "event": "recursion_started",
+  "data": {
+   "recursion_id": "c11d224b-f01f-4214-aaf9-28ff0c598b02",
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "processor_name": "GROK",
+   "status": "in_progress",
+   "current_iteration": 0,
+   "max_iterations": 200,
+   "started_at": "2026-07-12T00:16:02.206667",
+   "completed_at": null,
+   "last_update_at": "2026-07-12T00:16:02.206667",
+   "last_progress_at": "2026-07-12T00:16:02.206667",
+   "last_meaningful_change_at": "2026-07-12T00:16:02.206667",
+   "total_tool_calls": 0,
+   "successful_tool_calls": 0,
+   "failed_tool_calls": 0,
+   "message_count_start": 2,
+   "message_count_current": 2,
+   "total_tokens_used": 0,
+   "total_time_ms": 0,
+   "error_message": null,
+   "terminal_reason": null,
+   "semantic_progress_state": "idle",
+   "risk_level": "low",
+   "stop_safety": "stop_with_caution",
+   "stop_reason_hint": null,
+   "last_tool_name": null,
+   "last_tool_call_signature": null,
+   "awaiting_hitl": false,
+   "awaiting_client_tool_result": false,
+   "awaiting_input_injection": false,
+   "event_id": "4ea9d99a-5be3-40b5-93be-f26ac67f61e5",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "recursion_step_update",
+  "data": {
+   "recursion_id": "c11d224b-f01f-4214-aaf9-28ff0c598b02",
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "processor_name": "GROK",
+   "status": "in_progress",
+   "current_iteration": 1,
+   "max_iterations": 200,
+   "started_at": "2026-07-12T00:16:02.206667",
+   "completed_at": null,
+   "last_update_at": "2026-07-12T00:16:02.214108",
+   "last_progress_at": "2026-07-12T00:16:02.214108",
+   "last_meaningful_change_at": "2026-07-12T00:16:02.206667",
+   "total_tool_calls": 0,
+   "successful_tool_calls": 0,
+   "failed_tool_calls": 0,
+   "message_count_start": 2,
+   "message_count_current": 2,
+   "total_tokens_used": 0,
+   "total_time_ms": 0,
+   "error_message": null,
+   "terminal_reason": null,
+   "semantic_progress_state": "progressing",
+   "risk_level": "low",
+   "stop_safety": "stop_with_caution",
+   "stop_reason_hint": null,
+   "last_tool_name": null,
+   "last_tool_call_signature": null,
+   "awaiting_hitl": false,
+   "awaiting_client_tool_result": false,
+   "awaiting_input_injection": false,
+   "event_id": "0fa790eb-cba8-420f-a854-f1341b567147",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "session_compaction_status",
+  "data": {
+   "status": "running",
+   "phase": "checking",
+   "iteration": 0,
+   "processor_name": "GROK",
+   "mode": "compaction",
+   "prompt_budget": 500000,
+   "event_id": "b73bbb2c-3d95-4c4d-a9ef-947ff668b405",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "reasoning_start",
+  "data": {
+   "step": 1,
+   "event_id": "ec8442a5-09e3-44ee-8fb9-a05fea28aad9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "The",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "063baf24-8d59-4d18-9737-29c56b9f0a2b",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " user",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "ccc20f31-d21a-456e-818c-27ce7dd1199f",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " is",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "afece183-033a-40b0-94be-03ad41cf027b",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " asking",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "738370c9-3e29-479c-aba3-b64cbc96d3c5",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " in",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "aca54a22-7e05-4909-86b5-1d8bbafc6fc6",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " Korean",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "34581b8b-71c6-4f52-9487-be13947ad8d3",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": ":",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "861c9985-1e1e-4b0a-8c8c-4e35ead647f9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " \"",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "763ed011-85d7-478d-9994-eea912bc9710",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "This",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "5e7c4d93-b017-4fa4-95a5-77aa088b2f3a",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " is",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "73dae605-d06c-4430-9f1b-1ae23b98a564",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " the",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "c29e55d5-0496-49a6-8e2e-26fb060c1a89",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " second",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "2464cb24-4253-4131-84ff-61fbdc406da9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " markdown",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "bcb134b3-638f-4c68-976a-b136cf2b5dd4",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " test",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "cf82b044-b605-4585-8bc4-feaa98b7d886",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": ".",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "c777d973-bdb4-4e8c-887e-ca36928b9c47",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " Please",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "0c90d371-4722-452b-a062-649abfea9dfe",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " answer",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "fcda2c67-0126-4117-8c9d-ab582a2b31b0",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " briefly",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "0710f862-4913-4ac1-944b-bc13012cdac0",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " including",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "3a13ff87-157d-4012-8f27-774fbf253363",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " a",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "0f4570e8-6104-4b88-ad29-a63945dd4072",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " title",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "19b4b7de-a18c-428e-bbe1-57bd3833c59f",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " (#",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "a3a650ea-d1bf-46ac-b73f-2c1325d70aa8",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "),",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "1dd08531-302e-4446-8b2f-27b0ec112bf1",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " list",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "6185f908-6591-446d-a0ee-303a9997f66f",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " (-",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "7c163da9-62b9-4fa9-a99d-38ae1c6cec96",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "),",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "92790e78-0688-4f26-8dde-ef8adda6897d",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " code",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "70c01a83-aa5e-40ad-b028-21788b4dfcb3",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " block",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "f9afe01a-1bf0-42ff-823b-31fe37cef968",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " (",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "fbdb1220-cee8-4028-9454-d0172c685264",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "```",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "62ab1df1-d42f-4878-b6d1-5a7a24db7c7f",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "python",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "7dd776d4-a6cd-4448-8157-8a6593b8e2a1",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "),",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "fb450938-a75b-4b6d-8ad2-a076394bd31d",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " and",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "baf3b5c1-27fa-436c-896c-120f7eafde51",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " a",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "93d6bea8-264d-45ee-ba49-7d5a72930481",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": " table",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "84b836c1-58c0-43cc-90d0-da2d9da3d709",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": ".\"",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "90333816-0e26-4c42-932e-3bb43e60a84c",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "thinking",
+  "data": {
+   "content": "\n",
+   "step": 1,
+   "processor_name": "GROK",
+   "provider": "grok",
+   "event_id": "b120f37e-8be8-4a8e-8ad3-07c00bb0847c",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "#"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "050995fd-273f-4240-968f-e4f511691170",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "a2699ce9-87ff-4e31-82f0-b5ff04ffeb51",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "마크"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "5e11f122-08c7-42b2-8fb9-931e45e9620e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "다운"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "e20b3d8b-5942-4dd9-a0c5-97bc11fe5c32",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "6255ccb7-7424-49a3-a53f-52532707c65c",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "테스트"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "f5d5751d-fdd9-44fa-ab63-f940f7d21f58",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "f26a007f-2eb8-476e-b8f7-93c36c14680a",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "-"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "9a4b2b2f-f3cb-44df-86a6-1d94a36c5ee4",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "f3d970d0-73cd-4882-a88b-191c4a0aff40",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "제"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "9ad3c64b-81c0-4e73-b29a-413ea8b90ff1",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "목"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "7efd48df-b8a4-499a-889b-bed53bed123f",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": ","
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "811d2a95-3259-4969-bc4c-fc2128de6858",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "be5cbcab-79ed-44be-becb-a939fcf09811",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "리스트"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "982746a1-dbc9-4a63-86e1-ba4cfa408172",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": ","
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "76340082-2e72-4e86-a989-48d35c9ecfc4",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "58524a88-b7d8-4548-aa75-00a7623eccc7",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "코드"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "a74b84be-6aff-4b09-ba54-73ac4baf84db",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": ","
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "f94c74ec-0949-43b2-8f3d-84ffe875e483",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "b72d1153-8df4-4fc5-86d8-91ee07cdaad5",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "표를"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "fcb42693-4d24-43c7-bdd3-494e8491ad25",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "fcf8c777-2833-4f3c-9573-0870e4f58b6a",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "포함"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "bba44abb-f76b-4abe-b0f5-88140c958bfb",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "d045e4f9-8859-42ec-92c1-8a113036d6d8",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "-"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "d330f7f5-a11f-485c-b3db-74424a734f6c",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "0385cd27-58bf-4046-8ee2-177ad17f5565",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "짧게"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "fb01f7aa-f857-4435-98b4-bad879a1b557",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "d11a671a-a53b-486d-9752-39ced1263a08",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "작성"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "a00432c2-de97-477d-9d85-5456f38e5eb9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "ad7a5ffa-ef3c-44e6-be23-7acfc0ca9fcf",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "-"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "b2fc62e7-9e8f-425b-9137-9953649b1448",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "37ef2fea-f66f-4334-ba22-74028a04f525",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "두"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "05b74d13-f03b-4958-805a-6e6aef185e02",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "28cccf67-f47f-4907-b89e-ad126c4dc3b0",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "번째"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "84353b86-403e-4e68-9ef2-1b2b51f07b62",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "235f9b1a-a4bf-4fce-bc76-c43797663c3a",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "테스트"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "25aab16c-d66c-4f97-94d3-8d36b94025ef",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "94b78c22-cfe5-45ea-bb93-a92828a93f8e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "```"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "41044dbe-3a8b-421b-bc05-e59ef8306501",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "python"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "c959ad61-df2f-4d9b-b54f-4a12eda8ce65",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "117d7ff6-7271-4f25-96e6-5048a0b00975",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "print"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "15bbeae8-7693-4a43-9430-cdcba3f28ac2",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "(\""
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "1eb121c3-fcb7-40c7-9a73-f89e70cad0c3",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "Hello"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "f5ef9067-61e2-43c2-a79f-8ee04def0e03",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": ","
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "3dc10488-df91-4650-94cc-8ec7e208f37a",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " Markdown"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "51c3e3ea-3231-4c93-8e18-fd48f93391f9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "!\")"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "96a030b9-8ebd-4c2e-bd18-6c9788754536",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "afefa284-f575-4f3f-9b8d-dde8947fad43",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "```"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "bcc9517f-95fb-48d0-9472-2b2c4c261d50",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "\n\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "bfad3811-6b4f-4217-b753-7ef0a16b19ec",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "a9986bb3-1916-411d-b9c2-7a19fefe69a7",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "0446ea0c-0b77-4d9b-aa1b-b349c3d71184",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "항목"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "6a2d31a0-a023-42f4-b09c-bd47ff02e527",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "22dc44e7-8fed-41d7-9e29-66324872fd34",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "4bdfbdbe-5fd9-47f4-b466-3903972e6dc8",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "내용"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "024c083e-72eb-4bf8-949d-2ff02f5b2fa9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "639b0dfa-6698-48d9-81fd-d161193f56a7",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|------"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "5ac2420f-65e7-4a53-a4b1-928a230a2c33",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|------"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "3d54c5cd-8a69-40ef-954e-eabbb91b8646",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "c3263ac1-d982-45a3-87d1-e93e046637f7",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "6592831a-4cbf-43f1-a97b-800794a00f61",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "0b7a7497-7add-435e-bfde-7f3347702847",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "제"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "0ab7110d-a4e1-4dda-ae8c-b3e5f7903858",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "목"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "032b2ad0-f4cd-4310-9d8c-09c40b7ed66e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "89e5814a-38ef-4142-bea7-6651300a1973",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " `#"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "66c7ea64-dc22-463e-95ac-f1e930f86b26",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "`"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "8affb908-f2cf-4972-b9c0-f60d29e65ebc",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "4e5b5eff-7ff3-48d1-ad0f-50815fd2bd7d",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "2933c526-c2bd-4ec4-b976-63af37cd4ae2",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "3f13e0fa-991f-4db2-a6a0-c8ec90a2952e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "리스트"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "9f1cda91-b418-45a2-81ae-e97551588bac",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "534f030c-ae6c-4d46-86bb-63224b9906a9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " `-"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "25604296-c339-4804-8d9c-cb5229c57561",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "`"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "22749e2e-b1bd-41c0-88fa-9b0ae662f369",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "5286c697-9420-4e20-a235-1e05839288a6",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "2306fa65-5a26-4c31-a260-8c78ea6cf2d3",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "c601f1f3-9bba-40ba-a451-47b1fbb4ffb2",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "코드"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "5405dacd-896c-4c62-82e0-c49ab7174630",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "c9cd2198-c516-43a9-b43a-2f5dc9c1b8f4",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " `"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "a74be3c4-5e6d-45aa-b4f6-25f750120ef9",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " ```"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "4a0775df-dab1-4e81-8024-3723ed870944",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "python"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "64ebc7f9-74d0-4a0a-bbb2-f9e182351333",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " `"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "dff88ecd-0608-4976-8747-c1837823bf98",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |\n"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "49c454da-f2f8-44f0-9f6e-782249ddf918",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "df57c377-b0f9-41a2-b333-e9a505b77676",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " "
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "c5cb50bf-4da2-4297-a5b2-652c832c1aed",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "표"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "82e78d8f-d2c5-445c-9ed4-5659382715e8",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "1ead734f-b136-4fe4-824a-ff4e0afba35e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " `|"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "3041c528-20c9-45f0-bcd9-0e5151e0b175",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": "`"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "655eb563-9ba3-4883-baa3-79fb31817250",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "llm_token",
+  "data": {
+   "step": 1,
+   "delta": {
+    "type": "text",
+    "text": " |"
+   },
+   "processor_name": "GROK",
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "fe1fa1b3-1857-438e-aca9-55ae1c6060ff",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "reasoning_end",
+  "data": {
+   "step": 1,
+   "event_id": "a805329a-0491-4ac8-ac64-d07a42bce0be",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "token_grid_update",
+  "data": {
+   "version": "v1",
+   "scope": "turn",
+   "grid": {
+    "used_tokens": 12011,
+    "capacity_tokens": null,
+    "remaining_tokens": null,
+    "usage_percent": null
+   },
+   "segments": [
+    {
+     "key": "context",
+     "tokens": 366
+    },
+    {
+     "key": "tools",
+     "tokens": 7066
+    },
+    {
+     "key": "input",
+     "tokens": 11810
+    },
+    {
+     "key": "output",
+     "tokens": 201
+    },
+    {
+     "key": "reasoning",
+     "tokens": 107
+    }
+   ],
+   "totals": {
+    "input_tokens": 11810,
+    "output_tokens": 201,
+    "total_tokens": 12011,
+    "cached_tokens": 0,
+    "reasoning_tokens": 107
+   },
+   "step": 1,
+   "processor_name": "GROK",
+   "iteration": 0,
+   "overflow_recovery_mode": "compaction",
+   "context_token_trace": {
+    "version": "v1",
+    "owner": "ContextBuilder",
+    "basis": "context_part_content_local_estimate",
+    "scope": "context_builder_parts_before_provider_request",
+    "billing_equivalent": false,
+    "counting": {
+     "method": "estimate_content_tokens",
+     "basis": "ContextPart.content counted locally before provider request serialization"
+    },
+    "parts": [
+     {
+      "order": 1,
+      "type": "system_prompt",
+      "source": "corpus_filter",
+      "estimated_tokens": 270
+     },
+     {
+      "order": 2,
+      "type": "user_prompt",
+      "source": "user_prompt_filter",
+      "estimated_tokens": 45
+     },
+     {
+      "order": 3,
+      "type": "system_prompt",
+      "source": "skill_context_filter",
+      "estimated_tokens": 51
+     }
+    ],
+    "totals": {
+     "estimated_tokens": 366,
+     "part_count": 3
+    },
+    "by_source": {
+     "corpus_filter": 270,
+     "user_prompt_filter": 45,
+     "skill_context_filter": 51
+    },
+    "by_type": {
+     "system_prompt": 321,
+     "user_prompt": 45
+    },
+    "assembly": {
+     "version": "v1",
+     "owner": "ContextBuilder",
+     "filter_order": [
+      "corpus",
+      "chat_history",
+      "user_prompt",
+      "skill_context"
+     ],
+     "dirty_filters": [
+      "chat_history",
+      "corpus",
+      "skill_context",
+      "user_prompt"
+     ],
+     "cacheable_filters": [],
+     "filters": [
+      {
+       "order": 1,
+       "filter_type": "corpus",
+       "output_type": "system_prompt_parts",
+       "dirty": true,
+       "cacheable": false,
+       "latency_ms": 49.302,
+       "cache_status": "miss",
+       "result_count": 1,
+       "cache_scope": "request_dynamic",
+       "cache_key_includes": [
+        "processor_id",
+        "session_id",
+        "current_input",
+        "original_user_input",
+        "user_message"
+       ]
+      },
+      {
+       "order": 2,
+       "filter_type": "chat_history",
+       "output_type": "history_parts",
+       "dirty": true,
+       "cacheable": false,
+       "latency_ms": 25.939,
+       "cache_status": "miss",
+       "result_count": 0,
+       "cache_scope": "request_dynamic",
+       "cache_key_includes": [
+        "processor_id",
+        "session_id",
+        "perception_hash",
+        "current_step",
+        "ai_instance_id"
+       ]
+      },
+      {
+       "order": 3,
+       "filter_type": "user_prompt",
+       "output_type": "user_prompt_parts",
+       "dirty": true,
+       "cacheable": false,
+       "latency_ms": 0.481,
+       "cache_status": "miss",
+       "result_count": 1,
+       "cache_key_includes": [
+        "processor_id",
+        "session_id"
+       ]
+      },
+      {
+       "order": 4,
+       "filter_type": "skill_context",
+       "output_type": "system_prompt_parts",
+       "dirty": true,
+       "cacheable": false,
+       "latency_ms": 6.624,
+       "cache_status": "miss",
+       "result_count": 1,
+       "cache_scope": "request_dynamic",
+       "cache_key_includes": [
+        "processor_id",
+        "session_id",
+        "processor_config_fingerprint",
+        "skill_manifest_snapshot_fingerprint",
+        "skill_manifest_conflicts_fingerprint",
+        "request_metadata"
+       ]
+      }
+     ],
+     "latency_trace": [
+      {
+       "filter_name": "user_prompt",
+       "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+       "duration_ms": 0.481,
+       "cache_status": "miss",
+       "cache_scope": null,
+       "cacheable": true,
+       "dirty": true,
+       "result_count": 1
+      },
+      {
+       "filter_name": "skill_context",
+       "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+       "duration_ms": 6.624,
+       "cache_status": "miss",
+       "cache_scope": "request_dynamic",
+       "cacheable": true,
+       "dirty": true,
+       "result_count": 1
+      },
+      {
+       "filter_name": "chat_history",
+       "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+       "duration_ms": 25.939,
+       "cache_status": "miss",
+       "cache_scope": "request_dynamic",
+       "cacheable": true,
+       "dirty": true,
+       "result_count": 0
+      },
+      {
+       "filter_name": "corpus",
+       "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+       "duration_ms": 49.302,
+       "cache_status": "miss",
+       "cache_scope": "request_dynamic",
+       "cacheable": false,
+       "dirty": true,
+       "result_count": 1
+      }
+     ]
+    }
+   },
+   "tool_context_trace": {
+    "version": "v2",
+    "basis": "actual_provider_request_tools_payload",
+    "scope": "tools_field_only",
+    "applied": true,
+    "provider": "grok",
+    "provider_variant": "openai_responses_stream",
+    "model": "grok-4.5",
+    "request_field": "extra_body.tools",
+    "request_payload_path": "$.extra_body.tools",
+    "conversion_path": "openai.responses.create.kwargs.stream",
+    "counting": {
+     "method": "tiktoken:cl100k_base",
+     "model": "grok-4.5",
+     "provider": "openai_responses_stream",
+     "tokenizer_accuracy": "local_provider_family_tokenizer",
+     "fallback_estimate": false,
+     "billing_equivalent": false,
+     "basis": "actual provider request tool payload counted locally"
+    },
+    "estimated_tokens": 7066,
+    "applied_payload_tokens": 7066,
+    "payload_bytes": 35254,
+    "payload_chars": 35250,
+    "payload_lines": 1,
+    "payload_sha256_12": "1c209f61da27",
+    "bound_tool_count": 12,
+    "bound_tool_names": [
+     "web_search",
+     "x_search",
+     "assets",
+     "generate",
+     "ai_profile",
+     "corpus",
+     "world",
+     "session",
+     "shell",
+     "discovery",
+     "file_ops",
+     "invoke_skill"
+    ],
+    "totals": {
+     "payload_tokens": 7066,
+     "payload_bytes": 35254,
+     "payload_chars": 35250,
+     "payload_lines": 1,
+     "logical_tool_count": 12,
+     "per_tool_token_sum": 7075,
+     "container_and_separator_delta_tokens": -9
+    },
+    "tools": [
+     {
+      "name": "web_search",
+      "kind": "web_search",
+      "json_path": "$[0]",
+      "tokens": 6,
+      "bytes": 21,
+      "chars": 21,
+      "lines": 1,
+      "sha256_12": "a771ee11c364"
+     },
+     {
+      "name": "x_search",
+      "kind": "x_search",
+      "json_path": "$[1]",
+      "tokens": 6,
+      "bytes": 19,
+      "chars": 19,
+      "lines": 1,
+      "sha256_12": "8bab20b220a8"
+     },
+     {
+      "name": "assets",
+      "kind": "function",
+      "json_path": "$[2]",
+      "tokens": 858,
+      "bytes": 4281,
+      "chars": 4281,
+      "lines": 1,
+      "sha256_12": "4cf13de6140b"
+     },
+     {
+      "name": "generate",
+      "kind": "function",
+      "json_path": "$[3]",
+      "tokens": 936,
+      "bytes": 4808,
+      "chars": 4808,
+      "lines": 1,
+      "sha256_12": "df056d3ca626"
+     },
+     {
+      "name": "ai_profile",
+      "kind": "function",
+      "json_path": "$[4]",
+      "tokens": 430,
+      "bytes": 2023,
+      "chars": 2023,
+      "lines": 1,
+      "sha256_12": "d27d9212e51e"
+     },
+     {
+      "name": "corpus",
+      "kind": "function",
+      "json_path": "$[5]",
+      "tokens": 939,
+      "bytes": 4661,
+      "chars": 4661,
+      "lines": 1,
+      "sha256_12": "03272849dadb"
+     },
+     {
+      "name": "world",
+      "kind": "function",
+      "json_path": "$[6]",
+      "tokens": 689,
+      "bytes": 3457,
+      "chars": 3457,
+      "lines": 1,
+      "sha256_12": "afe716ae094f"
+     },
+     {
+      "name": "session",
+      "kind": "function",
+      "json_path": "$[7]",
+      "tokens": 728,
+      "bytes": 3544,
+      "chars": 3544,
+      "lines": 1,
+      "sha256_12": "5e6216f401fe"
+     },
+     {
+      "name": "shell",
+      "kind": "function",
+      "json_path": "$[8]",
+      "tokens": 789,
+      "bytes": 4054,
+      "chars": 4054,
+      "lines": 1,
+      "sha256_12": "278ff7f5d7f3"
+     },
+     {
+      "name": "discovery",
+      "kind": "function",
+      "json_path": "$[9]",
+      "tokens": 594,
+      "bytes": 2943,
+      "chars": 2939,
+      "lines": 1,
+      "sha256_12": "fb9ed43acb3b"
+     },
+     {
+      "name": "file_ops",
+      "kind": "function",
+      "json_path": "$[10]",
+      "tokens": 994,
+      "bytes": 4905,
+      "chars": 4905,
+      "lines": 1,
+      "sha256_12": "f78e26c2f3e2"
+     },
+     {
+      "name": "invoke_skill",
+      "kind": "function",
+      "json_path": "$[11]",
+      "tokens": 106,
+      "bytes": 525,
+      "chars": 525,
+      "lines": 1,
+      "sha256_12": "f89adae91ed5"
+     }
+    ],
+    "billing_equivalent": false
+   },
+   "event_id": "7d95b09c-8964-424e-8de7-d530672b049d",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "recursion_finished",
+  "data": {
+   "recursion_id": "c11d224b-f01f-4214-aaf9-28ff0c598b02",
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "processor_name": "GROK",
+   "status": "completed",
+   "current_iteration": 1,
+   "max_iterations": 200,
+   "started_at": "2026-07-12T00:16:02.206667",
+   "completed_at": "2026-07-12T00:16:04.952827",
+   "last_update_at": "2026-07-12T00:16:04.952833",
+   "last_progress_at": "2026-07-12T00:16:04.952833",
+   "last_meaningful_change_at": "2026-07-12T00:16:04.950425",
+   "total_tool_calls": 0,
+   "successful_tool_calls": 0,
+   "failed_tool_calls": 0,
+   "message_count_start": 2,
+   "message_count_current": 3,
+   "total_tokens_used": 0,
+   "total_time_ms": 2746,
+   "error_message": null,
+   "terminal_reason": "converged",
+   "semantic_progress_state": "completed",
+   "risk_level": "low",
+   "stop_safety": "safe_to_stop",
+   "stop_reason_hint": "The loop ended because the assistant produced a plain response without more tool calls.",
+   "last_tool_name": null,
+   "last_tool_call_signature": null,
+   "awaiting_hitl": false,
+   "awaiting_client_tool_result": false,
+   "awaiting_input_injection": false,
+   "event_id": "627e6a85-b2f8-4e54-ba44-b998b1cf913c",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "processor_end",
+  "data": {
+   "step": 1,
+   "name": "GROK",
+   "output_length": 183,
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "4fe4f4d8-039b-4a2a-879d-b5361b20c681",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "processor_complete",
+  "data": {
+   "step": 1,
+   "processor_name": "GROK",
+   "execution_time_ms": 2969.681099999434,
+   "execution_time_s": 2.969681099999434,
+   "input_tokens": 11810,
+   "output_tokens": 201,
+   "total_tokens": 12011,
+   "tokens_per_second": 4044.5420217013498,
+   "node_id": "node_1781577436362_1_i247",
+   "event_id": "0b2f41aa-95cc-4152-87f6-ec9f983b9c35",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "completed",
+   "timestamp": "2026-07-11T15:16:04.990070+00:00",
+   "step": 1,
+   "event_id": "f2982944-52ad-4407-b1f4-efb6b6f82753",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "graph_node_update",
+  "data": {
+   "node_id": "node_1781577436362_1_i247",
+   "status": "completed",
+   "timestamp": "2026-07-11T15:16:04.990070+00:00",
+   "step": 1
+  }
+ },
+ {
+  "event": "session_updated",
+  "data": {
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "name": "두 번째 마크다운 테스트입니다. 제목(#), 리스트(-…",
+   "message_count": 2,
+   "ai_instance_id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+   "source": "human_input",
+   "event_id": "38d43a12-9458-4a64-9934-d9906079a08e",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "pipeline_status_update",
+  "data": {
+   "final_response": [
+    {
+     "type": "text",
+     "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |"
+    }
+   ],
+   "attachments": [],
+   "metadata": {
+    "openai_response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+    "response_status": "completed",
+    "billing": {
+     "version": "v1",
+     "scope": "response",
+     "currency": "USD",
+     "model": "grok-4.5",
+     "provider": "grok",
+     "model_key": null,
+     "rate_card_version": "2026-03-07",
+     "status": "unpriced_model",
+     "cost_usd": null,
+     "display_cost_usd": null,
+     "rate_card_source": "none",
+     "note": "No rate card for this model/provider."
+    },
+    "xai_encrypted_reasoning": [
+     {
+      "id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+      "status": "completed",
+      "encrypted_content": "jKw+4dysmWr1IxgwGk+E5uShgM52iBnpMB0u29OJCNqUeqzKWshVnq55UePsCnXKFO/j5auJCGjJcEl5GE1MZkhoI/pEnFyMPBja0TFJFYJrrPwcOnBvUvRaBF4L2N4Kgp/aCxyJvBV7hoNsHKdJgAJyDUH+gczelPRKGWHegtEER7Z2biq3ro7k1NjJObIfL8Tia1fk4euJvw74tTbvA3SxzZWKGAJUsBu3JxhXZHfNTH7a8q7tHjyTbKZDyhYVsyNK20XrE3YBtYsVc2lsl24Znytz7QRHosbReyR4HG/43d2znWizgxPbbXw0M5cUhPYM2zjZpLfwNONxXTOfSoZ9w5bMpwL3LhB5eD2WpNAJo9NqNmUI8+e9ipfgnso681SWODier0cWILE/3804KGon7cZ52ZK5RsvGkjSI8iWunBbw+RaHwxrfDW0xP6cmNSd+t+0S0NmVfgnCZh58uxJtMDp12Y4yQn8eW9YPZxvmp+OKHaIfGh8RUjvfm7W1o2xSXMZb2qiQiISbMzVDPugvgWm0VS7J/33tn4i1+59GaHVlShaQvX1pZssYfQMqFnotnAekv4DK7FPsNk8dtkD8Rv2vqrvnf+dOztUCkBG4qE9qWwrmxV9W7G1fMT4",
+      "summary": [
+       {
+        "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"\n",
+        "type": "summary_text"
+       }
+      ]
+     }
+    ],
+    "service_tier": "default",
+    "token_usage": {
+     "version": "v1",
+     "iteration": 0,
+     "prompt": {
+      "model": "grok-4.5",
+      "messages": 2,
+      "total_tokens": 490,
+      "by_role": {
+       "system": 433,
+       "user": 57
+      },
+      "multimodal": {
+       "image_parts": 0,
+       "video_parts": 0,
+       "audio_parts": 0
+      },
+      "iteration": 0,
+      "limits": {
+       "input_limit": 500000,
+       "output_reserve": 4096,
+       "prompt_budget": 500000,
+       "remaining_prompt_tokens": 499510
+      }
+     },
+     "context": {
+      "version": "v1",
+      "owner": "ContextBuilder",
+      "basis": "context_part_content_local_estimate",
+      "scope": "context_builder_parts_before_provider_request",
+      "billing_equivalent": false,
+      "counting": {
+       "method": "estimate_content_tokens",
+       "basis": "ContextPart.content counted locally before provider request serialization"
+      },
+      "parts": [
+       {
+        "order": 1,
+        "type": "system_prompt",
+        "source": "corpus_filter",
+        "estimated_tokens": 270
+       },
+       {
+        "order": 2,
+        "type": "user_prompt",
+        "source": "user_prompt_filter",
+        "estimated_tokens": 45
+       },
+       {
+        "order": 3,
+        "type": "system_prompt",
+        "source": "skill_context_filter",
+        "estimated_tokens": 51
+       }
+      ],
+      "totals": {
+       "estimated_tokens": 366,
+       "part_count": 3
+      },
+      "by_source": {
+       "corpus_filter": 270,
+       "user_prompt_filter": 45,
+       "skill_context_filter": 51
+      },
+      "by_type": {
+       "system_prompt": 321,
+       "user_prompt": 45
+      },
+      "assembly": {
+       "version": "v1",
+       "owner": "ContextBuilder",
+       "filter_order": [
+        "corpus",
+        "chat_history",
+        "user_prompt",
+        "skill_context"
+       ],
+       "dirty_filters": [
+        "chat_history",
+        "corpus",
+        "skill_context",
+        "user_prompt"
+       ],
+       "cacheable_filters": [],
+       "filters": [
+        {
+         "order": 1,
+         "filter_type": "corpus",
+         "output_type": "system_prompt_parts",
+         "dirty": true,
+         "cacheable": false,
+         "latency_ms": 49.302,
+         "cache_status": "miss",
+         "result_count": 1,
+         "cache_scope": "request_dynamic",
+         "cache_key_includes": [
+          "processor_id",
+          "session_id",
+          "current_input",
+          "original_user_input",
+          "user_message"
+         ]
+        },
+        {
+         "order": 2,
+         "filter_type": "chat_history",
+         "output_type": "history_parts",
+         "dirty": true,
+         "cacheable": false,
+         "latency_ms": 25.939,
+         "cache_status": "miss",
+         "result_count": 0,
+         "cache_scope": "request_dynamic",
+         "cache_key_includes": [
+          "processor_id",
+          "session_id",
+          "perception_hash",
+          "current_step",
+          "ai_instance_id"
+         ]
+        },
+        {
+         "order": 3,
+         "filter_type": "user_prompt",
+         "output_type": "user_prompt_parts",
+         "dirty": true,
+         "cacheable": false,
+         "latency_ms": 0.481,
+         "cache_status": "miss",
+         "result_count": 1,
+         "cache_key_includes": [
+          "processor_id",
+          "session_id"
+         ]
+        },
+        {
+         "order": 4,
+         "filter_type": "skill_context",
+         "output_type": "system_prompt_parts",
+         "dirty": true,
+         "cacheable": false,
+         "latency_ms": 6.624,
+         "cache_status": "miss",
+         "result_count": 1,
+         "cache_scope": "request_dynamic",
+         "cache_key_includes": [
+          "processor_id",
+          "session_id",
+          "processor_config_fingerprint",
+          "skill_manifest_snapshot_fingerprint",
+          "skill_manifest_conflicts_fingerprint",
+          "request_metadata"
+         ]
+        }
+       ],
+       "latency_trace": [
+        {
+         "filter_name": "user_prompt",
+         "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+         "duration_ms": 0.481,
+         "cache_status": "miss",
+         "cache_scope": null,
+         "cacheable": true,
+         "dirty": true,
+         "result_count": 1
+        },
+        {
+         "filter_name": "skill_context",
+         "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+         "duration_ms": 6.624,
+         "cache_status": "miss",
+         "cache_scope": "request_dynamic",
+         "cacheable": true,
+         "dirty": true,
+         "result_count": 1
+        },
+        {
+         "filter_name": "chat_history",
+         "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+         "duration_ms": 25.939,
+         "cache_status": "miss",
+         "cache_scope": "request_dynamic",
+         "cacheable": true,
+         "dirty": true,
+         "result_count": 0
+        },
+        {
+         "filter_name": "corpus",
+         "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+         "duration_ms": 49.302,
+         "cache_status": "miss",
+         "cache_scope": "request_dynamic",
+         "cacheable": false,
+         "dirty": true,
+         "result_count": 1
+        }
+       ]
+      }
+     },
+     "tools": {
+      "version": "v1",
+      "bound_tool_count": 10,
+      "bound_tool_names": [
+       "shell",
+       "discovery",
+       "session",
+       "assets",
+       "generate",
+       "file_ops",
+       "ai_profile",
+       "world",
+       "invoke_skill",
+       "corpus"
+      ],
+      "estimated_tokens": 8682,
+      "tools": [
+       {
+        "name": "assets",
+        "source": "utcp",
+        "estimated_tokens": 991
+       },
+       {
+        "name": "generate",
+        "source": "utcp",
+        "estimated_tokens": 1128
+       },
+       {
+        "name": "ai_profile",
+        "source": "utcp",
+        "estimated_tokens": 547
+       },
+       {
+        "name": "corpus",
+        "source": "utcp",
+        "estimated_tokens": 1198
+       },
+       {
+        "name": "world",
+        "source": "utcp",
+        "estimated_tokens": 847
+       },
+       {
+        "name": "session",
+        "source": "utcp",
+        "estimated_tokens": 977
+       },
+       {
+        "name": "shell",
+        "source": "utcp",
+        "estimated_tokens": 887
+       },
+       {
+        "name": "discovery",
+        "source": "utcp",
+        "estimated_tokens": 756
+       },
+       {
+        "name": "file_ops",
+        "source": "utcp",
+        "estimated_tokens": 1237
+       },
+       {
+        "name": "invoke_skill",
+        "source": "utcp",
+        "estimated_tokens": 114
+       }
+      ]
+     },
+     "tool_context": {
+      "version": "v2",
+      "basis": "actual_provider_request_tools_payload",
+      "scope": "tools_field_only",
+      "applied": true,
+      "provider": "grok",
+      "provider_variant": "openai_responses_stream",
+      "model": "grok-4.5",
+      "request_field": "extra_body.tools",
+      "request_payload_path": "$.extra_body.tools",
+      "conversion_path": "openai.responses.create.kwargs.stream",
+      "counting": {
+       "method": "tiktoken:cl100k_base",
+       "model": "grok-4.5",
+       "provider": "openai_responses_stream",
+       "tokenizer_accuracy": "local_provider_family_tokenizer",
+       "fallback_estimate": false,
+       "billing_equivalent": false,
+       "basis": "actual provider request tool payload counted locally"
+      },
+      "estimated_tokens": 7066,
+      "applied_payload_tokens": 7066,
+      "payload_bytes": 35254,
+      "payload_chars": 35250,
+      "payload_lines": 1,
+      "payload_sha256_12": "1c209f61da27",
+      "bound_tool_count": 12,
+      "bound_tool_names": [
+       "web_search",
+       "x_search",
+       "assets",
+       "generate",
+       "ai_profile",
+       "corpus",
+       "world",
+       "session",
+       "shell",
+       "discovery",
+       "file_ops",
+       "invoke_skill"
+      ],
+      "totals": {
+       "payload_tokens": 7066,
+       "payload_bytes": 35254,
+       "payload_chars": 35250,
+       "payload_lines": 1,
+       "logical_tool_count": 12,
+       "per_tool_token_sum": 7075,
+       "container_and_separator_delta_tokens": -9
+      },
+      "tools": [
+       {
+        "name": "web_search",
+        "kind": "web_search",
+        "json_path": "$[0]",
+        "tokens": 6,
+        "bytes": 21,
+        "chars": 21,
+        "lines": 1,
+        "sha256_12": "a771ee11c364"
+       },
+       {
+        "name": "x_search",
+        "kind": "x_search",
+        "json_path": "$[1]",
+        "tokens": 6,
+        "bytes": 19,
+        "chars": 19,
+        "lines": 1,
+        "sha256_12": "8bab20b220a8"
+       },
+       {
+        "name": "assets",
+        "kind": "function",
+        "json_path": "$[2]",
+        "tokens": 858,
+        "bytes": 4281,
+        "chars": 4281,
+        "lines": 1,
+        "sha256_12": "4cf13de6140b"
+       },
+       {
+        "name": "generate",
+        "kind": "function",
+        "json_path": "$[3]",
+        "tokens": 936,
+        "bytes": 4808,
+        "chars": 4808,
+        "lines": 1,
+        "sha256_12": "df056d3ca626"
+       },
+       {
+        "name": "ai_profile",
+        "kind": "function",
+        "json_path": "$[4]",
+        "tokens": 430,
+        "bytes": 2023,
+        "chars": 2023,
+        "lines": 1,
+        "sha256_12": "d27d9212e51e"
+       },
+       {
+        "name": "corpus",
+        "kind": "function",
+        "json_path": "$[5]",
+        "tokens": 939,
+        "bytes": 4661,
+        "chars": 4661,
+        "lines": 1,
+        "sha256_12": "03272849dadb"
+       },
+       {
+        "name": "world",
+        "kind": "function",
+        "json_path": "$[6]",
+        "tokens": 689,
+        "bytes": 3457,
+        "chars": 3457,
+        "lines": 1,
+        "sha256_12": "afe716ae094f"
+       },
+       {
+        "name": "session",
+        "kind": "function",
+        "json_path": "$[7]",
+        "tokens": 728,
+        "bytes": 3544,
+        "chars": 3544,
+        "lines": 1,
+        "sha256_12": "5e6216f401fe"
+       },
+       {
+        "name": "shell",
+        "kind": "function",
+        "json_path": "$[8]",
+        "tokens": 789,
+        "bytes": 4054,
+        "chars": 4054,
+        "lines": 1,
+        "sha256_12": "278ff7f5d7f3"
+       },
+       {
+        "name": "discovery",
+        "kind": "function",
+        "json_path": "$[9]",
+        "tokens": 594,
+        "bytes": 2943,
+        "chars": 2939,
+        "lines": 1,
+        "sha256_12": "fb9ed43acb3b"
+       },
+       {
+        "name": "file_ops",
+        "kind": "function",
+        "json_path": "$[10]",
+        "tokens": 994,
+        "bytes": 4905,
+        "chars": 4905,
+        "lines": 1,
+        "sha256_12": "f78e26c2f3e2"
+       },
+       {
+        "name": "invoke_skill",
+        "kind": "function",
+        "json_path": "$[11]",
+        "tokens": 106,
+        "bytes": 525,
+        "chars": 525,
+        "lines": 1,
+        "sha256_12": "f89adae91ed5"
+       }
+      ],
+      "billing_equivalent": false
+     },
+     "totals": {
+      "input_tokens": 11810,
+      "output_tokens": 201,
+      "total_tokens": 12011,
+      "cached_tokens": 0,
+      "reasoning_tokens": 107
+     },
+     "overflow_recovery_mode": "compaction"
+    },
+    "cognitiveSegments": [
+     {
+      "type": "content",
+      "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |",
+      "timestamp": "2026-07-11T15:16:03.932533+00:00",
+      "isClosed": true,
+      "step": 1,
+      "processor_name": "GROK",
+      "node_id": "node_1781577436362_1_i247",
+      "node_name": "GROK"
+     }
+    ],
+    "canonical_turn_transcript": [
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "provider": "grok",
+        "openai_input_item_type": "reasoning",
+        "thinking": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"",
+        "summary": [
+         {
+          "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"\n",
+          "type": "summary_text"
+         }
+        ],
+        "encrypted_content": "jKw+4dysmWr1IxgwGk+E5uShgM52iBnpMB0u29OJCNqUeqzKWshVnq55UePsCnXKFO/j5auJCGjJcEl5GE1MZkhoI/pEnFyMPBja0TFJFYJrrPwcOnBvUvRaBF4L2N4Kgp/aCxyJvBV7hoNsHKdJgAJyDUH+gczelPRKGWHegtEER7Z2biq3ro7k1NjJObIfL8Tia1fk4euJvw74tTbvA3SxzZWKGAJUsBu3JxhXZHfNTH7a8q7tHjyTbKZDyhYVsyNK20XrE3YBtYsVc2lsl24Znytz7QRHosbReyR4HG/43d2znWizgxPbbXw0M5cUhPYM2zjZpLfwNONxXTOfSoZ9w5bMpwL3LhB5eD2WpNAJo9NqNmUI8+e9ipfgnso681SWODier0cWILE/3804KGon7cZ52ZK5RsvGkjSI8iWunBbw+RaHwxrfDW0xP6cmNSd+t+0S0NmVfgnCZh58uxJtMDp12Y4yQn8eW9YPZxvmp+OKHaIfGh8RUjvfm7W1o2xSXMZb2qiQiISbMzVDPugvgWm0VS7J/33tn4i1+59GaHVlShaQvX1pZssYfQMqFnotnAekv4DK7FPsNk8dtkD8Rv2vqrvnf+dOztUCkBG4qE9qWwrmxV9W7G1fMT4",
+        "id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+        "openai_response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+        "status": "completed",
+        "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"",
+        "provider_provenance": {
+         "source": "provider_assistant_output",
+         "part_index": 0,
+         "provider": "grok",
+         "item_type": "reasoning",
+         "output_item_id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+         "response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+         "status": "completed",
+         "encrypted_content_sha256": "7c282e208cd582c107d4bed62585df098fb5205d9cb533af0470a732acce939e"
+        }
+       },
+       {
+        "type": "text",
+        "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |"
+       }
+      ],
+      "tool_calls": null
+     }
+    ],
+    "node_id": "node_1781577436362_1_i247",
+    "node_type": "processor",
+    "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+    "trace_key": "execution_id:42abc393-0bef-4da1-b335-5b7ab1adf162",
+    "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+    "processor_name": "GROK"
+   },
+   "persistable_processors": [
+    {
+     "processor_name": "GROK",
+     "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+     "step": 1,
+     "output": [
+      {
+       "type": "text",
+       "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |"
+      }
+     ],
+     "metadata": {
+      "openai_response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+      "response_status": "completed",
+      "billing": {
+       "version": "v1",
+       "scope": "response",
+       "currency": "USD",
+       "model": "grok-4.5",
+       "provider": "grok",
+       "model_key": null,
+       "rate_card_version": "2026-03-07",
+       "status": "unpriced_model",
+       "cost_usd": null,
+       "display_cost_usd": null,
+       "rate_card_source": "none",
+       "note": "No rate card for this model/provider."
+      },
+      "xai_encrypted_reasoning": [
+       {
+        "id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+        "status": "completed",
+        "encrypted_content": "jKw+4dysmWr1IxgwGk+E5uShgM52iBnpMB0u29OJCNqUeqzKWshVnq55UePsCnXKFO/j5auJCGjJcEl5GE1MZkhoI/pEnFyMPBja0TFJFYJrrPwcOnBvUvRaBF4L2N4Kgp/aCxyJvBV7hoNsHKdJgAJyDUH+gczelPRKGWHegtEER7Z2biq3ro7k1NjJObIfL8Tia1fk4euJvw74tTbvA3SxzZWKGAJUsBu3JxhXZHfNTH7a8q7tHjyTbKZDyhYVsyNK20XrE3YBtYsVc2lsl24Znytz7QRHosbReyR4HG/43d2znWizgxPbbXw0M5cUhPYM2zjZpLfwNONxXTOfSoZ9w5bMpwL3LhB5eD2WpNAJo9NqNmUI8+e9ipfgnso681SWODier0cWILE/3804KGon7cZ52ZK5RsvGkjSI8iWunBbw+RaHwxrfDW0xP6cmNSd+t+0S0NmVfgnCZh58uxJtMDp12Y4yQn8eW9YPZxvmp+OKHaIfGh8RUjvfm7W1o2xSXMZb2qiQiISbMzVDPugvgWm0VS7J/33tn4i1+59GaHVlShaQvX1pZssYfQMqFnotnAekv4DK7FPsNk8dtkD8Rv2vqrvnf+dOztUCkBG4qE9qWwrmxV9W7G1fMT4",
+        "summary": [
+         {
+          "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"\n",
+          "type": "summary_text"
+         }
+        ]
+       }
+      ],
+      "service_tier": "default",
+      "token_usage": {
+       "version": "v1",
+       "iteration": 0,
+       "prompt": {
+        "model": "grok-4.5",
+        "messages": 2,
+        "total_tokens": 490,
+        "by_role": {
+         "system": 433,
+         "user": 57
+        },
+        "multimodal": {
+         "image_parts": 0,
+         "video_parts": 0,
+         "audio_parts": 0
+        },
+        "iteration": 0,
+        "limits": {
+         "input_limit": 500000,
+         "output_reserve": 4096,
+         "prompt_budget": 500000,
+         "remaining_prompt_tokens": 499510
+        }
+       },
+       "context": {
+        "version": "v1",
+        "owner": "ContextBuilder",
+        "basis": "context_part_content_local_estimate",
+        "scope": "context_builder_parts_before_provider_request",
+        "billing_equivalent": false,
+        "counting": {
+         "method": "estimate_content_tokens",
+         "basis": "ContextPart.content counted locally before provider request serialization"
+        },
+        "parts": [
+         {
+          "order": 1,
+          "type": "system_prompt",
+          "source": "corpus_filter",
+          "estimated_tokens": 270
+         },
+         {
+          "order": 2,
+          "type": "user_prompt",
+          "source": "user_prompt_filter",
+          "estimated_tokens": 45
+         },
+         {
+          "order": 3,
+          "type": "system_prompt",
+          "source": "skill_context_filter",
+          "estimated_tokens": 51
+         }
+        ],
+        "totals": {
+         "estimated_tokens": 366,
+         "part_count": 3
+        },
+        "by_source": {
+         "corpus_filter": 270,
+         "user_prompt_filter": 45,
+         "skill_context_filter": 51
+        },
+        "by_type": {
+         "system_prompt": 321,
+         "user_prompt": 45
+        },
+        "assembly": {
+         "version": "v1",
+         "owner": "ContextBuilder",
+         "filter_order": [
+          "corpus",
+          "chat_history",
+          "user_prompt",
+          "skill_context"
+         ],
+         "dirty_filters": [
+          "chat_history",
+          "corpus",
+          "skill_context",
+          "user_prompt"
+         ],
+         "cacheable_filters": [],
+         "filters": [
+          {
+           "order": 1,
+           "filter_type": "corpus",
+           "output_type": "system_prompt_parts",
+           "dirty": true,
+           "cacheable": false,
+           "latency_ms": 49.302,
+           "cache_status": "miss",
+           "result_count": 1,
+           "cache_scope": "request_dynamic",
+           "cache_key_includes": [
+            "processor_id",
+            "session_id",
+            "current_input",
+            "original_user_input",
+            "user_message"
+           ]
+          },
+          {
+           "order": 2,
+           "filter_type": "chat_history",
+           "output_type": "history_parts",
+           "dirty": true,
+           "cacheable": false,
+           "latency_ms": 25.939,
+           "cache_status": "miss",
+           "result_count": 0,
+           "cache_scope": "request_dynamic",
+           "cache_key_includes": [
+            "processor_id",
+            "session_id",
+            "perception_hash",
+            "current_step",
+            "ai_instance_id"
+           ]
+          },
+          {
+           "order": 3,
+           "filter_type": "user_prompt",
+           "output_type": "user_prompt_parts",
+           "dirty": true,
+           "cacheable": false,
+           "latency_ms": 0.481,
+           "cache_status": "miss",
+           "result_count": 1,
+           "cache_key_includes": [
+            "processor_id",
+            "session_id"
+           ]
+          },
+          {
+           "order": 4,
+           "filter_type": "skill_context",
+           "output_type": "system_prompt_parts",
+           "dirty": true,
+           "cacheable": false,
+           "latency_ms": 6.624,
+           "cache_status": "miss",
+           "result_count": 1,
+           "cache_scope": "request_dynamic",
+           "cache_key_includes": [
+            "processor_id",
+            "session_id",
+            "processor_config_fingerprint",
+            "skill_manifest_snapshot_fingerprint",
+            "skill_manifest_conflicts_fingerprint",
+            "request_metadata"
+           ]
+          }
+         ],
+         "latency_trace": [
+          {
+           "filter_name": "user_prompt",
+           "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+           "duration_ms": 0.481,
+           "cache_status": "miss",
+           "cache_scope": null,
+           "cacheable": true,
+           "dirty": true,
+           "result_count": 1
+          },
+          {
+           "filter_name": "skill_context",
+           "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+           "duration_ms": 6.624,
+           "cache_status": "miss",
+           "cache_scope": "request_dynamic",
+           "cacheable": true,
+           "dirty": true,
+           "result_count": 1
+          },
+          {
+           "filter_name": "chat_history",
+           "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+           "duration_ms": 25.939,
+           "cache_status": "miss",
+           "cache_scope": "request_dynamic",
+           "cacheable": true,
+           "dirty": true,
+           "result_count": 0
+          },
+          {
+           "filter_name": "corpus",
+           "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+           "duration_ms": 49.302,
+           "cache_status": "miss",
+           "cache_scope": "request_dynamic",
+           "cacheable": false,
+           "dirty": true,
+           "result_count": 1
+          }
+         ]
+        }
+       },
+       "tools": {
+        "version": "v1",
+        "bound_tool_count": 10,
+        "bound_tool_names": [
+         "shell",
+         "discovery",
+         "session",
+         "assets",
+         "generate",
+         "file_ops",
+         "ai_profile",
+         "world",
+         "invoke_skill",
+         "corpus"
+        ],
+        "estimated_tokens": 8682,
+        "tools": [
+         {
+          "name": "assets",
+          "source": "utcp",
+          "estimated_tokens": 991
+         },
+         {
+          "name": "generate",
+          "source": "utcp",
+          "estimated_tokens": 1128
+         },
+         {
+          "name": "ai_profile",
+          "source": "utcp",
+          "estimated_tokens": 547
+         },
+         {
+          "name": "corpus",
+          "source": "utcp",
+          "estimated_tokens": 1198
+         },
+         {
+          "name": "world",
+          "source": "utcp",
+          "estimated_tokens": 847
+         },
+         {
+          "name": "session",
+          "source": "utcp",
+          "estimated_tokens": 977
+         },
+         {
+          "name": "shell",
+          "source": "utcp",
+          "estimated_tokens": 887
+         },
+         {
+          "name": "discovery",
+          "source": "utcp",
+          "estimated_tokens": 756
+         },
+         {
+          "name": "file_ops",
+          "source": "utcp",
+          "estimated_tokens": 1237
+         },
+         {
+          "name": "invoke_skill",
+          "source": "utcp",
+          "estimated_tokens": 114
+         }
+        ]
+       },
+       "tool_context": {
+        "version": "v2",
+        "basis": "actual_provider_request_tools_payload",
+        "scope": "tools_field_only",
+        "applied": true,
+        "provider": "grok",
+        "provider_variant": "openai_responses_stream",
+        "model": "grok-4.5",
+        "request_field": "extra_body.tools",
+        "request_payload_path": "$.extra_body.tools",
+        "conversion_path": "openai.responses.create.kwargs.stream",
+        "counting": {
+         "method": "tiktoken:cl100k_base",
+         "model": "grok-4.5",
+         "provider": "openai_responses_stream",
+         "tokenizer_accuracy": "local_provider_family_tokenizer",
+         "fallback_estimate": false,
+         "billing_equivalent": false,
+         "basis": "actual provider request tool payload counted locally"
+        },
+        "estimated_tokens": 7066,
+        "applied_payload_tokens": 7066,
+        "payload_bytes": 35254,
+        "payload_chars": 35250,
+        "payload_lines": 1,
+        "payload_sha256_12": "1c209f61da27",
+        "bound_tool_count": 12,
+        "bound_tool_names": [
+         "web_search",
+         "x_search",
+         "assets",
+         "generate",
+         "ai_profile",
+         "corpus",
+         "world",
+         "session",
+         "shell",
+         "discovery",
+         "file_ops",
+         "invoke_skill"
+        ],
+        "totals": {
+         "payload_tokens": 7066,
+         "payload_bytes": 35254,
+         "payload_chars": 35250,
+         "payload_lines": 1,
+         "logical_tool_count": 12,
+         "per_tool_token_sum": 7075,
+         "container_and_separator_delta_tokens": -9
+        },
+        "tools": [
+         {
+          "name": "web_search",
+          "kind": "web_search",
+          "json_path": "$[0]",
+          "tokens": 6,
+          "bytes": 21,
+          "chars": 21,
+          "lines": 1,
+          "sha256_12": "a771ee11c364"
+         },
+         {
+          "name": "x_search",
+          "kind": "x_search",
+          "json_path": "$[1]",
+          "tokens": 6,
+          "bytes": 19,
+          "chars": 19,
+          "lines": 1,
+          "sha256_12": "8bab20b220a8"
+         },
+         {
+          "name": "assets",
+          "kind": "function",
+          "json_path": "$[2]",
+          "tokens": 858,
+          "bytes": 4281,
+          "chars": 4281,
+          "lines": 1,
+          "sha256_12": "4cf13de6140b"
+         },
+         {
+          "name": "generate",
+          "kind": "function",
+          "json_path": "$[3]",
+          "tokens": 936,
+          "bytes": 4808,
+          "chars": 4808,
+          "lines": 1,
+          "sha256_12": "df056d3ca626"
+         },
+         {
+          "name": "ai_profile",
+          "kind": "function",
+          "json_path": "$[4]",
+          "tokens": 430,
+          "bytes": 2023,
+          "chars": 2023,
+          "lines": 1,
+          "sha256_12": "d27d9212e51e"
+         },
+         {
+          "name": "corpus",
+          "kind": "function",
+          "json_path": "$[5]",
+          "tokens": 939,
+          "bytes": 4661,
+          "chars": 4661,
+          "lines": 1,
+          "sha256_12": "03272849dadb"
+         },
+         {
+          "name": "world",
+          "kind": "function",
+          "json_path": "$[6]",
+          "tokens": 689,
+          "bytes": 3457,
+          "chars": 3457,
+          "lines": 1,
+          "sha256_12": "afe716ae094f"
+         },
+         {
+          "name": "session",
+          "kind": "function",
+          "json_path": "$[7]",
+          "tokens": 728,
+          "bytes": 3544,
+          "chars": 3544,
+          "lines": 1,
+          "sha256_12": "5e6216f401fe"
+         },
+         {
+          "name": "shell",
+          "kind": "function",
+          "json_path": "$[8]",
+          "tokens": 789,
+          "bytes": 4054,
+          "chars": 4054,
+          "lines": 1,
+          "sha256_12": "278ff7f5d7f3"
+         },
+         {
+          "name": "discovery",
+          "kind": "function",
+          "json_path": "$[9]",
+          "tokens": 594,
+          "bytes": 2943,
+          "chars": 2939,
+          "lines": 1,
+          "sha256_12": "fb9ed43acb3b"
+         },
+         {
+          "name": "file_ops",
+          "kind": "function",
+          "json_path": "$[10]",
+          "tokens": 994,
+          "bytes": 4905,
+          "chars": 4905,
+          "lines": 1,
+          "sha256_12": "f78e26c2f3e2"
+         },
+         {
+          "name": "invoke_skill",
+          "kind": "function",
+          "json_path": "$[11]",
+          "tokens": 106,
+          "bytes": 525,
+          "chars": 525,
+          "lines": 1,
+          "sha256_12": "f89adae91ed5"
+         }
+        ],
+        "billing_equivalent": false
+       },
+       "totals": {
+        "input_tokens": 11810,
+        "output_tokens": 201,
+        "total_tokens": 12011,
+        "cached_tokens": 0,
+        "reasoning_tokens": 107
+       },
+       "overflow_recovery_mode": "compaction"
+      },
+      "cognitiveSegments": [
+       {
+        "type": "content",
+        "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |",
+        "timestamp": "2026-07-11T15:16:03.932533+00:00",
+        "isClosed": true,
+        "step": 1,
+        "processor_name": "GROK",
+        "node_id": "node_1781577436362_1_i247",
+        "node_name": "GROK"
+       }
+      ],
+      "canonical_turn_transcript": [
+       {
+        "role": "assistant",
+        "content": [
+         {
+          "type": "thinking",
+          "provider": "grok",
+          "openai_input_item_type": "reasoning",
+          "thinking": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"",
+          "summary": [
+           {
+            "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"\n",
+            "type": "summary_text"
+           }
+          ],
+          "encrypted_content": "jKw+4dysmWr1IxgwGk+E5uShgM52iBnpMB0u29OJCNqUeqzKWshVnq55UePsCnXKFO/j5auJCGjJcEl5GE1MZkhoI/pEnFyMPBja0TFJFYJrrPwcOnBvUvRaBF4L2N4Kgp/aCxyJvBV7hoNsHKdJgAJyDUH+gczelPRKGWHegtEER7Z2biq3ro7k1NjJObIfL8Tia1fk4euJvw74tTbvA3SxzZWKGAJUsBu3JxhXZHfNTH7a8q7tHjyTbKZDyhYVsyNK20XrE3YBtYsVc2lsl24Znytz7QRHosbReyR4HG/43d2znWizgxPbbXw0M5cUhPYM2zjZpLfwNONxXTOfSoZ9w5bMpwL3LhB5eD2WpNAJo9NqNmUI8+e9ipfgnso681SWODier0cWILE/3804KGon7cZ52ZK5RsvGkjSI8iWunBbw+RaHwxrfDW0xP6cmNSd+t+0S0NmVfgnCZh58uxJtMDp12Y4yQn8eW9YPZxvmp+OKHaIfGh8RUjvfm7W1o2xSXMZb2qiQiISbMzVDPugvgWm0VS7J/33tn4i1+59GaHVlShaQvX1pZssYfQMqFnotnAekv4DK7FPsNk8dtkD8Rv2vqrvnf+dOztUCkBG4qE9qWwrmxV9W7G1fMT4",
+          "id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+          "openai_response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+          "status": "completed",
+          "text": "The user is asking in Korean: \"This is the second markdown test. Please answer briefly including a title (#), list (-), code block (```python), and a table.\"",
+          "provider_provenance": {
+           "source": "provider_assistant_output",
+           "part_index": 0,
+           "provider": "grok",
+           "item_type": "reasoning",
+           "output_item_id": "rs_0f14035c-f549-948b-82de-5f9752eb6a7c",
+           "response_id": "0f14035c-f549-948b-82de-5f9752eb6a7c",
+           "status": "completed",
+           "encrypted_content_sha256": "7c282e208cd582c107d4bed62585df098fb5205d9cb533af0470a732acce939e"
+          }
+         },
+         {
+          "type": "text",
+          "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |"
+         }
+        ],
+        "tool_calls": null
+       }
+      ],
+      "node_id": "node_1781577436362_1_i247",
+      "node_type": "processor",
+      "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+      "trace_key": "execution_id:42abc393-0bef-4da1-b335-5b7ab1adf162",
+      "processor_id": "7a5b6f61-b2e5-4d6b-82d8-35e0c7d74c03",
+      "processor_name": "GROK"
+     },
+     "config": {
+      "response_segments": {
+       "tool": true,
+       "content": true,
+       "thinking": true,
+       "tool_output": true
+      }
+     }
+    }
+   ],
+   "terminal_processors": null,
+   "status": "idle",
+   "pipeline_status": "idle",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "event_id": "4bad535e-45dc-4b9d-86dd-21efdf5b1c4e"
+  }
+ },
+ {
+  "event": "pipeline_status_update",
+  "data": {
+   "status": "idle",
+   "pipeline_status": "idle",
+   "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+   "event_id": "d375ae24-5f28-4886-9b86-39a95fd14601",
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+  }
+ },
+ {
+  "event": "execution_reentry_journal_delta",
+  "data": {
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "seq": 3,
+   "event_type": "execution_status_changed",
+   "source": "execution_runner_complete",
+   "payload": {
+    "version": 1,
+    "event_type": "execution_status_changed",
+    "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+    "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+    "ai_instance_id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "user_id": "00000000-0000-4000-8000-000000000000",
+    "turn_id": null,
+    "stream_id": null,
+    "seq": 3,
+    "source": "execution_runner_complete",
+    "created_at": "2026-07-11T15:16:05.202955+00:00",
+    "data": {
+     "previous_status": "running",
+     "status": "completed",
+     "final_output": [
+      {
+       "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |",
+       "type": "text"
+      }
+     ],
+     "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+    }
+   },
+   "created_at": null
+  }
+ },
+ {
+  "event": "execution_reentry_journal_delta",
+  "data": {
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "seq": 4,
+   "event_type": "execution_completed",
+   "source": "execution_runner_complete",
+   "payload": {
+    "version": 1,
+    "event_type": "execution_completed",
+    "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+    "session_id": "af04fb08-39ad-4576-8f39-4d09ca383764",
+    "ai_instance_id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "user_id": "00000000-0000-4000-8000-000000000000",
+    "turn_id": null,
+    "stream_id": null,
+    "seq": 4,
+    "source": "execution_runner_complete",
+    "created_at": "2026-07-11T15:16:05.211536+00:00",
+    "data": {
+     "previous_status": "running",
+     "status": "completed",
+     "final_output": [
+      {
+       "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |",
+       "type": "text"
+      }
+     ],
+     "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162"
+    }
+   },
+   "created_at": null
+  }
+ },
+ {
+  "event": "execution_complete",
+  "data": {
+   "execution_id": "42abc393-0bef-4da1-b335-5b7ab1adf162",
+   "status": "completed",
+   "final_output": [
+    {
+     "text": "# 마크다운 테스트\n\n- 제목, 리스트, 코드, 표를 포함\n- 짧게 작성\n- 두 번째 테스트\n\n```python\nprint(\"Hello, Markdown!\")\n```\n\n| 항목 | 내용 |\n|------|------|\n| 제목 | `#` |\n| 리스트 | `-` |\n| 코드 | ` ```python ` |\n| 표 | `|` |",
+     "type": "text"
+    }
+   ]
+  }
+ }
+]

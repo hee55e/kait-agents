@@ -1,0 +1,554 @@
+/* 
+  KAIT Performance Enforcement Engine 
+  설정에 따라 하드코딩된 스타일을 강제로 덮어씁니다.
+*/
+
+/* ==========================================================================
+   DOM Depth Debugger (Visualizes Div Soup)
+   ========================================================================== */
+html[data-debug-depth="true"] * {
+  background: rgba(255, 0, 0, 0.05) !important;
+  outline: 1px solid rgba(255, 0, 0, 0.1) !important;
+}
+
+html[data-debug-depth="true"] * * {
+  background: rgba(0, 255, 0, 0.05) !important;
+}
+
+html[data-debug-depth="true"] * * * {
+  background: rgba(0, 0, 255, 0.05) !important;
+}
+
+html[data-debug-depth="true"] * * * * {
+  background: rgba(255, 0, 255, 0.05) !important;
+}
+
+html[data-debug-depth="true"] * * * * * {
+  background: rgba(255, 255, 0, 0.05) !important;
+}
+
+html[data-debug-depth="true"] * * * * * * {
+  background: rgba(0, 255, 255, 0.05) !important;
+  box-shadow: inset 0 0 0 1px red !important;
+}
+
+/* Danger Zone */
+
+/* ==========================================================================
+   Visibility: Pause Animations When Hidden
+   ========================================================================== */
+html[data-visibility="hidden"] * {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* ==========================================================================
+   Theme Switch Fast Path
+   테마 토큰 교체 첫 프레임에서 모션과 고비용 glass 처리만 잠시 줄인다.
+   전역 색 토큰 교체 동안 blur/shadow invalidation을 낮추고 다음 프레임에 복구한다.
+   ========================================================================== */
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-play-state: paused !important;
+}
+
+html[data-theme-switching="true"][data-texture="glass"] .panel-surface::before,
+html[data-theme-switching="true"][data-texture="glass"] .right-dock-panel::before,
+html[data-theme-switching="true"][data-texture="glass"] .panel-chrome::before,
+html[data-theme-switching="true"][data-texture="glass"] .panel-header::before,
+html[data-theme-switching="true"][data-texture="glass"] .app-bar::before,
+html[data-theme-switching="true"][data-texture="glass"] .brand-chip::before,
+html[data-theme-switching="true"][data-texture="glass"] .header-action-group::before,
+html[data-theme-switching="true"][data-texture="glass"] .header-more-menu::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme-switching="true"][data-texture="glass"] .panel-surface,
+html[data-theme-switching="true"][data-texture="glass"] .right-dock-panel,
+html[data-theme-switching="true"][data-texture="glass"] .panel-chrome,
+html[data-theme-switching="true"][data-texture="glass"] .panel-header,
+html[data-theme-switching="true"][data-texture="glass"] .app-bar,
+html[data-theme-switching="true"][data-texture="glass"] .brand-chip,
+html[data-theme-switching="true"][data-texture="glass"] .header-action-group,
+html[data-theme-switching="true"][data-texture="glass"] .header-more-menu {
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Workspace Interaction Fast Path
+   Header toggles can swap multiple dock surfaces at once. Keep the first paint
+   cheap, then restore the full glass treatment on the next frame. The header
+   menu keeps its own dedicated fast path, but the top chrome itself participates
+   because chat-panel toggles originate in Header and React Scan showed the
+   slowdown dominated by browser commit/compositor time.
+   ========================================================================== */
+html[data-workspace-interacting="true"] .panel-theme-stable,
+html[data-workspace-interacting="true"] .panel-surface,
+html[data-workspace-interacting="true"] .right-dock-panel,
+html[data-workspace-interacting="true"] .chat-panel-root .chat-composer-shell,
+html[data-workspace-interacting="true"] .chat-panel-root .chat-input-attachment-strip--embedded,
+html[data-workspace-interacting="true"] .chat-panel-root .chat-input-toolbar,
+html[data-workspace-interacting="true"] .chat-panel-root .chat-input-toolbar .btn-icon-sm,
+html[data-workspace-interacting="true"] .chat-panel-root .chat-input-toolbar .btn-icon-sm-active,
+html[data-workspace-interacting="true"] .app-bar .btn-icon,
+html[data-workspace-interacting="true"] .app-bar .btn-icon-active,
+html[data-workspace-interacting="true"] .app-bar .btn-icon-sm,
+html[data-workspace-interacting="true"] .app-bar .btn-icon-sm-active,
+html[data-workspace-interacting="true"] .app-bar .toggle-btn {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-surface::before,
+html[data-workspace-interacting="true"][data-texture="glass"] .right-dock-panel::before,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-chrome::before,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-header::before,
+html[data-workspace-interacting="true"][data-texture="glass"] .top-chrome-shell,
+html[data-workspace-interacting="true"][data-texture="glass"] .app-bar::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-surface,
+html[data-workspace-interacting="true"][data-texture="glass"] .right-dock-panel,
+html[data-workspace-interacting="true"][data-texture="glass"] .chat-panel-root .chat-composer-shell,
+html[data-workspace-interacting="true"][data-texture="glass"] .chat-panel-root .chat-input-attachment-strip--embedded,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-chrome,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-header,
+html[data-workspace-interacting="true"][data-texture="glass"] .top-chrome-shell,
+html[data-workspace-interacting="true"][data-texture="glass"] .app-bar {
+  box-shadow: none !important;
+}
+
+/* Header-triggered fullscreen surfaces can still hit a heavy paint path when a
+   large modal opens under the glass texture. Keep the first modal frame solid,
+   then restore the glass treatment on the next frame after the interaction fast
+   path clears. */
+html[data-workspace-interacting="true"][data-texture="glass"] .modal-surface-solid::before,
+html[data-workspace-interacting="true"][data-texture="glass"] .modal-backdrop-heavy {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-workspace-interacting="true"][data-texture="glass"] .modal-surface-solid {
+  box-shadow: none !important;
+}
+
+/* Global modal entry profiles show almost no React/handler cost but can spend
+   hundreds of milliseconds in commit/compositor work. During the two-frame
+   opening fast path, present the usable final geometry immediately instead of
+   allocating animated full-viewport and promoted modal layers. */
+html[data-workspace-interacting="true"] .modal-overlay,
+html[data-workspace-interacting="true"] .modal-overlay-heavy,
+html[data-workspace-interacting="true"] .modal-overlay-blur,
+html[data-workspace-interacting="true"] .modal {
+  animation: none !important;
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+html[data-workspace-interacting="true"] .modal {
+  box-shadow: none !important;
+  will-change: auto !important;
+  transform: none !important;
+  backface-visibility: visible !important;
+}
+
+/* Connector modal opens from Header and can mount dozens of connector cards in
+   the first interaction frame. Keep that first frame bounded: the full visual
+   treatment returns once the workspace fast path clears on the next frame. */
+html[data-workspace-interacting="true"] .connector-modal,
+html[data-workspace-interacting="true"] .connector-list-shell,
+html[data-workspace-interacting="true"] .connector-tier-section,
+html[data-workspace-interacting="true"] .connector-provider-group,
+html[data-workspace-interacting="true"] .connector-card {
+  contain: layout paint style;
+}
+
+.connector-list-shell,
+.connector-grid,
+.connector-grid--section,
+.connector-provider-group,
+.connector-provider-group-grid,
+.connector-tier-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+.connector-card {
+  contain: layout paint style;
+  content-visibility: auto;
+  /* Placeholder matches the app-store row height (50px tile + vertical padding). */
+  contain-intrinsic-size: auto 68px;
+}
+
+.connector-list-deferred {
+  min-height: 120px;
+  contain: layout paint style;
+}
+
+html[data-workspace-interacting="true"] .connector-modal,
+html[data-workspace-interacting="true"] .connector-modal::before,
+html[data-workspace-interacting="true"] .connector-modal-header,
+html[data-workspace-interacting="true"] .connector-modal-content,
+html[data-workspace-interacting="true"] .connector-list-shell,
+html[data-workspace-interacting="true"] .connector-tier-section,
+html[data-workspace-interacting="true"] .connector-provider-group,
+html[data-workspace-interacting="true"] .connector-card,
+html[data-workspace-interacting="true"] .connector-card-action-overlay,
+html[data-workspace-interacting="true"] .connector-action-btn,
+html[data-workspace-interacting="true"] .connector-squircle,
+html[data-workspace-interacting="true"] .connector-squircle-content,
+html[data-workspace-interacting="true"] .connector-status-dot,
+html[data-workspace-interacting="true"] .connector-card-tier-label {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+}
+
+html[data-workspace-interacting="true"] .connector-card,
+html[data-workspace-interacting="true"] .connector-card:hover,
+html[data-workspace-interacting="true"] .connector-card:focus-visible,
+html[data-workspace-interacting="true"] .connector-tier-section,
+html[data-workspace-interacting="true"] .connector-provider-group,
+html[data-workspace-interacting="true"] .connector-card-actions,
+html[data-workspace-interacting="true"] .connector-status-dot,
+html[data-workspace-interacting="true"] .connector-status-dot--connected,
+html[data-workspace-interacting="true"] .connector-status-dot--expired,
+html[data-workspace-interacting="true"] .connector-status-dot--error {
+  box-shadow: none !important;
+}
+
+html[data-workspace-interacting="true"] .connector-card-actions {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-workspace-interacting="true"] .connector-squircle::after {
+  opacity: 0 !important;
+  filter: none !important;
+}
+
+html[data-workspace-interacting="true"] .connector-card-status-badge,
+html[data-workspace-interacting="true"] .connector-card-status-connecting,
+html[data-workspace-interacting="true"] .connector-squircle-content,
+html[data-workspace-interacting="true"] .connector-squircle img,
+html[data-workspace-interacting="true"] .connector-squircle-content svg {
+  filter: none !important;
+}
+
+/* Sidebar search/filtering can replace many list rows in one keystroke. Reuse
+   the workspace fast path for the first presented frame so the list update pays
+   for content changes, not per-row transitions and glass shadows. */
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-item,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-ai-item,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-list-item,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-item-icon,
+html[data-workspace-interacting="true"] .panel-surface-left .overlay-reveal,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-favorite-tile,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-favorite-avatar,
+html[data-workspace-interacting="true"] .panel-surface-left .ai-explorer-grid-card,
+html[data-workspace-interacting="true"] .panel-surface-left .ai-explorer-grid-avatar-ring,
+html[data-workspace-interacting="true"] .panel-surface-left .ai-explorer-view-toggle__button {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-play-state: paused !important;
+}
+
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-surface-left .sidebar-ai-item--selected,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-surface-left .sidebar-list-item.sidebar-item-selected,
+html[data-workspace-interacting="true"][data-texture="glass"] .panel-surface-left .sidebar-item-icon,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-ai-avatar,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-ai-avatar::after,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-ai-action-shelf,
+html[data-workspace-interacting="true"] .panel-surface-left .sidebar-list-action-shelf {
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Header Menu Open Fast Path
+   Opening the more menu should not pay the full glass blur cost on the first
+   presented frame. Keep the initial menu frame solid, then restore the glass
+   layer once the temporary header-menu-opening attribute clears.
+   ========================================================================== */
+html[data-header-menu-opening="true"] .header-more-menu,
+html[data-header-menu-opening="true"] .header-more-item {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+html[data-header-menu-opening="true"][data-texture="glass"] .header-more-menu::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-header-menu-opening="true"][data-texture="glass"] .header-more-menu {
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Session Selector Open Fast Path
+   The React Scan profile for opening the chat SessionSelector showed cheap
+   React/handler work but expensive commit/compositor time. Keep menu paint and
+   motion bounded, but do not change its shadow or the parent panel material:
+   toggling those effects inside a scaled canvas window invalidates the composed
+   surface and can transiently present a softly resampled frame.
+   ========================================================================== */
+.session-selector-root {
+  isolation: isolate;
+}
+
+.session-selector-menu {
+  contain: layout paint style;
+}
+
+.session-selector-list {
+  contain: content;
+}
+
+html[data-session-selector-opening="true"] .session-selector-trigger,
+html[data-session-selector-opening="true"] .session-selector-menu,
+html[data-session-selector-opening="true"] .session-selector-menu button {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Canvas Node Click Fast Path
+   React Scan showed canvas FloatingPalette clicks spending almost all INP time
+   after React commit, so keep the first selected-node frame solid and bounded.
+   This is deliberately canvas-scoped; dock panels still use the workspace fast
+   path and canvas pan/zoom remains outside the global workspace fast path.
+   ========================================================================== */
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-node-container,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-node-container--selected,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-node-container--edge-related,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .floating-palette-header,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .floating-palette-content,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .floating-palette-btn,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .workspace-canvas-edge,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-panel-root .panel-chrome,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-panel-root .chat-panel-input-root,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-entity-category-chip {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-play-state: paused !important;
+}
+
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .workspace-canvas-edge[data-selected="true"],
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-panel-root .panel-chrome,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-panel-root .chat-panel-input-root,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-entity-category-chip {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-canvas-node-interacting="true"][data-texture="glass"] .workspace-canvas-viewport .floating-palette-window::before,
+html[data-canvas-node-interacting="true"][data-texture="glass"] .workspace-canvas-viewport .canvas-entity-ai-picker-menu::before,
+html[data-canvas-node-interacting="true"][data-texture="glass"] .workspace-canvas-viewport .chat-panel-root .panel-chrome::before,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .canvas-entity-category-chip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-message-list,
+html[data-canvas-node-interacting="true"] .workspace-canvas-viewport .chat-message-virtual {
+  contain: layout paint;
+}
+
+/* ==========================================================================
+   Electron Baseline
+   Do not blanket-disable blur for non-glass textures.
+   Some clean/classic surfaces intentionally use translucency + blur,
+   so performance fast paths must remain state-scoped instead of texture-scoped.
+   ========================================================================== */
+html[data-platform="electron"] .chat-full .chat-worldline-scene {
+  animation: none !important;
+  opacity: 0.84;
+}
+
+/* ==========================================================================
+   Dashboard Fast Path
+   클릭/포커스 인터랙션 지연을 줄이기 위해 dashboard workspace에서는
+   expensive effect를 기본적으로 차단한다.
+   ========================================================================== */
+html[data-workspace="dashboard"]:not([data-texture="glass"]) * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-workspace="dashboard"]:not([data-texture="glass"]) .panel-surface,
+html[data-workspace="dashboard"]:not([data-texture="glass"]) .panel-surface-left,
+html[data-workspace="dashboard"]:not([data-texture="glass"]) .app-bar,
+html[data-workspace="dashboard"]:not([data-texture="glass"]) .brand-chip {
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Resizing Performance (Zero Layout Thrashing)
+   ========================================================================== */
+[data-resizing="true"] {
+  /* Disable transitions on the element being resized to prevent interpolation fighting */
+  transition: none !important;
+}
+
+/* Chat-specific resize stabilization:
+   freeze paint-only scene transitions during width mutations. */
+[data-resizing="true"] .chat-full .chat-worldline-scene,
+[data-resizing="true"] .chat-full .chat-worldline-scene__light,
+[data-resizing="true"] .chat-full .chat-worldline-scene__band {
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+
+[data-resizing="true"] .chat-full-sidebar,
+[data-resizing="true"] .chat-full-header,
+[data-resizing="true"] .chat-full-input .chat-input-container {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* ChatPanel dock fast-path: scope to resized subtree only. */
+[data-resizing="true"] .chat-panel-root {
+  isolation: isolate;
+  transition-property: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Medium: 블러 제거 (No Blur) -> 투명도만 유지
+   GPU 부하 70% 감소
+   ========================================================================== */
+html[data-quality="medium"]:not([data-texture="glass"]) *,
+html[data-quality="low"] *,
+html[data-quality="potato"] * {
+  /* 모든 요소의 backdrop-filter 강제 제거 */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Medium 이상부터는 Glass Edge의 화려한 효과 대신 단순 선으로 변경 */
+html[data-quality="medium"] .glass-edge-label,
+html[data-quality="low"] .glass-edge-label,
+html[data-quality="potato"] .glass-edge-label {
+  background-color: var(--bg-secondary) !important;
+  border: 1px solid var(--border-default) !important;
+}
+
+/* ==========================================================================
+   Low: 그림자 제거 (No Shadows) -> 평면화
+   렌더링 레이어 계산 비용 감소
+   ========================================================================== */
+html[data-quality="low"] *,
+html[data-quality="potato"] * {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  /* Drop-shadow 등 제거 */
+}
+
+html[data-quality="low"] .panel-surface,
+html[data-quality="potato"] .panel-surface {
+  border: 1px solid var(--border-strong) !important;
+  /* 그림자 대신 진한 테두리 */
+}
+
+/* WARNING (2026-01-27):
+   Do not hide edge paths or force quality changes during viewport pan.
+   That approach caused edge positions to jump/warp while moving the canvas. */
+
+/* Low: Disable animated edges during interaction to reduce paint cost */
+html[data-quality="medium"] .react-flow__edge.animated path,
+html[data-quality="medium"] .react-flow__edge.animated .react-flow__edge-path,
+html[data-quality="low"] .react-flow__edge.animated path,
+html[data-quality="low"] .react-flow__edge.animated .react-flow__edge-path {
+  animation: none !important;
+  stroke-dasharray: none !important;
+}
+
+/* Medium/Low: Remove expensive graph background gradient */
+html[data-quality="medium"] .graph-canvas-bg,
+html[data-quality="low"] .graph-canvas-bg,
+html[data-quality="potato"] .graph-canvas-bg {
+  background-image: none !important;
+}
+
+/* Low: Hide edge labels to reduce DOM + paint work during interaction */
+html[data-quality="low"] .glass-edge-label,
+html[data-quality="low"] .react-flow__edge-text,
+html[data-quality="low"] .react-flow__edge-textbg,
+html[data-quality="low"] .react-flow__edge-textwrapper {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Glass Critical Surfaces
+   Keep blur for small, high-value UI surfaces even under perf throttles.
+   ========================================================================== */
+html[data-texture="glass"] .modal-surface,
+html[data-texture="glass"] .modal-surface-solid,
+html[data-texture="glass"] .popup-surface,
+html[data-texture="glass"] .tooltip-surface,
+html[data-texture="glass"] .floating-palette-window,
+html[data-texture="glass"] .canvas-entity-ai-picker-menu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-texture="glass"] .modal-surface::before,
+html[data-texture="glass"] .popup-surface::before,
+html[data-texture="glass"] .tooltip-surface::before,
+html[data-texture="glass"] .floating-palette-window::before,
+html[data-texture="glass"] .canvas-entity-ai-picker-menu::before {
+  backdrop-filter: var(--backdrop-filter-panel) !important;
+  -webkit-backdrop-filter: var(--backdrop-filter-panel) !important;
+}
+
+/* ==========================================================================
+   Potato: 애니메이션 제거 (No Animation) -> 정지 화상
+   CPU/Layout Thrashing 방지
+   ========================================================================== */
+html[data-quality="potato"] * {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  /* GPU 레이어 생성 방지 */
+}
+
+/* Pulse 효과 강제 중단 */
+html[data-quality="potato"] .react-flow__edge.animated path {
+  animation: none !important;
+  stroke-dasharray: 5 !important;
+  /* 점선으로 정지 표시 */
+}
+
+/* ==========================================================================
+   High/Ultra: 변수 기반 제어 (변수는 JS에서 주입)
+   ========================================================================== */
+html[data-quality="high"]:not([data-texture="glass"]) {
+  --glass-blur: blur(8px);
+  --glass-blur-heavy: blur(12px);
+}
+
+html[data-quality="ultra"]:not([data-texture="glass"]) {
+  --glass-blur: blur(16px) saturate(1.2);
+  --glass-blur-heavy: blur(24px) saturate(1.4);
+}

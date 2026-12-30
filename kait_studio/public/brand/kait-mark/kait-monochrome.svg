@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">KAIT monochrome mark</title>
+  <desc id="desc">A single-color KAIT Strata Aperture mark for masks and monochrome surfaces.</desc>
+  <defs>
+    <path id="kait-mono-outer" d="M 318 170
+C 256 170 206 220 206 282
+L 206 742
+C 206 804 256 854 318 854
+L 706 854
+C 768 854 818 804 818 742
+L 818 282
+C 818 220 768 170 706 170
+Z" />
+    <mask id="kait-mono-negative-space" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white" />
+      <path d="M 512 348
+C 530 348 548 354 563 364
+L 670 430
+C 685 440 694 456 694 474
+L 694 506
+C 694 528 676 546 654 546
+L 613 546
+C 592 546 576 563 576 584
+L 576 758
+C 576 798 544 830 504 830
+L 482 830
+C 442 830 410 798 410 758
+L 410 584
+C 410 563 393 546 373 546
+L 332 546
+C 310 546 292 528 292 506
+L 292 474
+C 292 456 301 440 316 430
+L 461 364
+C 476 354 494 348 512 348
+Z" fill="black" />
+      <path d="M 202 510 C 286 475 374 431 486 374" fill="none" stroke="black" stroke-width="54" stroke-linecap="round" />
+      <path d="M 202 658 C 292 632 382 604 488 582" fill="none" stroke="black" stroke-width="54" stroke-linecap="round" />
+      <path d="M 640 452 L 784 535 L 638 650 L 742 732" fill="none" stroke="black" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="472" y="142" width="84" height="96" rx="17" fill="black" />
+      <rect x="472" y="786" width="84" height="96" rx="17" fill="black" />
+    </mask>
+  </defs>
+  <use href="#kait-mono-outer" fill="#11161f" mask="url(#kait-mono-negative-space)" />
+</svg>

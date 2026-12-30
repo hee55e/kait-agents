@@ -1,0 +1,217 @@
+{
+  "name": "Project Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "Claude 스타일 프로젝트 필터. 프로세서에 고정된 파일과 폴더를 LLM 컨텍스트에 주입합니다. 완전 무상태 설계로 대규모 환경을 지원합니다.",
+  "entry_point": "project_filter.py",
+  "class_name": "ProjectFilter",
+  "filter_type": "project",
+  "output_type": "system_prompt_parts",
+  "icon": "folder-kanban",
+  "tags": [
+    "project",
+    "files",
+    "folders",
+    "documents",
+    "stateless"
+  ],
+  "features": [
+    "개별 파일 첨부 (base64, URL, 경로)",
+    "폴더 전체 스캔 및 포함",
+    "재귀적 폴더 탐색",
+    "파일 확장자 필터링",
+    "제외 패턴 지원 (node_modules, .git 등)",
+    "파일 크기 제한",
+    "컨텍스트 길이 제한 및 자르기",
+    "완전 무상태 설계"
+  ],
+  "config": {
+    "enabled": true,
+    "include_full_documents": true,
+    "file_summary_length": 0,
+    "max_context_length": 200000,
+    "files": [],
+    "folders": []
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "프로젝트 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "프로젝트 필터 활성화 여부",
+        "default": true
+      },
+      "project_management": {
+        "type": "object",
+        "label": "프로젝트 관리",
+        "description": "프로젝트 파일과 폴더를 전체 화면에서 관리합니다",
+        "helper": "파일 첨부와 폴더 스캔 설정을 통합 관리할 수 있습니다",
+        "ui_type": "project_management_launcher"
+      },
+      "include_full_documents": {
+        "type": "boolean",
+        "label": "전체 문서 포함",
+        "description": "파일 전체 내용을 포함 (비활성화 시 요약만)",
+        "default": true
+      },
+      "file_summary_length": {
+        "type": "integer",
+        "label": "파일 요약 길이",
+        "description": "'전체 문서 포함' 비활성화 시 파일당 최대 글자 수 (0 = 전체)",
+        "default": 0,
+        "minimum": 0
+      },
+      "max_context_length": {
+        "type": "integer",
+        "label": "최대 컨텍스트 길이",
+        "description": "프로젝트 컨텍스트의 최대 문자 수",
+        "default": 200000,
+        "minimum": 10000,
+        "maximum": 500000
+      },
+      "files": {
+        "type": "array",
+        "label": "첨부 파일",
+        "description": "LLM에게 제공할 파일 목록 (드래그앤드롭 또는 파일 선택)",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "type": "string"
+            },
+            "file_path": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string",
+              "description": "base64 encoded content"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "ui_type": "project_file_attachment"
+      },
+      "folders": {
+        "type": "array",
+        "label": "프로젝트 폴더",
+        "description": "스캔하여 포함할 폴더 목록",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "folder_path": {
+              "type": "string"
+            },
+            "recursive": {
+              "type": "boolean",
+              "default": true
+            },
+            "file_extensions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "exclude_patterns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_files": {
+              "type": "integer",
+              "default": 50
+            },
+            "max_file_size": {
+              "type": "string",
+              "default": "1MB"
+            },
+            "max_file_content_length": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        },
+        "ui_type": "folder_config_multi"
+      }
+    }
+  },
+  "default_exclude_patterns": [
+    "__pycache__",
+    ".git",
+    "node_modules",
+    ".env",
+    "*.pyc",
+    ".venv",
+    "venv",
+    ".idea",
+    ".vscode"
+  ],
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "project_filter": {
+        "enabled": true,
+        "include_full_documents": true,
+        "max_context_length": 150000,
+        "files": [
+          {
+            "filename": "README.md",
+            "file_path": "C:\\Project\\README.md"
+          }
+        ],
+        "folders": [
+          {
+            "name": "소스코드",
+            "folder_path": "C:\\Project\\src",
+            "recursive": true,
+            "file_extensions": [
+              ".py",
+              ".js"
+            ],
+            "max_files": 30
+          }
+        ]
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "filesystem"
+  ],
+  "recommended_tools": [
+    "read_file",
+    "read_multiple_files",
+    "directory_tree",
+    "search_files"
+  ]
+}

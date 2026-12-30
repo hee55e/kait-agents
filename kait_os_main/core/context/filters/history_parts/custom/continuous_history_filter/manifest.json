@@ -1,0 +1,88 @@
+{
+  "name": "Continuous History Filter",
+  "author": "KAIT System",
+  "version": "1.1.0",
+  "description": "세션 경계를 넘어 동일한 AI 인스턴스와의 모든 대화 기록을 제공하여 연속된 맥락을 유지합니다. 타임스탬프와 실제 사용자/AI 이름을 포함합니다.",
+  "entry_point": "continuous_history_filter.py",
+  "class_name": "ContinuousHistoryFilter",
+  "filter_type": "continuous_history",
+  "output_type": "history_parts",
+  "icon": "clock",
+  "tags": [
+    "history",
+    "continuous",
+    "cross-session",
+    "memory"
+  ],
+  "features": [
+    "세션 간 대화 연속성 유지",
+    "타임스탬프 포함",
+    "실제 사용자/AI 이름 표시",
+    "토큰 기반 히스토리 트리밍"
+  ],
+  "config": {
+    "history_limit": 0,
+    "token_limit": 100000
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "history"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "세션 간 연속 히스토리 필터 설정",
+    "properties": {
+      "history_limit": {
+        "type": "integer",
+        "label": "메시지 제한",
+        "description": "불러올 최대 메시지 수 (0 = 무제한, token_limit으로 제한)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000,
+        "helper": "0으로 설정하면 token_limit으로만 제한됩니다"
+      },
+      "token_limit": {
+        "type": "integer",
+        "label": "토큰 제한",
+        "description": "대략적인 토큰 제한 (4글자 ≈ 1토큰)",
+        "default": 100000,
+        "minimum": 1000,
+        "maximum": 1000000,
+        "helper": "모델의 컨텍스트 윈도우 크기를 고려하세요"
+      }
+    }
+  },
+  "comparison": {
+    "vs_chat_history_filter": "chat_history_filter는 현재 세션만, continuous는 세션 간 연속성 제공"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "continuous_history_filter": {
+        "history_limit": 200,
+        "token_limit": 16000
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

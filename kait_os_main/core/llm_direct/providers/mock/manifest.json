@@ -1,0 +1,10 @@
+{
+  "provider": "mock",
+  "entry_point": "provider.py",
+  "class_name": "MockProvider",
+  "display_name": "Mock Provider",
+  "version": "1.0.0",
+  "description": "테스트용 Mock LLM Provider",
+  "icon": "beaker",
+  "color": "#94A3B8"
+}

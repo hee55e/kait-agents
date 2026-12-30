@@ -1,0 +1,23 @@
+{
+  "handler_name": "kimi_formula",
+  "provider_types": [
+    "kimi_formula"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "KimiFormulaHandler",
+  "category": "context",
+  "required_extras": [],
+  "display_name": "Kimi Formula Handler",
+  "description": "Executes Moonshot Formula functions through the official Fiber API",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false,
+    "async_operations": false
+  },
+  "dependencies": {
+    "packages": [
+      "httpx"
+    ]
+  }
+}

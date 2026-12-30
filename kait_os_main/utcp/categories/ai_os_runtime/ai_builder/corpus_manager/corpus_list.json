@@ -1,0 +1,219 @@
+{
+  "name": "corpus_list",
+  "display_name": "Corpus List",
+  "description": "[Caution] Provide only corpus_list-specific parameters. Mixing in arguments for other actions is blocked by validation. Retrieves the corpus list for the currently active processor. Supports pagination, fields, path_prefix, and compact format.",
+  "version": "1.1.1",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "list",
+    "pagination",
+    "query"
+  ],
+  "icon_url": "/tool-icons/corpus/list.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "all",
+          "knowledge",
+          "memory",
+          "other"
+        ],
+        "default": "all"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 200,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Backward-compatible field that behaves the same as page_size"
+      },
+      "page_size": {
+        "type": "integer",
+        "default": 200,
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Offset token for the next page"
+      },
+      "include_dirs": {
+        "type": "boolean",
+        "default": true
+      },
+      "path_prefix": {
+        "type": "string",
+        "description": "Filter by prefix path"
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": true,
+        "description": "When path_prefix is set, true includes descendants; false returns only the exact path node."
+      },
+      "fuzzy": {
+        "type": "boolean",
+        "default": false,
+        "description": "Suggest similar paths when path_prefix does not match"
+      },
+      "fields": {
+        "type": "string",
+        "description": "Comma-separated list of fields",
+        "items": {
+          "type": "string"
+        }
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "compact"
+        ],
+        "default": "json"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint. slot=corpus, state(view_mode, processor_id, focus_path)"
+      },
+      "processor_id": {
+        "type": "string"
+      },
+      "kind_filter": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "total_filtered": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "page_size": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "page_token": {
+        "type": "string"
+      },
+      "next_page_token": {
+        "type": "string"
+      },
+      "has_more": {
+        "type": "boolean"
+      },
+      "format": {
+        "type": "string"
+      },
+      "path_prefix": {
+        "type": "string"
+      },
+      "recursive": {
+        "type": "boolean"
+      },
+      "did_you_mean": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "knowledge_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "memory_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "other_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      },
+      "content_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "index_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "none_count": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

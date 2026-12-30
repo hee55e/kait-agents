@@ -1,0 +1,8 @@
+{
+  "type_name": "execution_input_data_mutator",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.runtime.port_adapters",
+  "target_symbol": "mutate_execution_input_data_for_user",
+  "invoke": true
+}

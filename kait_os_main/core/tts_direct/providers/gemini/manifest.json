@@ -1,0 +1,108 @@
+{
+  "provider": "gemini",
+  "entry_point": "provider.py",
+  "class_name": "GeminiTTSProvider",
+  "display_name": "Google Gemini TTS",
+  "version": "1.0.0",
+  "description": "Google Gemini AI 모델 기반 TTS",
+  "icon": "sparkles",
+  "color": "#4285F4",
+  "supported_models": [
+    {
+      "id": "gemini-2.5-flash-preview-tts",
+      "display_name": "Gemini 2.5 Flash TTS",
+      "description": "Gemini 2.5 Flash 모델 기반 TTS (프리뷰)",
+      "supports": [
+        "multilingual"
+      ]
+    }
+  ],
+  "voices": {
+    "prebuilt": [
+      {
+        "id": "Aoede",
+        "name": "Aoede",
+        "description": "여성, 밝고 표현력 있음",
+        "gender": "female"
+      },
+      {
+        "id": "Charon",
+        "name": "Charon",
+        "description": "남성, 깊고 안정적",
+        "gender": "male"
+      },
+      {
+        "id": "Fenrir",
+        "name": "Fenrir",
+        "description": "남성, 부드러움",
+        "gender": "male"
+      },
+      {
+        "id": "Kore",
+        "name": "Kore",
+        "description": "여성, 자연스럽고 부드러움 (기본)",
+        "gender": "female"
+      },
+      {
+        "id": "Puck",
+        "name": "Puck",
+        "description": "남성, 활기차고 장난스러움",
+        "gender": "male"
+      },
+      {
+        "id": "Zephyr",
+        "name": "Zephyr",
+        "description": "남성, 깊고 차분함",
+        "gender": "male"
+      }
+    ]
+  },
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "Google/Gemini API 키가 저장된 환경변수",
+      "placeholder": "GOOGLE_API_KEY 또는 GEMINI_API_KEY",
+      "helper": "https://aistudio.google.com/apikey 에서 발급"
+    },
+    {
+      "key": "voice_name",
+      "type": "voice_select",
+      "label": "음성 선택",
+      "description": "TTS 음성",
+      "default": "Kore"
+    },
+    {
+      "key": "sample_rate",
+      "type": "select",
+      "label": "샘플레이트",
+      "description": "고정 PCM16 mono 24kHz; 다른 rate는 별도 리샘플링 필요",
+      "default": "24000",
+      "options": [
+        {
+          "value": "24000",
+          "label": "24kHz (기본)"
+        }
+      ]
+    }
+  ],
+  "api_endpoint": "https://generativelanguage.googleapis.com/v1beta",
+  "auth_type": "api_key",
+  "documentation_url": "https://ai.google.dev/gemini-api/docs/text-to-speech",
+  "presets": [
+    {
+      "id": "gemini-tts",
+      "display_name": "Gemini TTS",
+      "description": "Google Gemini 모델 기반 TTS",
+      "config": {
+        "api_key_env": "GOOGLE_API_KEY",
+        "model": "gemini-2.5-flash-preview-tts",
+        "voice": "Kore"
+      }
+    }
+  ],
+  "notes": [
+    "generateContent batch audio response followed by local WAV byte chunks; not upstream first-byte streaming."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "connector_id": "upwork",
+  "display_name": "Upwork",
+  "description": "Use the official Upwork MCP server from a local KAIT installation. Review jobs and prepare drafts; the account owner must confirm each proposal and its Connects cost.",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://mcp.upwork.com/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://mcp.upwork.com/mcp"
+  },
+  "auth_type": "oauth2",
+  "auth_modes": ["oauth2"],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "dynamic_client_registration",
+        "application_ownership": "dynamic_registration",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "public",
+        "pkce": "s256",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official MCP and OAuth metadata verified. Live client registration, consent, token refresh and authenticated tool discovery are unverified."
+  },
+  "authorization_url": "https://www.upwork.com/ab/account-security/oauth2/authorize",
+  "token_url": "https://www.upwork.com/api/v3/oauth2/token",
+  "oauth_issuer": "https://mcp.upwork.com",
+  "oauth_resource": "https://mcp.upwork.com/mcp",
+  "protected_resource_metadata_url": "https://mcp.upwork.com/.well-known/oauth-protected-resource",
+  "dynamic_client_registration": {
+    "enabled": true,
+    "registration_endpoint": "https://www.upwork.com/register",
+    "client_name": "KAIT Upwork Connector",
+    "token_endpoint_auth_method": "none"
+  },
+  "redirect_strategy": "loopback",
+  "token_request_auth_method": "none",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "token_env": "UPWORK_ACCESS_TOKEN",
+  "access_token_env": "UPWORK_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://www.upwork.com/api/v3/oauth2/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "none",
+    "body_format": "form",
+    "resource": "https://mcp.upwork.com/mcp",
+    "token_field_names": {
+      "access_token": "UPWORK_ACCESS_TOKEN",
+      "refresh_token": "UPWORK_REFRESH_TOKEN",
+      "expires_at": "UPWORK_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "upwork",
+    "preferred_surface": "hosted_mcp",
+    "official_mcp_url": "https://mcp.upwork.com/mcp",
+    "documentation_url": "https://www.upwork.com/ai/mcp",
+    "oauth_setup": {
+      "setup_urls": {
+        "service_url": "https://mcp.upwork.com/mcp",
+        "protected_resource_metadata": "https://mcp.upwork.com/.well-known/oauth-protected-resource",
+        "authorization_server_metadata": "https://mcp.upwork.com/.well-known/oauth-authorization-server",
+        "documentation_url": "https://support.upwork.com/hc/en-us/articles/55446516654611-How-to-use-Upwork-with-AI-agents-through-MCP"
+      },
+      "dynamic_client_registration": {"enabled": true, "public_client": true},
+      "instructions": [
+        "Use a browser on the same computer as the KAIT backend. Connect registers a public OAuth client and uses a localhost callback.",
+        "Sign in on Upwork and review the account and permissions. No manual API key is needed.",
+        "Review each proposal and its Connects cost yourself. If confirmation is unclear, check proposals and balance instead of retrying."
+      ]
+    }
+  }
+}

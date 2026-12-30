@@ -1,0 +1,123 @@
+{
+  "name": "list_artifacts",
+  "description": "List all artifacts created in this session. Use this to check what exists before creating, or to find the identifier of an artifact to update.",
+  "category": "viewport",
+  "version": "1.1.0",
+  "icon_url": "/tool-icons/viewport/list_artifacts.svg",
+  "ai_guidance": {
+    "when_to_use": [
+      "Before creating - check if similar artifact already exists",
+      "When asked to modify something but unsure which artifact",
+      "To find the identifier of an artifact to update",
+      "When user references 'the chart' or 'that thing I made earlier'"
+    ],
+    "purpose": "Prevents duplicate artifact creation by letting you see what already exists. Always returns the identifier which you should reuse for updates."
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.viewport",
+    "function": "list_artifacts"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20,
+        "description": "Page size. Default 20, max 50."
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Opaque page cursor returned by previous call (offset string)."
+      },
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "react",
+          "html",
+          "svg",
+          "mermaid",
+          "code"
+        ],
+        "description": "Optional artifact type filter."
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "description": "Number of artifacts in this page."
+      },
+      "total_count": {
+        "type": "integer",
+        "description": "Total number of artifacts matching the filter."
+      },
+      "artifacts": {
+        "type": "array",
+        "description": "List of artifacts, most recently updated first",
+        "items": {
+          "type": "object",
+          "properties": {
+            "app_id": {
+              "type": "string",
+              "description": "Stable app identifier. Reuse this value with manage_app."
+            },
+            "type": {
+              "type": "string",
+              "description": "Type (react, html, svg, mermaid, code)"
+            },
+            "version": {
+              "type": "integer",
+              "description": "Number of times this artifact has been updated"
+            },
+            "persisted_at": {
+              "type": "string",
+              "description": "ISO timestamp of last persisted update"
+            }
+          }
+        }
+      },
+      "next_page_token": {
+        "type": "string",
+        "description": "Cursor for next page. Omitted when this is the last page."
+      }
+    }
+  },
+  "examples": [
+    {
+      "description": "List artifacts in session",
+      "input": {
+        "limit": 2
+      },
+      "output": {
+        "count": 2,
+        "total_count": 3,
+        "next_page_token": "2",
+        "artifacts": [
+          {
+            "app_id": "counter-app",
+            "type": "react",
+            "version": 3,
+            "persisted_at": "2025-01-15T10:30:00Z"
+          },
+          {
+            "app_id": "flow-diagram",
+            "type": "mermaid",
+            "version": 1,
+            "persisted_at": "2025-01-15T10:15:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "ui_hints": {
+    "icon": "List",
+    "color": "#a855f7",
+    "display_name": "List Artifacts"
+  }
+}

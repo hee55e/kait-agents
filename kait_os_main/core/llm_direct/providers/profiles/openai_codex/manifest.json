@@ -1,0 +1,237 @@
+{
+  "provider": "openai-codex",
+  "base_provider": "openai",
+  "display_name": "OpenAI Codex (OAuth)",
+  "version": "1.2.0",
+  "description": "ChatGPT OAuth 기반 GPT-6.3/6.2 Astra·Sol 및 GPT-6/GPT-5/Codex 모델 세트",
+  "icon": "openai",
+  "color": "#10A37F",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "OPENAI_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://auth.openai.com/oauth/authorize",
+    "token_url": "https://auth.openai.com/oauth/token",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "offline_access"
+    ],
+    "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+    "client_id_env": "OPENAI_OAUTH_CLIENT_ID",
+    "client_secret_env": "OPENAI_OAUTH_CLIENT_SECRET",
+    "redirect_uri": "http://localhost:1455/auth/callback",
+    "redirect_uri_env": "OPENAI_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "auth_params": {
+      "prompt": "login",
+      "id_token_add_organizations": "true",
+      "codex_cli_simplified_flow": "true",
+      "originator": "pi"
+    },
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type",
+      "scope": "scope"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "oauth_storage_provider_by_auth_mode": {
+    "oauth": "openai",
+    "device_code": "openai"
+  },
+  "default_base_url": "https://chatgpt.com/backend-api/codex",
+  "auth_mode_provider_overrides": {
+    "oauth": "openai-codex-oauth",
+    "device_code": "openai-codex-oauth",
+    "api_key": "openai"
+  },
+  "supported_models": [
+    {
+      "id": "gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra",
+      "supports": ["text", "vision", "audio", "reasoning", "tools", "structured_outputs"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "notes": "공식 ChatGPT Codex 경로. Codex 클라이언트 기본 context와 API 최대 한도를 구분. 실제 계정 entitlement/workspace policy는 별도. KAIT transport는 명시적 context ceiling만 적용하며 public API cache/pro/multi_agent 설정을 상속하지 않음. pro mode와 Ultrafast 미지원. Codex Fast 크레딧 배수는 공식 문서에서 확인되지 않아 6.2의 2배를 승계하지 않음."
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "display_name": "GPT-6.2 Astra",
+      "supports": ["text", "vision", "reasoning", "tools", "structured_outputs"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "notes": "공식 ChatGPT Codex 지원 및 Fast opt-in(2배 크레딧). Codex 클라이언트 기본 context 272K와 API 최대 한도를 구분. 실제 계정 entitlement/workspace policy는 별도. KAIT transport는 명시적 context ceiling만 적용하며 public API cache/pro/multi_agent 설정을 상속하지 않음."
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "supports": ["text", "vision", "reasoning", "tools", "structured_outputs"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "notes": "공식 ChatGPT Codex 지원 및 Fast opt-in(2배 크레딧). Codex 클라이언트 기본 context 500K와 API 최대 한도를 구분. 실제 계정 entitlement/workspace policy는 별도. KAIT transport는 명시적 context ceiling만 적용하며 public API cache/pro/multi_agent 설정을 상속하지 않음."
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "display_name": "GPT-6.1 Sol",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT Codex OAuth/device-code 선택 지원. 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름."
+    },
+    {
+      "id": "gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT Codex OAuth/device-code 선택 지원. 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름."
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "display_name": "GPT-6.1 Terra",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT Codex OAuth/device-code 선택 지원. 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름."
+    },
+    {
+      "id": "gpt-6-astra",
+      "display_name": "GPT-6 Astra",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT/Codex rollout 및 workspace policy에 따라 계정별 노출이 다를 수 있음. Codex Fast 지원"
+    },
+    {
+      "id": "gpt-5.5",
+      "display_name": "GPT-5.5",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 1000000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.4",
+      "display_name": "GPT-5.4",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 1000000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5",
+      "display_name": "GPT-5",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5-codex",
+      "display_name": "GPT-5 Codex",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5-codex-mini",
+      "display_name": "GPT-5 Codex Mini",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.1",
+      "display_name": "GPT-5.1",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.1-codex",
+      "display_name": "GPT-5.1 Codex",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.1-codex-mini",
+      "display_name": "GPT-5.1 Codex Mini",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.1-codex-max",
+      "display_name": "GPT-5.1 Codex Max",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.2",
+      "display_name": "GPT-5.2",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.2-codex",
+      "display_name": "GPT-5.2 Codex",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "display_name": "GPT-5.3 Codex",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 400000,
+      "max_output_tokens": 128000
+    },
+    {
+      "id": "gpt-5.3-codex-spark",
+      "display_name": "GPT-5.3 Codex Spark",
+      "supports": ["text", "vision", "tools", "structured_outputs", "reasoning"],
+      "context_window": 128000,
+      "max_output_tokens": 128000
+    }
+  ],
+  "documentation_url": "https://auth.openai.com"
+}

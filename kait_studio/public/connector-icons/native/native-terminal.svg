@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-terminal-title native-terminal-desc">
+  <title id="native-terminal-title">Console</title>
+  <desc id="native-terminal-desc">Terminal prompt chevron and cursor on a dark slate app tile.</desc>
+  <defs>
+    <linearGradient id="native-terminal-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4B5878"/>
+      <stop offset="1" stop-color="#2C3550"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-terminal-bg)"/>
+  <path d="M76 92l46 36-46 36" fill="none" stroke="#4EE39A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M142 164h46" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="16" stroke-linecap="round"/>
+</svg>

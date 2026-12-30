@@ -1,0 +1,101 @@
+{
+  "name": "file_search_get_document",
+  "display_name": "Get Document Info",
+  "description": "Get information about a specific document in a File Search Store.\n\nUse cases:\n- Check document processing status\n- View document metadata\n- Verify document details",
+  "version": "1.0.0",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "rag",
+    "document",
+    "info",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_get_rag_document"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "type": "string",
+        "description": "File Search Store ID"
+      },
+      "document_id": {
+        "type": "string",
+        "description": "Document ID to retrieve"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable)"
+      }
+    },
+    "required": [
+      "store_id",
+      "document_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "description": "Document ID"
+      },
+      "store_id": {
+        "type": "string",
+        "description": "Store ID"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Document filename"
+      },
+      "status": {
+        "type": "string",
+        "description": "Document status (active, pending, failed)"
+      },
+      "size_bytes": {
+        "type": "integer",
+        "description": "Document size in bytes"
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Document metadata including mimeType and customMetadata"
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Creation timestamp (ISO format)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get document info",
+      "input": {
+        "store_id": "fileSearchStores/my-store-123",
+        "document_id": "my-doc-abc"
+      }
+    }
+  ],
+  "usage_notes": [
+    "Document status: active (ready), pending (processing), failed",
+    "Use to verify upload/import completion",
+    "Metadata includes mimeType and customMetadata"
+  ]
+}

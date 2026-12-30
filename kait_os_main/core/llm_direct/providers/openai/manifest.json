@@ -1,0 +1,1911 @@
+{
+  "provider": "openai",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "OpenAIProvider",
+  "display_name": "OpenAI",
+  "version": "2.4.0",
+  "description": "OpenAI GPT-6.3/6.2 Astra·Sol, GPT-6/GPT-5/Codex 계열, o-series 추론 모델, GPT-4.1 시리즈",
+  "icon": "openai",
+  "color": "#10A37F",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (Codex)",
+      "kind": "oauth"
+    },
+    {
+      "id": "device_code",
+      "label": "Sign in with ChatGPT",
+      "kind": "device_code",
+      "recommended": true
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "OPENAI_API_KEY"
+    }
+  ],
+  "auth_default": "device_code",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://auth.openai.com/oauth/authorize",
+    "token_url": "https://auth.openai.com/oauth/token",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "offline_access"
+    ],
+    "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+    "client_id_env": "OPENAI_OAUTH_CLIENT_ID",
+    "client_secret_env": "OPENAI_OAUTH_CLIENT_SECRET",
+    "redirect_uri": "http://localhost:1455/auth/callback",
+    "redirect_uri_env": "OPENAI_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "auth_params": {
+      "prompt": "login",
+      "id_token_add_organizations": "true",
+      "codex_cli_simplified_flow": "true",
+      "originator": "pi"
+    },
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type",
+      "scope": "scope"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "auth_mode_provider_overrides": {
+    "oauth": "openai-codex-oauth",
+    "device_code": "openai-codex-oauth"
+  },
+  "supported_models": [
+    {
+      "id": "computer-use-preview",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "Computer Use Preview",
+      "description": "OpenAI computer-use 전용 preview 모델",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "computer_use"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Computer Use 전용 모델. tool type=computer_use_preview와 truncation=auto 요구"
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra",
+      "description": "코딩·시각 디자인·전문 작업을 위한 GPT-6.3 플래그십 모델",
+      "supports": ["text", "vision", "audio", "reasoning", "tools", "structured_outputs", "video_read"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": ["api_key", "oauth", "device_code"],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. KAIT 기본 reasoning=medium은 로컬 정책이며 서버 omitted-effort 기본값 단정이 아님. 공식 effort는 low/medium/high/xhigh/max이고 none/minimal 및 reasoning OFF는 low로 정규화. 6.2 Astra와 달리 pro mode와 Ultrafast를 지원하지 않으므로 reasoning.mode=pro는 drop+warn, service_tier=ultrafast는 Standard로 수렴한다. 도구 호출은 Responses API 필수. sampling/logprobs 비지원. API prompt_cache_options.ttl은 30m/12h. native audio understanding은 구현됨: Responses input content part `input_audio`로 전송하며 KAIT transport는 Files API `file_id`와 인라인 data URL 두 형태를 모두 지원한다. 인라인은 확장자→media type 표(.wav/.mp3/.m4a/.webm/.ogg/.pcm)로 해석하고, raw PCM(audio/pcm)에만 `format` 객체(type+sample_rate 8000~48000, 기본 16000)를 부착하며 컨테이너 포맷에는 부착하지 않는다. 인라인 1건 50MiB(prefix+base64 포함) 초과·비-inline http URL·미해석 media type은 요청 대신 metadata block으로 보존한다. 공개 Responses의 video_read는 server(file_id)와 명시적 client(video_id)를 구분한다. Codex OAuth에서는 video_read를 보내지 않는다. 열람 가능한 assets의 video_window는 별도 함수 경로다. persistent reasoning(reasoning.experimental.persistent.deadline=24h + hosted clock tool)은 KAIT transport에 구현되어 있다: reasoning.persistent=true로 활성화하면 effort/summary 없이 persistent 페이로드만 전송하고 clock 도구를 1회 보장하며, truncation·conversation·multi_agent 조합은 fail-closed로 거부한다. 타이밍 항목(reasoning_deadline/current_time_reminder/clock_call/clock_call_output)은 파싱·replay되고, 갱신은 configuration_update 입력 항목으로 처리한다. 이 provider의 transport는 HTTP/SSE이며 WebSocket `response.steer`(mid-turn steering)는 이 경로에 없다: 라이브 Responses 소켓은 openai_codex_oauth의 CodexResponsesWebSocketTransport에만 있고, 프로덕션 steer 전송 코드도 없다(실측상 steer는 additive-only라 즉시 전환은 cancel 경로 담당). text/image/audio 입력과 text 출력. 실제 계정 접근은 별도 검증."
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "display_name": "GPT-6.2 Astra",
+      "description": "가장 복잡한 전문 작업·코딩·컴퓨터 사용을 위한 GPT-6.2 모델",
+      "supports": ["text", "vision", "reasoning", "tools", "structured_outputs"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": ["api_key", "oauth", "device_code"],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. KAIT 기본 reasoning=medium은 공식 migration 권고를 따른 로컬 정책이며 서버 기본값 단정이 아님. none/minimal 및 reasoning OFF는 low로 정규화. 도구 호출은 Responses API 필수. sampling/logprobs 비지원. API prompt_cache_options.ttl은 30m/12h, 고정 지침은 input 선두 developer 메시지로 유지하고 턴별 instructions와 구분. API capability를 Codex entitlement로 해석하지 않음. Codex Fast 지원(명시적 opt-in, 2배 크레딧); Codex 클라이언트 기본 context 272K는 API 최대 한도가 아니며 KAIT transport 상한은 명시 설정만 사용. OAuth에서는 public cache options/pro mode/multi_agent에 기존 transport 제약 적용. 실제 계정 접근은 별도 검증."
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "description": "더 낮은 비용으로 복잡한 전문 작업을 수행하는 GPT-6.2 모델",
+      "supports": ["text", "vision", "reasoning", "tools", "structured_outputs"],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": ["api_key", "oauth", "device_code"],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. KAIT 기본 reasoning=medium은 공식 migration 권고를 따른 로컬 정책이며 서버 기본값 단정이 아님. none/minimal 및 reasoning OFF는 low로 정규화. 도구 호출은 Responses API 필수. sampling/logprobs 비지원. API prompt_cache_options.ttl은 30m/12h, 고정 지침은 input 선두 developer 메시지로 유지하고 턴별 instructions와 구분. API capability를 Codex entitlement로 해석하지 않음. Codex Fast 지원(명시적 opt-in, 2배 크레딧); Codex 클라이언트 기본 context 500K는 API 최대 한도가 아니며 KAIT transport 상한은 명시 설정만 사용. OAuth에서는 public cache options/pro mode/multi_agent에 기존 transport 제약 적용. 실제 계정 접근은 별도 검증."
+    },
+    {
+      "id": "gpt-6-astra",
+      "display_name": "GPT-6 Astra",
+      "description": "OpenAI의 최신 frontier 모델. 멀티스텝 컴퓨터 사용, 브라우징, 소프트웨어 엔지니어링 및 전문 작업용",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_input_tokens": 922000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": [
+        "oauth",
+        "device_code",
+        "api_key"
+      ],
+      "notes": "공개 OpenAI API-key Responses와 ChatGPT Codex OAuth/device-code 경로에 admission. KAIT 기본 reasoning=medium(로컬 정책); 공식 허용 effort는 low/medium/high/xhigh/max이며 none/minimal은 low로 정규화. temperature/top_p/top_logprobs/logprobs 비지원. 공개 API 경로는 reasoning.mode=pro, reasoning.context, prompt_cache_options, programmatic_tool_calling, multi_agent(beta), explicit prompt cache breakpoints를 현재 구현 범위에서 재사용. Codex OAuth transport는 자체 backend 제약에 따라 multi_agent를 거부하고 reasoning.mode 및 public prompt-cache request options를 제거함. text/image 입력과 text 출력만 지원; audio/video 입력·출력 및 Realtime 미지원. 실제 노출은 계정 rollout, sign-in method, client 및 workspace policy에 따라 달라질 수 있음"
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "display_name": "GPT-6.1 Sol",
+      "description": "GPT-6 균형형 전문/코딩 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": [
+        "api_key",
+        "oauth",
+        "device_code"
+      ],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. 기본 reasoning=medium. low/medium/high/xhigh/max; none/minimal은 low로 정규화. 도구 호출은 Responses 전용. 추론 활성 시 sampling/logprobs 제거. prompt_cache_options 사용. Codex OAuth transport의 제약을 적용하며 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름."
+    },
+    {
+      "id": "gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "description": "GPT-6 고속·저비용 대량 처리 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": [
+        "api_key",
+        "oauth",
+        "device_code"
+      ],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. 기본 reasoning=medium. none/low/medium/high/xhigh/max; minimal은 low로 정규화. Chat 함수 호출은 none에서만 허용. 추론 활성 시 sampling/logprobs 제거. prompt_cache_options 사용. Codex OAuth transport의 제약을 적용하며 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름."
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "display_name": "GPT-6.1 Terra",
+      "description": "시각 추론·정밀 컴퓨터 사용·자연스러운 글쓰기를 위한 GPT-6.1 고속·효율 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": [
+        "api_key",
+        "oauth",
+        "device_code"
+      ],
+      "notes": "공개 API-key 및 ChatGPT Codex OAuth/device-code 경로. 기본 reasoning=medium. none/low/medium/high/xhigh/max; minimal은 low로 정규화. 도구 호출은 none에서도 Responses API 필수. 추론 활성 시 sampling/logprobs 제거. prompt_cache_options 사용. Codex OAuth transport 제약을 적용하며 실제 사용 가능 여부는 계정 entitlement 및 workspace policy에 따름. 공개 API Fast mode를 Codex Fast 지원으로 해석하지 않음. Terra API token billing은 공통 rate card를 사용하며 미관측 TTL/tier/regional 조건은 추정으로 표시."
+    },
+    {
+      "id": "gpt-5.6",
+      "display_name": "GPT-5.6",
+      "description": "최신 frontier alias. 요청을 gpt-5.6-sol로 라우팅하는 공식 alias",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "gpt-5.6-sol 라우팅 alias. 기본 reasoning=medium (standard/pro 공통). 공식 레벨: none/low/medium/high/xhigh/max. reasoning.mode=pro, reasoning.context(auto/all_turns/current_turn), explicit prompt caching(prompt_cache_options), programmatic_tool_calling, multi_agent(beta) 지원. original/auto detail 이미지는 원본 해상도를 유지합니다. context/output 한도는 공개 스펙 부재로 GPT-5.5 한도를 승계. ChatGPT Codex OAuth/device-code transport에서는 alias가 거부되므로 구체 모델 ID를 사용해야 함"
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "display_name": "GPT-5.6 Sol",
+      "description": "GPT-5.6 flagship capability 모델. 복잡한 전문/코딩/도구-heavy 워크플로우용",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "기본 reasoning=medium. 공식 레벨: none/low/medium/high/xhigh/max. reasoning.mode=pro, reasoning.context, prompt_cache_options, programmatic_tool_calling 지원"
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "display_name": "GPT-5.6 Terra",
+      "description": "더 낮은 가격에 강력한 성능을 내는 GPT-5.6 중간 티어",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "기본 reasoning=medium. 공식 레벨: none/low/medium/high/xhigh/max. GPT-5.6 공통 계약(mode=pro/context/prompt_cache_options) 지원"
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "display_name": "GPT-5.6 Luna",
+      "description": "효율적인 고볼륨 워크로드용 GPT-5.6 경량 티어",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "기본 reasoning=medium. 공식 레벨: none/low/medium/high/xhigh/max. GPT-5.6 공통 계약(mode=pro/context/prompt_cache_options) 지원"
+    },
+    {
+      "id": "gpt-5.5",
+      "display_name": "GPT-5.5",
+      "description": "이전 frontier 모델. 복잡한 전문/코딩/도구-heavy 워크플로우용 기본 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "기본 reasoning=medium. 공식 레벨: none/low/medium/high/xhigh. tool_search/computer_use/hosted_shell/apply_patch/compaction 지원"
+    },
+    {
+      "id": "gpt-5.4",
+      "display_name": "GPT-5.4",
+      "description": "최신 기본 플래그십. GPT-5.2를 대체하는 범용/코딩 기본 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "기본 reasoning=none. 공식 레벨: none/low/medium/high/xhigh. 1M 컨텍스트, tool_search/computer_use/compaction 지원"
+    },
+    {
+      "id": "gpt-5.4-pro",
+      "display_name": "GPT-5.4 Pro",
+      "description": "더 어려운 문제를 위한 고연산 추론 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "장시간 고난도 추론용 상위 모델"
+    },
+    {
+      "id": "gpt-5-chat-latest",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5 Chat (Latest)",
+      "description": "ChatGPT에서 사용하는 최신 GPT-5 채팅 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT 라우팅 alias"
+    },
+    {
+      "id": "gpt-5.2",
+      "display_name": "GPT-5.2",
+      "description": "CLIProxy 기준 공식 GPT-5.2 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: none/low/medium/high/xhigh"
+    },
+    {
+      "id": "gpt-5.2-codex",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5.2 Codex",
+      "description": "CLIProxy 기준 공식 GPT-5.2 Codex 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high/xhigh"
+    },
+    {
+      "id": "gpt-5.2-chat-latest",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5.2 Chat (Latest)",
+      "description": "Chat 최적화 최신 채팅 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 128000,
+      "notes": "ChatGPT 채팅용 alias"
+    },
+    {
+      "id": "gpt-5.2-pro",
+      "display_name": "GPT-5.2 Pro",
+      "description": "더 많은 compute로 일관된 고성능 추론",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "reasoning.effort=xhigh 지원"
+    },
+    {
+      "id": "gpt-5.1",
+      "display_name": "GPT-5.1",
+      "description": "CLIProxy 기준 공식 GPT-5.1 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: none/low/medium/high"
+    },
+    {
+      "id": "gpt-5.1-codex",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5.1 Codex",
+      "description": "CLIProxy 기준 공식 GPT-5.1 Codex 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high"
+    },
+    {
+      "id": "gpt-5.1-codex-mini",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5.1 Codex Mini",
+      "description": "CLIProxy 기준 공식 GPT-5.1 Codex Mini 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high"
+    },
+    {
+      "id": "gpt-5.1-codex-max",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5.1 Codex Max",
+      "description": "CLIProxy 기준 공식 GPT-5.1 Codex Max 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high/xhigh"
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "display_name": "GPT-5.3 Codex",
+      "description": "CLIProxy 기준 공식 GPT-5.3 Codex 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": null,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high/xhigh"
+    },
+    {
+      "id": "gpt-5.3-codex-spark",
+      "display_name": "GPT-5.3 Codex Spark",
+      "description": "CLIProxy 기준 공식 GPT-5.3 Codex Spark (초저지연)",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high/xhigh"
+    },
+    {
+      "id": "gpt-5-codex",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "GPT-5 Codex",
+      "description": "CLIProxy 기준 공식 GPT-5 Codex 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high"
+    },
+    {
+      "id": "gpt-5-codex-mini",
+      "display_name": "GPT-5 Codex Mini",
+      "description": "CLIProxy 기준 공식 GPT-5 Codex Mini 안정 버전",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": null,
+      "max_output_tokens": 128000,
+      "notes": "공식 레벨: low/medium/high"
+    },
+    {
+      "id": "o4-mini",
+      "display_name": "o4-mini",
+      "description": "빠르고 저렴한 추론 모델 (2025.04). 수학/코딩/시각 탁월",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 200000,
+      "max_output_tokens": 100000,
+      "notes": "GPT-5 mini 출시 전 최고 소형 추론. Alias: o4-mini-2025-04-16"
+    },
+    {
+      "id": "o3-deep-research",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "o3 Deep Research",
+      "description": "장시간 웹/파일/MCP 조사와 종합 보고서 생성을 위한 OpenAI Deep Research 모델",
+      "supports": [
+        "text",
+        "reasoning",
+        "tools",
+        "web_search",
+        "file_search",
+        "mcp",
+        "code_interpreter",
+        "citations"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Responses API 전용. web_search, file_search, remote MCP, code_interpreter 중 최소 하나의 데이터 소스/분석 도구가 필요합니다."
+    },
+    {
+      "id": "o4-mini-deep-research",
+      "applies_to_auth_modes": ["oauth", "device_code"],
+      "display_name": "o4-mini Deep Research",
+      "description": "비용/속도 최적화된 OpenAI Deep Research 모델",
+      "supports": [
+        "text",
+        "reasoning",
+        "tools",
+        "web_search",
+        "file_search",
+        "mcp",
+        "code_interpreter",
+        "citations"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Responses API 전용. o3-deep-research보다 저비용이며 같은 deep research tool surface를 사용합니다."
+    },
+    {
+      "id": "gpt-4.1",
+      "display_name": "GPT-4.1",
+      "description": "코딩 특화 (2025.04). 명령어 따르기/긴 컨텍스트에 강점",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 32768,
+      "notes": "1M 토큰 컨텍스트 지원. Alias: gpt-4.1-2025-04-14"
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "display_name": "GPT-4.1 Mini",
+      "description": "GPT-4.1 경량 버전. 빠른 속도/저비용",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 16384,
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "일상적인 코딩 작업에 최적. Alias: gpt-4.1-mini-2025-04-14. ChatGPT Codex OAuth/device-code 계정 경로에서는 지원되지 않음"
+    },
+    {
+      "id": "gpt-4.1-nano",
+      "display_name": "GPT-4.1 Nano",
+      "description": "고처리량 모델. 간단한 명령어/분류용",
+      "supports": [
+        "text",
+        "structured_outputs"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 16384,
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "단순 작업에 최저 비용. Alias: gpt-4.1-nano-2025-04-14. ChatGPT Codex OAuth/device-code 계정 경로에서는 지원되지 않음"
+    },
+    {
+      "id": "o1",
+      "display_name": "o1 (Legacy)",
+      "description": "1세대 추론 모델",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 200000,
+      "max_output_tokens": 32768,
+      "notes": "레거시 - o3/o4-mini 권장"
+    },
+    {
+      "id": "gpt-4o",
+      "display_name": "GPT-4o (Legacy)",
+      "description": "이전 플래그십 멀티모달. Audio I/O 지원",
+      "supports": [
+        "text",
+        "vision",
+        "structured_outputs"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 16384,
+      "notes": "레거시 - GPT-5 권장. Audio 필요시에만 사용"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "display_name": "GPT-4o Mini (Legacy)",
+      "description": "저비용 GPT-4o 변형",
+      "supports": [
+        "text",
+        "vision",
+        "structured_outputs"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 16384,
+      "notes": "레거시 - GPT-4.1 Mini 권장"
+    }
+  ],
+  "retired_models": [
+    {
+      "id": "computer-use-preview",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-terra",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5-chat-latest",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5-codex",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5.1-codex",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5.1-codex-max",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5.1-codex-mini",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-terra",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "o3-deep-research",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "o4-mini-deep-research",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5.2-codex",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-07-23",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5.2-chat-latest",
+      "applies_to_auth_modes": ["api_key"],
+      "deprecated": true,
+      "retirement_date": "2026-08-10",
+      "recommended_replacement": "gpt-5.6-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "deprecated": true,
+      "retirement_date": "2026-12-11",
+      "recommended_replacement": "gpt-6.2-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5-mini",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "deprecated": true,
+      "retirement_date": "2026-12-11",
+      "recommended_replacement": "gpt-6.1-terra",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "gpt-5-nano",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "deprecated": true,
+      "retirement_date": "2026-12-11",
+      "recommended_replacement": "gpt-6-luna",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "o3",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "deprecated": true,
+      "retirement_date": "2026-12-11",
+      "recommended_replacement": "gpt-6.2-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "id": "o3-pro",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "deprecated": true,
+      "retirement_date": "2026-12-11",
+      "recommended_replacement": "gpt-6.2-sol",
+      "documentation_url": "https://developers.openai.com/api/docs/deprecations"
+    }
+  ],
+  "config_options": [
+    {
+      "key": "prompt_cache_retention",
+      "type": "select",
+      "label": "Prompt Cache Retention",
+      "description": "프롬프트 캐시 보존 정책 (Prompt Caching)",
+      "default": "in-memory",
+      "options": [
+        {
+          "value": "in-memory",
+          "label": "In-Memory (기본값)",
+          "helper": "5-10분 ~ 최대 1시간 유지. 비용 없음."
+        },
+        {
+          "value": "24h",
+          "label": "24 Hours (Extended)",
+          "helper": "최대 24시간 저장. 지원 모델 필요 (gpt-5.1 등)."
+        }
+      ],
+      "helper": "1024 토큰 이상 프롬프트에 자동 적용됩니다. legacy in_memory 값도 런타임에서 in-memory로 정규화됩니다. GPT-5.6 이후 모델에서는 deprecated라 자동 제거되며(prompt_cache_options.ttl 사용), gpt-5.5/gpt-5.5-pro는 24h만 지원합니다. ZDR 조직의 구모델 기본값은 in-memory입니다."
+    },
+    {
+      "key": "prompt_cache_key",
+      "type": "text",
+      "label": "Prompt Cache Key",
+      "description": "동일 프롬프트 prefix 요청을 같은 캐시 라우팅 키로 묶기 위한 선택값",
+      "placeholder": "tenant:shared-prefix:v1",
+      "helper": "정확히 동일한 prefix 집합에서만 재사용하세요. 키당 트래픽은 약 15 req/min 이내로 유지하고 고볼륨은 키를 분할하세요. GPT-5.6 이후 모델의 신뢰성 높은 캐시 매칭은 이 키가 있어야 활성화됩니다."
+    },
+    {
+      "key": "prompt_cache_options",
+      "type": "nested_config",
+      "label": "Prompt Cache Options (GPT-5.6/GPT-6)",
+      "expanded_by_default": false,
+      "description": "공개 OpenAI API의 modern prompt caching 계약. mode/ttl을 요청에 전달합니다. Codex OAuth는 별도 transport 정책을 적용합니다.",
+      "helper": "GPT-5.6은 cache write를 uncached input의 1.25배로 과금하고 cache_write_tokens로 보고하므로 cached_tokens와 함께 추적하세요. 신뢰성 높은 캐시 매칭(implicit/explicit 공통)은 prompt_cache_key 설정이 필요합니다. legacy prompt_cache_retention은 GPT-5.6에서 deprecated라 자동 제거됩니다. breakpoint는 요청당 최대 4개 신규 write, 읽기는 최근 50개까지 고려됩니다.",
+      "nested_options": [
+        {
+          "key": "mode",
+          "type": "select",
+          "label": "Cache Mode",
+          "description": "implicit는 최신 message에 자동 breakpoint + explicit breakpoint 병용, explicit는 명시한 breakpoint만 사용",
+          "default": "implicit",
+          "options": [
+            {
+              "value": "implicit",
+              "label": "Implicit (기본)",
+              "helper": "최신 message에 implicit breakpoint를 두고, 명시한 explicit breakpoint도 함께 사용 (write 슬롯 1개는 implicit이 사용)"
+            },
+            {
+              "value": "explicit",
+              "label": "Explicit",
+              "helper": "explicit breakpoint만 read/write에 사용. breakpoint가 없으면 캐싱도 cache-write 과금도 발생하지 않음"
+            }
+          ]
+        },
+        {
+          "key": "ttl",
+          "type": "text",
+          "label": "Cache TTL",
+          "description": "요청이 write하는 모든 breakpoint의 최소 수명 (최대 보존 정책이 아님)",
+          "placeholder": "30m",
+          "helper": "GPT-6.2/6.3 Astra·Sol은 30m(기본)와 12h를 지원합니다. 최소 재사용 수명이며 더 오래 유지될 수 있습니다. 12h write는 30m write의 2배 가격입니다. 모델별 지원을 확인하고 legacy in-memory/24h 값을 복사하지 마세요."
+        }
+      ]
+    },
+    {
+      "key": "multi_agent",
+      "type": "nested_config",
+      "label": "Multi-agent (Beta, GPT-6/GPT-5.6)",
+      "expanded_by_default": false,
+      "description": "root agent가 subagent 트리를 만들어 병렬로 위임하는 Responses beta 모드",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna"
+      ],
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "helper": "공개 OpenAI API 전용 (API Key 인증). ChatGPT Codex OAuth 백엔드는 Multi-agent를 지원하지 않으며, OAuth 모드에서 설정이 남아 있으면 요청이 명확한 오류로 거부됩니다. OpenAI-Beta: responses_multi_agent=v1 헤더와 multi_agent request 필드로 전송됩니다. 공식 제약: reasoning.summary와 max_tool_calls는 함께 지원되지 않아 자동 제거되고, 서버측 auto compaction이 암묵 활성화됩니다(context_management.compact_threshold로 override 가능). multi_agent_call/multi_agent_call_output/agent_message item은 hosted 액션이므로 애플리케이션이 실행하면 안 됩니다. 최종 사용자 응답은 /root agent 메시지가 소유합니다.",
+      "nested_options": [
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": "Multi-agent 활성화",
+          "default": false,
+          "description": "root agent가 subagent를 spawn/조율할 수 있게 합니다 (beta)"
+        },
+        {
+          "key": "max_concurrent_subagents",
+          "type": "number",
+          "label": "동시 Subagent 상한",
+          "description": "트리 전체(자식/손자 포함, root 제외)에서 동시에 활성일 수 있는 subagent 수",
+          "default": 3,
+          "min": 1,
+          "step": 1,
+          "helper": "공식 기본/권장값은 3입니다. 트리 깊이/총 subagent 수에는 고정 상한이 없습니다."
+        }
+      ]
+    },
+    {
+      "key": "codex_fast_mode",
+      "type": "boolean",
+      "label": "Fast mode (Priority)",
+      "description": "ChatGPT Codex OAuth 요청에 우선 처리 tier를 요청합니다. 전용 또는 고정 용량을 보장하지 않습니다.",
+      "default": false,
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4"
+      ],
+      "applies_to_auth_modes": [
+        "oauth",
+        "device_code"
+      ],
+      "helper": "기본값은 꺼짐입니다. 켜면 실제 요청에 service_tier=priority를 전송합니다. 현재 Codex Fast 지원 모델에서만 적용되며 GPT-6.2 Astra/Sol은 Standard의 2배, GPT-6 Astra/GPT-5.6/GPT-5.5는 2.5배, GPT-5.4는 2배 ChatGPT 크레딧을 사용합니다. GPT-6.3 Astra의 Codex 크레딧 배수는 공식 문서에서 확인되지 않았으므로 6.2의 2배를 승계한다고 단정하지 않습니다. 실제 처리 tier는 응답 metadata의 service_tier로 확인하세요."
+    },
+    {
+      "key": "codex_websocket_transport",
+      "type": "boolean",
+      "label": "Codex WebSocket transport",
+      "description": "ChatGPT Codex OAuth Responses 전송에 WebSocket을 사용합니다. 반복적인 transport cutoff 복구 시 프로세서 단위로 끄면 HTTP/SSE compatibility path를 사용합니다.",
+      "default": true,
+      "applies_to_auth_modes": [
+        "oauth",
+        "device_code"
+      ],
+      "helper": "기본값은 ON입니다. OFF는 새 요청부터 이 프로세서만 HTTP/SSE로 전환하는 가역적 incident mitigation입니다. 진행 중이거나 일부 출력된 요청을 재생하지 않으며, 전역 환경변수 변경보다 우선 범위를 좁힐 때 사용하세요."
+    },
+    {
+      "key": "service_tier",
+      "type": "select",
+      "label": "Service Tier (Priority Processing)",
+      "description": "OpenAI 요청 처리 tier. priority는 표준 처리보다 낮고 일관된 지연 시간을 제공하지만 프리미엄 토큰 단가가 적용됩니다.",
+      "default": "project_default",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "options": [
+        {
+          "value": "project_default",
+          "label": "Project Default",
+          "helper": "service_tier 필드를 생략합니다. OpenAI Project Service Tier 설정이 Priority이면 프로젝트 기본값을 따르고, 설정되지 않았으면 일반 기본 처리를 사용합니다."
+        },
+        {
+          "value": "default",
+          "label": "Standard / Default",
+          "helper": "service_tier=default를 명시적으로 전송해 일반 기본 처리 tier를 요청합니다."
+        },
+        {
+          "value": "priority",
+          "label": "Fast / Priority",
+          "helper": "Responses와 Chat Completions 요청에 service_tier=priority를 전송합니다 (fast와 동일한 공식 tier). GPT-6.2 API Fast는 Standard의 2배 요율입니다. 실제 served tier는 응답 metadata로 확인하세요."
+        },
+        {
+          "value": "ultrafast",
+          "label": "Ultrafast (Access-gated)",
+          "helper": "지원 모델과 조직 권한이 필요하며 자동 활성화되지 않습니다. GPT-6.2는 US inference residency만 지원합니다. GPT-6.3 Astra는 Ultrafast를 지원하지 않으므로 이 값을 선택해도 Standard로 수렴합니다. API 프로모션은 2027-02-28까지 Standard의 3배, 2027-03-01(Pacific)부터 6배이며 Codex 포함 allowance 배수와 혼동하지 마세요."
+        }
+      ],
+      "helper": "API Key 전용이며 Codex OAuth의 codex_fast_mode와 별도입니다. 모델·계정별 tier 접근을 확인하세요. GPT-6.2는 Standard/Fast/Batch와 access-gated Ultrafast를 지원하며 Flex 지원으로 추정하지 않습니다. GPT-6.3 Astra는 Standard/Fast/Batch를 지원하고 Ultrafast는 지원하지 않습니다. Batch는 별도 Batch API 경로입니다. Fast/Ultrafast 선택은 응답 served tier나 계정 entitlement를 보장하지 않으며 고급 가격 조건은 현재 conditional estimate입니다."
+    },
+    {
+      "key": "responses_mode",
+      "type": "select",
+      "label": "OpenAI Transport",
+      "description": "openai provider의 기본 전송 표면을 선택합니다. 기본값은 공식 권장 경로인 Responses API입니다.",
+      "default": "responses",
+      "options": [
+        {
+          "value": "responses",
+          "label": "Responses (기본)",
+          "helper": "OpenAI 공식 표준 경로. tool output multimodal, native tools, structured output에 권장"
+        },
+        {
+          "value": "chat",
+          "label": "Chat Completions",
+          "helper": "명시적 호환 모드. tool 결과는 문자열만 허용하며 구조화/멀티모달 tool output은 비권장"
+        },
+        {
+          "value": "auto",
+          "label": "자동 (레거시)",
+          "helper": "기존 휴리스틱 유지. admission된 GPT-6/GPT-5/o-series 및 구조화 tool output은 Responses로 전환"
+        }
+      ]
+    },
+    {
+      "key": "responses",
+      "type": "nested_config",
+      "label": "더보기: Responses 서버 상태",
+      "expanded_by_default": false,
+      "description": "대부분의 KAIT 실행에는 필요하지 않은 OpenAI 서버-side Responses 상태 옵션입니다.",
+      "helper": "KAIT 기본 연속성은 journal/canonical_turn_transcript가 보존합니다. image_generation 도구는 공식 OpenAI multi-turn 편집을 위해 store 미설정 시 자동으로 store=true를 사용합니다. 그 외 retrieve/previous_response_id 서버 상태가 필요할 때 명시적으로 여세요.",
+      "nested_options": [
+        {
+          "key": "store",
+          "type": "boolean",
+          "label": "Responses Store",
+          "description": "OpenAI Responses 서버에 응답/도구 item 상태를 저장합니다. 일반 요청 기본값은 OFF이며, image_generation 도구 요청은 multi-turn 편집을 위해 미설정 시 자동 ON입니다.",
+          "default": false,
+          "helper": "명시적으로 OFF를 지정하면 image_generation에서도 서버 item 연속성을 사용하지 않습니다. ON 또는 자동 ON 상태에서는 previous_response_id / image_generation_call id 기반 후속 편집이 가능합니다."
+        }
+      ]
+    },
+    {
+      "key": "model_override",
+      "type": "text",
+      "label": "모델명 직접 입력 (선택)",
+      "description": "목록에 없는 모델을 사용하려면 입력하세요",
+      "placeholder": "gpt-5-latest",
+      "helper": "이 값이 설정되면 모델 선택을 무시"
+    },
+    {
+      "key": "frequency_penalty",
+      "type": "range",
+      "label": "Frequency Penalty",
+      "description": "반복 억제 (빈도 기반)",
+      "default": 0.0,
+      "min": -2.0,
+      "max": 2.0,
+      "step": 0.1,
+      "helper": "양수는 반복 억제, 음수는 반복 장려"
+    },
+    {
+      "key": "presence_penalty",
+      "type": "range",
+      "label": "Presence Penalty",
+      "description": "새로운 주제 장려",
+      "default": 0.0,
+      "min": -2.0,
+      "max": 2.0,
+      "step": 0.1,
+      "helper": "양수는 새 주제 유도, 음수는 기존 주제 유지"
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 (Reasoning) 설정",
+      "expanded_by_default": false,
+      "description": "GPT-6 Astra, GPT-5 및 o-series 모델의 사고 과정 제어",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "o4-mini",
+        "o1"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "medium",
+          "options": [
+            {
+              "value": "none",
+              "label": "없음",
+              "helper": "gpt-5.5, gpt-5.4 계열, gpt-5.1/gpt-5.2 기본 모델에서 공식 지원"
+            },
+            {
+              "value": "minimal",
+              "label": "최소 (Minimal)",
+              "helper": "gpt-5 기본 모델의 공식 최소 추론 단계"
+            },
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "빠른 응답, 간단한 문제"
+            },
+            {
+              "value": "medium",
+              "label": "보통",
+              "helper": "정확도와 속도의 균형"
+            },
+            {
+              "value": "high",
+              "label": "높음",
+              "helper": "복잡한 문제. o3 수준 추론"
+            },
+            {
+              "value": "xhigh",
+              "label": "매우 높음 (xhigh)",
+              "helper": "GPT-6 Astra / GPT-5.6 계열 / GPT-5.5 / GPT-5.4 계열 / GPT-5.1-codex-max / GPT-5.2 / GPT-5.2-codex / GPT-5.3-codex / GPT-5.3-codex-spark에서 공식 지원"
+            },
+            {
+              "value": "max",
+              "label": "최대 (Max, GPT-6 Astra/GPT-5.6)",
+              "helper": "GPT-6 Astra와 GPT-5.6 계열의 공식 reasoning.effort 단계. 가장 어려운 품질 우선 작업에만 사용하고 xhigh와 품질·지연·비용을 비교하세요."
+            }
+          ]
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": "추론 모드 (Reasoning Mode)",
+          "description": "GPT-6 Astra/GPT-5.6 pro mode와 멀티 에이전트 Ultra. 지연/토큰보다 품질이 중요할 때 사용",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "기본 (Standard)",
+              "helper": "일반 실행 모드"
+            },
+            {
+              "value": "pro",
+              "label": "Pro",
+              "helper": "GPT-6 Astra/GPT-5.6 계열. 더 많은 모델 작업으로 신뢰도 향상, 지연/토큰 증가. 별도 Pro 모델 slug 없이 reasoning.mode=pro로 전송"
+            },
+            {
+              "value": "ultra",
+              "label": "Ultra (멀티 에이전트 오케스트레이션)",
+              "helper": "GPT-6/GPT-5.6 계열. root agent가 subagent 트리를 만들어 작업을 분담하는 Multi-agent(beta)로 전송됩니다(reasoning.mode=ultra는 와이어 값이 아니라 오케스트레이션 선택자이며 multi_agent.enabled로 나갑니다). API Key 인증 전용이며 OAuth에서는 거부됩니다."
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "type": "select",
+          "label": "추론 컨텍스트 (Persisted Reasoning)",
+          "description": "GPT-6 Astra/GPT-5.6 reasoning.context. 이전 턴 reasoning item 재사용 정책",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "자동",
+              "helper": "모델 기본값 사용 (request에 명시하지 않음)"
+            },
+            {
+              "value": "all_turns",
+              "label": "모든 턴 (all_turns)",
+              "helper": "목표/전제가 턴 간 안정적일 때. previous_response_id 또는 reasoning item replay(store=false는 encrypted_content)와 함께 사용"
+            },
+            {
+              "value": "current_turn",
+              "label": "현재 턴 (current_turn)",
+              "helper": "이전 reasoning이 더 이상 유효하지 않을 때"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론(Thinking) 비용 활성화",
+          "default": true,
+          "description": "기본 ON. OFF이면 가능한 최저 추론 강도로 강제합니다."
+        },
+        {
+          "key": "persistent",
+          "type": "boolean",
+          "label": "지속적 추론 (Persistent Reasoning, 24h)",
+          "default": false,
+          "applies_to_models": [
+            "gpt-6.3-astra"
+          ],
+          "description": "Responses API 베타: reasoning.experimental.persistent.deadline=24h로 장기 실행 추론 기한을 유지합니다.",
+          "helper": "ON이면 effort/summary를 보내지 않고 clock 도구를 자동 주입합니다. truncation·Conversations API·multi-agent 조합은 거부됩니다. 기한 갱신은 configuration_update 입력 항목으로 처리합니다. 기한 만료(incomplete/reasoning_deadline_exceeded) 시 자동 재개하며, 재개 횟수는 아래 상한으로 제어합니다."
+        },
+        {
+          "key": "persistent_deadline_continuations",
+          "type": "number",
+          "label": "기한 만료 자동 재개 상한",
+          "default": null,
+          "min": 1,
+          "step": 1,
+          "placeholder": "비우면 무제한",
+          "applies_to_models": [
+            "gpt-6.3-astra"
+          ],
+          "visible_when": {
+            "field": "persistent",
+            "value": true
+          },
+          "description": "지속적 추론 기한이 만료되어 응답이 incomplete로 끝났을 때 자동 재개할 최대 횟수입니다.",
+          "helper": "비우거나 0이면 제한 없이 목표가 이어질 때까지 재개합니다(기본값). 양수를 넣으면 그 횟수에서 멈춥니다. 가시 출력을 내지 못한 연속 재개 3회는 상한과 무관하게 중단합니다."
+        }
+      ]
+    },
+    {
+      "key": "verbosity",
+      "type": "select",
+      "label": "응답 상세도 (Verbosity)",
+      "description": "GPT-6 Astra/GPT-5 계열 Responses API의 출력 길이와 설명 밀도를 제어합니다",
+      "default": "medium",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini"
+      ],
+      "options": [
+        {
+          "value": "low",
+          "label": "낮음",
+          "helper": "짧고 빠른 응답"
+        },
+        {
+          "value": "medium",
+          "label": "보통",
+          "helper": "기본 균형값"
+        },
+        {
+          "value": "high",
+          "label": "높음",
+          "helper": "긴 설명과 구조화된 출력"
+        }
+      ]
+    },
+    {
+      "key": "detail",
+      "type": "select",
+      "label": "이미지 분석 품질",
+      "description": "Vision 모델의 이미지 처리 품질 제어. Responses/Chat Completions 모두 low/high/original/auto를 사용합니다.",
+      "default": "auto",
+      "applies_to_capabilities": [
+        "vision"
+      ],
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동",
+          "helper": "모델이 자동 선택. gpt-5.5/gpt-5.6에서는 기본/auto가 original 동작이며, gpt-5.6은 원본 해상도를 리사이즈 없이 유지"
+        },
+        {
+          "value": "low",
+          "label": "낮음 (85 토큰)",
+          "helper": "빠른 처리, 512×512px"
+        },
+        {
+          "value": "high",
+          "label": "높음",
+          "helper": "표준 고해상도 분석"
+        },
+        {
+          "value": "original",
+          "label": "원본",
+          "helper": "큰 이미지, 작은 글자, 좌표/클릭 정확도가 중요한 작업. gpt-5.4 이상에서 사용. gpt-5.6은 patch budget/픽셀 한도 리사이즈 없이 원본 크기를 유지하므로 큰 이미지는 입력 토큰/지연이 늘 수 있음"
+        }
+      ]
+    },
+    {
+      "key": "tool_choice",
+      "type": "select",
+      "label": "도구 실행 모드 (Tool Choice)",
+      "description": "모델의 도구 사용 동작을 제어합니다",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 (Auto)",
+          "helper": "모델이 도구 사용 여부를 스스로 판단합니다"
+        },
+        {
+          "value": "required",
+          "label": "강제 (Required)",
+          "helper": "반드시 하나 이상의 도구를 사용하도록 강제합니다"
+        },
+        {
+          "value": "none",
+          "label": "사용 안 함 (None)",
+          "helper": "도구 사용을 금지합니다"
+        }
+      ]
+    },
+    {
+      "key": "background",
+      "type": "boolean",
+      "label": "Background Mode",
+      "description": "긴 Deep Research 요청을 비동기 Responses 작업으로 생성합니다. 지속적 추론(persistent reasoning)에서는 24시간 기한을 버티기 위해 자동으로 켜집니다.",
+      "default": false,
+      "applies_to_models": [
+        "o3-deep-research",
+        "o4-mini-deep-research",
+        "gpt-6.3-astra"
+      ],
+      "helper": "KAIT llm_direct는 background 응답을 responses.retrieve로 terminal 상태까지 폴링합니다. 스트리밍은 기본 completion_window(soonest)에서만 허용되며 2h/8h 창은 stream을 생략하거나 false로 둡니다. 지속적 추론(reasoning.persistent)이 켜지면 24시간 기한을 버티도록 background가 자동으로 켜지며, 이 토글을 명시적으로 false로 두면 동기 호출로 남습니다."
+    },
+    {
+      "key": "max_tool_calls",
+      "type": "number",
+      "label": "Max Tool Calls",
+      "description": "Deep Research가 반환 전에 수행할 총 tool call 수 상한",
+      "applies_to_models": [
+        "o3-deep-research",
+        "o4-mini-deep-research"
+      ],
+      "min": 1,
+      "max": 200,
+      "step": 1,
+      "helper": "web_search / file_search / mcp / code_interpreter 호출 수를 제한해 비용과 지연 시간을 제어합니다."
+    },
+    {
+      "key": "disable_parallel_tool_use",
+      "type": "boolean",
+      "label": "병렬 도구 사용 비활성화",
+      "description": "한 번에 하나의 도구만 호출하도록 제한합니다",
+      "default": false,
+      "helper": "복잡한 순차 작업이나 gpt-4.1-nano 모델에서 권장됨"
+    },
+    {
+      "key": "tools_strict_mode",
+      "type": "boolean",
+      "label": "엄격한 도구 모드 (Strict Mode)",
+      "description": "Structured Output을 사용하여 도구 스키마 준수를 강제합니다",
+      "default": false,
+      "helper": "스키마 오류를 줄이지만 일부 기능 제약이 있을 수 있음"
+    }
+  ],
+  "native_tools": [
+    {
+      "type": "web_search",
+      "display_name": "Web Search",
+      "activation_config_key": "use_web_search",
+      "description": "실시간 웹 검색 (Responses API)",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "o3-deep-research",
+        "o4-mini-deep-research",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "web_search",
+          "type": "object",
+          "label": "Web Search 설정",
+          "description": "web_search built-in tool 설정 객체",
+          "helper": "예: {\"enabled\":true,\"search_context_size\":\"low\",\"user_location\":{\"type\":\"approximate\",\"country\":\"US\"},\"filters\":{\"allowed_domains\":[\"openai.com\",\"developers.openai.com\"]},\"external_web_access\":false,\"include_sources\":true}. allowed_domains/blocked_domains는 각각 최대 100개 host-only 값입니다. Deep Research 모델은 user_location을 지원하지 않습니다. KAIT 기본 권장값은 low이며 include_sources=false로 source URL include를 끌 수 있습니다."
+        }
+      ],
+      "notes": "현재 KAIT OpenAI direct는 Responses API web_search만 지원합니다. search_context_size 기본/권장값은 low입니다. web_search enabled path는 기본적으로 web_search_call.action.sources include를 요청하며 include_sources=false로 끌 수 있습니다. filters.allowed_domains 또는 filters.blocked_domains 중 하나를 사용할 수 있고 각 목록은 최대 100개 host-only 도메인입니다. external_web_access=false로 cache-only 모드를 요청할 수 있습니다. Deep Research 모델은 user_location을 지원하지 않습니다. tool_choice=auto에서는 검색 호출이 선택 사항이며 반드시 검색해야 할 때는 tool_choice=required를 사용합니다. gpt-5 minimal reasoning 및 gpt-4.1-nano 조합은 요청 전 명시적으로 거부합니다. search 전용 Chat Completions 모델은 별도 검증 후 노출해야 합니다."
+    },
+    {
+      "type": "mcp",
+      "display_name": "MCP / Connectors",
+      "description": "Remote MCP server 또는 OpenAI connector를 Responses API built-in tool로 연결",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "o3-deep-research",
+        "o4-mini-deep-research",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "mcp",
+          "type": "object",
+          "label": "MCP 설정",
+          "description": "remote MCP server 또는 connector 설정 객체",
+          "helper": "예: {\"enabled\":true,\"server_label\":\"deepwiki\",\"server_url\":\"https://mcp.deepwiki.com/mcp\",\"allowed_tools\":[\"ask_question\"],\"require_approval\":\"never\"} 또는 {\"enabled\":true,\"server_label\":\"Dropbox\",\"connector_id\":\"connector_dropbox\",\"authorization\":\"<token>\",\"require_approval\":\"never\"}"
+        }
+      ],
+      "notes": "raw JSON 형태는 mcp.{enabled,...} 입니다. runtime은 기존 persisted legacy config도 계속 읽습니다. connector_id 사용 시 authorization이 필요하고, approval flow를 쓰려면 mcp_approval_response 입력도 함께 관리해야 합니다. Deep Research 모델에서는 require_approval=never만 허용됩니다."
+    },
+    {
+      "type": "tool_search",
+      "display_name": "Tool Search",
+      "description": "defer_loading된 function/namespace/MCP surface를 필요 시 로드",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "computer-use-preview"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "tool_search",
+          "type": "object",
+          "label": "Tool Search 설정",
+          "description": "tool_search built-in tool 설정 객체",
+          "helper": "예: {\"enabled\":true,\"execution\":\"client\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"surface\":{\"type\":\"string\"}}}}"
+        }
+      ],
+      "notes": "tool_search 자체를 켜는 것만으로는 충분하지 않습니다. 검색 대상 function/namespace/MCP tool에도 defer_loading=true가 필요합니다. client mode를 쓰면 tool_search_output 입력 item 왕복을 애플리케이션이 관리해야 합니다. 현재 로컬 SDK는 typed tool_search surface가 없어서 raw Responses payload passthrough를 사용합니다."
+    },
+    {
+      "type": "file_search",
+      "display_name": "File Search",
+      "description": "Vector Store에서 파일 검색 (RAG)",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "o3-deep-research",
+        "o4-mini-deep-research",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "required_params": [
+        {
+          "key": "vector_store_ids",
+          "type": "array",
+          "item_type": "string",
+          "label": "Vector Store IDs",
+          "description": "검색할 Vector Store ID 목록",
+          "min_items": 1
+        }
+      ],
+      "optional_params": [
+        {
+          "key": "max_num_results",
+          "type": "number",
+          "label": "최대 결과 수",
+          "description": "검색 결과 수 제한 (1~50)"
+        },
+        {
+          "key": "filters",
+          "type": "object",
+          "label": "메타데이터 필터",
+          "description": "Responses API file_search filters 객체"
+        },
+        {
+          "key": "ranking_options",
+          "type": "object",
+          "label": "랭킹 옵션",
+          "description": "Responses API file_search ranking_options 객체"
+        }
+      ],
+      "notes": "raw JSON 형태는 file_search.{enabled, vector_store_ids, max_num_results, filters, ranking_options} 입니다. runtime은 기존 persisted legacy config도 계속 읽습니다. include로 raw search results를 응답에 넣는 경로는 request-level 옵션이라 provider config의 first-class knob로는 아직 노출하지 않습니다.",
+      "setup_guide": "1. OpenAI 대시보드에서 Vector Store 생성\n2. 파일 업로드 및 인덱싱\n3. vector_store_ids에 ID 입력"
+    },
+    {
+      "type": "code_interpreter",
+      "display_name": "Code Interpreter",
+      "description": "샌드박스에서 Python 코드 실행. 데이터 분석/시각화",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "o3-deep-research",
+        "o4-mini-deep-research",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "code_interpreter",
+          "type": "object",
+          "label": "Code Interpreter 설정",
+          "description": "code_interpreter tool의 container 설정 객체",
+          "helper": "예: {\"enabled\":true,\"container\":{\"type\":\"auto\",\"memory_limit\":\"4g\",\"file_ids\":[\"file_123\"]}} 또는 {\"enabled\":true,\"container\":\"cntr_abc123\"}."
+        }
+      ],
+      "notes": "container는 필수이며 string container id 또는 {type:\"auto\", memory_limit, file_ids} 객체를 받습니다. previous_response_id 없이 auto container를 이어가려면 code_interpreter_call item도 컨텍스트에 유지해야 합니다. Containers/files lifecycle API는 provider 밖의 애플리케이션 계층에서 관리합니다."
+    },
+    {
+      "type": "computer",
+      "display_name": "Computer Use",
+      "description": "UI 스크린샷 기반 computer tool. browser/VM harness에서 액션 실행 후 computer_call_output 루프 사용",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "computer",
+          "type": "object",
+          "label": "Computer 설정",
+          "description": "GA computer tool 설정. 예: {\"enabled\":true}. 레거시 computer-use-preview 모델만 display_width/display_height/environment를 사용합니다.",
+          "helper": "GA wire type은 {\"type\":\"computer\"}입니다. 이전 응답을 이어갈 때는 computer_call_output 입력도 함께 관리해야 합니다."
+        }
+      ],
+      "notes": "KAIT는 GA 계약인 type=computer를 그대로 전송합니다. 레거시 computer-use-preview 모델만 type=computer_use_preview와 viewport/environment 필드를 사용합니다. 실행 harness와 스크린샷 캡처는 애플리케이션 책임입니다."
+    },
+    {
+      "type": "shell",
+      "display_name": "Shell",
+      "description": "쉘 명령 실행. hosted/local skills, container_reference, network_policy 설정 가능",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "shell",
+          "type": "object",
+          "label": "Shell 설정",
+          "description": "shell tool environment 설정. hosted/local skills, container_reference, network_policy를 이 객체에 포함합니다",
+          "helper": "예: {\"enabled\":true,\"environment\":{\"type\":\"container_auto\",\"skills\":[{\"type\":\"skill_reference\",\"skill_id\":\"<skill_id>\",\"version\":\"latest\"}],\"network_policy\":{\"type\":\"allowlist\",\"allowed_domains\":[\"pypi.org\",\"files.pythonhosted.org\"]}}} 또는 {\"enabled\":true,\"environment\":{\"type\":\"container_reference\",\"container_id\":\"cntr_123\"}}"
+        }
+      ],
+      "notes": "raw JSON 형태는 shell.{enabled, environment} 입니다. runtime은 기존 persisted legacy config도 계속 읽습니다. local shell skills는 path 기반이고, hosted shell skills는 skill_reference 기반입니다. network_policy.allowed_domains/domain_secrets도 environment 아래에서 받습니다. deprecated local_shell/local_shell_call_output surface는 지원하지 않고, environment.type=local 경로로만 표준화합니다."
+    },
+    {
+      "type": "apply_patch",
+      "display_name": "Apply Patch",
+      "description": "구조화된 diff로 파일 생성/수정/삭제를 요청",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max"
+      ],
+      "required_params": [],
+      "optional_params": [],
+      "notes": "권장 raw JSON 형태는 apply_patch.{enabled:true} 입니다. 실제 patch 적용, path validation, rollback 정책은 애플리케이션의 patch harness 책임입니다. apply_patch_call_output 입력 item으로 call_id별 완료/실패를 다시 보고해야 합니다."
+    },
+    {
+      "type": "programmatic_tool_calling",
+      "display_name": "Programmatic Tool Calling",
+      "description": "GPT-6 Astra/GPT-5.6이 코드(JavaScript)로 eligible tool들을 호출/조합하는 built-in tool",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "programmatic_tool_calling",
+          "type": "object",
+          "label": "Programmatic Tool Calling 설정",
+          "description": "programmatic_tool_calling built-in tool 설정 객체",
+          "helper": "예: {\"enabled\":true}. eligible tool opt-in은 각 tool 정의의 allowed_callers 배열(공식 값: \"direct\"/\"programmatic\")이 담당하고, function tool에는 output_schema로 반환 shape을 함께 선언하는 것을 권장합니다."
+        }
+      ],
+      "notes": "권장 raw JSON 형태는 programmatic_tool_calling.{enabled:true} 입니다. eligible tool(function/custom/mcp/shell/code_interpreter/apply_patch)은 tool 정의에 allowed_callers([\"programmatic\"] 등)를 지정해 opt-in하며 function tool은 output_schema passthrough를 지원합니다. KAIT runtime은 tool 전송, program/program_output item(code/fingerprint/result/status)의 native tool event 번역, program-issued function call의 caller({type:\"program\",caller_id}) 링크 보존, replay 시 function_call_output으로의 caller 복사, raw program item 직접 입력 replay까지 담당합니다. 일시정지된 프로그램의 연속은 store=true 또는 previous_response_id 서버 상태를 사용하세요 — KAIT completed history는 아직 program item을 자체 보존하지 않습니다. 로컬 SDK에 typed program item 모델이 없어 raw payload passthrough를 사용합니다."
+    },
+    {
+      "type": "image_generation",
+      "display_name": "Image Generation",
+      "description": "Responses API image_generation 도구로 gpt-image-2 기반 이미지 생성/편집",
+      "applies_to_models": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "gpt-5.6",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.6-luna",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-pro",
+        "gpt-5-chat-latest",
+        "gpt-5.2",
+        "gpt-5.2-codex",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.1",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex-max",
+        "gpt-5.3-codex",
+        "gpt-5.3-codex-spark",
+        "gpt-5-codex",
+        "gpt-5-codex-mini",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4.1-nano",
+        "gpt-4o",
+        "gpt-4o-mini"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "image_generation",
+          "type": "object",
+          "label": "Image Generation 설정",
+          "description": "Responses API image_generation built-in tool 옵션 객체",
+          "helper": "예: {\"enabled\":true,\"quality\":\"high\",\"size\":\"2048x2048\",\"background\":\"opaque\",\"action\":\"auto\",\"format\":\"webp\",\"compression\":80,\"partial_images\":2,\"model\":\"gpt-image-2\"}. 이전 assistant 생성 이미지는 canonical transcript/segment-owned history artifact로 보존되며 기본적으로 다음 user turn의 input_image로 재작성되지 않습니다. 편집 연속성은 previous_response_id 또는 image_generation_call id replay를 우선 사용합니다. 레거시/stateless 로컬 bridge가 필요할 때만 \"history_carryover\":true를 명시하세요. image_generation 요청은 store 미설정 시 자동으로 store=true가 됩니다."
+        }
+      ],
+      "notes": "gpt-5-mini는 미지원입니다. runtime은 quality/size/background/action/output_format(output via format)/output_compression(output via compression)/partial_images(0..3)/model/input_fidelity/moderation/input_image_mask를 정규화합니다. gpt-image-2 size는 16px 배수, 최대 edge 3840px, 종횡비 3:1 이하, 총 픽셀 655360..8294400 조건의 임의 해상도를 허용합니다. gpt-image-2는 transparent background와 input_fidelity 전송을 허용하지 않으며, fidelity는 모델이 자동으로 처리합니다. multi-turn 편집은 공식 Responses continuity인 previous_response_id 또는 image_generation_call 입력 item(id 기반 follow-up)을 사용합니다. Responses가 반환한 action/revised_prompt도 native tool metadata로 보존합니다. 이전 assistant 생성 이미지는 기본적으로 history/rendering artifact로 유지되며 자연어 marker 기반 input_image 승격을 하지 않습니다. 편집 대상 이미지는 현재 턴 image_url/input_image/markdown image reference, native continuity, 또는 명시적 history_carryover=true 레거시/stateless 정책으로 제공하세요."
+    },
+    {
+      "type": "video_read",
+      "display_name": "Video Read",
+      "activation_config_key": "use_video_read",
+      "description": "영상 참조가 있는 공개 Responses 요청의 네이티브 구간 읽기 허용. 현재 Codex OAuth에서는 대신 assets의 video_window로 장면·소리를 확인하세요.",
+      "applies_to_models": [
+        "gpt-6.3-astra"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "video_read",
+          "type": "object",
+          "label": "Video Read 실행 모드",
+          "description": "Responses API video_read built-in tool 옵션 객체",
+          "helper": "기본 server: Files 업로드, 앱 함수 도구와 병용 불가. 활성화 후 {\"execution\":\"client\"} 지정: FFmpeg로 원본에서 필요한 구간만 전달. 일반 함수 도구와 순차 사용 가능. KAIT의 client 모드는 foreground Responses 전용입니다."
+        }
+      ],
+      "notes": "공식 문서상 비디오 이해는 GPT-6.3 Astra만 지원합니다. 비디오는 입력 모달리티가 아니라 `video_read` 도구입니다: tools에 {\"type\":\"video_read\",\"execution\":\"server\"}를 넣고 user content에 {\"type\":\"input_video_reference\",\"execution\":\"server\",\"file_id\":...}를 함께 보냅니다. continuation은 stored면 previous_response_id + 신규 결과만, stateless면 store=false + 첫 요청부터 reasoning.encrypted_content include 후 전체 output append. background mode는 store=false 필수이고 previous_response_id를 생략합니다. 과금은 모델이 처리한 프레임·오디오 기준이며 video_read 자체 별도 수수료는 없습니다. 이 항목은 Chat Completions 경로에서 제거되고 Responses 경로에서만 통과합니다."
+    }
+  ],
+  "api_endpoint": "https://api.openai.com/v1",
+  "auth_type": "bearer_token",
+  "account_insights": {
+    "account_info": true,
+    "usage_summary": false,
+    "quota_status": false,
+    "subscription_info": false,
+    "external_dashboard": true,
+    "external_links": [
+      {
+        "id": "codex_usage",
+        "label": "Codex usage and plan limits",
+        "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
+      },
+      {
+        "id": "codex_pricing",
+        "label": "Codex pricing",
+        "url": "https://developers.openai.com/codex/pricing"
+      },
+      {
+        "id": "openai_status",
+        "label": "OpenAI service status",
+        "url": "https://status.openai.com/"
+      }
+    ]
+  },
+  "documentation_url": "https://platform.openai.com/docs",
+  "oauth_config_by_auth_mode": {
+    "oauth": {
+      "flow": "authorization_code",
+      "auth_url": "https://auth.openai.com/oauth/authorize",
+      "token_url": "https://auth.openai.com/oauth/token",
+      "scopes": [
+        "openid",
+        "profile",
+        "email",
+        "offline_access"
+      ],
+      "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+      "client_id_env": "OPENAI_OAUTH_CLIENT_ID",
+      "client_secret_env": "OPENAI_OAUTH_CLIENT_SECRET",
+      "redirect_uri": "http://localhost:1455/auth/callback",
+      "redirect_uri_env": "OPENAI_OAUTH_REDIRECT_URI",
+      "pkce": true,
+      "auth_params": {
+        "prompt": "login",
+        "id_token_add_organizations": "true",
+        "codex_cli_simplified_flow": "true",
+        "originator": "pi"
+      },
+      "token_fields": {
+        "access_token": "access_token",
+        "refresh_token": "refresh_token",
+        "expires_in": "expires_in",
+        "token_type": "token_type",
+        "scope": "scope"
+      }
+    },
+    "device_code": {
+      "flow": "device_code",
+      "device_protocol": "openai_codex",
+      "device_code_url": "https://auth.openai.com/api/accounts/deviceauth/usercode",
+      "device_poll_url": "https://auth.openai.com/api/accounts/deviceauth/token",
+      "verification_uri": "https://auth.openai.com/codex/device",
+      "token_url": "https://auth.openai.com/oauth/token",
+      "redirect_uri": "https://auth.openai.com/deviceauth/callback",
+      "scopes": [
+        "openid",
+        "profile",
+        "email",
+        "offline_access"
+      ],
+      "client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
+      "client_id_env": "OPENAI_OAUTH_CLIENT_ID",
+      "pkce": true,
+      "device_request_encoding": "json",
+      "pending_errors": [
+        "deviceauth_authorization_pending",
+        "deviceauth_slow_down",
+        "authorization_pending",
+        "slow_down"
+      ],
+      "token_fields": {
+        "access_token": "access_token",
+        "refresh_token": "refresh_token",
+        "expires_in": "expires_in",
+        "token_type": "token_type",
+        "scope": "scope"
+      },
+      "pending_status_codes": [
+        403,
+        404
+      ],
+      "default_interval_seconds": 5,
+      "expires_in_seconds": 900
+    }
+  }
+}

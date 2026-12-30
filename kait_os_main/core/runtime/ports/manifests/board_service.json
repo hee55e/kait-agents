@@ -1,0 +1,8 @@
+{
+  "type_name": "board_service",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.board.service",
+  "target_symbol": "board_service",
+  "invoke": false
+}

@@ -1,0 +1,54 @@
+{
+  "google": {
+    "display_name": "Google",
+    "enabled": true,
+    "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token_url": "https://oauth2.googleapis.com/token",
+    "user_info_url": "https://openidconnect.googleapis.com/v1/userinfo",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ],
+    "client_id_env": "GOOGLE_CLIENT_ID",
+    "client_secret_env": "GOOGLE_CLIENT_SECRET",
+    "pkce": true,
+    "auth_params": {},
+    "token_params": {}
+  },
+  "github": {
+    "display_name": "GitHub",
+    "enabled": true,
+    "auth_url": "https://github.com/login/oauth/authorize",
+    "token_url": "https://github.com/login/oauth/access_token",
+    "user_info_url": "https://api.github.com/user",
+    "scopes": [
+      "read:user",
+      "user:email"
+    ],
+    "client_id_env": "GITHUB_CLIENT_ID",
+    "client_secret_env": "GITHUB_CLIENT_SECRET",
+    "pkce": true,
+    "auth_params": {},
+    "token_params": {},
+    "github_emails_url": "https://api.github.com/user/emails"
+  },
+  "microsoft": {
+    "display_name": "Microsoft",
+    "enabled": true,
+    "auth_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+    "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    "user_info_url": "https://graph.microsoft.com/v1.0/me",
+    "scopes": [
+      "openid",
+      "email",
+      "profile",
+      "User.Read"
+    ],
+    "client_id_env": "MICROSOFT_CLIENT_ID",
+    "client_secret_env": "MICROSOFT_CLIENT_SECRET",
+    "pkce": true,
+    "auth_params": {},
+    "token_params": {}
+  }
+}

@@ -1,0 +1,21 @@
+{
+    "provider": "google_vision",
+    "entry_point": "provider.py",
+    "class_name": "GoogleVisionOCRProvider",
+    "display_name": "Google Cloud Vision",
+    "version": "1.0.0",
+    "description": "Google Cloud Vision API OCR",
+    "icon": "eye",
+    "color": "#4285F4",
+    "config_options": [
+        {
+            "key": "api_key_env",
+            "type": "text",
+            "label": "API Key",
+            "placeholder": "GOOGLE_APPLICATION_CREDENTIALS json path or API Key environment variable"
+        }
+    ],
+    "aliases": [
+        "gvision"
+    ]
+}

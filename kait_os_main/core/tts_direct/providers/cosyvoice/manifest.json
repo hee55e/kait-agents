@@ -1,0 +1,229 @@
+{
+  "provider": "cosyvoice",
+  "aliases": [
+    "cosyvoice-tts",
+    "dashscope-cosyvoice",
+    "alibaba-cosyvoice"
+  ],
+  "entry_point": "provider.py",
+  "class_name": "CosyVoiceTTSProvider",
+  "display_name": "Alibaba DashScope CosyVoice",
+  "version": "2.0.0",
+  "description": "Alibaba Cloud DashScope CosyVoice speech synthesis provider. Tracks CosyVoice realtime TTS plus voice cloning and voice design customization.",
+  "icon": "vocal",
+  "color": "#0F62FE",
+  "supported_models": [
+    {
+      "id": "cosyvoice-v3-plus",
+      "display_name": "CosyVoice V3 Plus",
+      "description": "DashScope Singapore/Beijing high-quality speech synthesis model with multilingual output, SSML, LaTeX, timestamps, and streaming I/O.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "ssml",
+        "latex",
+        "timestamps",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "cosyvoice-v3-flash",
+      "display_name": "CosyVoice V3 Flash",
+      "description": "DashScope Singapore/Beijing lower-cost speech synthesis model with streaming I/O, multilingual output, timestamps, and instruct support on compatible voices.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "ssml",
+        "latex",
+        "timestamps",
+        "instruct",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "cosyvoice-v3.5-plus",
+      "display_name": "CosyVoice V3.5 Plus",
+      "description": "Beijing-only CosyVoice model for premium speech synthesis, voice cloning, and voice design. No system voices.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "voice_cloning",
+        "voice_design",
+        "ssml",
+        "latex",
+        "timestamps",
+        "instruct"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "cosyvoice-v3.5-flash",
+      "display_name": "CosyVoice V3.5 Flash",
+      "description": "Beijing-only cost-effective CosyVoice model for speech synthesis, voice cloning, and voice design. No system voices.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "voice_cloning",
+        "voice_design",
+        "ssml",
+        "latex",
+        "timestamps",
+        "instruct"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "cosyvoice-v2",
+      "display_name": "CosyVoice V2",
+      "description": "Beijing speech synthesis model with multilingual output, SSML, LaTeX, timestamps, and cloned voices.",
+      "supports": [
+        "streaming",
+        "multilingual",
+        "voice_cloning",
+        "ssml",
+        "latex",
+        "timestamps",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    }
+  ],
+  "voices": {
+    "prebuilt": [],
+    "dynamic": true
+  },
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "DashScope API 키가 저장된 환경변수",
+      "placeholder": "DASHSCOPE_API_KEY",
+      "helper": "https://www.alibabacloud.com/help/en/model-studio/get-api-key"
+    },
+    {
+      "key": "voice_name",
+      "type": "text",
+      "label": "음성 ID",
+      "description": "CosyVoice system voice 또는 생성된 custom voice_id",
+      "default": "longanyang"
+    },
+    {
+      "key": "response_format",
+      "type": "select",
+      "label": "오디오 포맷",
+      "description": "CosyVoice 출력 포맷",
+      "default": "mp3",
+      "options": [
+        {
+          "value": "mp3",
+          "label": "MP3 (기본)"
+        },
+        {
+          "value": "wav",
+          "label": "WAV"
+        },
+        {
+          "value": "opus",
+          "label": "Opus"
+        },
+        {
+          "value": "pcm",
+          "label": "PCM"
+        }
+      ]
+    },
+    {
+      "key": "sample_rate",
+      "type": "select",
+      "label": "샘플레이트",
+      "description": "오디오 샘플링 레이트 (Hz)",
+      "default": "24000",
+      "options": [
+        {
+          "value": "8000",
+          "label": "8kHz"
+        },
+        {
+          "value": "16000",
+          "label": "16kHz"
+        },
+        {
+          "value": "22050",
+          "label": "22.05kHz"
+        },
+        {
+          "value": "24000",
+          "label": "24kHz (기본)"
+        },
+        {
+          "value": "44100",
+          "label": "44.1kHz"
+        },
+        {
+          "value": "48000",
+          "label": "48kHz"
+        }
+      ]
+    },
+    {
+      "key": "word_timestamp_enabled",
+      "type": "boolean",
+      "label": "타임스탬프 활성화",
+      "description": "단어 단위 타임스탬프 반환 여부",
+      "default": false
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": "리전",
+      "description": "DashScope API 서비스 리전",
+      "default": "singapore",
+      "options": [
+        {
+          "value": "singapore",
+          "label": "Singapore (International)"
+        },
+        {
+          "value": "beijing",
+          "label": "Beijing (Chinese Mainland)"
+        }
+      ]
+    }
+  ],
+  "api_endpoint": "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference",
+  "auth_type": "api_key",
+  "documentation_url": "https://www.alibabacloud.com/help/en/model-studio/text-to-speech",
+  "related_docs": [
+    "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-large-model-for-speech-synthesis/",
+    "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-clone-design-api"
+  ],
+  "presets": [
+    {
+      "id": "cosyvoice-v3-flash",
+      "display_name": "CosyVoice V3 Flash",
+      "description": "DashScope Singapore 기본 음성 합성",
+      "config": {
+        "api_key_env": "DASHSCOPE_API_KEY",
+        "model": "cosyvoice-v3-flash",
+        "voice": "longanyang",
+        "region": "singapore",
+        "response_format": "mp3"
+      }
+    }
+  ]
+}

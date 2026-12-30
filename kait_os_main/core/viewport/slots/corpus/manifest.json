@@ -1,0 +1,95 @@
+{
+    "slot_type": "corpus",
+    "title": "Knowledge Graph",
+    "icon": "Network",
+    "description": "Visual interface for KAIT Corpus. Browse, search, and manage knowledge nodes and relationships.",
+    "entry_point": "session.py",
+    "class_name": "CorpusViewportSession",
+    "version": "1.0.0",
+    "author": "KAIT Core Team",
+    "capabilities": {
+        "singleton": true,
+        "closable": true,
+        "ai_controllable": true,
+        "requires_backend": true,
+        "supports_readonly": false
+    },
+    "config_schema": {
+        "type": "object",
+        "properties": {
+            "initial_query": {
+                "type": "string",
+                "description": "Initial search query"
+            },
+            "initial_node_id": {
+                "type": "string",
+                "description": "Initial node to focus on (UUID)"
+            },
+            "view_mode": {
+                "type": "string",
+                "enum": [
+                    "graph",
+                    "list",
+                    "document"
+                ],
+                "default": "graph",
+                "description": "Initial visualization mode"
+            }
+        }
+    },
+    "stream_events": [
+        "corpus_state",
+        "node_selected",
+        "search_completed",
+        "layout_updated"
+    ],
+    "actions": {
+        "search": {
+            "description": "Search for nodes",
+            "params": {
+                "query": "string",
+                "scope": "string"
+            }
+        },
+        "select_node": {
+            "description": "Select/Focus a specific node",
+            "params": {
+                "node_id": "string"
+            }
+        },
+        "expand_node": {
+            "description": "Expand a node to show neighbors (graph mode)",
+            "params": {
+                "node_id": "string",
+                "depth": "integer"
+            }
+        },
+        "set_view_mode": {
+            "description": "Change visualization mode",
+            "params": {
+                "mode": "string"
+            }
+        },
+        "update_corpus": {
+            "description": "Update a corpus workspace name and description",
+            "params": {
+                "processor_id": "string",
+                "name": "string",
+                "description": "string"
+            }
+        },
+        "rename_corpus": {
+            "description": "Compatibility alias for updating only a corpus workspace name",
+            "params": {
+                "processor_id": "string",
+                "name": "string"
+            }
+        },
+        "delete_corpus": {
+            "description": "Delete a corpus workspace (processor)",
+            "params": {
+                "processor_id": "string"
+            }
+        }
+    }
+}

@@ -1,0 +1,102 @@
+{
+  "name": "list",
+  "display_name": "List (Codex Compat)",
+  "description": "List files/directories with Codex-style naming. Internally routed to list_directory.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "list",
+    "filesystem",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "filesystem"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "list"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "default": "."
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": false
+      },
+      "pattern": {
+        "type": "string"
+      },
+      "include_hidden": {
+        "type": "boolean",
+        "default": false
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "options": {
+        "type": "object",
+        "description": "Structured filesystem controls forwarded to list_directory.",
+        "properties": {
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_nodes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_total_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "time_budget_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300000
+              },
+              "max_results": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Filesystem response view."
+      },
+      "include_normalized_size": {
+        "type": "boolean",
+        "description": "Include UTF-8 normalized size metadata in compact view."
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "description": "Maximum serialized output size before compact preview projection."
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

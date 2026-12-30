@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "connector_id": "gitlab",
+  "display_name": "GitLab",
+  "description": "GitLab 프로젝트, 이슈, 머지 리퀘스트를 조회합니다.",
+  "icon_url": "https://about.gitlab.com/images/press/logo/png/gitlab-icon-rgb.png",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "GITLAB_ACCESS_TOKEN",
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "official_url": "https://docs.gitlab.com/api/rest/authentication/",
+    "documentation_url": "https://docs.gitlab.com/api/",
+    "projects_api_url": "https://docs.gitlab.com/api/projects/",
+    "issues_api_url": "https://docs.gitlab.com/api/issues/",
+    "merge_requests_api_url": "https://docs.gitlab.com/api/merge_requests/",
+    "api_family": "GitLab REST API v4",
+    "base_url": "https://gitlab.com/api/v4",
+    "capabilities": [
+      "projects",
+      "issues",
+      "merge_requests"
+    ],
+    "notes": "토큰 모드는 GitLab personal/project/group access token을 직접 저장할 때 사용합니다. GitLab REST API는 PRIVATE-TOKEN 헤더 사용을 권장하며, 이 커넥터도 그 방식을 기본값으로 사용합니다."
+  }
+}

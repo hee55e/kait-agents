@@ -1,0 +1,23 @@
+{
+  "handler_name": "ai_profile_manager",
+  "provider_types": [
+    "ai_profile_manager"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "AiProfileManagerHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "AI Profile Manager Handler",
+  "description": "Active context scoped AI profile read/update handler",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}
+

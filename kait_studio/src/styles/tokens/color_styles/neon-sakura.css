@@ -1,0 +1,50 @@
+/* Color Style: Neon Sakura — synthwave charcoal night where neon pink
+   and electric cyan bloom over a near-neutral, faintly magenta substrate.
+   Dark theme. The ramp stays quiet; colour lives in the focus blobs
+   (accent-owns-colour): pink top-left, cyan top-right. */
+[data-theme="dark"][data-color-style="neonSakura"] {
+  --color-base: oklch(0.110 0.006 330);
+  --color-mantle: oklch(0.140 0.008 330);
+  --color-crust: oklch(0.172 0.010 330);
+  --color-surface-0: oklch(0.212 0.013 330);
+  --color-surface-1: oklch(0.254 0.015 330);
+  --color-surface-2: oklch(0.300 0.017 330);
+  --color-panel-border: oklch(0.386 0.019 330);
+  --color-overlay-0: oklch(0.590 0.016 330);
+  --color-overlay-1: oklch(0.782 0.012 330);
+  --color-text: oklch(0.940 0.014 330);
+  --color-subtext-0: oklch(0.718 0.016 330);
+  --color-subtext-1: oklch(0.610 0.014 330);
+  --color-style-gradient-focus-a-x: 20%;
+  --color-style-gradient-focus-a-y: 14%;
+  --color-style-gradient-focus-a-stop: 34%;
+  --color-style-gradient-focus-a-feather-stop: 18%;
+  --color-style-gradient-focus-a-color: oklch(0.720 0.160 350 / 0.170);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 20%;
+  --color-style-gradient-focus-b-stop: 30%;
+  --color-style-gradient-focus-b-feather-stop: 16%;
+  --color-style-gradient-focus-b-color: oklch(0.800 0.130 200 / 0.120);
+  --color-style-gradient-focus-core-blend: 40%;
+  --color-style-gradient-focus-feather-blend: 16%;
+  --color-style-gradient-ambient-soft-blend: 10%;
+  --color-style-gradient-ambient-blend: 16%;
+  --color-style-gradient-ambient-strong-blend: 10%;
+  --color-style-gradient-canvas-angle: 200deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.110 0.006 330);
+  --color-style-gradient-canvas-mid: oklch(0.156 0.012 336);
+  --color-style-gradient-canvas-end: oklch(0.220 0.020 346);
+  --color-style-gradient-panel-angle: 152deg;
+  --color-style-gradient-panel-mid-stop: 46%;
+  --color-style-gradient-panel-start: oklch(0.138 0.008 330 / 0.965);
+  --color-style-gradient-panel-mid: oklch(0.182 0.013 336 / 0.976);
+  --color-style-gradient-panel-end: oklch(0.244 0.019 346 / 0.986);
+  --color-style-gradient-chrome-angle: 136deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: oklch(0.130 0.008 330 / 0.972);
+  --color-style-gradient-chrome-mid: oklch(0.174 0.013 336 / 0.984);
+  --color-style-gradient-chrome-end: oklch(0.234 0.019 346 / 0.990);
+  --shell-spotlight: oklch(0.720 0.160 350 / 0.028);
+  --panel-ambient-shadow: 0 18px 48px oklch(0 0 0 / 0.320);
+}

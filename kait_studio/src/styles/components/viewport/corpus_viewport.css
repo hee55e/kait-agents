@@ -1,0 +1,879 @@
+@layer components {
+  :root {
+    --corpus-shell-base: var(--bg-primary);
+    --corpus-hero-surface: var(--panel-bg-elevated);
+    --corpus-toolbar-surface: color-mix(in srgb, var(--panel-bg) 92%, var(--bg-primary) 8%);
+    --corpus-control-surface: var(--panel-bg-elevated);
+    --corpus-control-surface-hover: var(--surface-control-hover);
+    --corpus-floating-surface: var(--panel-bg-elevated);
+    --corpus-tone-section-surface: var(--panel-bg);
+    --corpus-tone-surface: var(--panel-bg-elevated);
+    --corpus-tone-surface-hover: var(--surface-control-hover);
+    --corpus-tone-surface-create: var(--accent-container);
+    --corpus-dashboard-context-surface: color-mix(in oklab, var(--panel-bg-elevated) 92%, var(--accent-container) 8%);
+    --corpus-dashboard-toolbar-surface: color-mix(in oklab, var(--panel-bg) 96%, var(--surface-control-hover) 4%);
+    --corpus-dashboard-card-surface: color-mix(in oklab, var(--panel-bg-elevated) 96%, var(--bg-primary) 4%);
+    --corpus-dashboard-card-hover: color-mix(in oklab, var(--panel-bg-elevated) 90%, var(--accent-container) 10%);
+    --corpus-dashboard-glyph-surface: var(--accent-container);
+    --corpus-dashboard-primary-bg: var(--accent-fill);
+    --corpus-dashboard-primary-bg-hover: var(--accent-fill-hover);
+    --corpus-dashboard-primary-fg: var(--on-accent-fill);
+    --corpus-dashboard-menu-surface: var(--surface-popover-solid);
+    --corpus-tree-surface-bg: var(--panel-bg);
+    --corpus-editor-surface-bg: var(--bg-primary);
+    --corpus-graph-surface-bg: var(--panel-bg);
+    --corpus-settings-surface-bg: var(--bg-primary);
+    --corpus-icon-well-bg: var(--accent-container);
+    --corpus-pill-surface: var(--surface-control-hover);
+    --corpus-pill-surface-strong: var(--surface-selected);
+    --corpus-border-soft: var(--panel-border);
+    --corpus-border-strong: color-mix(in oklab, var(--edge-selected) 72%, var(--edge-subtle) 28%);
+    --corpus-shadow-soft: var(--shadow-md);
+    --corpus-shadow-float: var(--shadow-lg);
+    --corpus-tree-row-selected-bg: color-mix(in oklab, var(--surface-selected) 88%, transparent);
+    --corpus-tree-row-selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-selected) 34%, transparent);
+    --corpus-tree-row-checked-bg: color-mix(in oklab, var(--surface-selected) 72%, transparent);
+    --corpus-tree-row-checked-border: color-mix(in oklab, var(--edge-selected) 72%, var(--edge-subtle) 28%);
+    --corpus-tree-row-accent-selected: var(--accent-primary);
+    --corpus-tree-row-accent-checked: color-mix(in oklab, var(--accent-primary) 72%, var(--surface-control) 28%);
+    --corpus-tree-icon-document: var(--accent-palette-tag-fg);
+    --corpus-tree-icon-memory: var(--accent-palette-support-a);
+    --corpus-tree-icon-folder: var(--accent-palette-support-b);
+    --corpus-tree-icon-tag: color-mix(in srgb, var(--accent-palette-support-a) 56%, var(--accent-palette-support-b) 44%);
+    --corpus-tree-status-muted: var(--text-muted);
+    --corpus-tree-status-warning: var(--accent-warning);
+    --corpus-tree-status-error: var(--accent-error);
+    --corpus-tree-status-support: var(--accent-palette-support-a);
+    --corpus-tree-status-accent: var(--accent-primary);
+    --corpus-tree-status-accent-strong: var(--accent-active);
+    --corpus-emphasis-fg: var(--accent-primary);
+    --corpus-emphasis-fg-hover: var(--accent-primary-hover);
+  }
+
+  :root[data-theme="high-contrast"],
+  :root[data-theme="high-contrast-light"],
+  :root[data-high-contrast="true"] {
+    --corpus-shadow-soft: none;
+    --corpus-shadow-float: none;
+    --corpus-border-soft: var(--border-default);
+    --corpus-border-strong: var(--accent-primary);
+  }
+
+  :root[data-theme="light"]:not([data-high-contrast="true"]) {
+    --corpus-control-surface-hover: var(--surface-control-hover);
+    --corpus-tone-surface-hover: var(--surface-control-hover);
+    --corpus-tone-surface-create: var(--accent-container);
+    --corpus-icon-well-bg: var(--accent-container);
+    --corpus-pill-surface: var(--surface-control-hover);
+    --corpus-pill-surface-strong: var(--surface-selected);
+    --corpus-border-strong: color-mix(in oklab, var(--edge-selected) 72%, var(--edge-subtle) 28%);
+    --corpus-tree-row-selected-bg: color-mix(in oklab, var(--surface-selected) 90%, transparent);
+    --corpus-tree-row-selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-selected) 38%, transparent);
+    --corpus-tree-row-checked-bg: color-mix(in oklab, var(--surface-selected) 74%, transparent);
+    --corpus-tree-row-checked-border: color-mix(in oklab, var(--edge-selected) 72%, var(--edge-subtle) 28%);
+    --corpus-tree-row-accent-selected: var(--accent-primary);
+    --corpus-tree-row-accent-checked: color-mix(in oklab, var(--accent-primary) 72%, var(--surface-control) 28%);
+    --corpus-tree-icon-document: color-mix(in oklab, var(--accent-primary) 82%, var(--color-text) 18%);
+    --corpus-tree-icon-memory: color-mix(in srgb, var(--color-green-600) 88%, var(--color-text) 12%);
+    --corpus-tree-icon-folder: color-mix(in srgb, var(--color-amber-600) 84%, var(--color-text) 16%);
+    --corpus-tree-icon-tag: color-mix(in srgb, var(--color-purple-600) 78%, var(--color-text) 22%);
+    --corpus-tree-status-muted: var(--color-slate-600);
+    --corpus-tree-status-support: color-mix(in srgb, var(--color-teal-700) 88%, var(--color-text) 12%);
+    --corpus-tree-status-accent: var(--color-green-400);
+    --corpus-tree-status-accent-strong: var(--color-green-400);
+    --corpus-emphasis-fg: var(--accent-primary);
+    --corpus-emphasis-fg-hover: var(--accent-primary-hover);
+  }
+
+  .corpus-viewport-shell {
+    --bg-primary: color-mix(in srgb, var(--color-base) 92%, var(--color-mantle) 8%);
+    --bg-secondary: color-mix(in srgb, var(--color-base) 76%, var(--color-surface-0) 24%);
+    --bg-tertiary: color-mix(in srgb, var(--color-surface-0) 74%, var(--color-surface-1) 26%);
+    --bg-elevated: color-mix(in srgb, var(--color-base) 70%, var(--color-surface-1) 30%);
+    --bg-hover: color-mix(in srgb, var(--color-surface-0) 62%, var(--color-surface-1) 38%);
+    --bg-active: color-mix(in srgb, var(--color-surface-1) 64%, var(--color-overlay-0) 36%);
+    --panel-bg: color-mix(in srgb, var(--color-base) 90%, var(--color-surface-0) 10%);
+    --panel-bg-elevated: color-mix(in srgb, var(--color-base) 84%, var(--color-surface-0) 16%);
+    --panel-border: color-mix(in srgb, var(--color-panel-border) 84%, transparent);
+    --border-default: color-mix(in srgb, var(--color-panel-border) 72%, transparent);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-subtext-0);
+    --text-muted: var(--color-subtext-0);
+    background-color: var(--corpus-shell-base);
+  }
+
+  .corpus-control-surface,
+.corpus-avatar-shell,
+.corpus-floating-panel,
+.corpus-tone-section,
+.corpus-tone-card,
+.corpus-drop-panel {
+    box-shadow: var(--corpus-shadow-soft);
+  }
+
+  .corpus-toolbar-shell,
+.corpus-tree-surface,
+.corpus-editor-surface,
+.corpus-editor-header,
+.corpus-empty-surface,
+.corpus-graph-surface,
+.corpus-graph-stage,
+.corpus-settings-surface,
+.corpus-modal-editor {
+    box-shadow: none;
+  }
+
+  .corpus-toolbar-shell {
+    background-color: var(--corpus-toolbar-surface);
+    border-bottom-color: var(--corpus-border-soft);
+  }
+
+  .corpus-viewport-shell--workspace .corpus-toolbar-shell {
+    backdrop-filter: none;
+  }
+
+  .corpus-toolbar-divider {
+    background-color: var(--corpus-border-soft);
+  }
+
+  .corpus-workspace-pane-controls,
+  .corpus-workspace-nav,
+  .corpus-tree-view-switch,
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-mode-group='true'] {
+    background-color: color-mix(in srgb, var(--corpus-pill-surface) 62%, transparent);
+    border-radius: var(--radius-xl);
+    padding: var(--space-0-5);
+  }
+
+  .corpus-workspace-pane-toggle,
+  .corpus-workspace-tab,
+  .corpus-tree-view-switch-button,
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-mode-button] {
+    position: relative;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .corpus-workspace-pane-toggle[data-active='true'],
+  .corpus-workspace-tab[data-active='true'],
+  .corpus-tree-view-switch-button[data-active='true'],
+  [data-markdown-studio-surface='embedded'] .markdown-studio-mode-button--active {
+    background-color: var(--corpus-pill-surface-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corpus-border-strong) 44%, transparent);
+  }
+
+  .corpus-workspace-pane-toggle:focus-visible,
+  .corpus-workspace-tab:focus-visible,
+  .corpus-tree-view-switch-button:focus-visible,
+  .corpus-tree-open-button:focus-visible,
+  .corpus-tree-selection-toggle:focus-visible,
+  .corpus-tree-selection-mode-toggle:focus-visible,
+  .corpus-editor-focus-action:focus-visible,
+  .corpus-save-status:focus-visible,
+  .corpus-document-title:focus-visible,
+  .corpus-document-select:focus-visible,
+  .corpus-tree-search:focus-visible,
+  [data-markdown-studio-surface='embedded'] button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+[data-markdown-studio-surface='embedded'] [data-markdown-studio-editor-pane='true']:focus-within {
+    box-shadow: var(--focus-ring);
+  }
+
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-toolbar='true'] {
+    background-color: transparent;
+    border-bottom-color: var(--corpus-border-soft);
+  }
+
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-format-group='true'] {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-format-group='true'] button:hover,
+  [data-markdown-studio-surface='embedded'] [data-markdown-studio-mode-button]:hover {
+    background-color: var(--corpus-control-surface-hover);
+  }
+
+  .corpus-control-surface {
+    background-color: var(--corpus-control-surface);
+    border-color: var(--corpus-border-soft);
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      border-color var(--duration-fast) var(--easing-default),
+      box-shadow var(--duration-fast) var(--easing-default);
+  }
+
+  /* 포커스는 채우기가 아니라 테두리·링으로 표현한다. 라이트에서 어두워지는 채우기는 '눌림/함몰' 신호라
+     포커스에 쓰면 의미가 뒤집힌다(frost −15.1 L*). hover는 눌림 계열이므로 채우기 변화를 유지한다. */
+  .corpus-control-surface:focus-within {
+    border-color: var(--corpus-border-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-focus) 64%, transparent);
+  }
+
+  .corpus-control-surface--button:hover {
+    background-color: var(--corpus-control-surface-hover);
+    border-color: var(--corpus-border-strong);
+  }
+
+  .corpus-avatar-shell {
+    background-color: var(--corpus-control-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-floating-panel {
+    background-color: var(--corpus-floating-surface);
+    border-color: var(--corpus-border-strong);
+    box-shadow: var(--corpus-shadow-float);
+  }
+
+  .corpus-floating-panel-header {
+    background-color: var(--corpus-floating-surface);
+    border-bottom-color: var(--corpus-border-soft);
+  }
+
+  .corpus-tone-section {
+    background-color: var(--corpus-tone-section-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-tone-card {
+    background-color: var(--corpus-tone-surface);
+    border-color: var(--corpus-border-soft);
+    transition:
+      transform var(--duration-fast) var(--easing-default),
+      background-color var(--duration-fast) var(--easing-default),
+      border-color var(--duration-fast) var(--easing-default),
+      box-shadow var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-tone-card:hover {
+    background-color: var(--corpus-tone-surface-hover);
+    border-color: var(--corpus-border-strong);
+    box-shadow: var(--corpus-shadow-float);
+  }
+
+  /* 포커스는 테두리·링으로만 — hover 표면을 포커스에 재사용하지 않는다. */
+  .corpus-tone-card:focus-visible {
+    border-color: var(--corpus-border-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-focus) 64%, transparent);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-header,
+  .corpus-viewport-shell--dashboard .corpus-context-strip,
+  .corpus-viewport-shell--dashboard .corpus-create-panel,
+  .corpus-viewport-shell--dashboard .corpus-dashboard-toolbar,
+  .corpus-viewport-shell--dashboard .corpus-tone-card,
+  .corpus-viewport-shell--dashboard .corpus-avatar-shell,
+  .corpus-viewport-shell--dashboard .corpus-control-surface,
+  .corpus-viewport-shell--dashboard .corpus-card-glyph,
+  .corpus-viewport-shell--dashboard .corpus-card-action-button {
+    box-shadow: none;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-strip {
+    background-color: var(--corpus-dashboard-context-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-trigger,
+  .corpus-viewport-shell--dashboard .corpus-context-jump,
+  .corpus-viewport-shell--dashboard .corpus-secondary-action,
+  .corpus-viewport-shell--dashboard .corpus-card-action-button {
+    background-color: var(--corpus-control-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-trigger:hover,
+  .corpus-viewport-shell--dashboard .corpus-context-jump:hover,
+  .corpus-viewport-shell--dashboard .corpus-secondary-action:hover,
+  .corpus-viewport-shell--dashboard .corpus-card-action-button:hover {
+    background-color: var(--corpus-control-surface-hover);
+    border-color: var(--corpus-border-strong);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-create-panel {
+    background-color: var(--corpus-dashboard-context-surface);
+    border-color: var(--corpus-border-strong);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-toolbar {
+    background-color: var(--corpus-dashboard-toolbar-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-primary-action {
+    background-color: var(--corpus-dashboard-primary-bg);
+    border-color: transparent;
+    color: var(--corpus-dashboard-primary-fg);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-primary-action:hover:not(:disabled) {
+    background-color: var(--corpus-dashboard-primary-bg-hover);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-tone-card {
+    background-color: var(--corpus-dashboard-card-surface);
+    border-color: var(--corpus-border-soft);
+    box-shadow: none;
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      border-color var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-tone-card:hover {
+    background-color: var(--corpus-dashboard-card-hover);
+    border-color: var(--corpus-border-strong);
+    box-shadow: none;
+  }
+
+  /* 카드 내부로 포커스가 들어온 것은 눌림이 아니다 — 채우기는 그대로 두고 링만 얹는다. */
+  .corpus-viewport-shell--dashboard .corpus-tone-card:focus-within {
+    border-color: var(--corpus-border-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-focus) 64%, transparent);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-tone-card--editing {
+    border-color: var(--corpus-border-strong);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-open:focus-visible {
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--edge-focus) 64%, transparent);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-glyph {
+    background-color: var(--corpus-dashboard-glyph-surface);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-actions-menu {
+    background-color: var(--corpus-dashboard-menu-surface);
+    border-color: var(--corpus-border-strong);
+    box-shadow: var(--corpus-shadow-float);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-menu-item:hover,
+  .corpus-viewport-shell--dashboard .corpus-card-menu-item:focus-visible {
+    background-color: var(--corpus-control-surface-hover);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-menu-item--danger:hover,
+  .corpus-viewport-shell--dashboard .corpus-card-menu-item--danger:focus-visible {
+    background-color: var(--status-danger-surface);
+  }
+
+  .corpus-viewport-shell--dashboard {
+    container-name: corpus-dashboard;
+    container-type: inline-size;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-scroll {
+    overscroll-behavior: contain;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-content {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-header-row {
+    flex-direction: column;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-create-trigger,
+  .corpus-viewport-shell--dashboard .corpus-context-jump {
+    width: 100%;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-strip {
+    padding: 0.75rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-context-copy {
+    padding-inline: 0.25rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-lens-menu {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-lens-menu-list {
+    max-height: min(26.25rem, 52vh);
+    overflow-y: auto;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-create-panel {
+    padding: 1rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-create-layout {
+    flex-direction: column;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-create-actions {
+    width: 100%;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-create-actions > * {
+    flex: 1 1 0;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-toolbar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-body {
+    padding: 1rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-body--managed {
+    padding-right: 3.5rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-card-title {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .corpus-viewport-shell--dashboard .corpus-dashboard-empty {
+    padding: 1.5rem;
+  }
+
+  @container corpus-dashboard (min-width: 640px) {
+    .corpus-viewport-shell--dashboard .corpus-dashboard-content {
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-dashboard-title {
+      font-size: 1.875rem;
+      line-height: 2.25rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-context-strip {
+      padding: 1rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-create-panel {
+      padding: 1.25rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-dashboard-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+      gap: 1.25rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-card-body {
+      padding: 1.25rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-card-body--managed {
+      padding-right: 3.5rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-card-title {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-dashboard-empty {
+      padding: 2rem;
+    }
+  }
+
+  @container corpus-dashboard (min-width: 900px) {
+    .corpus-viewport-shell--dashboard .corpus-dashboard-header-row {
+      align-items: flex-end;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-dashboard-create-trigger,
+    .corpus-viewport-shell--dashboard .corpus-context-jump {
+      width: auto;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-context-row {
+      align-items: center;
+      grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr) auto;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-context-copy {
+      padding-inline: 0.5rem;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-lens-menu {
+      left: 0;
+      margin-top: 0.5rem;
+      position: absolute;
+      top: 100%;
+      width: min(22rem, calc(100cqw - 3rem));
+      z-index: 40;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-create-layout {
+      align-items: flex-end;
+      flex-direction: row;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-create-actions {
+      width: auto;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-create-actions > * {
+      flex: none;
+    }
+
+    .corpus-viewport-shell--dashboard .corpus-dashboard-toolbar-row {
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .corpus-viewport-shell--dashboard .corpus-tone-card,
+    .corpus-viewport-shell--dashboard .corpus-card-open,
+    .corpus-viewport-shell--dashboard .corpus-context-trigger,
+    .corpus-viewport-shell--dashboard .corpus-context-jump,
+    .corpus-viewport-shell--dashboard .corpus-primary-action,
+    .corpus-viewport-shell--dashboard .corpus-secondary-action,
+    .corpus-viewport-shell--dashboard .corpus-card-action-button,
+    .corpus-viewport-shell--dashboard .corpus-card-menu-item {
+      transition: none;
+    }
+  }
+
+  .corpus-tree-surface {
+    background-color: var(--corpus-tree-surface-bg);
+  }
+
+  .corpus-tree-row--selected {
+    background: var(--corpus-tree-row-selected-bg);
+    box-shadow: var(--corpus-tree-row-selected-shadow);
+  }
+
+  .corpus-tree-row--checked {
+    background-color: var(--corpus-tree-row-checked-bg);
+    box-shadow: inset 0 0 0 1px var(--corpus-tree-row-checked-border);
+  }
+
+  .corpus-tree-row-accent--selected {
+    background-color: var(--corpus-tree-row-accent-selected);
+    box-shadow: none;
+  }
+
+  .corpus-tree-row-accent--checked {
+    background-color: var(--corpus-tree-row-accent-checked);
+  }
+
+  .corpus-tree-check-icon {
+    color: var(--accent-primary);
+  }
+
+  .corpus-tree-selection-toggle {
+    transition:
+      color var(--duration-fast) var(--easing-default),
+      opacity var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-tree-selection-toggle[data-compact='false']:not([data-visible='true']) {
+    opacity: 0;
+  }
+
+  .corpus-tree-row:hover .corpus-tree-selection-toggle[data-compact='false'],
+  .corpus-tree-row:focus-within .corpus-tree-selection-toggle[data-compact='false'],
+  .corpus-tree-selection-toggle[data-compact='false']:focus-visible,
+  .corpus-tree-selection-toggle[data-visible='true'] {
+    opacity: 1;
+  }
+
+  .corpus-tree-selection-mode-toggle {
+    background-color: transparent;
+  }
+
+  .corpus-tree-selection-mode-toggle[data-active='true'] {
+    background-color: var(--corpus-pill-surface-strong);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corpus-border-strong) 44%, transparent);
+  }
+
+  .corpus-tree-row[data-selection-mode='true'] {
+    cursor: default;
+  }
+
+  .corpus-tree-row[data-selection-mode='true'] .corpus-tree-open-button {
+    min-height: 2rem;
+  }
+
+  .corpus-tree-selection-indicator[data-checked='true'] {
+    color: var(--accent-primary);
+  }
+
+  .corpus-tree-batch-bar--selection-mode {
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+    scrollbar-width: thin;
+  }
+
+  .corpus-tree-projection-badge {
+    background-color: transparent;
+  }
+
+  .corpus-tree-batch-bar {
+    border-top: 1px solid var(--corpus-border-soft);
+    padding-top: var(--space-2);
+  }
+
+  .corpus-tree-search,
+  .corpus-document-select {
+    background-color: color-mix(in srgb, var(--corpus-control-surface) 54%, transparent);
+  }
+
+  .corpus-tree-rename-surface {
+    background-color: color-mix(in srgb, var(--bg-primary) 88%, var(--accent-primary) 12%);
+    box-shadow: var(--corpus-shadow-soft);
+  }
+
+  .corpus-tree-icon--document {
+    color: var(--corpus-tree-icon-document);
+  }
+
+  .corpus-tree-icon--memory {
+    color: var(--corpus-tree-icon-memory);
+  }
+
+  .corpus-tree-icon--folder {
+    color: var(--corpus-tree-icon-folder);
+  }
+
+  .corpus-tree-icon--knowledge-root {
+    color: var(--accent-primary);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-primary) 26%, transparent));
+  }
+
+  .corpus-tree-icon--memory-root {
+    color: var(--corpus-tree-icon-memory);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--corpus-tree-icon-memory) 28%, transparent));
+  }
+
+  .corpus-tree-icon--other-root {
+    color: var(--corpus-tree-icon-folder);
+    opacity: 0.9;
+  }
+
+  .corpus-tree-icon--tag {
+    color: var(--corpus-tree-icon-tag);
+  }
+
+  .corpus-tree-status-indicator {
+    background-color: transparent;
+    box-shadow: none;
+    transition: opacity var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-tree-status-dot--muted {
+    background-color: var(--corpus-tree-status-muted);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--soft {
+    background-color: color-mix(in srgb, var(--corpus-tree-status-muted) 72%, transparent);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--warning {
+    background-color: var(--corpus-tree-status-warning);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--error {
+    background-color: var(--corpus-tree-status-error);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--support {
+    background-color: var(--corpus-tree-status-support);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--accent {
+    background-color: var(--corpus-tree-status-accent);
+    box-shadow: none;
+  }
+
+  .corpus-tree-status-dot--accent-strong {
+    background-color: var(--corpus-tree-status-accent-strong);
+    box-shadow: none;
+  }
+
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-indicator {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--muted,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--soft,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--warning,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--error,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--support,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--accent,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--accent-strong {
+    box-shadow: none;
+  }
+
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--muted,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--soft {
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 0;
+  }
+
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--accent,
+  :root[data-theme="light"]:not([data-high-contrast="true"]) .corpus-tree-status-dot--accent-strong {
+    background-color: var(--color-green-300);
+    box-shadow: none;
+  }
+
+  .corpus-tree-menu-action {
+    color: var(--text-primary);
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      color var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-tree-menu-action:hover {
+    background-color: var(--surface-quiet-hover);
+  }
+
+  .corpus-tree-menu-action--accent {
+    color: var(--accent-primary);
+  }
+
+  .corpus-tree-menu-action--warning {
+    color: var(--accent-warning);
+  }
+
+  .corpus-tree-menu-action--error {
+    color: var(--accent-error);
+  }
+
+  .corpus-tree-batch-action {
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      color var(--duration-fast) var(--easing-default);
+  }
+
+  .corpus-tree-batch-action--accent {
+    background-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    color: var(--accent-primary);
+  }
+
+  .corpus-tree-batch-action--accent:hover {
+    background-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  }
+
+  .corpus-tree-batch-action--warning {
+    background-color: color-mix(in srgb, var(--accent-warning) 20%, transparent);
+    color: var(--accent-warning);
+  }
+
+  .corpus-tree-batch-action--warning:hover {
+    background-color: color-mix(in srgb, var(--accent-warning) 30%, transparent);
+  }
+
+  .corpus-tree-batch-action--error {
+    background-color: color-mix(in srgb, var(--accent-error) 20%, transparent);
+    color: var(--accent-error);
+  }
+
+  .corpus-tree-batch-action--error:hover {
+    background-color: color-mix(in srgb, var(--accent-error) 30%, transparent);
+  }
+
+  .corpus-editor-surface,
+  .corpus-modal-editor {
+    background-color: var(--corpus-editor-surface-bg);
+  }
+
+  .corpus-editor-header {
+    background-color: var(--corpus-editor-surface-bg);
+    border-bottom-color: transparent;
+  }
+
+  .corpus-editor-focus-action {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .corpus-editor-focus-action:hover {
+    background-color: var(--corpus-control-surface-hover);
+  }
+
+  .corpus-editor-surface .markdown-live-root {
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .corpus-editor-surface .markdown-live-root [data-live-preview-overlay='true'] {
+    border-radius: 0;
+  }
+
+  .corpus-empty-surface {
+    background-color: var(--corpus-tone-section-surface);
+    border-color: var(--corpus-border-soft);
+  }
+
+  .corpus-graph-surface,
+  .corpus-graph-stage {
+    background-color: var(--corpus-graph-surface-bg);
+  }
+
+  .corpus-settings-surface {
+    background-color: var(--corpus-settings-surface-bg);
+  }
+
+  .corpus-drop-overlay {
+    background-color: color-mix(in srgb, var(--bg-primary) 74%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  @media (forced-colors: active) {
+    :is(.corpus-viewport-shell--workspace, .corpus-focus-scope--portal) :is(
+      button,
+      input,
+      textarea,
+      select,
+      [href]
+    ):focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px;
+      box-shadow: none !important;
+    }
+  }
+
+  .corpus-drop-panel {
+    background-color: var(--corpus-floating-surface);
+    border-color: var(--corpus-border-strong);
+    box-shadow: var(--corpus-shadow-float);
+  }
+}

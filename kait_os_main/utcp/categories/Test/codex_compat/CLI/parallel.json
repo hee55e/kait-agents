@@ -1,0 +1,58 @@
+{
+  "name": "parallel",
+  "display_name": "Parallel (Codex Compat)",
+  "description": "Execute multiple codex_compat tool calls concurrently.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "parallel",
+    "batch",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "parallel"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "tool_uses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "recipient_name": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "cmd": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "recipient_name",
+            "parameters"
+          ]
+        }
+      }
+    },
+    "required": [
+      "tool_uses"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-board",
+  "display_name": "Board",
+  "description": "Persistent revisioned visual workspaces exposed through the unified Board action tool.",
+  "icon_url": "/connector-icons/native/native-board.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_categories": [
+      "ai_os_runtime/board"
+    ],
+    "utcp_tools": [
+      "board"
+    ],
+    "capabilities": [
+      "board.aggregate",
+      "board.revision_cas",
+      "board.checkpoint",
+      "board.context_projection",
+      "board.snapshot_link",
+      "board.plan_draft"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "Board exposes one compact action tool. The connector is catalog/UI disclosure only; the UTCP manual and services/board own admission, persistence, revisions, idempotency, context projection, and structured errors.",
+      "actions": [
+        {
+          "id": "board",
+          "tool": "board",
+          "label": "Board",
+          "description": "Create, read, revise, checkpoint, restore, archive, and project context from persistent Boards; derive_plan returns drafts only.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "authority-boundary",
+          "label": "Authority boundary",
+          "collapsed": true,
+          "tools": [
+            "board"
+          ],
+          "description": "services/board is the execution and storage owner. Board does not directly invoke Plan, Assets, Generate, Browser, Session, File Ops, or AI Network handlers; derive_plan remains draft-only until a separate Gate owns apply."
+        }
+      ],
+      "policy_surfaces": [
+        "board.user_ownership",
+        "board.if_revision",
+        "board.revision_cas",
+        "board.idempotency_key",
+        "board.idempotency",
+        "board.mutation_serialization",
+        "board.context_budget",
+        "board.derive_plan_draft_only",
+        "board.plan_apply_gate",
+        "tool_execution_gate"
+      ]
+    }
+  }
+}

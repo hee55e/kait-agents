@@ -1,0 +1,123 @@
+{
+  "extDescription": {
+    "message": "KAIT가 브라우저 안의 자기 탭 그룹에서 내 로그인으로 일하게 합니다. 승인은 한 번, 중지와 연결 해제는 언제든.",
+    "description": "스토어 요약과 manifest 설명(132자 이하)."
+  },
+  "groupTitleResting": {
+    "message": "KAIT (쉬는 중)",
+    "description": "작업 사이의 KAIT 탭 그룹 제목. 'KAIT (...)' 형식을 지킨다."
+  },
+  "groupTitleDisconnected": {
+    "message": "KAIT (끊김)",
+    "description": "브라우저 재시작 뒤 복원된 KAIT 탭 그룹 제목. 'KAIT (...)' 형식을 지킨다."
+  },
+  "badgeNotPaired": { "message": "KAIT Browser Connector: 아직 KAIT에 연결되지 않음", "description": "도구 모음 설명." },
+  "badgeWaiting": { "message": "KAIT Browser Connector: KAIT를 기다리는 중", "description": "도구 모음 설명." },
+  "badgeConnected": { "message": "KAIT Browser Connector: KAIT에 연결됨", "description": "도구 모음 설명." },
+  "badgeWorking": {
+    "message": "KAIT가 자기 탭 그룹에서 일하는 중(탭 $COUNT$개)",
+    "description": "도구 모음 설명.",
+    "placeholders": { "count": { "content": "$1", "example": "2" } }
+  },
+  "badgePaused": { "message": "이 브라우저에서 KAIT가 중지됨. 커넥터를 열어 다시 허용하세요.", "description": "도구 모음 설명." },
+  "badgeReload": { "message": "KAIT Browser Connector가 업데이트됨: 확장 페이지에서 새로고침하세요.", "description": "도구 모음 설명." },
+  "connectTitle": {
+    "message": "KAIT를 $BROWSER$에 연결",
+    "description": "연결 페이지 제목.",
+    "placeholders": { "browser": { "content": "$1", "example": "Edge" } }
+  },
+  "connectAsks": {
+    "message": "이 컴퓨터의 $CLIENT$가 내 브라우저를 쓰려고 합니다.",
+    "description": "연결 페이지.",
+    "placeholders": { "client": { "content": "$1", "example": "KAIT" } }
+  },
+  "connectCompare": { "message": "KAIT에 같은 코드가 보이는지 확인하세요:", "description": "연결 페이지, 코드 위." },
+  "connectWhatHappens": { "message": "허용하면 이렇게 됩니다", "description": "연결 페이지 소제목." },
+  "connectPointGroup": { "message": "KAIT는 자기 창의 “KAIT” 탭 그룹과, 그 그룹의 탭에서 열린 탭·창과 그것들이 다시 연 것(예: 로그인 팝업)에서만 일합니다.", "description": "연결 페이지 항목." },
+  "connectPointInvisible": { "message": "KAIT 그룹의 탭에서 열린 탭·창과 그것들이 다시 연 것(예: 로그인 팝업)을 제외하면 나머지 탭과 창은 KAIT에 보이지 않습니다.", "description": "연결 페이지 항목." },
+  "connectPointNewTabs": { "message": "KAIT는 그 그룹 안에 새 탭을 열 수 있고, 내 계정으로 로그인된 상태로 일합니다.", "description": "연결 페이지 항목." },
+  "connectPointShare": {
+    "message": "내 탭을 KAIT에 맡기려면 그 탭을 KAIT 그룹으로 끌어 넣거나 도구 모음 버튼을 쓰세요. 끌어내면 다시 가져옵니다.",
+    "description": "연결 페이지 항목."
+  },
+  "connectPointStop": { "message": "도구 모음 버튼이나 브라우저 디버깅 막대의 [취소]로 언제든 KAIT를 멈출 수 있습니다.", "description": "연결 페이지 항목." },
+  "connectPointOnce": { "message": "승인은 한 번뿐이며, 이 브라우저에서 KAIT가 다시 묻지 않습니다. KAIT의 자동 재연결 도우미가 설치되어 있으면 브라우저가 스스로 다시 연결됩니다.", "description": "연결 페이지 항목." },
+  "connectHelperMissing": {
+    "message": "자동 재연결 도우미가 설치되어 있지 않습니다. KAIT를 다시 켠 뒤에는 KAIT에서 [다시 연결]을 눌러야 합니다.",
+    "description": "연결 페이지 안내."
+  },
+  "connectPinHint": { "message": "도움말: KAIT Browser Connector를 도구 모음에 고정하면 [중지]가 늘 한 번에 닿습니다.", "description": "연결 페이지 안내." },
+  "connectFileAccessHint": {
+    "message": "파일 올리기가 꺼져 있습니다. KAIT가 이 컴퓨터의 파일을 올리게 하려면 $PAGE$에서 KAIT Browser Connector의 [세부 정보]를 열고 “파일 URL에 대한 액세스 허용”을 켜세요.",
+    "description": "연결 페이지 안내.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "connectAllow": { "message": "허용", "description": "버튼." },
+  "connectDeny": { "message": "거부", "description": "버튼." },
+  "connectInvalid": { "message": "이 연결 요청은 쓸 수 없습니다.", "description": "연결 페이지 오류 제목." },
+  "connectReloadNeeded": {
+    "message": "확장이 업데이트됐지만 브라우저가 아직 옛 버전을 실행 중입니다. $PAGE$에서 KAIT Browser Connector의 [새로고침]을 누른 뒤 KAIT에서 연결을 다시 시작하세요.",
+    "description": "연결 페이지, 옛 서비스 워커.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "connectConnected": { "message": "연결됐습니다. 이 브라우저에서 KAIT가 승인을 다시 묻지 않습니다.", "description": "결과." },
+  "connectConnectedDetail": { "message": "이 페이지는 닫아도 되고, 잠시 뒤 저절로 닫힙니다.", "description": "결과." },
+  "connectFailed": { "message": "연결하지 못했습니다", "description": "결과 제목." },
+  "connectDeclined": { "message": "요청을 거부했습니다", "description": "결과 제목." },
+  "connectDeclinedDetail": { "message": "KAIT에 거부했다고 알렸습니다. 아무것도 연결되지 않았습니다.", "description": "결과." },
+  "connectResuming": { "message": "KAIT에 다시 연결하는 중…", "description": "재연결 페이지." },
+  "connectResumed": { "message": "KAIT에 다시 연결했습니다.", "description": "재연결 페이지." },
+  "connectResumeFailed": { "message": "다시 연결하지 못했습니다", "description": "재연결 페이지 제목." },
+  "popupTitle": { "message": "KAIT Browser Connector", "description": "팝업 제목." },
+  "statusNotPaired": { "message": "아직 KAIT에 연결되지 않음", "description": "팝업 상태." },
+  "statusConnected": { "message": "KAIT에 연결됨", "description": "팝업 상태." },
+  "statusWaiting": { "message": "KAIT를 기다리는 중", "description": "팝업 상태." },
+  "statusPaused": { "message": "내가 중지함", "description": "팝업 상태." },
+  "statusReload": { "message": "새로고침 필요", "description": "팝업 상태." },
+  "popupNotPaired": {
+    "message": "KAIT에서 “내 브라우저 쓰기”를 시작하거나 KAIT 브라우저 설정의 [연결]을 누르세요. 승인은 한 번뿐입니다.",
+    "description": "팝업, 연결 전."
+  },
+  "popupReload": {
+    "message": "이 확장이 업데이트됐습니다. $PAGE$에서 KAIT Browser Connector의 [새로고침]을 누르세요.",
+    "description": "팝업 안내.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "popupPaused": { "message": "이 브라우저에서 KAIT가 중지되어 있습니다. 다시 허용할 수 있는 것은 나뿐입니다.", "description": "팝업 안내." },
+  "popupAllowAgain": { "message": "다시 허용", "description": "버튼." },
+  "popupStop": { "message": "KAIT 중지", "description": "버튼." },
+  "popupThisTab": { "message": "이 탭", "description": "팝업 구역." },
+  "popupTabShared": { "message": "KAIT와 공유 중($ORIGIN$)", "description": "팝업.", "placeholders": { "origin": { "content": "$1", "example": "내가 공유함" } } },
+  "popupTabNotShared": { "message": "KAIT와 공유하지 않음.", "description": "팝업." },
+  "popupTabProtected": { "message": "브라우저·확장·웹 스토어 페이지는 공유할 수 없습니다.", "description": "팝업." },
+  "popupSendTab": { "message": "이 탭을 KAIT 창으로 보내기", "description": "버튼." },
+  "popupSendTabNote": { "message": "이 탭이 KAIT 창으로 옮겨져 KAIT 그룹에 들어갑니다.", "description": "버튼 아래 설명." },
+  "popupRemoveTab": { "message": "KAIT에서 빼기", "description": "버튼." },
+  "popupNoWorkspace": { "message": "열린 KAIT 창이 없습니다.", "description": "팝업." },
+  "originAgent": { "message": "KAIT가 연 탭", "description": "탭 출처." },
+  "originUser": { "message": "내가 공유함", "description": "탭 출처." },
+  "originOpener": { "message": "내가 공유한 탭에서 열림", "description": "탭 출처." },
+  "popupWorkspaces": { "message": "KAIT 창", "description": "팝업 구역." },
+  "workspaceActive": { "message": "작업 중 · 탭 $COUNT$개", "description": "팝업.", "placeholders": { "count": { "content": "$1", "example": "2" } } },
+  "workspaceResting": { "message": "쉬는 중 · 탭 $COUNT$개", "description": "팝업.", "placeholders": { "count": { "content": "$1", "example": "2" } } },
+  "workspaceWindowless": { "message": "작업 중 · 열린 창 없음", "description": "팝업." },
+  "popupDisconnectedGroups": { "message": "브라우저를 다시 켜기 전의 KAIT 그룹", "description": "팝업 구역." },
+  "popupAdoptGroup": { "message": "KAIT 작업 공간으로 다시 쓰기", "description": "버튼." },
+  "popupPairings": { "message": "연결된 KAIT", "description": "팝업 구역." },
+  "pairingConnected": { "message": "연결됨", "description": "팝업." },
+  "pairingWaiting": { "message": "KAIT를 기다리는 중", "description": "팝업." },
+  "pairingStale": { "message": "KAIT에 이 브라우저 기록이 없음 — KAIT에서 다시 연결하세요", "description": "팝업." },
+  "pairingRevokePending": { "message": "여기서 연결 해제함; KAIT가 켜지면 KAIT 쪽 기록도 지웁니다", "description": "팝업." },
+  "pairingDisabled": { "message": "KAIT에서 꺼 둠", "description": "팝업." },
+  "popupDisconnect": { "message": "이 브라우저 연결 해제", "description": "버튼." },
+  "popupDisconnectConfirm": {
+    "message": "이 브라우저를 KAIT에서 연결 해제할까요? 다시 쓰려면 승인이 한 번 더 필요합니다.",
+    "description": "확인."
+  },
+  "popupForget": { "message": "기록 지우기", "description": "버튼." },
+  "popupAllowClose": { "message": "내가 공유한 탭을 KAIT가 닫아도 됨(KAIT가 연 탭은 언제든 닫을 수 있음)", "description": "옵션." },
+  "popupHelperOk": { "message": "자동 재연결: 켜짐", "description": "팝업 아래." },
+  "popupHelperMissing": { "message": "자동 재연결: 도우미 없음(KAIT에서 [다시 연결] 사용)", "description": "팝업 아래." },
+  "popupHelperNotAnswering": { "message": "자동 재연결: 도우미가 응답하지 않음(KAIT에서 [다시 연결] 사용)", "description": "팝업 아래." },
+  "popupHelperChecking": { "message": "자동 재연결: 도우미 확인 중", "description": "팝업 아래." }
+}

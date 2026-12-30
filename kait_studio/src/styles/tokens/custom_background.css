@@ -1,0 +1,38 @@
+/* ========================================
+   Custom Background Tokens
+   ======================================== */
+
+:root:not([data-background-type="none"]) {
+  /* When a custom background is active, the absolute root surface must be transparent
+     to reveal the GlobalBackground layer behind it. */
+  background-color: transparent !important;
+  --kait-custom-bg-panel: color-mix(in srgb, var(--kait-bg-panel) 74%, transparent);
+  --kait-custom-bg-panel-strong: color-mix(in srgb, var(--kait-bg-panel) 86%, transparent);
+  --kait-custom-bg-panel-soft: color-mix(in srgb, var(--bg-secondary) 68%, transparent);
+  --kait-custom-bg-border: color-mix(in srgb, var(--kait-border-subtle) 76%, transparent);
+  --kait-custom-bg-blur: blur(24px) saturate(1.12);
+}
+
+:root:not([data-background-type="none"]) body,
+:root:not([data-background-type="none"]) #root {
+  background-color: transparent !important;
+}
+
+/* Texture overrides for custom background readability */
+:root[data-background-type="image"],
+:root[data-background-type="video"] {
+  /* When a custom background is active, we might want to slightly darken or 
+     adjust the panel transparency for better readability across all textures. */
+}
+
+/* Specifically for Clean texture which is usually 100% opaque */
+:root[data-texture="clean"]:not([data-background-type="none"]) {
+  /* Make primary background semi-transparent so we can see the custom background */
+  --bg-primary: color-mix(in srgb, var(--color-base) 88%, transparent) !important;
+  --bg-secondary: color-mix(in srgb, var(--color-mantle) 82%, transparent) !important;
+}
+
+:root[data-theme="light"][data-texture="clean"]:not([data-background-type="none"]) {
+  --bg-primary: color-mix(in srgb, white 90%, transparent) !important;
+  --bg-secondary: color-mix(in srgb, oklch(0.98 0.004 270) 85%, transparent) !important;
+}

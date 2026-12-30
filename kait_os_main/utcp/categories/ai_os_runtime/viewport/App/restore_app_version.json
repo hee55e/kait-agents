@@ -1,0 +1,88 @@
+{
+    "name": "restore_app_version",
+    "display_name": "Restore App Version",
+    "description": "Restore an app to a previous version. Creates a NEW version with the old version's content (like 'revert' in git).",
+    "version": "1.0.0",
+    "category": "viewport",
+    "tags": [
+        "app",
+        "version",
+        "restore",
+        "revert",
+        "artifact"
+    ],
+    "metadata": {
+        "output_type": "app"
+    },
+    "icon_url": "/tool-icons/viewport/restore_app_version.svg",
+    "tool_provider": {
+        "provider_type": "native",
+        "module": "tools.handlers.viewport",
+        "function": "restore_app_version"
+    },
+    "ai_guidance": {
+        "when_to_use": [
+            "User wants to undo changes to an app",
+            "User says 'go back to version 2', 'revert to previous version'",
+            "User says 'restore the previous version', 'restore version 2'"
+        ],
+        "important": [
+            "This creates a NEW version with old content - history is preserved",
+            "If current is v5, restoring to v2 creates v6 with v2's content",
+            "Use get_app_version to preview before restoring"
+        ]
+    },
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "App identifier (kebab-case, e.g., 'counter-app')"
+            },
+            "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Version number to restore to (1-indexed)"
+            }
+        },
+        "required": [
+            "app_id",
+            "version"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string"
+            },
+            "persisted_at": {
+                "type": "string",
+                "description": "Write-through persistence timestamp (UTC ISO-8601)."
+            },
+            "restored_from_version": {
+                "type": "integer"
+            },
+            "version": {
+                "type": "integer"
+            }
+        }
+    },
+    "examples": [
+        {
+            "name": "Restore counter-app to version 2",
+            "input": {
+                "app_id": "counter-app",
+                "version": 2
+            },
+            "output": {
+                "app_id": "counter-app",
+                "restored_from_version": 2,
+                "version": 6,
+                "persisted_at": "2026-03-05T04:54:45Z"
+            }
+        }
+    ]
+}

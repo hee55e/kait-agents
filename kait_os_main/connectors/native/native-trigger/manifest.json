@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-trigger",
+  "display_name": "Trigger Manager",
+  "description": "Self trigger, schedule, event, webhook, and continuation-session management surface.",
+  "icon_url": "/connector-icons/native/native-trigger.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "self_trigger"
+    ],
+    "capabilities": [
+      "trigger.schedule",
+      "trigger.webhook",
+      "trigger.event",
+      "trigger.session_binding"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "unified_action",
+      "summary": "Trigger Manager exposes one canonical action-based self_trigger tool.",
+      "actions": [
+        {
+          "id": "self_trigger",
+          "tool": "self_trigger",
+          "label": "Self Trigger",
+          "description": "Create, list, patch, or delete current-AI triggers with schedule/event/webhook/session-binding control.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [],
+      "policy_surfaces": [
+        "trigger.enabled",
+        "trigger.schedule",
+        "trigger.session_binding",
+        "trigger.max_invocations",
+        "trigger.runtime_wake"
+      ]
+    }
+  }
+}

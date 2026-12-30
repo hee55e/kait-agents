@@ -1,0 +1,62 @@
+{
+  "name": "discord_add_role",
+  "display_name": "Discord - Add Role to Member",
+  "description": "Discord 서버 멤버에게 역할을 부여합니다. **중요**: guild_id, user_id, role_id가 모두 필요합니다. 현재 서버 정보는 시스템 프롬프트를 참고하거나 discord_get_guild로 조회하세요. 사용자 정보는 discord_get_member로 확인 가능합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "역할을 부여할 사용자 ID"
+      },
+      "role_id": {
+        "type": "string",
+        "description": "부여할 역할 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id",
+      "role_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "역할 부여 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+    "http_method": "PUT",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버에게 역할 부여",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "role_id": "5555555555"
+        }
+      }
+    ]
+  }
+}

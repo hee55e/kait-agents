@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-session",
+  "display_name": "Session",
+  "description": "Current session context, persisted history inspection, and bounded session metadata update surface.",
+  "icon_url": "/connector-icons/native/native-session.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "session",
+      "search_session_history",
+      "read_session_history",
+      "read_long_input"
+    ],
+    "capabilities": [
+      "session.action",
+      "session.current",
+      "session.resume",
+      "session.metadata_update",
+      "session.search",
+      "session.history_read",
+      "session.long_input_asset_read",
+      "session.turn_context"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "action_specific_request_tool_with_compat_primitives",
+      "summary": "Session exposes five compact actions: get_current, resume, search_history, read_history, and update_metadata. resume walks persisted compaction boundaries on the time axis and reports the owner turns closed by each, plus the origin request, so pre-compaction work is reachable without guessing a keyword or inspecting the filesystem. Metadata update defaults to the current session, permits an explicit owned session ID, and maps public description to the existing summary field.",
+      "actions": [
+        {
+          "id": "session",
+          "tool": "session",
+          "label": "Session",
+          "description": "Primary session action surface: inspect the current boundary, resume pre-compaction context, locate/read persisted history, or update owned session name/description. It does not own session creation/deletion, compaction, runtime interrupt, or history rewrite.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "compat_primitives",
+          "label": "Compatibility primitive tools",
+          "collapsed": true,
+          "tools": [
+            "search_session_history",
+            "read_session_history"
+          ],
+          "description": "Original primitive tools are retained for compatibility and parity verification; new callers should prefer the action-specific session request."
+        },
+        {
+          "id": "history_authority",
+          "label": "History authority boundary",
+          "collapsed": true,
+          "tools": [
+            "read_session_history"
+          ],
+          "description": "read_history/read_session_history inspect persisted chat rows and canonical_turn_transcript; search results remain locator-only candidates."
+        }
+,
+        {
+          "id": "long_input_authority",
+          "label": "Durable long-input authority boundary",
+          "collapsed": true,
+          "tools": [
+            "read_long_input"
+          ],
+          "description": "read_long_input accepts only an opaque conversation manifest handle and bounded Unicode range; authenticated runtime user/AI/session/execution context and the conversation-owned registry authorize access, while the files storage domain owns bytes only."
+        }
+      ],
+      "policy_surfaces": [
+        "session.current_context",
+        "session.metadata_update",
+        "session.scope",
+        "session.context_window",
+        "session.tool_detail_visibility",
+        "session.history_authority",
+        "session.long_input_asset_authority",
+        "canonical_turn_transcript"
+      ]
+    }
+  }
+}

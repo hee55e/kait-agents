@@ -1,0 +1,1762 @@
+/* Browser viewport chrome
+   Browser-owned Native Tonal Material for toolbar, bookmark bar, and popovers.
+   Chrome uses role tones, inset controls, and transient elevation instead of stacked hard lines. */
+
+@layer components {
+  :root {
+    /* Browser consumes the viewport-level shell roles and owns only its chrome,
+       page perimeter, and web scene specialization. */
+    --browser-shell-accent-base: var(--viewport-shell-accent-base);
+    --browser-shell-accent-soft: var(--viewport-shell-accent-soft);
+    --browser-shell-page-frame-bg: var(--viewport-shell-workplane-bg);
+    --browser-shell-page-scene-bg: var(--viewport-shell-scene-bg);
+    --browser-shell-page-radius: 11px;
+    --browser-shell-page-inset: 5px;
+    --browser-shell-page-shadow:
+      0 14px 34px -30px color-mix(in oklab, var(--bg-primary) 72%, transparent),
+      0 1px 0 color-mix(in oklab, var(--viewport-shell-workplane-fg) 4%, transparent);
+    --browser-start-page-scene:
+      radial-gradient(circle at 82% 2%, color-mix(in oklab, var(--browser-shell-accent-base) 12%, transparent) 0%, transparent 34%),
+      radial-gradient(circle at 4% 96%, color-mix(in oklab, var(--browser-shell-accent-base) 7%, transparent) 0%, transparent 38%),
+      linear-gradient(180deg, color-mix(in oklab, var(--browser-shell-page-scene-bg) 96%, var(--browser-shell-accent-soft) 4%) 0%, var(--browser-shell-page-scene-bg) 100%);
+    --browser-chrome-bg: var(--viewport-shell-workplane-bg);
+    --browser-chrome-context-bg: var(--surface-transient);
+    --browser-chrome-bg-incognito: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--surface-viewport-chrome) 78%, var(--accent-primary) 22%) 0%,
+      color-mix(in oklab, var(--surface-viewport-chrome) 86%, var(--accent-primary) 14%) 100%
+    );
+    --browser-chrome-control-bg: color-mix(in oklab, var(--surface-control) 84%, var(--viewport-shell-workplane-bg) 16%);
+    --browser-chrome-control-bg-hover: var(--surface-control-hover);
+    --browser-chrome-url-bg: color-mix(in oklab, var(--surface-control-inset) 88%, var(--viewport-shell-workplane-bg) 12%);
+    --browser-chrome-panel-bg: var(--surface-transient);
+    --browser-chrome-panel-muted-bg: color-mix(in oklab, var(--surface-panel-raised) 78%, var(--surface-transient) 22%);
+    --browser-chrome-border: var(--edge-hairline);
+    --browser-chrome-border-strong: var(--edge-subtle);
+    --browser-chrome-control-border: var(--edge-none);
+    --browser-chrome-inset-border: var(--edge-control-inset);
+    --browser-chrome-hover-bg: color-mix(in oklab, var(--surface-control-hover) 82%, transparent);
+    --browser-chrome-active-bg: var(--surface-selected);
+    --browser-chrome-active-fg: var(--on-surface-selected);
+    --browser-chrome-muted-fg: var(--viewport-shell-workplane-muted-fg);
+    --browser-chrome-fg: var(--viewport-shell-workplane-fg);
+    --browser-chrome-popover-shadow:
+      0 18px 48px color-mix(in oklab, var(--bg-primary) 48%, transparent),
+      0 1px 0 color-mix(in oklab, var(--on-surface-transient) 5%, transparent);
+    --browser-chrome-edge-shadow: none;
+    --browser-chrome-url-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--browser-chrome-fg) 4%, transparent),
+      0 8px 22px -22px color-mix(in oklab, var(--bg-primary) 58%, transparent);
+    --browser-chrome-focus-shadow:
+      0 0 0 2px color-mix(in oklab, var(--edge-focus) 36%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--browser-chrome-fg) 5%, transparent);
+    --browser-chrome-accent-bg: var(--accent-container);
+    --browser-chrome-accent-border: color-mix(in oklab, var(--edge-selected) 72%, transparent);
+    --browser-chrome-accent-fg: var(--on-accent-container);
+    --browser-chrome-success-bg: var(--status-success-surface);
+    --browser-chrome-success-border: var(--edge-success);
+    --browser-chrome-success-fg: var(--status-success-text);
+    --browser-chrome-warning-bg: var(--status-warning-surface);
+    --browser-chrome-warning-border: var(--status-warning-border);
+    --browser-chrome-warning-fg: var(--status-warning-text);
+    --browser-chrome-danger-bg: var(--status-danger-surface);
+    --browser-chrome-danger-border: var(--edge-danger);
+    --browser-chrome-danger-fg: var(--status-danger-text);
+    --browser-chrome-folder-bg: var(--status-warning-surface);
+    --browser-chrome-folder-border: var(--status-warning-border);
+    --browser-chrome-folder-fg: var(--status-warning-text);
+    --browser-chrome-incognito-fg: color-mix(in oklab, var(--browser-shell-accent-base) 70%, var(--browser-chrome-fg) 30%);
+    --browser-chrome-capture-fg: var(--browser-shell-accent-base);
+    --browser-chrome-extension-fg: var(--browser-chrome-muted-fg);
+    --browser-chrome-translation-fg: var(--browser-shell-accent-base);
+    --browser-region-capture-overlay-bg: color-mix(in oklab, var(--surface-scrim) 28%, transparent);
+    --browser-region-capture-overlay-edge: color-mix(in oklab, var(--edge-selected) 70%, transparent);
+    --browser-region-capture-panel-bg: color-mix(in oklab, var(--surface-scrim) 82%, var(--surface-transient) 18%);
+    --browser-region-capture-panel-fg: var(--on-scrim);
+    --browser-region-capture-selection-bg: color-mix(in oklab, var(--surface-selected) 78%, transparent);
+    --browser-region-capture-selection-edge: color-mix(in oklab, var(--edge-focus) 74%, var(--edge-selected) 26%);
+    --browser-region-capture-selection-shadow:
+      0 0 0 9999px color-mix(in oklab, var(--surface-scrim) 32%, transparent),
+      0 0 24px color-mix(in oklab, var(--accent-primary) 24%, transparent);
+  }
+
+  :root[data-theme="light"] {
+    --browser-chrome-bg: var(--viewport-shell-workplane-bg);
+    --browser-chrome-bg-incognito: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--surface-viewport-chrome) 70%, var(--accent-primary) 30%) 0%,
+      color-mix(in oklab, var(--surface-viewport-chrome) 82%, var(--accent-primary) 18%) 100%
+    );
+    --browser-chrome-control-bg: color-mix(in oklab, var(--surface-control) 82%, var(--bg-primary) 18%);
+    --browser-chrome-url-bg: color-mix(in oklab, var(--surface-control-inset) 86%, var(--bg-primary) 14%);
+    --browser-chrome-panel-muted-bg: color-mix(in oklab, var(--surface-panel-raised) 68%, var(--surface-transient) 32%);
+    --browser-chrome-popover-shadow:
+      0 18px 46px color-mix(in oklab, var(--text-primary) 13%, transparent),
+      0 1px 0 color-mix(in oklab, var(--bg-primary) 72%, transparent);
+    --browser-chrome-edge-shadow: none;
+  }
+
+  .universal-viewport-shell[data-active-viewport-type='browser'] > .universal-viewport-shell__content::before {
+    display: none;
+  }
+
+  .viewport-taskbar[data-active-viewport-type='browser'] .viewport-taskbar-tab[data-surface-ai-accent='verified'] .viewport-taskbar-tab__accent {
+    display: block;
+    top: 4px !important;
+    bottom: auto;
+    background: var(--viewport-browser-surface-accent, var(--browser-shell-accent-base));
+  }
+
+  .browser-viewport-shell {
+    min-height: 0;
+    color: var(--viewport-shell-workplane-fg);
+    background: var(--viewport-shell-workplane-bg);
+    isolation: isolate;
+  }
+
+  .browser-page-frame {
+    padding: 0 var(--browser-shell-page-inset) var(--browser-shell-page-inset);
+    background: var(--browser-shell-page-frame-bg);
+  }
+
+  .browser-webview-host {
+    border-radius: var(--browser-shell-page-radius);
+    background: var(--browser-shell-page-scene-bg);
+    box-shadow: var(--browser-shell-page-shadow);
+  }
+
+  .browser-viewport-shell[data-browser-presentation='immersive'] .browser-page-frame {
+    --browser-shell-page-inset: 3px;
+  }
+
+  .browser-toolbar,
+  .browser-bookmark-chrome {
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-bg);
+    border-color: transparent;
+  }
+
+  .browser-toolbar {
+    box-shadow: none;
+  }
+
+  .browser-bookmark-chrome {
+    box-shadow: none;
+  }
+
+  .browser-toolbar--incognito,
+  .browser-bookmark-chrome--incognito {
+    background: var(--browser-chrome-bg-incognito);
+  }
+
+  .browser-region-capture-overlay {
+    background-color: var(--browser-region-capture-overlay-bg);
+    box-shadow: inset 0 0 0 1px var(--browser-region-capture-overlay-edge);
+  }
+
+  .browser-region-capture-instruction,
+  .browser-region-capture-cancel {
+    color: var(--browser-region-capture-panel-fg);
+    border-color: var(--browser-region-capture-overlay-edge);
+    background: var(--browser-region-capture-panel-bg);
+  }
+
+  .browser-region-capture-cancel:hover {
+    background: color-mix(in oklab, var(--browser-region-capture-panel-bg) 84%, var(--accent-primary) 16%);
+  }
+
+  .browser-region-capture-selection {
+    border-color: var(--browser-region-capture-selection-edge);
+    background: var(--browser-region-capture-selection-bg);
+    box-shadow: var(--browser-region-capture-selection-shadow);
+  }
+
+  .browser-chrome-control-group {
+    color: var(--browser-chrome-muted-fg);
+    border-color: var(--browser-chrome-control-border);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-toolbar :is(button:not(.browser-chrome-primary-button):not(.browser-extension-profile-switch__button):not(.browser-chrome-action--success):not(.browser-chrome-action--active)) {
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .browser-toolbar :is(button:not(.browser-chrome-primary-button):not(.browser-extension-profile-switch__button):not(.browser-chrome-action--success):not(.browser-chrome-action--active):not(:disabled)):hover {
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-toolbar :is(button:not(.browser-chrome-primary-button):not(.browser-extension-profile-switch__button):not(.browser-chrome-action--success):not(.browser-chrome-action--active):not(:disabled)):active {
+    background: var(--surface-control-active);
+  }
+
+  .browser-url-bar {
+    color: var(--browser-chrome-fg);
+    border: 0;
+    background: var(--browser-chrome-url-bg);
+    box-shadow: var(--browser-chrome-url-shadow);
+  }
+
+  .browser-url-bar:focus-within {
+    box-shadow: var(--browser-chrome-focus-shadow);
+  }
+
+  .browser-chrome-profile-trigger {
+    color: var(--browser-chrome-fg);
+  }
+
+  .browser-chrome-profile-trigger:hover,
+  .browser-chrome-profile-trigger--open {
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-chrome-icon-well {
+    background: var(--browser-chrome-control-bg);
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-chrome-icon-well--secure {
+    background: var(--browser-chrome-success-bg);
+    color: var(--browser-chrome-success-fg);
+  }
+
+  .browser-status-dot--info {
+    background: var(--browser-chrome-accent-border);
+  }
+
+  .browser-popover,
+  .browser-extension-panel,
+  .browser-bookmark-folder-popover,
+  .browser-bookmark-context-menu {
+    color: var(--on-surface-transient);
+    border-color: var(--edge-transient);
+    background: var(--browser-chrome-panel-bg);
+    box-shadow: var(--browser-chrome-popover-shadow);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .browser-bookmark-context-menu {
+    background: var(--browser-chrome-context-bg);
+  }
+
+  .browser-popover__header,
+  .browser-extension-controlbar,
+  .browser-extension-policy,
+  .browser-extension-loading,
+  .browser-extension-empty,
+  .browser-bookmark-folder-popover__header,
+  .browser-bookmark-empty {
+    border-color: color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+    background: var(--browser-chrome-panel-muted-bg);
+  }
+
+  .browser-popover__icon,
+.browser-extension-profile-switch,
+.browser-extension-list,
+.browser-extension-meta__pill,
+.browser-extension-toggle,
+.browser-extension-panel--notice,
+.browser-extension-status,
+.browser-status-badge {
+    color: var(--browser-chrome-muted-fg);
+    border-color: transparent;
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-popover__icon--accent,
+.browser-extension-status--active,
+.browser-extension-row__dot.browser-extension-status--active,
+.browser-status-badge--accent,
+.browser-status-badge--info {
+    color: var(--browser-chrome-accent-fg);
+    border-color: var(--browser-chrome-accent-border);
+    background: var(--browser-chrome-accent-bg);
+  }
+
+  .browser-popover__icon--success,
+.browser-chrome-action--success,
+.browser-chrome-count-badge,
+.browser-chrome-primary-button--success,
+.browser-status-badge--success {
+    color: var(--browser-chrome-success-fg);
+    border-color: var(--browser-chrome-success-border);
+    background: var(--browser-chrome-success-bg);
+  }
+
+  .browser-extension-row + .browser-extension-row {
+    border-top: 1px solid color-mix(in oklab, var(--browser-chrome-border) 52%, transparent);
+  }
+
+  .browser-extension-row__description,
+  .browser-extension-row__facts,
+  .browser-extension-row__status-copy,
+  .browser-extension-panel__eyebrow,
+  .browser-extension-muted-icon {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-extension-profile-switch__button {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-extension-profile-switch__button--active,
+  .browser-chrome-action--active,
+  .browser-chrome-preference--active {
+    color: var(--browser-chrome-active-fg);
+    border-color: color-mix(in oklab, var(--browser-chrome-accent-border) 68%, var(--browser-chrome-border) 32%);
+    background: var(--browser-chrome-active-bg);
+  }
+
+  .browser-chrome-action--muted {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-chrome-action--muted:hover,
+  .browser-chrome-action--active:hover,
+  .browser-chrome-action--success:hover,
+  .browser-extension-profile-switch__button:not(.browser-extension-profile-switch__button--active):hover,
+  .browser-extension-toggle--off:hover {
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-chrome-primary-button {
+    color: var(--browser-chrome-accent-fg);
+    border-color: var(--browser-chrome-accent-border);
+    background: var(--browser-chrome-accent-bg);
+  }
+
+  .browser-extension-toggle--on {
+    /* Same reasoning as the store switch: "on" has to read as on at a glance, and the
+       accent container is 84% neutral. The success tokens already exist for this. */
+    color: var(--browser-chrome-success-fg);
+    border-color: var(--browser-chrome-success-border);
+    background: var(--browser-chrome-success-bg);
+  }
+
+  .browser-extension-toggle--off {
+    color: var(--browser-chrome-muted-fg);
+    border-color: transparent;
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-extension-toggle--locked,
+.browser-extension-policy-reason,
+.browser-extension-panel__error,
+.browser-chrome-preference--danger,
+.browser-chrome-menu-danger,
+.browser-extension-status--locked,
+.browser-extension-row__dot.browser-extension-status--locked {
+    color: var(--browser-chrome-danger-fg);
+    border-color: var(--browser-chrome-danger-border);
+    background: var(--browser-chrome-danger-bg);
+  }
+
+  .browser-extension-status--on {
+    color: var(--browser-chrome-fg);
+    border-color: var(--browser-chrome-border-strong);
+    background: var(--browser-chrome-panel-muted-bg);
+  }
+
+  .browser-extension-status--off,
+  .browser-extension-row__dot.browser-extension-status--off {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-bookmark-folder-popover__icon,
+  .browser-bookmark-folder-icon,
+  .browser-bookmark-save-toggle--active {
+    color: var(--browser-chrome-folder-fg);
+  }
+
+  .browser-bookmark-folder-popover__icon,
+  .browser-bookmark-folder-count,
+  .browser-bookmark-save-toggle--active {
+    border-color: var(--browser-chrome-folder-border);
+    background: var(--browser-chrome-folder-bg);
+  }
+
+  .browser-bookmark-item--active,
+  .browser-bookmark-folder-trigger--open {
+    color: var(--browser-chrome-active-fg);
+    border-color: transparent;
+    background: var(--browser-chrome-active-bg);
+  }
+
+  .browser-bookmark-favicon--active {
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-bookmark-error,
+  .browser-bookmark-menu-action--danger {
+    color: var(--browser-chrome-danger-fg);
+  }
+
+  .browser-bookmark-menu-action--danger:hover {
+    background: var(--browser-chrome-danger-bg);
+  }
+
+  .browser-chrome-icon-inline--success {
+    color: var(--browser-chrome-success-fg);
+  }
+
+  .browser-chrome-icon-inline--neutral {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--profile {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--incognito {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--incognito-active {
+    color: var(--browser-chrome-incognito-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--capture,
+  .browser-toolbar .browser-chrome-action-icon--capture-active {
+    color: var(--browser-chrome-capture-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--extensions {
+    color: var(--browser-chrome-extension-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--extensions-active {
+    color: var(--browser-shell-accent-base);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--blocking-ready,
+  .browser-toolbar .browser-chrome-action-icon--blocking-active {
+    color: var(--browser-chrome-success-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--blocking-disabled,
+  .browser-toolbar .browser-chrome-action-icon--translation-disabled {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-toolbar .browser-chrome-action-icon--translation-ready,
+  .browser-toolbar .browser-chrome-action-icon--translation-active {
+    color: var(--browser-chrome-translation-fg);
+  }
+
+  .browser-start-page {
+    color: var(--on-surface-viewport);
+    background: var(--browser-start-page-scene);
+  }
+
+  .browser-start-backdrop__wash {
+    position: absolute;
+    inset: 0;
+    opacity: 0.58;
+    background:
+      radial-gradient(circle at 82% 4%, color-mix(in oklab, var(--browser-shell-accent-base) 9%, transparent), transparent 34%),
+      radial-gradient(circle at 7% 96%, color-mix(in oklab, var(--browser-shell-accent-base) 5%, transparent), transparent 38%);
+    background-size: 100% 100%, 100% 100%;
+  }
+
+  .browser-start-backdrop__circuit {
+    display: none;
+  }
+
+  .browser-start-header {
+    color: var(--on-surface-viewport-muted);
+  }
+
+  .browser-start-kait-url {
+    color: color-mix(in oklab, var(--on-surface-viewport) 74%, transparent);
+  }
+
+  .browser-start-profile,
+  .browser-start-badge,
+  .browser-start-shortcut-count {
+    background: color-mix(in oklab, var(--surface-control) 64%, transparent);
+    box-shadow: none;
+  }
+
+  .browser-start-header {
+    animation: browser-start-enter 520ms both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-hero {
+    animation: browser-start-enter 620ms 70ms both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-search-stage {
+    animation: browser-start-enter 660ms 150ms both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-shortcuts-title,
+  .browser-start-shortcuts-copy,
+  .browser-start-shortcut-count,
+  .browser-start-shortcut {
+    animation: browser-start-enter 620ms both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-shortcut:nth-child(1),
+  .browser-start-shortcut:nth-child(2) { animation-delay: 220ms; }
+  .browser-start-shortcut:nth-child(3),
+  .browser-start-shortcut:nth-child(4) { animation-delay: 260ms; }
+  .browser-start-shortcut:nth-child(5),
+  .browser-start-shortcut:nth-child(6) { animation-delay: 300ms; }
+  .browser-start-shortcut:nth-child(7),
+  .browser-start-shortcut:nth-child(8) { animation-delay: 340ms; }
+
+  .browser-start-profile {
+    color: var(--on-surface-viewport-muted);
+  }
+
+  .browser-start-profile__icon,
+  .browser-start-search__icon {
+    color: var(--browser-shell-accent-base);
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 78%, transparent);
+  }
+
+  .browser-start-badge {
+    color: color-mix(in oklab, var(--browser-shell-accent-base) 74%, var(--on-surface-viewport) 26%);
+  }
+
+  .browser-start-description,
+.browser-start-shortcuts-copy,
+.browser-start-shortcut-host,
+.browser-start-shortcut-count {
+    color: var(--on-surface-viewport-muted);
+  }
+
+  .browser-start-title,
+  .browser-start-shortcuts-title,
+  .browser-start-shortcut-label {
+    color: var(--on-surface-viewport);
+  }
+
+  .browser-start-search {
+    background: color-mix(in oklab, var(--surface-layer-inset) 38%, transparent);
+    box-shadow:
+      0 26px 58px -44px color-mix(in oklab, var(--bg-primary) 64%, transparent),
+      0 6px 18px -16px color-mix(in oklab, var(--browser-shell-accent-base) 24%, transparent);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-search:focus-within {
+    transform: translateY(-2px);
+    box-shadow:
+      0 30px 66px -42px color-mix(in oklab, var(--browser-shell-accent-base) 34%, transparent),
+      0 0 0 3px color-mix(in oklab, var(--edge-focus) 14%, transparent);
+  }
+
+  .browser-start-search__field {
+    background: color-mix(in oklab, var(--surface-control-inset) 96%, var(--browser-shell-page-scene-bg) 4%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-control-inset) 4%, transparent);
+  }
+
+  .browser-start-search__input {
+    color: var(--on-surface-control-inset);
+  }
+
+  .browser-start-search__input::placeholder {
+    color: color-mix(in oklab, var(--on-surface-control-inset) 46%, transparent);
+  }
+
+  .browser-start-search__submit {
+    color: var(--viewport-shell-accent-fg);
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 78%, var(--browser-shell-accent-base) 22%);
+    box-shadow:
+      0 16px 34px -26px color-mix(in oklab, var(--browser-shell-accent-base) 62%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--on-accent-fill) 34%, transparent);
+  }
+
+  .browser-start-search__submit:hover {
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 68%, var(--browser-shell-accent-base) 32%);
+  }
+
+  .browser-start-search__submit-icon {
+    background: color-mix(in oklab, var(--viewport-shell-accent-fg) 12%, transparent);
+  }
+
+  .browser-start-shortcut {
+    color: inherit;
+  }
+
+  .browser-start-shortcut:hover {
+    background: transparent;
+  }
+
+  .browser-start-shortcut-card {
+    background: color-mix(in oklab, var(--surface-panel-raised) 60%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-hairline) 28%, transparent);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-shortcut:hover .browser-start-shortcut-card {
+    transform: translateY(-2px);
+    background: color-mix(in oklab, var(--surface-panel-raised) 88%, transparent);
+    box-shadow:
+      0 16px 30px -26px color-mix(in oklab, var(--bg-primary) 58%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--edge-hairline) 36%, transparent);
+  }
+
+  .browser-start-shortcut-icon {
+    color: color-mix(in oklab, var(--browser-shell-accent-base) 76%, var(--on-surface-viewport) 24%);
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 64%, var(--surface-control) 36%);
+    box-shadow: none;
+  }
+
+  /* Landing-page Chrome Web Store entry point. */
+  .browser-start-market {
+    background: color-mix(in oklab, var(--surface-panel-raised) 60%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--edge-hairline) 28%, transparent);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .browser-start-market:hover {
+    background: color-mix(in oklab, var(--surface-panel-raised) 88%, transparent);
+    box-shadow:
+      0 16px 30px -26px color-mix(in oklab, var(--bg-primary) 58%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--edge-hairline) 36%, transparent);
+  }
+
+  .browser-start-market__icon {
+    color: color-mix(in oklab, var(--browser-shell-accent-base) 76%, var(--on-surface-viewport) 24%);
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 64%, var(--surface-control) 36%);
+  }
+
+  .browser-start-market__copy {
+    color: color-mix(in oklab, var(--on-surface-viewport) 62%, transparent);
+  }
+
+  .browser-start-market__action {
+    color: color-mix(in oklab, var(--browser-shell-accent-base) 82%, var(--on-surface-viewport) 18%);
+    background: color-mix(in oklab, var(--browser-shell-accent-soft) 52%, transparent);
+  }
+
+  .browser-start-bot {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 42px;
+    height: 42px;
+    border-radius: 15px;
+    background: color-mix(in oklab, var(--browser-shell-accent-base) 82%, var(--browser-shell-accent-soft) 18%);
+    box-shadow: 0 18px 34px -20px color-mix(in oklab, var(--browser-shell-accent-base) 58%, transparent);
+    animation: browser-start-bot-float 4.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .browser-start-bot--signal {
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--browser-shell-accent-base) 58%, var(--browser-shell-accent-soft) 42%);
+    animation-delay: -2.4s;
+  }
+
+  .browser-start-bot--left {
+    left: -58px;
+    top: -8px;
+    rotate: -8deg;
+  }
+
+  .browser-start-bot--right {
+    right: -46px;
+    top: 36px;
+    rotate: 7deg;
+  }
+
+  .browser-start-bot__eye {
+    position: absolute;
+    top: 15px;
+    width: 5px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--on-accent-fill);
+    rotate: 10deg;
+  }
+
+  .browser-start-bot--signal .browser-start-bot__eye {
+    top: 11px;
+    width: 4px;
+    height: 9px;
+  }
+
+  .browser-start-bot__eye--first { left: 12px; }
+  .browser-start-bot__eye--second { left: 24px; top: 16px; }
+  .browser-start-bot--signal .browser-start-bot__eye--first { left: 9px; }
+  .browser-start-bot--signal .browser-start-bot__eye--second { left: 18px; top: 12px; }
+
+  .browser-start-shortcut-count {
+    box-shadow: none;
+  }
+
+  .browser-start-page :is(button, input):focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+
+  @keyframes browser-start-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes browser-start-bot-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+
+  @media (max-width: 760px) {
+    .browser-start-bot { display: none; }
+  }
+
+  @media (max-height: 720px) {
+    .browser-start-hero .browser-start-description { display: none; }
+    .browser-start-shortcut-card { min-height: 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .browser-start-header,
+    .browser-start-hero,
+    .browser-start-search-stage,
+    .browser-start-shortcuts-title,
+    .browser-start-shortcuts-copy,
+    .browser-start-shortcut-count,
+    .browser-start-shortcut,
+    .browser-start-bot {
+      animation: none;
+    }
+
+    .browser-start-search,
+    .browser-start-shortcut-card {
+      transition: none;
+    }
+  }
+
+  .browser-extension-loading__pulse {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--accent-primary);
+  }
+
+  /* Browser settings surface: one scannable column, no nested cards. */
+  .browser-settings {
+    display: flex;
+    flex-direction: column;
+    max-height: min(78vh, 720px);
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+  }
+
+  .browser-settings__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .browser-settings__subtitle {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .browser-settings__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .browser-settings__close:hover {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings__tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--browser-chrome-border) 40%, transparent);
+  }
+
+  .browser-settings__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .browser-settings__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .browser-settings__tab:hover {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings__tab--active {
+    color: var(--browser-chrome-accent-fg);
+    border-color: var(--browser-chrome-accent-border);
+    background: var(--browser-chrome-accent-bg);
+  }
+
+  .browser-settings__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 20px 20px;
+  }
+
+  .browser-settings__section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .browser-settings__notice {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--browser-chrome-accent-fg);
+    border: 1px solid var(--browser-chrome-accent-border);
+    background: var(--browser-chrome-accent-bg);
+  }
+
+  .browser-settings__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .browser-settings__search {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 72%, transparent);
+    background: var(--browser-chrome-control-bg);
+    outline: none;
+  }
+
+  .browser-settings__search:focus-visible {
+    border-color: var(--edge-focus);
+  }
+
+  .browser-settings__select {
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 72%, transparent);
+    background: var(--browser-chrome-control-bg);
+    outline: none;
+  }
+
+  .browser-settings__select--compact {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .browser-settings__danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--browser-chrome-danger-fg, #b42318);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-danger-fg, #b42318) 32%, transparent);
+    background: color-mix(in oklab, var(--browser-chrome-danger-fg, #b42318) 9%, transparent);
+    transition: filter 150ms ease, opacity 150ms ease;
+  }
+
+  .browser-settings__danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .browser-settings__danger:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .browser-settings__hint {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings__hint--warn {
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 72%, transparent);
+    background: var(--browser-chrome-panel-muted-bg);
+  }
+
+  .browser-settings__empty {
+    margin: 0;
+    padding: 18px 0;
+    font-size: 12px;
+    text-align: center;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings__groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .browser-settings__group-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--browser-chrome-muted-fg);
+    margin-bottom: 4px;
+  }
+
+  .browser-settings__group-label--spaced {
+    margin-top: 6px;
+  }
+
+  .browser-settings__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .browser-settings__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    transition: background-color 140ms ease;
+  }
+
+  .browser-settings__row:hover {
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings__row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .browser-settings__row-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--on-surface-transient);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-settings__row-meta {
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-settings__row-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+
+  .browser-settings__row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .browser-settings__row-action:hover:not(:disabled) {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg-hover);
+  }
+
+  .browser-settings__row-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  .browser-settings__field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .browser-settings__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings__checks {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .browser-settings__check-row {
+    border-radius: 10px;
+    transition: background-color 140ms ease;
+  }
+
+  .browser-settings__check-row:hover {
+    background: var(--surface-quiet-hover);
+  }
+
+  .browser-settings__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+
+  .browser-settings__check input {
+    margin-top: 2px;
+    accent-color: var(--accent-primary);
+  }
+
+  .browser-settings__check-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings__check-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+  }
+
+  /* Store extension manager: list, pin, on/off switch, overflow menu. */
+  .browser-store-ext {
+    color: var(--on-surface-transient);
+  }
+
+  .browser-popover__divider {
+    height: 1px;
+    background: color-mix(in oklab, var(--browser-chrome-border) 52%, transparent);
+  }
+
+  .browser-store-ext__icon-fallback {
+    color: var(--browser-chrome-muted-fg);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-store-ext__icon-image {
+    object-fit: contain;
+  }
+
+  .browser-store-ext__icon-button {
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .browser-store-ext__icon-button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .browser-store-ext__icon-button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .browser-store-ext__row--off .browser-store-ext__icon-button,
+  .browser-store-ext__row--off .browser-extension-row__title,
+  .browser-store-ext__row--off .browser-extension-row__description,
+  .browser-store-ext__row--off .browser-store-ext__version {
+    opacity: 0.55;
+  }
+
+  .browser-store-ext__version {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .browser-store-ext__pin--active {
+    color: var(--browser-chrome-accent-fg);
+    background: var(--browser-chrome-accent-bg);
+  }
+
+  /* A pinned extension stays in the toolbar when it is switched off, dimmed and inert,
+     which is what Chrome and Edge do. */
+  .browser-chrome-action-icon--pinned-off {
+    opacity: 0.45;
+  }
+
+  .browser-chrome-action-icon--pinned-off:hover {
+    background: transparent;
+    opacity: 0.45;
+  }
+
+  .browser-store-ext__switch {
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .browser-store-ext__switch--on {
+    /* A toggle has to read as on/off at a glance. The accent container is 84% neutral, which
+       sat almost on top of the off state, so the on state uses the success green instead. */
+    border-color: var(--accent-success);
+    background: var(--accent-success);
+  }
+
+  .browser-store-ext__switch--off {
+    border-color: var(--browser-chrome-border-strong);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-store-ext__switch-thumb {
+    background: var(--browser-chrome-fg);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--bg-primary) 42%, transparent);
+  }
+
+  .browser-store-ext__switch--on .browser-store-ext__switch-thumb {
+    background: #ffffff;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--color-green-700) 34%, transparent);
+  }
+
+  .browser-store-ext__menu {
+    color: var(--on-surface-transient);
+    border-color: var(--edge-transient);
+    background: var(--browser-chrome-panel-bg);
+    box-shadow: var(--browser-chrome-popover-shadow);
+  }
+
+  .browser-store-ext__menu-item {
+    color: var(--browser-chrome-fg);
+  }
+
+  .browser-store-ext__menu-item:not(:disabled):hover {
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-store-ext__confirm {
+    color: var(--on-surface-transient);
+    border-color: var(--browser-chrome-danger-border);
+    background: var(--browser-chrome-danger-bg);
+  }
+
+  .browser-store-ext__store-link {
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-store-ext__store-link:hover {
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  /* A long extension list must scroll inside the popover instead of growing past the viewport. */
+  .browser-store-ext .browser-extension-list {
+    max-height: 264px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Full settings page. Edge serves settings as a page with a sidebar, a search box and
+     sections, not as a dialog; this mirrors that shape over the blank guest substrate. */
+  .browser-settings-page {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    min-height: 0;
+    color: var(--on-surface-viewport);
+    background: var(--browser-start-page-scene);
+  }
+
+  .browser-settings-page__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 244px;
+    flex-shrink: 0;
+    padding: 14px 10px;
+    border-right: 1px solid color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+    background: color-mix(in oklab, var(--browser-chrome-bg) 62%, transparent);
+  }
+
+  .browser-settings-page__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 6px;
+  }
+
+  .browser-settings-page__brand-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .browser-settings-page__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .browser-settings-page__close:hover {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-settings-page__search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+  }
+
+  .browser-settings-page__search-icon {
+    position: absolute;
+    left: 16px;
+    color: var(--browser-chrome-muted-fg);
+    pointer-events: none;
+  }
+
+  .browser-settings-page__search {
+    width: 100%;
+    height: 30px;
+    padding: 0 10px 0 30px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+    border: 1px solid transparent;
+    outline: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .browser-settings-page__search--inline {
+    padding-left: 10px;
+    max-width: 240px;
+  }
+
+  .browser-settings-page__search:focus-visible {
+    border-color: var(--accent-primary);
+  }
+
+  .browser-settings-page__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .browser-settings-page__nav-empty {
+    margin: 8px 6px;
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings-page__nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    text-align: left;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .browser-settings-page__nav-item:hover {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-settings-page__nav-item--active {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+    font-weight: 500;
+  }
+
+  .browser-settings-page__main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    padding: 20px 26px 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .browser-settings-page__section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 760px;
+  }
+
+  .browser-settings-page__heading {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .browser-settings-page__subheading {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings-page__card {
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--browser-chrome-control-bg);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 48%, transparent);
+  }
+
+  .browser-settings-page__account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .browser-settings-page__avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .browser-settings-page__avatar--placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--browser-chrome-muted-fg);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-settings-page__account-main {
+    min-width: 0;
+  }
+
+  .browser-settings-page__account-name {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .browser-settings-page__account-meta {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--browser-chrome-muted-fg);
+    word-break: break-all;
+  }
+
+  .browser-settings-page__notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+  }
+
+  .browser-settings-page__notice button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings-page__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .browser-settings-page__select {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+    outline: none;
+  }
+
+  .browser-settings-page__select--compact {
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .browser-settings-page__danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--browser-chrome-fg);
+    background: var(--browser-chrome-danger-bg);
+    border: 1px solid var(--browser-chrome-danger-border);
+    transition: filter 140ms ease;
+  }
+
+  .browser-settings-page__danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .browser-settings-page__danger:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .browser-settings-page__link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-control-bg);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-border) 56%, transparent);
+  }
+
+  .browser-settings-page__link-button:hover {
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-settings-page__hint {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings-page__hint--warn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--on-surface-transient);
+    background: color-mix(in oklab, var(--browser-chrome-danger-bg) 42%, transparent);
+    border: 1px solid color-mix(in oklab, var(--browser-chrome-danger-border) 48%, transparent);
+  }
+
+  .browser-settings-page__empty {
+    margin: 0;
+    padding: 14px 2px;
+    font-size: 12px;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings-page__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .browser-settings-page__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    transition: background-color 140ms ease;
+  }
+
+  .browser-settings-page__row:hover {
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings-page__row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .browser-settings-page__row-title {
+    font-size: 12.5px;
+    color: var(--on-surface-transient);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-settings-page__row-meta {
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-settings-page__row-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .browser-settings-page__row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: var(--browser-chrome-muted-fg);
+    background: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .browser-settings-page__row-action:hover:not(:disabled) {
+    color: var(--on-surface-transient);
+    background: var(--browser-chrome-hover-bg);
+  }
+
+  .browser-settings-page__row-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  .browser-settings-page__badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    color: var(--browser-chrome-muted-fg);
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings-page__value {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    color: var(--browser-chrome-muted-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .browser-settings-page__field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .browser-settings-page__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings-page__checks {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .browser-settings-page__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+
+  .browser-settings-page__check:hover {
+    background: var(--browser-chrome-control-bg);
+  }
+
+  .browser-settings-page__check input {
+    margin-top: 2px;
+    accent-color: var(--accent-primary);
+  }
+
+  .browser-settings-page__check-label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--on-surface-transient);
+  }
+
+  .browser-settings-page__check-hint {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  .browser-settings-page__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .browser-settings-page__groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .browser-settings-page__group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .browser-settings-page__group-label {
+    padding: 0 10px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--browser-chrome-muted-fg);
+  }
+
+  /* The switch is the whole control, so it must look pressable and show its state. */
+  .browser-settings-page__switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    transition: background-color 160ms ease;
+  }
+
+  .browser-settings-page__switch--on {
+    background: var(--accent-primary);
+  }
+
+  .browser-settings-page__switch--off {
+    background: color-mix(in oklab, var(--browser-chrome-muted-fg) 42%, transparent);
+  }
+
+  .browser-settings-page__switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .browser-settings-page__switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform 160ms ease;
+  }
+
+  .browser-settings-page__switch--on .browser-settings-page__switch-thumb {
+    transform: translateX(16px);
+  }
+}

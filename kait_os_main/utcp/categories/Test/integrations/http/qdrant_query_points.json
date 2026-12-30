@@ -1,0 +1,118 @@
+{
+  "name": "qdrant_query_points",
+  "display_name": "Qdrant Query Points",
+  "description": "Query similar vectors from a Qdrant collection via REST API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "qdrant",
+    "vector-db",
+    "semantic-search",
+    "rag"
+  ],
+  "icon_url": "/tool-icons/external/qdrant.svg",
+  "env_keys": [
+    "QDRANT_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "{scheme}://{host}:{port}/collections/{collection_name}/points/query",
+    "method": "POST",
+    "headers": {
+      "api-key": "${env.QDRANT_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query_vector}",
+      "limit": "${inputs.limit}",
+      "with_payload": "${inputs.with_payload}",
+      "with_vector": "${inputs.with_vector}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "scheme": {
+        "type": "string",
+        "enum": [
+          "http",
+          "https"
+        ],
+        "default": "https",
+        "description": "Qdrant endpoint scheme"
+      },
+      "host": {
+        "type": "string",
+        "description": "Qdrant host without protocol (e.g., xxx.cloud.qdrant.io)"
+      },
+      "port": {
+        "type": "integer",
+        "default": 6333,
+        "description": "Qdrant HTTP port"
+      },
+      "collection_name": {
+        "type": "string",
+        "description": "Collection name"
+      },
+      "query_vector": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Query embedding vector"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Maximum number of matches"
+      },
+      "with_payload": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include payload fields"
+      },
+      "with_vector": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include stored vectors"
+      }
+    },
+    "required": [
+      "host",
+      "collection_name",
+      "query_vector"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "description": "Query result block"
+      },
+      "status": {
+        "type": "string"
+      },
+      "time": {
+        "type": "number"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Find top 5 similar vectors",
+      "input": {
+        "host": "example.cloud.qdrant.io",
+        "collection_name": "docs",
+        "query_vector": [
+          0.12,
+          -0.03,
+          0.88
+        ],
+        "limit": 5
+      }
+    }
+  ]
+}

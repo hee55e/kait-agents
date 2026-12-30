@@ -1,0 +1,169 @@
+{
+  "name": "Sandbox Context Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "JSON으로 정의된 Python 코드를 샌드박스에서 실행하는 동적 필터. 사용자가 자유롭게 세상을 보는 시선을 정의할 수 있습니다.",
+  "entry_point": "sandbox_filter.py",
+  "class_name": "SandboxContextFilter",
+  "filter_type": "sandbox",
+  "output_type": "system_prompt_parts",
+  "icon": "code",
+  "tags": [
+    "sandbox",
+    "dynamic",
+    "python",
+    "custom-logic",
+    "advanced"
+  ],
+  "features": [
+    "Sandbox Provider 계약 기반 실행",
+    "타임아웃 및 메모리 제한",
+    "허용 모듈 화이트리스트",
+    "Fail gracefully (필터 실패해도 전체 계속)"
+  ],
+  "config": {
+    "implementation": {
+      "type": "python",
+      "code": "# context 변수에서 정보 접근 가능\n# session_id, user_id, ai_instance_id, pipeline_state 등\nresult = [{'type': 'system_prompt', 'content': 'Hello from sandbox!'}]"
+    },
+    "timeout_seconds": 5,
+    "max_memory_mb": 128,
+    "allowed_modules": [
+      "json",
+      "datetime",
+      "re",
+      "math",
+      "collections",
+      "itertools"
+    ]
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "custom",
+    "params": [
+      "session_id",
+      "user_id",
+      "ai_instance_id",
+      "perception_config",
+      "pipeline_state",
+      "attachments_current"
+    ],
+    "param_mappings": {
+      "perception_config": "perception_config_dict"
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "샌드박스 필터 설정 - 커스텀 Python 코드 실행",
+    "properties": {
+      "implementation": {
+        "type": "object",
+        "label": "구현",
+        "description": "Python 코드 구현 설정",
+        "properties": {
+          "type": {
+            "type": "string",
+            "label": "구현 타입",
+            "description": "구현 언어 (현재 python만 지원)",
+            "default": "python",
+            "enum": [
+              "python"
+            ],
+            "readonly": true
+          },
+          "code": {
+            "type": "string",
+            "label": "Python 코드",
+            "description": "샌드박스에서 실행할 Python 코드. result 변수에 ContextPart 리스트 할당.",
+            "default": "result = [{'type': 'system_prompt', 'content': 'Hello!'}]",
+            "ui_type": "code_editor",
+            "language": "python",
+            "helper": "async/await 미지원. context 변수로 session_id, user_id 등 접근 가능."
+          }
+        },
+        "required": [
+          "type",
+          "code"
+        ]
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "label": "타임아웃 (초)",
+        "description": "코드 실행 최대 시간",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 30,
+        "helper": "무한 루프 방지. 복잡한 로직은 더 긴 시간 필요."
+      },
+      "max_memory_mb": {
+        "type": "integer",
+        "label": "메모리 제한 (MB)",
+        "description": "코드 실행 최대 메모리",
+        "default": 128,
+        "minimum": 32,
+        "maximum": 512,
+        "helper": "메모리 폭주 방지"
+      },
+      "allowed_modules": {
+        "type": "array",
+        "label": "허용 모듈",
+        "description": "샌드박스에서 import 가능한 Python 모듈 목록",
+        "default": [
+          "json",
+          "datetime",
+          "re",
+          "math",
+          "collections",
+          "itertools"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "helper": "보안상 최소한의 모듈만 허용하세요"
+      }
+    },
+    "required": [
+      "implementation"
+    ]
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "sandbox_filter": {
+        "implementation": {
+          "type": "python",
+          "code": "import datetime\nnow = datetime.datetime.now()\nresult = [{'type': 'system_prompt', 'content': f'현재 시간: {now}'}]"
+        },
+        "timeout_seconds": 5,
+        "max_memory_mb": 128,
+        "allowed_modules": [
+          "datetime",
+          "json"
+        ]
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "code_execution"
+  ]
+}

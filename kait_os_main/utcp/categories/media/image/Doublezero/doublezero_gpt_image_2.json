@@ -1,0 +1,331 @@
+{
+  "name": "doublezero_gpt_image_2",
+  "icon_url": "/tool-icons/generate/default.svg",
+  "display_name": "Doublezero GPT Image 2 - Generate or Edit Image",
+  "description": "Generate images with Doublezero gpt-image-2 or edit one source image with the independent JSON-based gpt-image-2-edit adapter.",
+  "category": "media/image",
+  "env_keys": [
+    "DOUBLEZERO_API_KEY"
+  ],
+  "version": "0.1.0",
+  "metadata": {
+    "connector_id": "doublezero",
+    "connector_type": "rest",
+    "connector_display_name": "Doublezero",
+    "output_type": "image",
+    "provider_identity": "doublezero",
+    "image_path": "data.image_url",
+    "api_surface": "doublezero_gpt_image_2_json_generations_and_edits",
+    "official_endpoint": "POST /api/v1/images/generations or POST /api/v1/images/edits",
+    "default_model": "gpt-image-2",
+    "schema_validation_mode": "strict",
+    "removal_boundary": "Remove this manual, tools/handlers/doublezero_gpt_image_2, the two Generate registry routes/engine descriptor, the service target_ref mapping, and dedicated tests.",
+    "tags": [
+      "doublezero",
+      "gpt-image-2",
+      "gpt-image-2-edit",
+      "image",
+      "text-to-image",
+      "image-to-image",
+      "json-edit"
+    ],
+    "notes": [
+      "This native handler owns its provider dialect independently and does not import or call the existing OpenAI image native handler.",
+      "action=auto selects edit only when exactly one source image is provided.",
+      "Editing uses a JSON image data URI, accepts one source image, and is server-fixed to model gpt-image-2-edit, size 1024x1024, quality low, and b64_json output; caller size, quality, and response_format overrides are ignored.",
+      "Text generation uses model gpt-image-2, defaults to URL output, costs 3,600 credits per image, and exposes the documented size and quality values.",
+      "Image editing costs 15,600 credits per image.",
+      "The provider response is synchronous; provider-resumable tasks, streaming partial images, webhooks, and idempotency are not claimed."
+    ],
+    "examples": [
+      {
+        "description": "Generate a standard square image",
+        "input": {
+          "prompt": "A minimal lightning conduit icon on a dark background",
+          "options": {
+            "action": "generate",
+            "model": "gpt-image-2",
+            "size": "1024x1024",
+            "quality": "standard",
+            "response_format": "b64_json",
+            "register_asset": true
+          }
+        }
+      },
+      {
+        "description": "Edit one Generate source image",
+        "input": {
+          "prompt": "Keep the composition and convert it to a clean product illustration",
+          "options": {
+            "action": "edit",
+            "model": "gpt-image-2-edit",
+            "size": "1024x1024",
+            "response_format": "b64_json",
+            "register_asset": true
+          }
+        }
+      }
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.doublezero_gpt_image_2",
+    "function": "doublezero_gpt_image_2"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Natural-language generation or editing prompt. Describe everything the artifact needs, including any lettering, language, and layout the output must contain."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional Doublezero settings passed by GenerateService.",
+        "properties": {
+          "provider_payload": {
+            "type": "string",
+            "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+          }
+        },
+        "additionalProperties": true
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "generate",
+          "edit"
+        ],
+        "default": "auto"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "provider_payload": {
+                  "type": "string",
+                  "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 1,
+        "description": "Exactly one source image for edit mode. Generate mode accepts none."
+      },
+      "mask": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "provider_payload": {
+                "type": "string",
+                "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+              }
+            },
+            "additionalProperties": true
+          }
+        ],
+        "description": "Optional edit mask encoded by the handler as one image data URI."
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-image-2",
+          "gpt-image-2-edit"
+        ],
+        "description": "Generate uses gpt-image-2; edit uses gpt-image-2-edit. No cross-action default is applied."
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "1024x1024",
+          "1536x1024",
+          "1024x1536"
+        ],
+        "default": "1024x1024",
+        "description": "Generation supports the three listed sizes. Edit is server-fixed to 1024x1024 and ignores caller overrides."
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "hd",
+          "low"
+        ],
+        "default": "standard",
+        "description": "Generation accepts standard or hd. Edit is server-fixed to low and ignores caller overrides."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "url",
+          "b64_json"
+        ],
+        "default": "url",
+        "description": "Generation defaults to url. Edit always uses and returns b64_json regardless of caller override."
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 1,
+        "description": "Positive number of images for text generation. The provider documentation does not state an upper bound. Ignored for edit."
+      },
+      "register_asset": {
+        "type": "boolean",
+        "default": true
+      },
+      "base_url": {
+        "type": "string",
+        "default": "https://billing-ai.doublezero.kr",
+        "description": "Doublezero API origin or API base; the handler normalizes it to /api/v1."
+      },
+      "request_timeout_seconds": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 600,
+        "default": 180
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "resolved_action": {
+            "type": "string"
+          },
+          "api_path": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "input_image_count": {
+            "type": "integer"
+          },
+          "has_mask": {
+            "type": "boolean"
+          },
+          "response_format": {
+            "type": "string"
+          },
+          "created": {
+            "type": "number",
+            "description": "Provider Unix creation timestamp when returned."
+          },
+          "usage": {
+            "type": "object"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

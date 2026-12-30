@@ -1,0 +1,26 @@
+/* ========================================
+   Color Style: Daylight
+   Neutral bright palette for light theme.
+   This style is the default light palette, so its substrate must stay chroma-neutral.
+   Accent color is owned by --accent-primary, not by blue-tinted palette whites.
+   ======================================== */
+
+[data-theme="light"][data-color-style="daylight"] {
+  /* Bright near-white daylight substrate. Surfaces stay in the clean 0.95–0.99
+     band with gentle steps; separation comes from hairline borders, not from
+     sinking cards into gray. Chroma stays near-neutral (accent owns colour). */
+  --color-base: oklch(0.994 0.001 88);
+  --color-mantle: oklch(0.987 0.002 88);
+  --color-crust: oklch(0.979 0.003 88);
+  --color-surface-0: oklch(0.971 0.004 88);
+  --color-surface-1: oklch(0.962 0.004 88);
+  --color-surface-2: oklch(0.950 0.005 88);
+  --color-panel-border: oklch(0.884 0.006 88);
+  --color-overlay-0: oklch(0.612 0.006 88);
+  --color-overlay-1: oklch(0.486 0.006 88);
+  --color-text: oklch(0.218 0.007 88);
+  --color-subtext-0: oklch(0.568 0.006 88);
+  --color-subtext-1: oklch(0.442 0.006 88);
+  --shell-spotlight: oklch(from var(--accent-primary) l calc(c * 0.34) h / 0.04);
+  --panel-ambient-shadow: 0 16px 42px oklch(0 0 0 / 0.08);
+}

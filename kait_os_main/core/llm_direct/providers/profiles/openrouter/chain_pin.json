@@ -1,0 +1,21 @@
+{
+  "models": [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+  ],
+  "measured_at": "2026-12-11",
+  "measurement": "probe_openrouter_free_models, 3-item rubric (arithmetic, Korean parity word, exact literal token), max_tokens 4096",
+  "evidence": {
+    "nvidia/nemotron-3.5-super-vl:free": "3/3, 1.88s, 298 completion tokens, no reasoning leak, 1M context",
+    "nvidia/nemotron-3-ultra-550b-a55b:free": "3/3, 3.42s, 206 completion tokens, no reasoning leak, 1M context",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "3/3, 1.85s, 261 completion tokens, no reasoning leak, 256K context"
+  },
+  "excluded_by_measurement": {
+    "nvidia/nemotron-3.5-lightning:free": "3/3 but 14.84s and 1896 completion tokens: 5215 characters of reasoning for a 15-character answer, 8x slower than super-vl",
+    "recursive/flint-v1.1:free": "3/3 but 95.53s and 2526 completion tokens: 6723 characters of reasoning, unusable for an agent turn",
+    "meta/muse-ember-1.1:free": "3/3 but reasoning.mandatory=true with default_effort=max; returns empty visible text at modest max_tokens",
+    "scaledown/toolcall:free": "server rejects a general turn: 400 requires a non-empty tools array"
+  },
+  "note": "Order is measured latency, not catalog inference. The generator still owns eligibility; this file only orders models it already accepted, and a pinned id that stops being eligible is dropped with a warning."
+}

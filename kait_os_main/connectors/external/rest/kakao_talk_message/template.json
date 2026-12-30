@@ -1,0 +1,189 @@
+{
+  "contract_version": 1,
+  "connector_id": "kakao_talk_message",
+  "display_name": "Kakao Talk Message",
+  "description": "OAuth 사용자의 Kakao Talk 나와의 채팅방으로 메시지를 보내는 도구 세트",
+  "base_url": "https://kapi.kakao.com",
+  "allowed_origins": [
+    "https://kapi.kakao.com"
+  ],
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
+  },
+  "content_type": "application/x-www-form-urlencoded;charset=utf-8",
+  "tools": [
+    {
+      "name": "kakao_message_send_me_default",
+      "display_name": "Kakao Talk Message - 나에게 기본 메시지 보내기",
+      "description": "OAuth 사용자의 Kakao Talk 나와의 채팅방으로 기본 템플릿 메시지를 전송합니다. talk_message 동의가 필요합니다.",
+      "endpoint": "/v2/api/talk/memo/default/send",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "template_object": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "Kakao Talk Message REST API 기본 템플릿 객체(JSON)."
+          }
+        },
+        "required": [
+          "template_object"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "template_object": "${inputs.template_object}"
+      },
+      "safety": {
+        "effect": "send",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 10000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "$.result_code",
+          "message_path": "$.msg",
+          "success_values": [
+            0,
+            "0"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "kakao_message_send_me_custom_template",
+      "display_name": "Kakao Talk Message - 나에게 사용자 정의 템플릿 보내기",
+      "description": "OAuth 사용자의 Kakao Talk 나와의 채팅방으로 Kakao Developers에 등록된 사용자 정의 템플릿 메시지를 전송합니다.",
+      "endpoint": "/v2/api/talk/memo/send",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kakao Developers에 등록된 메시지 템플릿 ID."
+          },
+          "template_args": {
+            "type": "object",
+            "description": "선택: 템플릿 치환 인자(JSON object)."
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "template_id": "${inputs.template_id}",
+        "template_args": "${inputs.template_args}"
+      },
+      "safety": {
+        "effect": "send",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 10000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "$.result_code",
+          "message_path": "$.msg",
+          "success_values": [
+            0,
+            "0"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "kakao_message_send_me_scrap",
+      "display_name": "Kakao Talk Message - 나에게 스크랩 메시지 보내기",
+      "description": "OAuth 사용자의 Kakao Talk 나와의 채팅방으로 URL 스크랩 메시지를 전송합니다. URL 도메인은 Kakao Developers 앱의 Product Link 웹 도메인에 등록되어야 합니다.",
+      "endpoint": "/v2/api/talk/memo/scrap/send",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "request_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "스크랩할 URL. Kakao Developers 앱의 Product Link 웹 도메인에 등록된 도메인이어야 합니다."
+          },
+          "template_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "선택: 사용자 정의 스크랩 템플릿 ID."
+          },
+          "template_args": {
+            "type": "object",
+            "description": "선택: 템플릿 치환 인자(JSON object)."
+          }
+        },
+        "required": [
+          "request_url"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "request_url": "${inputs.request_url}",
+        "template_id": "${inputs.template_id}",
+        "template_args": "${inputs.template_args}"
+      },
+      "safety": {
+        "effect": "send",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 10000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "$.result_code",
+          "message_path": "$.msg",
+          "success_values": [
+            0,
+            "0"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    }
+  ]
+}

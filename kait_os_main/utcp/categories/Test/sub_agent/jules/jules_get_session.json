@@ -1,0 +1,27 @@
+{
+  "name": "jules_get_session",
+  "description": "Retrieves the latest information about a specific Jules session, including outputs like PR URLs.",
+  "icon_url": "/tool-icons/external_agent/jules_get_session.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url": "https://jules.googleapis.com/v1alpha/sessions/{session_id}",
+    "headers": {
+      "x-goog-api-key": "${env.JULES_API_KEY}",
+      "Content-Type": "application/json"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "The ID of the session to retrieve."
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "category": "external_agent"
+}

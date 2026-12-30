@@ -1,0 +1,56 @@
+{
+  "name": "discord_kick_member",
+  "display_name": "Discord - Kick Member",
+  "description": "Discord 서버에서 멤버를 추방합니다. 추방된 멤버는 초대 링크로 다시 입장할 수 있습니다. **주의**: 봇에게 '멤버 추방' 권한이 필요하며, 봇보다 높은 순위의 멤버는 추방할 수 없습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "추방할 사용자 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "추방 성공 여부 (204 응답 시 true)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 추방",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210"
+        }
+      }
+    ]
+  }
+}

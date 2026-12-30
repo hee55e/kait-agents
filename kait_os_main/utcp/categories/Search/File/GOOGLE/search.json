@@ -1,0 +1,122 @@
+{
+  "name": "file_search",
+  "display_name": "File Search",
+  "description": "Search documents in file search stores and get answers using semantic understanding.\n\nUse cases:\n- Query knowledge bases with natural language\n- Find relevant documents for RAG\n- Get AI-generated answers from document context\n\nFeatures:\n- Semantic search across multiple stores\n- AI-generated answers based on document content\n- Grounding metadata with citations\n- Metadata filtering support",
+  "version": "1.0.1",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "rag",
+    "semantic_search",
+    "qa",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_rag_search"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "store_ids": {
+        "description": "Store ID(s) to search. Use the full ID from file_search_list_stores or file_search_create_store",
+        "type": "string",
+        "items": {
+          "type": "string"
+        }
+      },
+      "query": {
+        "type": "string",
+        "description": "Natural language search query"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable)"
+      },
+      "model": {
+        "type": "string",
+        "default": "gemini-2.5-flash",
+        "enum": [
+          "gemini-2.5-flash",
+          "gemini-2.5-flash-lite",
+          "gemini-2.5-pro",
+          "gemini-3-pro-preview"
+        ],
+        "description": "Model for search and answer generation"
+      },
+      "metadata_filter": {
+        "type": "string",
+        "description": "Metadata filter expression (syntax: google.aip.dev/160). Example: author=\"John\" AND year>2020"
+      }
+    },
+    "required": [
+      "store_ids",
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Original search query"
+      },
+      "answer": {
+        "type": "string",
+        "description": "AI-generated answer based on document content"
+      },
+      "grounding_metadata": {
+        "type": "object",
+        "description": "Citation information for fact-checking"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Search knowledge base",
+      "input": {
+        "store_ids": "fileSearchStores/my-store-abc123",
+        "query": "What are the system requirements?"
+      }
+    },
+    {
+      "name": "Search multiple stores",
+      "input": {
+        "store_ids": [
+          "fileSearchStores/docs-store",
+          "fileSearchStores/faq-store"
+        ],
+        "query": "How do I configure authentication?"
+      }
+    },
+    {
+      "name": "Filtered search",
+      "input": {
+        "store_ids": "fileSearchStores/my-store-abc123",
+        "query": "API rate limits",
+        "metadata_filter": "category = \"technical\""
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key and model are auto-filled with defaults - just provide store_ids and query",
+    "Upload documents first using file_search_upload, then search",
+    "Multiple stores can be searched simultaneously by passing an array",
+    "Use metadata_filter to narrow results (e.g., filter by author, date, category)"
+  ]
+}

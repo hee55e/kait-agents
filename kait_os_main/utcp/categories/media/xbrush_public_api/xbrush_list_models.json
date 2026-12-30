@@ -1,0 +1,49 @@
+{
+  "name": "xbrush_list_models",
+  "icon_url": "/connector-icons/xbrush-icon.ico",
+  "display_name": "XBRUSH - List Models",
+  "description": "List the validated dynamic XBRUSH Public API model catalog, optionally filtered to one supported operation.",
+  "category": "media/xbrush_public_api",
+  "env_keys": [],
+  "version": "0.1.0",
+  "metadata": {"connector_id": "xbrush", "connector_type": "rest", "provider_identity": "xbrush", "read_only": true, "schema_authority": "GET /models"},
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_list_models"},
+  "inputs": {"type": "object", "properties": {"operation": {"type": "string", "enum": ["image_generate", "image_edit", "image_upscale", "image_background_remove", "video_generate", "video_upscale"]}, "options": {"type": "object", "properties": {"catalog_ttl_seconds": {"type": "number", "minimum": 1, "maximum": 3600}, "force_catalog_refresh": {"type": "boolean"}}, "additionalProperties": false}}, "additionalProperties": false},
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object", "properties": {"models": {"type": "array", "items": {"type": "object"}, "maxItems": 200}, "count": {"type": "integer", "minimum": 0}, "fetched_at": {"type": "string"}, "source": {"type": "string"}, "cache": {"type": "string"}}, "additionalProperties": true}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }, "status_code": {"type": "integer"}}, "required": ["success", "ok"]}
+}

@@ -1,0 +1,50 @@
+/* ========================================
+   Color Style: Classic Studio
+   Legacy KAIT dark palette with restrained steel-tinted depth
+   ======================================== */
+
+[data-theme="dark"][data-color-style="classic"] {
+  --color-base: #0a0b0d;
+  --color-mantle: #0f1114;
+  --color-crust: #15181c;
+  --color-surface-0: #1c2127;
+  --color-surface-1: #242a31;
+  --color-surface-2: #2e353e;
+  --color-panel-border: #404852;
+  --color-overlay-0: #6f7985;
+  --color-overlay-1: #a3acb8;
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 18%;
+  --color-style-gradient-focus-a-stop: 38%;
+  --color-style-gradient-focus-a-feather-stop: 20%;
+  --color-style-gradient-focus-a-color: rgb(120 128 140 / 0.14);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 15%;
+  --color-style-gradient-focus-b-stop: 30%;
+  --color-style-gradient-focus-b-feather-stop: 16%;
+  --color-style-gradient-focus-b-color: rgb(198 205 214 / 0.07);
+  --color-style-gradient-focus-core-blend: 44%;
+  --color-style-gradient-focus-feather-blend: 16%;
+  --color-style-gradient-ambient-soft-blend: 14%;
+  --color-style-gradient-ambient-blend: 20%;
+  --color-style-gradient-ambient-strong-blend: 12%;
+  --color-style-gradient-canvas-angle: 198deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: #0a0b0d;
+  --color-style-gradient-canvas-mid: #111419;
+  --color-style-gradient-canvas-end: #1b2027;
+  --color-style-gradient-panel-angle: 150deg;
+  --color-style-gradient-panel-mid-stop: 46%;
+  --color-style-gradient-panel-start: rgb(15 17 21 / 0.93);
+  --color-style-gradient-panel-mid: rgb(22 26 31 / 0.96);
+  --color-style-gradient-panel-end: rgb(31 36 43 / 0.975);
+  --color-style-gradient-chrome-angle: 134deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: rgb(16 18 22 / 0.96);
+  --color-style-gradient-chrome-mid: rgb(25 29 35 / 0.98);
+  --color-style-gradient-chrome-end: rgb(35 40 47 / 0.99);
+  --shell-spotlight: oklch(0.52 0.01 255 / 0.025);
+  --panel-ambient-shadow:
+    0 16px 42px oklch(0 0 0 / 0.26),
+    0 0 24px oklch(0.4 0.012 255 / 0.03);
+}

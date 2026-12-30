@@ -1,0 +1,70 @@
+{
+  "name": "User Profile Filter",
+  "author": "KAIT System",
+  "version": "1.1.0",
+  "description": "현재 인증 사용자 계정 프로필의 표시 이름(full_name fallback username)과 소개(description)만 compact XML로 system prompt context에 주입합니다. 한/영 혼합 자유문장에 credential로 의심되는 값이나 라벨이 있으면 해당 필드는 마스킹하지 않고 통째로 제외합니다(fail closed, 원문·값 로깅 금지). email, user_id, account_id, profile_image_url, profile_data 전체, locale/timezone/runtime 상태는 노출하지 않습니다.",
+  "entry_point": "user_profile_filter.py",
+  "class_name": "UserProfileFilter",
+  "filter_type": "user_profile",
+  "session_pinnable": true,
+  "recommended": true,
+  "output_type": "system_prompt_parts",
+  "icon": "user-round",
+  "tags": [
+    "user",
+    "profile",
+    "identity",
+    "core"
+  ],
+  "features": [
+    "현재 사용자 full_name/username 기반 표시 이름 제공",
+    "현재 사용자 description 기반 소개 제공",
+    "credential 의심 필드는 마스킹 없이 통째 제외(fail closed)",
+    "사용자 계정 ID와 이메일 비노출",
+    "프로필 이미지와 profile_data 전체 비노출",
+    "XML 구조 출력으로 경계 명확화",
+    "DB에서 실시간 조회"
+  ],
+  "config": {
+    "enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "user_id"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "dynamic",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "사용자 프로필 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "현재 사용자 프로필 필터 활성화 여부",
+        "default": true
+      }
+    }
+  },
+  "output_format": {
+    "example": "<user_profile><display_name>Alex</display_name><bio>KAIT owner and builder.</bio></user_profile>",
+    "description": "현재 사용자 표시 이름과 소개만 포함하는 compact XML 블록"
+  }
+}

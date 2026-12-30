@@ -1,0 +1,7 @@
+{
+  "type_name": "dummy",
+  "entry_point": "parser.py",
+  "class_name": "DummyParser",
+  "display_name": "Dummy",
+  "description": "테스트/비상용 더미 파서"
+}

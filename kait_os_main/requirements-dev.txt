@@ -1,0 +1,38 @@
+# 개발 및 테스트용 의존성
+# 기본 requirements.txt에 추가로 설치
+
+# 테스트 관련
+pytest>=7.4.0
+-r requirements.txt
+
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+pytest-mock>=3.11.0
+# 병렬 실행: 전체 스위트가 순차 137분이라 CI timeout 안에 못 들어간다.
+pytest-xdist>=3.8.0
+pytest-timeout>=2.4.0
+hypothesis>=6.0.0
+
+# 개발 도구
+black>=23.0.0
+isort>=5.12.0
+flake8>=6.0.0
+ruff==0.16.2
+mypy==2.4.1
+pre-commit>=3.3.0
+
+# 문서화
+mkdocs>=1.5.0
+mkdocs-material>=9.2.0
+
+# 디버깅
+ipython>=8.14.0
+ipdb>=0.13.0
+
+# 성능 분석
+memory-profiler>=0.61.0
+line-profiler>=4.1.0
+
+# 보안 검사
+bandit>=1.7.0
+safety>=2.3.0

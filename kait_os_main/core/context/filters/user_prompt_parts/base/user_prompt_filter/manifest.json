@@ -1,0 +1,168 @@
+{
+  "name": "User Prompt Filter",
+  "author": "KAIT System",
+  "version": "2.1.0",
+  "description": "사용자의 최신 입력을 구조화된 컨텍스트로 변환합니다. 첨부파일 파싱과 UCF 변환을 지원합니다.",
+  "entry_point": "user_prompt_filter.py",
+  "class_name": "UserPromptFilter",
+  "filter_type": "user_prompt",
+  "processor_config_key": "user_prompt_filter",
+  "recommended": true,
+  "output_type": "user_prompt_parts",
+  "icon": "user",
+  "tags": [
+    "user-input",
+    "attachments",
+    "parsing",
+    "ucf",
+    "core"
+  ],
+  "features": [
+    "원본 사용자 입력 보존",
+    "UCF(Universal Content Format) 변환",
+    "첨부파일 자동 파싱 (PDF, DOCX, XLSX 등)",
+    "Base64 콘텐츠 디코딩",
+    "파싱 결과 ExecutionContext 저장",
+    "타임아웃 보호 (30초)"
+  ],
+  "config": {
+    "enabled": true,
+    "identity_block_enabled": true,
+    "identity_block_actor_label": "owner",
+    "identity_block_name_source": "display_name",
+    "identity_block_context_label": "show",
+    "time_block_enabled": true,
+    "runtime_planning_state_block_enabled": true,
+    "unchecked_generate_tasks_block_enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "dynamic",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "사용자 프롬프트 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "사용자 프롬프트 필터 활성화 여부",
+        "default": true,
+        "helper": "비활성화하면 LLM이 사용자 입력을 받지 못합니다"
+      },
+      "identity_block_enabled": {
+        "type": "boolean",
+        "label": "입력 ID 블록",
+        "description": "user_prompt 내부 runtime meta 영역에 발신자 식별 <ingress_actor ... /> XML 태그를 추가할지 여부",
+        "default": true,
+        "helper": "끄면 <ingress_actor> 태그를 주입하지 않습니다 — delegate/외부 사용자 등 다중 발신자 환경에서는 켜두는 것을 권장합니다"
+      },
+      "identity_block_actor_label": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "person"
+        ],
+        "label": "입력 ID 블록 — 발신자 표기",
+        "description": "owner = 지금처럼 계정 소유자로 표기합니다. person = 소유자 표기를 빼고, 이름이나 아이디로만 구분되는 일반 참여자로 표기합니다",
+        "default": "owner",
+        "helper": "표기만 바뀌고 저장되는 발신자 신원은 그대로입니다 — 역할극처럼 소유자 느낌을 빼고 싶을 때 person을 씁니다"
+      },
+      "identity_block_name_source": {
+        "type": "string",
+        "enum": [
+          "display_name",
+          "username",
+          "full_name",
+          "id_only"
+        ],
+        "label": "입력 ID 블록 — 이름 출처",
+        "description": "display_name = 지금처럼 현재 표시 이름. username = 사용자명. full_name = 계정 이름. id_only = 이름 없이 아이디로만 구분",
+        "default": "display_name",
+        "helper": "이름이 비어 있으면 지금 표시 이름으로 되돌아갑니다"
+      },
+      "identity_block_context_label": {
+        "type": "string",
+        "enum": [
+          "show",
+          "hide"
+        ],
+        "label": "입력 ID 블록 — 세션 라벨",
+        "description": "show = 지금처럼 개인/월드 세션 라벨을 붙입니다. hide = 라벨 없이 발신자만 남깁니다",
+        "default": "show",
+        "helper": "역할극처럼 시스템 라벨이 거슬릴 때 hide를 씁니다 — 발신자 구분은 그대로 유지됩니다"
+      },
+      "time_block_enabled": {
+        "type": "boolean",
+        "label": "시간 블록",
+        "description": "user_prompt 내부 runtime meta 영역에 현재 시간 XML 블록을 추가할지 여부",
+        "default": true,
+        "helper": "끄면 <time>...</time> 블록을 주입하지 않습니다"
+      },
+      "runtime_planning_state_block_enabled": {
+        "type": "boolean",
+        "label": "런타임 플래닝 상태 블록",
+        "description": "user_prompt 내부 runtime meta tail에 현재 planning scope의 bounded finality guard <runtime_planning_state ...> 블록을 추가할지 여부",
+        "default": true,
+        "helper": "끄면 open plan false-completion 방지와 goal auto-continuation 상태 힌트를 모델 컨텍스트에 주입하지 않습니다"
+      },
+      "unchecked_generate_tasks_block_enabled": {
+        "type": "boolean",
+        "label": "미확인 Generate 작업 블록",
+        "description": "user_prompt 내부 runtime meta tail에 현재 세션의 활성/미확인 GenerateTask obligation <unchecked_generate_tasks ...> 블록을 추가할지 여부",
+        "default": true,
+        "helper": "끄면 장시간 GENERATE 작업의 task_id/status/fetch_action 요약을 모델 컨텍스트에 주입하지 않습니다"
+      }
+    }
+  },
+  "supported_attachments": [
+    "PDF",
+    "DOCX",
+    "XLSX",
+    "CSV",
+    "TXT",
+    "MD",
+    "JSON",
+    "YAML",
+    "XML",
+    "HTML",
+    "코드 파일"
+  ],
+  "note": "이 필터는 사용자 입력의 핵심 진입점입니다. 비활성화 시 LLM이 사용자 메시지를 받지 못합니다.",
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "user_prompt_filter": {
+        "enabled": true,
+        "identity_block_enabled": true,
+        "identity_block_actor_label": "owner",
+        "identity_block_name_source": "display_name",
+        "identity_block_context_label": "show",
+        "time_block_enabled": true,
+        "runtime_planning_state_block_enabled": true,
+        "unchecked_generate_tasks_block_enabled": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

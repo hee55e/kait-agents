@@ -1,0 +1,8 @@
+{
+  "type_name": "document_intelligence_service",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.data.document_intelligence_service",
+  "target_symbol": "document_intelligence_service",
+  "invoke": false
+}

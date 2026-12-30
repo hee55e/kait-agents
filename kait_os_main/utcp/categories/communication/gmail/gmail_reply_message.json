@@ -1,0 +1,118 @@
+{
+  "name": "gmail_reply_message",
+  "icon_url": "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico",
+  "display_name": "Gmail - Reply to Message",
+  "description": "Reply after approval using the parent message's provider thread ID, Subject, Message-ID, References, Reply-To/From, and KAIT's bounded MIME rules. Caller-supplied threading headers are not accepted.",
+  "category": "communication/gmail",
+  "env_keys": ["GMAIL_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "gmail",
+    "connector_type": "rest",
+    "provider_identity": "gmail",
+    "operation": "message_reply",
+    "mutation": "external_send",
+    "risk_level": "high",
+    "requires_confirmation": true,
+    "rest_api_contract_version": 1,
+    "stable_message_id": true,
+    "threading_authority": "provider_parent_message",
+    "automatic_resend": false,
+    "uncertain_outcome_reconciliation": "gmail_sent_rfc822msgid_search"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.gmail",
+    "function": "gmail_reply_message"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "message_id": {"type": "string", "minLength": 1, "maxLength": 1024},
+      "cc": {"type": "array", "maxItems": 50, "items": {"type": "string", "minLength": 3, "maxLength": 998}},
+      "bcc": {"type": "array", "maxItems": 50, "items": {"type": "string", "minLength": 3, "maxLength": 998}},
+      "message": {
+        "type": "object",
+        "properties": {
+          "text_body": {"type": "string", "maxLength": 1000000},
+          "html_body": {"type": "string", "maxLength": 1000000},
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {"type": "string", "minLength": 1, "maxLength": 255},
+                "content_type": {"type": "string", "minLength": 3, "maxLength": 255},
+                "data_base64": {"type": "string", "minLength": 1, "maxLength": 6990524}
+              },
+              "required": ["filename", "data_base64"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120}
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": ["message_id"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kait.local/schemas/client-release-manifest.schema.json",
+  "title": "KAIT Product Release Manifest",
+  "description": "Release-coordination manifest for a KAIT local product artifact set. Platform-native signatures remain authoritative for executable trust; this manifest binds product identity, engine, renderer, desktop, checksums, gates, channel, and update metadata together.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product",
+    "version",
+    "channel",
+    "target",
+    "source",
+    "created_at",
+    "build_identity",
+    "artifacts",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "product": {
+      "type": "string",
+      "enum": [
+        "KAIT Client",
+        "KAIT Core"
+      ]
+    },
+    "product_profile": {
+      "type": "string",
+      "enum": [
+        "client_local",
+        "kait_core"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SemVer or SemVer-compatible prerelease version."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "internal",
+        "beta",
+        "stable"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "package_format"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "enum": [
+            "windows",
+            "macos",
+            "linux"
+          ]
+        },
+        "arch": {
+          "type": "string",
+          "enum": [
+            "x64",
+            "arm64"
+          ]
+        },
+        "package_format": {
+          "type": "string",
+          "description": "Examples: nsis, dmg, deb, rpm, appimage, tar.gz."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "dirty"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 7
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "dirty_reason": {
+          "type": "string",
+          "description": "Required by release policy when dirty=true; schema leaves enforcement to orchestrator."
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "build_identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema_version",
+        "product",
+        "version",
+        "channel",
+        "target",
+        "created_at",
+        "source"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "version_label": {
+          "type": "string"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "internal",
+            "beta",
+            "stable"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "release": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "builder": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "runner": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "node_version": {
+          "type": "string"
+        },
+        "nuitka_version": {
+          "type": "string"
+        },
+        "electron_builder_version": {
+          "type": "string"
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engine_api_version": {
+          "type": "string"
+        },
+        "db_schema_version": {
+          "type": "string"
+        },
+        "studio_version": {
+          "type": "string"
+        },
+        "desktop_version": {
+          "type": "string"
+        },
+        "minimum_previous_version_for_update": {
+          "type": "string"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "desktop"
+      ],
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/artifact"
+        },
+        "installer": {
+          "$ref": "#/$defs/artifact"
+        },
+        "desktop": {
+          "$ref": "#/$defs/artifact"
+        },
+        "studio": {
+          "$ref": "#/$defs/artifact"
+        },
+        "renderer": {
+          "$ref": "#/$defs/artifact"
+        },
+        "sbom": {
+          "$ref": "#/$defs/artifact"
+        },
+        "provenance": {
+          "$ref": "#/$defs/artifact"
+        },
+        "checksums": {
+          "$ref": "#/$defs/artifact"
+        },
+        "build_profile": {
+          "$ref": "#/$defs/artifact"
+        },
+        "preflight_report": {
+          "$ref": "#/$defs/artifact"
+        },
+        "product_admission_evidence": {
+          "$ref": "#/$defs/artifact"
+        },
+        "build_identity": {
+          "$ref": "#/$defs/artifact"
+        },
+        "update_metadata": {
+          "$ref": "#/$defs/artifact"
+        }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_required",
+            "unsigned_dev",
+            "signed",
+            "failed",
+            "pending"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "description": "Examples: signtool, trusted-signing, apple-developer-id, cosign."
+        },
+        "timestamped": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "feed_url": {
+          "type": "string"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "internal",
+            "beta",
+            "stable"
+          ]
+        },
+        "metadata_file": {
+          "type": "string",
+          "description": "Examples: latest.yml, beta.yml, appcast.xml."
+        },
+        "rollback_allowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build_profile",
+        "preflight",
+        "engine_build",
+        "desktop_build"
+      ],
+      "properties": {
+        "product_admission": {
+          "$ref": "#/$defs/gate"
+        },
+        "product_admission_evidence": {
+          "$ref": "#/$defs/gate"
+        },
+        "release_readiness": {
+          "$ref": "#/$defs/gate"
+        },
+        "forbidden_inputs": {
+          "$ref": "#/$defs/gate"
+        },
+        "studio_build": {
+          "$ref": "#/$defs/gate"
+        },
+        "renderer_build": {
+          "$ref": "#/$defs/gate"
+        },
+        "build_profile": {
+          "$ref": "#/$defs/gate"
+        },
+        "preflight": {
+          "$ref": "#/$defs/gate"
+        },
+        "engine_build": {
+          "$ref": "#/$defs/gate"
+        },
+        "browser_connector_host_build": {
+          "$ref": "#/$defs/gate"
+        },
+        "engine_smoke": {
+          "$ref": "#/$defs/gate"
+        },
+        "demo_functional_smoke": {
+          "$ref": "#/$defs/gate"
+        },
+        "demo_deep_smoke": {
+          "$ref": "#/$defs/gate"
+        },
+        "build_identity_verify": {
+          "$ref": "#/$defs/gate"
+        },
+        "sbom_generate": {
+          "$ref": "#/$defs/gate"
+        },
+        "provenance_generate": {
+          "$ref": "#/$defs/gate"
+        },
+        "desktop_build": {
+          "$ref": "#/$defs/gate"
+        },
+        "signing_verify": {
+          "$ref": "#/$defs/gate"
+        },
+        "sign_engine": {
+          "$ref": "#/$defs/gate"
+        },
+        "verify_engine": {
+          "$ref": "#/$defs/gate"
+        },
+        "sign_installer": {
+          "$ref": "#/$defs/gate"
+        },
+        "verify_installer": {
+          "$ref": "#/$defs/gate"
+        },
+        "manifest_hash_verify": {
+          "$ref": "#/$defs/gate"
+        },
+        "update_metadata": {
+          "$ref": "#/$defs/gate"
+        },
+        "publish_draft": {
+          "$ref": "#/$defs/gate"
+        },
+        "install_smoke": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "not_required",
+                "unsigned_dev",
+                "signed",
+                "failed",
+                "pending"
+              ]
+            },
+            "provider": {
+              "type": "string"
+            },
+            "signature_path": {
+              "type": "string"
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "passed",
+            "failed",
+            "skipped",
+            "pending",
+            "not_applicable"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "report_path": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "returncode": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

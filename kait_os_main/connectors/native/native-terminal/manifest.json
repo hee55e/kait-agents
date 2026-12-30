@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-terminal",
+  "display_name": "Console",
+  "description": "Terminal + shell execution policies",
+  "icon_url": "/connector-icons/native/native-terminal.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "terminal",
+    "settings_schema": {
+      "env_key": "TERMINAL_CONFIG",
+      "option_sets": {
+        "standard_shell_modes": [
+          {
+            "value": "auto",
+            "label_key": "terminalConnector.schema.shellModes.auto.label",
+            "description_key": "terminalConnector.schema.shellModes.auto.description"
+          },
+          {
+            "value": "powershell",
+            "label_key": "terminalConnector.schema.shellModes.powershell.label",
+            "description_key": "terminalConnector.schema.shellModes.powershell.description"
+          },
+          {
+            "value": "command_prompt",
+            "label_key": "terminalConnector.schema.shellModes.command_prompt.label",
+            "description_key": "terminalConnector.schema.shellModes.command_prompt.description"
+          },
+          {
+            "value": "git_bash",
+            "label_key": "terminalConnector.schema.shellModes.git_bash.label",
+            "description_key": "terminalConnector.schema.shellModes.git_bash.description"
+          },
+          {
+            "value": "wsl",
+            "label_key": "terminalConnector.schema.shellModes.wsl.label",
+            "description_key": "terminalConnector.schema.shellModes.wsl.description"
+          },
+          {
+            "value": "posix",
+            "label_key": "terminalConnector.schema.shellModes.posix.label",
+            "description_key": "terminalConnector.schema.shellModes.posix.description"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "key": "default_shell_mode",
+          "type": "select",
+          "label_key": "terminalConnector.schema.defaultShellMode.label",
+          "description_key": "terminalConnector.schema.defaultShellMode.description",
+          "default": "auto",
+          "options_ref": "standard_shell_modes"
+        },
+        {
+          "key": "allowed_shell_modes",
+          "type": "multiselect",
+          "label_key": "terminalConnector.schema.allowedShellModes.label",
+          "description_key": "terminalConnector.schema.allowedShellModes.description",
+          "options_ref": "standard_shell_modes"
+        },
+        {
+          "key": "sandbox_root",
+          "type": "directory",
+          "label_key": "terminalConnector.schema.sandboxRoot.label",
+          "description_key": "terminalConnector.schema.sandboxRoot.description",
+          "placeholder_key": "terminalConnector.schema.sandboxRoot.placeholder"
+        }
+      ]
+    },
+    "utcp_tools": [
+      "terminal",
+      "shell"
+    ],
+    "utcp_categories": [
+      "native_connector/Console"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "granular_first_action_first",
+      "summary": "Console exposes the Terminal and Shell action tools first while retaining command-level manuals as detail.",
+      "actions": [
+        {
+          "id": "terminal",
+          "tool": "terminal",
+          "label": "Terminal",
+          "description": "Open and control persistent PTY terminal sessions.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "shell",
+          "tool": "shell",
+          "label": "Shell",
+          "description": "Run one-off commands and manage background command execution.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "command",
+          "label": "Command granular tools",
+          "collapsed": true,
+          "tools": [
+            "run_command",
+            "run_and_wait",
+            "command_status",
+            "send_command_input",
+            "read_terminal"
+          ],
+          "description": "Legacy/low-level command and terminal interaction manuals kept for compatibility and debugging."
+        }
+      ],
+      "policy_surfaces": [
+        "terminal.default_shell_mode",
+        "terminal.allowed_shell_modes",
+        "terminal.sandbox_root",
+        "shell.semantic_validation_mode",
+        "terminal.access_policy",
+        "terminal.dangerous_action_policy"
+      ]
+    }
+  }
+}

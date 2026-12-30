@@ -1,0 +1,112 @@
+{
+  "name": "shopify_admin_graphql_query",
+  "display_name": "Shopify Admin GraphQL Query",
+  "description": "Call Shopify Admin GraphQL endpoint with store-specific domain and API version. Supports product, order, customer, and inventory workflows.",
+  "version": "1.0.0",
+  "category": "integrations/graphql",
+  "tags": [
+    "shopify",
+    "graphql",
+    "commerce",
+    "inventory"
+  ],
+  "icon_url": "/tool-icons/external/shopify.svg",
+  "env_keys": [
+    "SHOPIFY_ADMIN_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://{shop_domain}/admin/api/{api_version}/graphql.json",
+    "method": "POST",
+    "headers": {
+      "X-Shopify-Access-Token": "${env.SHOPIFY_ADMIN_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "variables": "${inputs.variables}",
+      "operationName": "${inputs.operation_name}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "shop_domain": {
+        "type": "string",
+        "description": "Store domain (e.g., your-store.myshopify.com)"
+      },
+      "api_version": {
+        "type": "string",
+        "default": "latest",
+        "description": "Shopify Admin API version (e.g., 2025-10, latest)"
+      },
+      "query": {
+        "type": "string",
+        "description": "GraphQL query or mutation"
+      },
+      "operation_name": {
+        "type": "string",
+        "description": "Optional GraphQL operation name"
+      },
+      "variables": {
+        "type": "object",
+        "description": "GraphQL variables",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "first": {
+            "type": "integer"
+          },
+          "after": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string",
+            "description": "JSON string for complex input objects when needed"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "shop_domain",
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "description": "GraphQL response payload"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "GraphQL errors"
+      },
+      "extensions": {
+        "type": "object",
+        "description": "Shopify API extensions metadata"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List products",
+      "input": {
+        "shop_domain": "demo-shop.myshopify.com",
+        "query": "query ($first: Int!) { products(first: $first) { nodes { id title handle status } } }",
+        "variables": {
+          "first": 10
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "name": "kling_text_to_audio",
+  "display_name": "Kling - Text to Audio",
+  "description": "Kling Text-to-Audio API(/v1/audio/text-to-audio)를 UTCP HTTP LRO로 래핑합니다. 프롬프트 기반 사운드/오디오 생성을 지원합니다.",
+  "category": "media/audio",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Text prompt for audio generation"
+      },
+      "duration": {
+        "type": "number",
+        "minimum": 3.0,
+        "maximum": 10.0,
+        "description": "Generated audio duration in seconds. Supports one decimal place precision."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      }
+    },
+    "required": [
+      "prompt",
+      "duration"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "audios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url_mp3": {
+              "type": "string"
+            },
+            "url_wav": {
+              "type": "string"
+            },
+            "duration_mp3": {
+              "type": "string"
+            },
+            "duration_wav": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/audio/text-to-audio",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "duration": "${inputs.duration}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/audio/text-to-audio/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "audio",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "format": "mp3",
+      "duration_from_input": "duration"
+    },
+    "timing_hints": {
+      "estimated_seconds": 45,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "Kling는 HTTP 200에서도 JSON code/message로 실패를 반환할 수 있으므로 json_error_contract를 함께 사용합니다.",
+      "완료 응답의 data.task_result.audios 배열은 media/audio 후처리가 mp3 우선 규칙으로 저장합니다.",
+      "동일 오디오 결과에 mp3와 wav가 함께 있으면 mp3를 canonical asset으로 저장합니다."
+    ],
+    "tags": [
+      "audio",
+      "generation",
+      "kling",
+      "text-to-audio",
+      "async"
+    ]
+  }
+}

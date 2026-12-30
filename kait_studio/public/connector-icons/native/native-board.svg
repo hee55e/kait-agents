@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-board-title native-board-desc">
+  <title id="native-board-title">Board</title>
+  <desc id="native-board-desc">Connected cards on a persistent blue workspace.</desc>
+  <defs>
+    <linearGradient id="native-board-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F8DF7"/>
+      <stop offset="1" stop-color="#2857C5"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-board-bg)"/>
+  <path d="M88 86h80M88 170h80M82 96l-18 54M174 96l18 54" fill="none" stroke="#DCE9FF" stroke-width="12" stroke-linecap="round" opacity=".85"/>
+  <rect x="48" y="42" width="64" height="58" rx="15" fill="#FFFFFF"/>
+  <rect x="144" y="42" width="64" height="58" rx="15" fill="#FFFFFF" fill-opacity=".82"/>
+  <rect x="48" y="156" width="64" height="58" rx="15" fill="#FFFFFF" fill-opacity=".82"/>
+  <rect x="144" y="156" width="64" height="58" rx="15" fill="#FFFFFF"/>
+  <path d="M65 63h30M65 78h21M161 63h30M161 78h18M65 177h30M65 192h20M161 177h30M161 192h24" stroke="#2D62CE" stroke-width="8" stroke-linecap="round"/>
+</svg>

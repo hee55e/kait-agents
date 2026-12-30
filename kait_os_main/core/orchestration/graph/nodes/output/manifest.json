@@ -1,0 +1,71 @@
+{
+  "node_type": "output",
+  "entry_point": "output_node.py",
+  "class_name": "OutputNodeExecutor",
+  "display_name": "Output Node",
+  "description": "그래프 결과를 포맷팅하고 출력하는 터미널 노드",
+  "icon": "flag",
+  "color": "#22C55E",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력"
+    },
+    "output": {
+      "type": "any",
+      "description": "포맷팅된 최종 결과"
+    }
+  },
+  "config_options": [
+    {
+      "key": "format",
+      "type": "select",
+      "label": "출력 포맷",
+      "description": "결과 변환 포맷",
+      "default": "passthrough",
+      "options": [
+        {"value": "passthrough", "label": "원본 그대로"},
+        {"value": "json", "label": "JSON"},
+        {"value": "markdown", "label": "Markdown"},
+        {"value": "text", "label": "Text"}
+      ]
+    },
+    {
+      "key": "template",
+      "type": "textarea",
+      "label": "출력 템플릿",
+      "description": "${input}을 포함한 템플릿",
+      "rows": 3
+    },
+    {
+      "key": "fields",
+      "type": "text_list",
+      "label": "필드 추출",
+      "description": "JSON 출력에서 추출할 필드 목록"
+    },
+    {
+      "key": "persist",
+      "type": "boolean",
+      "label": "DB 저장",
+      "description": "결과를 세션에 저장"
+    },
+    {
+      "key": "stream",
+      "type": "boolean",
+      "label": "스트리밍",
+      "description": "스트리밍 출력 여부"
+    },
+    {
+      "key": "label",
+      "type": "text",
+      "label": "라벨",
+      "description": "UI 표시용 라벨"
+    },
+    {
+      "key": "description",
+      "type": "text",
+      "label": "설명",
+      "description": "출력 설명"
+    }
+  ]
+}

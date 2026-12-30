@@ -1,0 +1,239 @@
+{
+  "connector_id": "dropbox",
+  "display_name": "Dropbox",
+  "description": "Dropbox 파일에 접근하여 읽기/쓰기 작업을 수행합니다.",
+  "base_url": "https://api.dropboxapi.com/2",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "dropbox_list_folder",
+      "display_name": "Dropbox - 폴더 목록",
+      "description": "지정된 경로의 파일 및 폴더 목록을 조회합니다.",
+      "endpoint": "/files/list_folder",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "폴더 경로 (루트는 빈 문자열)",
+            "default": ""
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "하위 폴더 포함 여부",
+            "default": false
+          },
+          "include_deleted": {
+            "type": "boolean",
+            "description": "삭제된 항목 포함 여부",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "description": "반환할 최대 항목 수",
+            "default": 100
+          }
+        }
+      },
+      "body_template": {
+        "path": "${path}",
+        "recursive": "${recursive}",
+        "include_deleted": "${include_deleted}",
+        "limit": "${limit}"
+      },
+      "response_path": "$.entries"
+    },
+    {
+      "name": "dropbox_search",
+      "display_name": "Dropbox - 파일 검색",
+      "description": "파일 이름으로 검색합니다.",
+      "endpoint": "/files/search_v2",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "검색어"
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "반환할 최대 결과 수",
+            "default": 20
+          }
+        },
+        "required": ["query"]
+      },
+      "body_template": {
+        "query": "${query}",
+        "options": {
+          "max_results": "${max_results}"
+        }
+      },
+      "response_path": "$.matches"
+    },
+    {
+      "name": "dropbox_get_metadata",
+      "display_name": "Dropbox - 파일 정보",
+      "description": "파일 또는 폴더의 메타데이터를 조회합니다.",
+      "endpoint": "/files/get_metadata",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "파일 또는 폴더 경로"
+          },
+          "include_media_info": {
+            "type": "boolean",
+            "description": "미디어 정보 포함 여부",
+            "default": false
+          }
+        },
+        "required": ["path"]
+      },
+      "body_template": {
+        "path": "${path}",
+        "include_media_info": "${include_media_info}"
+      }
+    },
+    {
+      "name": "dropbox_create_folder",
+      "display_name": "Dropbox - 폴더 생성",
+      "description": "새 폴더를 생성합니다.",
+      "endpoint": "/files/create_folder_v2",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "생성할 폴더 경로"
+          },
+          "autorename": {
+            "type": "boolean",
+            "description": "이름 충돌 시 자동 변경",
+            "default": false
+          }
+        },
+        "required": ["path"]
+      },
+      "body_template": {
+        "path": "${path}",
+        "autorename": "${autorename}"
+      }
+    },
+    {
+      "name": "dropbox_delete",
+      "display_name": "Dropbox - 파일/폴더 삭제",
+      "description": "파일 또는 폴더를 삭제합니다.",
+      "endpoint": "/files/delete_v2",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "삭제할 파일 또는 폴더 경로"
+          }
+        },
+        "required": ["path"]
+      },
+      "body_template": {
+        "path": "${path}"
+      }
+    },
+    {
+      "name": "dropbox_move",
+      "display_name": "Dropbox - 파일 이동",
+      "description": "파일 또는 폴더를 이동합니다.",
+      "endpoint": "/files/move_v2",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "from_path": {
+            "type": "string",
+            "description": "원본 경로"
+          },
+          "to_path": {
+            "type": "string",
+            "description": "대상 경로"
+          },
+          "autorename": {
+            "type": "boolean",
+            "description": "이름 충돌 시 자동 변경",
+            "default": false
+          }
+        },
+        "required": ["from_path", "to_path"]
+      },
+      "body_template": {
+        "from_path": "${from_path}",
+        "to_path": "${to_path}",
+        "autorename": "${autorename}"
+      }
+    },
+    {
+      "name": "dropbox_copy",
+      "display_name": "Dropbox - 파일 복사",
+      "description": "파일 또는 폴더를 복사합니다.",
+      "endpoint": "/files/copy_v2",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "from_path": {
+            "type": "string",
+            "description": "원본 경로"
+          },
+          "to_path": {
+            "type": "string",
+            "description": "대상 경로"
+          },
+          "autorename": {
+            "type": "boolean",
+            "description": "이름 충돌 시 자동 변경",
+            "default": false
+          }
+        },
+        "required": ["from_path", "to_path"]
+      },
+      "body_template": {
+        "from_path": "${from_path}",
+        "to_path": "${to_path}",
+        "autorename": "${autorename}"
+      }
+    },
+    {
+      "name": "dropbox_get_sharing_link",
+      "display_name": "Dropbox - 공유 링크 생성",
+      "description": "파일의 공유 링크를 생성합니다.",
+      "endpoint": "/sharing/create_shared_link_with_settings",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "파일 경로"
+          }
+        },
+        "required": ["path"]
+      },
+      "body_template": {
+        "path": "${path}",
+        "settings": {
+          "requested_visibility": "public"
+        }
+      },
+      "response_path": "$.url"
+    }
+  ]
+}

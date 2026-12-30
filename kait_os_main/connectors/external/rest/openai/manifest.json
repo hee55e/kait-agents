@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "connector_id": "openai",
+  "display_name": "OpenAI",
+  "description": "OpenAI API connector for user-scoped API key storage and activation of OpenAI media/model inspection tools. Uses API key bearer authentication; generic OAuth is intentionally not exposed as a ready OpenAI API auth mode.",
+  "icon_url": "/tool-icons/external/openai.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "OPENAI_API_KEY",
+  "access_token_env": "OPENAI_API_KEY",
+  "connector_type": "rest",
+  "base_url": "https://api.openai.com/v1",
+  "is_ready": true,
+  "metadata": {
+    "provider_identity": "openai",
+    "preferred_surface": "rest",
+    "api_family": "OpenAI API",
+    "auth_only": false,
+    "credential_kind": "api_key",
+    "token_label": "OpenAI API Key",
+    "token_placeholder": "sk-...",
+    "token_setup_guide_url": "https://platform.openai.com/api-keys",
+    "token_setup_instructions": "Create an OpenAI platform API key, keep it secret, and store it here. KAIT persists it as OPENAI_API_KEY and uses it only server-side through bearer authentication.",
+    "required_runtime_env_keys": [
+      "OPENAI_API_KEY"
+    ],
+    "integration_surfaces": [
+      {
+        "surface": "rest",
+        "role": "preferred_runtime",
+        "base_url": "https://api.openai.com/v1",
+        "owner": "OpenAI REST API + KAIT REST connector handler"
+      },
+      {
+        "surface": "system_tool_refs",
+        "role": "tool_activation",
+        "owner": "Existing KAIT UTCP manuals for OpenAI media tools"
+      },
+      {
+        "surface": "direct_providers",
+        "role": "credential_consumer_not_connector_owner",
+        "owner": "KAIT direct LLM/image/embedding providers consume OPENAI_API_KEY separately"
+      }
+    ],
+    "capability_surface": {
+      "domain": "ai_provider",
+      "gold_path": [
+        "api_key_connect",
+        "model_inspection",
+        "gpt_image_generation",
+        "gpt_image_editing",
+        "sora_video_generation"
+      ],
+      "tool_refs": [
+        "openai_list_models",
+        "openai_retrieve_model",
+        "openai_generate_image",
+        "openai_tts_generate",
+        "openai_transcribe_audio",
+        "openai_video_read",
+        "sora_generate_video",
+        "sora_get_video_status",
+        "sora_list_videos",
+        "sora_delete_video",
+        "sora_remix_video"
+      ],
+      "intentionally_not_exposed": [
+        {
+          "tool": "openai_responses_stream",
+          "reason": "test-category realtime/streaming manual; generic OpenAI LLM execution is owned by direct provider surfaces, not this REST connector"
+        }
+      ]
+    },
+    "api": {
+      "auth": "Authorization: Bearer ${OPENAI_API_KEY}",
+      "base_url": "https://api.openai.com/v1",
+      "models": "GET /models",
+      "image_generation": "POST /images/generations or POST /images/edits via openai_generate_image (GPT Image 2 aligned, auto-edits when images are supplied)",
+      "speech_synthesis": "Realtime WebSocket via GENERATE TEXT->TTS (user API key only)",
+      "file_transcription": "POST /audio/transcriptions via GENERATE AUDIO->STT (user API key only)",
+      "video_understanding": "POST /responses via openai_video_read (client execution; owner API key only)",
+      "video_create": "POST /videos",
+      "video_status": "GET /videos/{video_id}",
+      "video_content": "GET /videos/{video_id}/content",
+      "video_list": "GET /videos",
+      "video_delete": "DELETE /videos/{video_id}",
+      "video_remix": "POST /videos/{video_id}/remix"
+    },
+    "official_url": "https://openai.com/api/",
+    "documentation_url": "https://platform.openai.com/docs/",
+    "api_reference_url": "https://platform.openai.com/docs/api-reference",
+    "auth_reference_url": "https://platform.openai.com/docs/api-reference/authentication",
+    "image_generation_url": "https://platform.openai.com/docs/guides/images/image-generation",
+    "video_generation_url": "https://platform.openai.com/docs/guides/video-generation",
+    "video_understanding_url": "https://developers.openai.com/api/docs/guides/tools-video-understanding",
+    "models_url": "https://platform.openai.com/docs/models",
+    "dashboard_api_keys_url": "https://platform.openai.com/api-keys",
+    "oauth_note": "OpenAI API authentication is API-key based in the public API reference. OAuth in OpenAI documentation is primarily for GPT Actions/ChatGPT app flows or product-specific integrations; do not expose OAuth2 here until KAIT has a verified provider-specific OpenAI OAuth runtime contract whose tokens are accepted by these REST tools.",
+    "chatgpt_codex_oauth_concept_note": "docs/automation/openai_chatgpt_codex_oauth_connector_concept_2026-05-11.md",
+    "ownership_boundaries": [
+      "Connector catalog/state owns OPENAI_API_KEY storage and tool activation only.",
+      "Generic OpenAI LLM execution remains owned by core/llm_direct/providers/openai and processor provider configuration.",
+      "OpenAI embeddings remain owned by core/embedding_direct/providers/openai.",
+      "OpenAI GPT Image generation/editing remains owned by tools/handlers/openai_images; the removed legacy DALL-E 2 direct provider must not be reintroduced.",
+      "REST connector template may expose low-risk model inspection and selected existing UTCP media tools, but must not become a second LLM provider owner."
+    ],
+    "safety_notes": [
+      "API keys are secrets and must never be exposed in client-side code; KAIT stores this key through encrypted user secrets.",
+      "Media generation may incur provider costs and can fail provider safety policy checks.",
+      "The OpenAI Video API is documented as preview; keep Sora/Videos tool manuals aligned with official API references before broad rollout.",
+      "The Sora create-video UTCP manual follows the API reference seconds enum 4|8|12."
+    ],
+    "research_note": "docs/automation/openai_connector_rollout_2026-05-11.md",
+    "provider_group": {
+      "id": "openai",
+      "name": "OpenAI",
+      "credential_profile": "OPENAI_API_KEY"
+    },
+    "credential_profile": "openai_api_key",
+    "service_capabilities": [
+      "models",
+      "gpt_image_generation",
+      "gpt_image_editing",
+      "video_understanding",
+      "sora_video_generation"
+    ],
+    "token_ui_note": "OPENAI_API_KEY is the connector token itself; do not render it again as an extra runtime env field."
+  }
+}

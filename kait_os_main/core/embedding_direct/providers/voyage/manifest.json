@@ -1,0 +1,7 @@
+{
+  "provider": "voyage",
+  "entry_point": "provider.py",
+  "class_name": "VoyageEmbeddingProvider",
+  "display_name": "Voyage Embeddings",
+  "description": "Voyage AI embedding models via HTTP API"
+}

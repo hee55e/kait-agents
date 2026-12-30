@@ -1,0 +1,313 @@
+{
+  "name": "toolsmith_plan_tool",
+  "display_name": "Toolsmith Plan Tool",
+  "description": "도구 제작 의도를 분석해 create/update/reuse 전략, apply 실행 payload, Toolsmith-only 실행 플로우를 제안합니다.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/toolsmith/toolsmith_plan_tool.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "intent": {
+        "type": "string",
+        "description": "자연어 의도 또는 구조화된 도구 요구사항"
+      },
+      "target_processor_id": {
+        "type": "string",
+        "description": "바인딩 대상 프로세서 ID (선택)"
+      },
+      "provider_type": {
+        "type": "string",
+        "description": "provider_type 힌트. 지정 시 plan/apply 계약을 해당 provider 기준으로 생성"
+      },
+      "include_provider_profiles": {
+        "type": "boolean",
+        "description": "true면 전체 provider 프로필 맵을 함께 반환",
+        "default": false
+      },
+      "candidate_limit": {
+        "type": "integer",
+        "description": "재사용 후보로 반환할 최대 도구 수 (1~30)",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 30
+      },
+      "max_intent_chars": {
+        "type": "integer",
+        "description": "intent 텍스트 최대 길이. 초과 시 앞부분만 사용",
+        "default": 2000,
+        "minimum": 1,
+        "maximum": 10000
+      },
+      "auto_apply": {
+        "type": "boolean",
+        "description": "true면 plan 결과를 즉시 toolsmith_apply_tool로 연계 실행 (기본 dry_run=true)",
+        "default": false
+      },
+      "auto_apply_options": {
+        "type": "object",
+        "description": "auto_apply 실행 시 apply로 전달할 추가 옵션",
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          },
+          "bind_to_processor": {
+            "type": "boolean"
+          },
+          "processor_id": {
+            "type": "string"
+          },
+          "smoke_test": {
+            "type": "boolean"
+          },
+          "strict_required": {
+            "type": "boolean"
+          },
+          "skip_env_check": {
+            "type": "boolean"
+          },
+          "native_validation_profile": {
+            "type": "string",
+            "enum": [
+              "open",
+              "balanced",
+              "strict"
+            ]
+          },
+          "response_options": {
+            "type": "object",
+            "properties": {
+              "verbosity": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "verbose"
+                ],
+                "default": "compact"
+              },
+              "include_provider_profiles": {
+                "type": "boolean"
+              },
+              "include_input_contract": {
+                "type": "boolean"
+              },
+              "include_utcp_guide": {
+                "type": "boolean"
+              },
+              "omit_null_fields": {
+                "type": "boolean"
+              },
+              "max_payload_bytes": {
+                "type": "integer",
+                "default": 0,
+                "enum": [
+                  0
+                ],
+                "minimum": 1024,
+                "maximum": 1000000
+              }
+            }
+          }
+        }
+      },
+      "response_options": {
+        "type": "object",
+        "description": "응답 압축/확장 옵션 (기본 compact)",
+        "properties": {
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "verbose"
+            ],
+            "default": "compact"
+          },
+          "include_provider_profiles": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_apply_contract": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_input_contract": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_utcp_guide": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_apply_payload": {
+            "type": "boolean",
+            "default": false
+          },
+          "omit_null_fields": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_payload_bytes": {
+            "type": "integer",
+            "default": 0,
+            "enum": [
+              0
+            ],
+            "minimum": 1024,
+            "maximum": 1000000
+          }
+        }
+      }
+    },
+    "required": [
+      "intent"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "recommended_action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "reuse"
+            ]
+          },
+          "candidate_tools": {
+            "type": "array"
+          },
+          "required_env_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "build_spec_draft": {
+            "type": "object"
+          },
+          "provider_profile": {
+            "type": "object"
+          },
+          "provider_profiles": {
+            "type": "object"
+          },
+          "execution_plan": {
+            "type": "array"
+          },
+          "recommended_apply_payload": {
+            "type": "object"
+          },
+          "toolsmith_only_flow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "utcp_guide_compact": {
+            "type": "object"
+          },
+          "mechanism": {
+            "type": "object"
+          },
+          "apply_contract": {
+            "type": "object"
+          },
+          "risk": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "auto_apply": {
+            "type": "object"
+          }
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.workflow",
+    "function": "toolsmith_plan_tool"
+  }
+}

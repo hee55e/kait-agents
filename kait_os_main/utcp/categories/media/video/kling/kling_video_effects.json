@@ -1,0 +1,167 @@
+{
+  "name": "kling_video_effects",
+  "display_name": "Kling - Video Effects",
+  "description": "Kling Video Effects API(/v1/videos/effects)를 UTCP HTTP LRO로 래핑합니다. effect_scene에 따라 단일 이미지 또는 듀얼 캐릭터 효과 영상을 생성합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "effect_scene": {
+        "type": "string",
+        "description": "Effect scene name from Kling Video Effects Center, for example color_mixing or hug_pro."
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "Reference image for single-image effects. If input is omitted entirely, the first attached image is used."
+          },
+          "images": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            },
+            "description": "Reference image pair for dual-character effects."
+          }
+        },
+        "additionalProperties": true,
+        "description": "Effect-specific input payload. Most scenes use input.image, while dual-character scenes use input.images with exactly two entries."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      }
+    },
+    "required": [
+      "effect_scene"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "watermark_url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/effects",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "effect_scene": "${inputs.effect_scene}",
+      "input": "${inputs.input}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "if_images_attached": {
+        "input": {
+          "image": "${attachments.images[0].base64}"
+        }
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "input",
+        "input.image",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/videos/effects/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 90,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "examples": [
+      {
+        "description": "Single-image effect",
+        "input": {
+          "effect_scene": "color_mixing",
+          "input": {
+            "image": "https://example.com/input.jpg"
+          }
+        }
+      },
+      {
+        "description": "Dual-character effect",
+        "input": {
+          "effect_scene": "hug_pro",
+          "input": {
+            "images": [
+              "https://example.com/left.jpg",
+              "https://example.com/right.jpg"
+            ]
+          }
+        }
+      }
+    ],
+    "notes": [
+      "대부분의 effect_scene은 input.image 단일 이미지를 사용합니다.",
+      "snow_night_kiss, eternal_kiss, cheers_2026, fight_pro, hug_pro, heart_gesture_pro 같은 듀얼 캐릭터 효과는 input.images 두 장을 명시적으로 전달해야 합니다.",
+      "첨부 기본값은 single-image 장면만 겨냥해 첫 번째 첨부 이미지를 input.image로 주입합니다.",
+      "완료 응답의 data.task_result.videos 배열은 media/video 후처리가 재귀적으로 수집합니다."
+    ],
+    "tags": [
+      "video",
+      "effects",
+      "kling",
+      "async"
+    ]
+  }
+}

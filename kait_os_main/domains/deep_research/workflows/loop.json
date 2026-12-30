@@ -1,0 +1,125 @@
+{
+    "workflow_id": "deep_research.loop",
+    "name": "Gemini Deep Research Loop",
+    "description": "Iterative research loop with planning, searching, and synthesizing.",
+    "version": "1.0.0",
+    "graph": {
+        "entry_node_id": "planner",
+        "nodes": {
+            "planner": {
+                "type": "llm_node",
+                "name": "Research Planner",
+                "config": {
+                    "provider": "google",
+                    "model": "gemini-3-flash-preview",
+                    "system_prompt": "You are a senior research planning agent. Your goal is to break down the user's research topic into 3-5 distinct, search-friendly sub-queries that cover different aspects of the topic. \n\nOutput strictly a JSON object with this format:\n{\n  \"queries\": [\"query 1\", \"query 2\", ...]\n}\n\nDo not output markdown code blocks.",
+                    "input_template": "Research Topic: ${user_prompt}"
+                }
+            },
+            "init_state": {
+                "type": "script_node",
+                "name": "Initialize State",
+                "config": {
+                    "language": "python",
+                    "code": "import json\nfrom kait_os_main.domains.deep_research.processors.state_manager import initialize_research\n\ntry:\n    raw = planner_output.get('content', planner_output.get('text', planner_output))\n    if isinstance(raw, list):\n        content = ''.join(str(part.get('text', '')) if isinstance(part, dict) else str(part) for part in raw)\n    else:\n        content = str(raw)\n    content = content.replace('```json', '').replace('```', '').strip()\n    data = json.loads(content)\n    queries = data.get('queries', [])\nexcept:\n    queries = [user_input]\n\nresult = initialize_research(user_input, queries, session_id)\noutput = result"
+                }
+            },
+            "dispatcher": {
+                "type": "script_node",
+                "name": "Next Query Dispatcher",
+                "config": {
+                    "language": "python",
+                    "code": "from kait_os_main.domains.deep_research.processors.state_manager import pop_next_query\noutput = pop_next_query(session_id)",
+                    "merge_mode": "any"
+                }
+            },
+            "searcher": {
+                "type": "tool_node",
+                "name": "Web Search (Tavily)",
+                "config": {
+                    "tool_name": "tavily_search",
+                    "input_map": {
+                        "query": "${dispatcher.output.query}"
+                    }
+                }
+            },
+            "summarizer": {
+                "type": "llm_node",
+                "name": "Content Analyzer",
+                "config": {
+                    "provider": "google",
+                    "model": "gemini-3-flash-preview",
+                    "system_prompt": "Analyze the following search results. Extract key facts, figures, and insights relevant to the query. Ignore irrelevant links. Output a concise summary.",
+                    "input_template": "Query: ${dispatcher.output.query}\n\nSearch Results:\n${searcher.output}"
+                }
+            },
+            "saver": {
+                "type": "script_node",
+                "name": "Save Finding",
+                "config": {
+                    "language": "python",
+                    "code": "from kait_os_main.domains.deep_research.processors.state_manager import add_finding\nraw = summarizer_output.get('content', summarizer_output.get('text', summarizer_output))\nif isinstance(raw, list):\n    summary_text = ''.join(str(part.get('text', '')) if isinstance(part, dict) else str(part) for part in raw)\nelse:\n    summary_text = str(raw)\nadd_finding(session_id, dispatcher_output['query'], summary_text)\noutput = {'status': 'saved'}"
+                }
+            },
+            "reporter": {
+                "type": "llm_node",
+                "name": "Final Reporter",
+                "config": {
+                    "provider": "google",
+                    "model": "gemini-3-flash-preview",
+                    "system_prompt": "You are a professional report writer. Synthesize the provided research findings into a comprehensive, well-structured markdown report. Include citations where possible (referencing the query source).",
+                    "input_template": "Research Context:\n${context_fetcher.output.context_text}"
+                }
+            },
+            "context_fetcher": {
+                "type": "script_node",
+                "name": "Fetch Context",
+                "config": {
+                    "language": "python",
+                    "code": "from kait_os_main.domains.deep_research.processors.state_manager import get_research_context\noutput = get_research_context(session_id)"
+                }
+            }
+        },
+        "edges": [
+            {
+                "source": "planner",
+                "target": "init_state"
+            },
+            {
+                "source": "init_state",
+                "target": "dispatcher"
+            },
+            {
+                "type": "conditional",
+                "source": "dispatcher",
+                "conditions": [
+                    {
+                        "expression": "'${dispatcher.output.status}' == 'next'",
+                        "target": "searcher"
+                    },
+                    {
+                        "expression": "'${dispatcher.output.status}' == 'empty'",
+                        "target": "context_fetcher"
+                    }
+                ],
+                "default_target": "context_fetcher"
+            },
+            {
+                "source": "searcher",
+                "target": "summarizer"
+            },
+            {
+                "source": "summarizer",
+                "target": "saver"
+            },
+            {
+                "source": "saver",
+                "target": "dispatcher"
+            },
+            {
+                "source": "context_fetcher",
+                "target": "reporter"
+            }
+        ]
+    }
+}

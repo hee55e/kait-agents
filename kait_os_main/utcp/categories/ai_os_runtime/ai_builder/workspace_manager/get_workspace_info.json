@@ -1,0 +1,88 @@
+{
+  "name": "get_workspace_info",
+  "display_name": "Get Workspace Info",
+  "description": "워크스페이스 필터 설정 정보를 조회합니다.\n\n동작:\n- 기본: 현재 실행 중인 프로세서의 워크스페이스 정보 반환\n- processor_id 지정: 해당 프로세서의 정보 반환\n- list_all=true: 워크스페이스가 설정된 모든 프로세서 목록 반환\n\n[중요] ProcessorUnit.config['workspace_filter']에서 직접 읽습니다.",
+  "version": "1.2.0",
+  "category": "ai_builder/workspace_manager",
+  "tags": ["info", "status", "list", "query"],
+  "icon_url": "/tool-icons/ai_builder/get_workspace_info.svg",
+  "tool_provider": {
+    "provider_type": "workspace_manager",
+    "handler": "workspace_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "const": "get_workspace_info",
+        "description": "액션 타입 (자동 설정됨)"
+      },
+      "processor_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "조회할 프로세서 ID. 생략 시 현재 실행 중인 프로세서가 사용됩니다."
+      },
+      "list_all": {
+        "type": "boolean",
+        "default": false,
+        "description": "true로 설정하면 워크스페이스가 설정된 모든 프로세서 목록을 반환합니다."
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "성공 여부"
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "프로세서 ID"
+      },
+      "processor_name": {
+        "type": "string",
+        "description": "프로세서 이름"
+      },
+      "is_current": {
+        "type": "boolean",
+        "description": "현재 실행 중인 프로세서 여부 (processor_id 생략 시 true)"
+      },
+      "workspace_filter": {
+        "type": "object",
+        "description": "워크스페이스 필터 설정"
+      },
+      "processors": {
+        "type": "array",
+        "description": "워크스페이스가 설정된 모든 프로세서 목록 (list_all=true 시)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "현재 프로세서 조회",
+      "description": "현재 실행 중인 프로세서의 워크스페이스 설정 확인 (기본 동작)",
+      "input": {
+        "action": "get_workspace_info"
+      }
+    },
+    {
+      "name": "특정 프로세서 조회",
+      "description": "특정 프로세서의 워크스페이스 필터 설정 확인",
+      "input": {
+        "action": "get_workspace_info",
+        "processor_id": "550e8400-e29b-41d4-a716-446655440000"
+      }
+    },
+    {
+      "name": "모든 프로세서 목록",
+      "description": "워크스페이스가 설정된 모든 프로세서 조회",
+      "input": {
+        "action": "get_workspace_info",
+        "list_all": true
+      }
+    }
+  ]
+}

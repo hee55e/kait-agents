@@ -1,0 +1,143 @@
+{
+  "name": "reminder_schedule",
+  "display_name": "Reminder Schedule",
+  "description": "Create Slack reminder via reminders.add API. Requires Slack user token (xoxp-*) with reminders:write scope.",
+  "version": "1.0.0",
+  "category": "work_assistant/automation",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "SLACK_USER_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://slack.com/api/reminders.add",
+    "content_type": "application/x-www-form-urlencoded",
+    "treat_ok_false_as_error": true,
+    "error_status_map": {
+      "missing_scope": 403,
+      "not_authed": 401,
+      "invalid_auth": 401
+    },
+    "api_error_hints": {
+      "missing_scope": "Reinstall/reconnect Slack app with reminders:write scope, then retry.",
+      "not_allowed_token_type": "Use Slack user token (xoxp-*) in SLACK_USER_TOKEN for reminders.add.",
+      "not_authed": "Reconnect Slack account/token and retry.",
+      "invalid_auth": "Regenerate Slack token and reconnect."
+    },
+    "headers": {
+      "Authorization": "Bearer ${env.SLACK_USER_TOKEN}"
+    },
+    "body_template": {
+      "text": "${inputs.message}",
+      "time": "${inputs.remind_at}",
+      "user": "${inputs.user_id}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string"
+      },
+      "remind_at": {
+        "type": "string",
+        "description": "Unix timestamp or natural language time supported by Slack"
+      },
+      "user_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "message",
+      "remind_at"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "reminder": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "slack"
+  ],
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "required_scopes": [
+      "reminders:write"
+    ],
+    "required_token_type": "user",
+    "scope_preflight": {
+      "provider": "slack",
+      "probe_url": "https://slack.com/api/auth.test"
+    }
+  }
+}

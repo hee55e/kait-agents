@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<!-- consumer-surface-owner: LX_KAIT_CLIENT_CONSUMER_SURFACE; checkpoint: 3 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>KAIT Client — Consumer Preview</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%231f5a41'/%3E%3Cpath d='M9 9h14v4H9zm0 4h4v10H9zm10 0h4v10h-4z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body data-surface-state="loading" data-catalog-state="ready" data-renderer-version="3" data-host="browser">
+  <div class="surface-state-layer" id="surfaceLoading" role="status" aria-live="polite" aria-label="KAIT Client 화면을 준비하는 중">
+    <div class="surface-state-card">
+      <span class="loading-mark" aria-hidden="true"><span class="brand-mark brand-mark-large"></span></span>
+      <div><span class="eyebrow">KAIT Client</span><h1>소비자 화면을 준비하고 있습니다.</h1><p>Shell을 먼저 불러오며 계정, entitlement, Engine 또는 실행 준비 상태를 추정하지 않습니다.</p></div>
+    </div>
+  </div>
+
+  <section class="surface-failure" id="surfaceFailure" role="alert" aria-labelledby="surfaceFailureTitle" hidden>
+    <div class="surface-state-card surface-state-card-error">
+      <span class="surface-error-icon" aria-hidden="true">!</span>
+      <div><span class="eyebrow">Interface recovery</span><h1 id="surfaceFailureTitle">KAIT Client 화면을 초기화하지 못했습니다.</h1><p id="surfaceFailureDetails">Renderer initialization did not complete. Account, delivery, Engine, and release state remain unknown.</p><button class="button button-primary" id="reloadSurface" type="button">화면 다시 불러오기</button></div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell" aria-busy="true" inert>
+    <header class="titlebar" aria-label="KAIT Client 창 제목 표시줄">
+      <div class="titlebar-brand"><span class="brand-mark" aria-hidden="true"></span><span>KAIT Client</span></div>
+      <div class="titlebar-center" id="hostMode">Consumer Preview · Browser surface</div>
+      <div class="window-controls">
+        <button class="window-button" id="windowMinimize" type="button" aria-label="창 최소화">—</button>
+        <button class="window-button" id="windowMaximize" type="button" aria-label="창 최대화 또는 복원">□</button>
+        <button class="window-button window-button-danger" id="windowClose" type="button" aria-label="창 닫기">×</button>
+      </div>
+    </header>
+
+    <div class="product-shell">
+      <aside class="primary-sidebar" id="primarySidebar" aria-label="주 탐색">
+        <div class="sidebar-heading">
+          <div class="brand-lockup">
+            <span class="brand-mark brand-mark-large" aria-hidden="true"></span>
+            <span><strong>KAIT</strong><small>AI Apps, under your control</small></span>
+          </div>
+          <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="탐색 메뉴 닫기">×</button>
+        </div>
+
+        <nav class="primary-nav" aria-label="KAIT Client">
+          <button class="nav-item active" type="button" data-page="store" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">⌂</span><span>Store</span>
+          </button>
+          <button class="nav-item" type="button" data-page="library">
+            <span class="nav-icon" aria-hidden="true">▦</span><span>Library</span>
+          </button>
+          <button class="nav-item" type="button" data-page="downloads">
+            <span class="nav-icon" aria-hidden="true">⇩</span><span>Downloads</span><span class="nav-count">0</span>
+          </button>
+          <div class="nav-separator" role="separator"></div>
+          <button class="nav-item" type="button" data-page="connections">
+            <span class="nav-icon" aria-hidden="true">⌁</span><span>Connections &amp; Permissions</span>
+          </button>
+          <button class="nav-item" type="button" data-page="data">
+            <span class="nav-icon" aria-hidden="true">◇</span><span>Data</span>
+          </button>
+          <button class="nav-item" type="button" data-page="settings">
+            <span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="runtime-card" aria-label="현재 제품 상태">
+          <span class="state-indicator state-indicator-warning" aria-hidden="true"></span>
+          <div><strong>Preview mode</strong><span>Engine과 계정 authority가 연결되지 않았습니다.</span></div>
+        </div>
+        <div class="sidebar-version">KAIT Core 0.1.0 compatibility package</div>
+      </aside>
+
+      <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="탐색 메뉴 닫기" tabindex="-1"></button>
+
+      <div class="surface">
+        <header class="global-header">
+          <button class="icon-button menu-button" id="menuButton" type="button" aria-label="탐색 메뉴 열기" aria-expanded="false" aria-controls="primarySidebar">☰</button>
+          <div class="global-title"><strong id="pageTitle">Store</strong><span>검증 전 상태를 숨기지 않는 KAIT AI App 데스크</span></div>
+          <div class="header-actions">
+            <span class="preview-chip"><span aria-hidden="true">◌</span> Demo catalog</span>
+            <button class="account-button" id="profileButton" type="button" aria-haspopup="dialog">
+              <span class="account-avatar" aria-hidden="true">?</span>
+              <span class="account-copy"><strong>Sign in</strong><small>Entitlements unavailable</small></span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="connection-banner" id="offlineBanner" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <span class="connection-banner-icon" aria-hidden="true">↯</span>
+          <div><strong>이 기기는 오프라인으로 보고되었습니다.</strong><span>Account, catalog, entitlement, delivery 상태를 새로 확인할 수 없습니다. 현재 demo/unknown 상태를 cached authority로 해석하지 않습니다.</span></div>
+        </div>
+
+        <div class="truth-banner" role="status">
+          <span class="truth-icon" aria-hidden="true">!</span>
+          <div><strong>이 화면은 소비자 UX preview입니다.</strong><span>계정, catalog, entitlement, signature, 설치, KAIT Engine 상태가 증명되지 않아 획득·설치·실행은 차단됩니다.</span></div>
+          <button class="text-button" id="previewDetailsButton" type="button">차단 조건 보기</button>
+        </div>
+
+        <main class="main-content" id="mainContent" tabindex="-1">
+          <section class="page active" id="page-store" data-title="Store" aria-labelledby="store-heading">
+            <div class="store-hero">
+              <div class="hero-copy">
+                <span class="eyebrow">Discover KAIT AI Apps</span>
+                <h1 id="store-heading">필요한 일을 맡길 AI를<br />명확한 조건과 함께 고르세요.</h1>
+                <p>아래 항목은 제품 경험을 검증하기 위한 demo catalog입니다. 소유권·호환성·설치 가능 여부는 아직 확인되지 않았습니다.</p>
+                <button class="button button-primary" id="startOnboardingButton" type="button">KAIT Client 알아보기</button>
+              </div>
+              <div class="hero-visual" aria-label="KAIT Client 상태 요약">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="hero-core"><span class="brand-mark brand-mark-hero" aria-hidden="true"></span><strong>One Client</strong><span>One Engine authority</span></div>
+                <div class="hero-state hero-state-top"><span class="mini-dot mini-dot-warning"></span>Engine unknown</div>
+                <div class="hero-state hero-state-bottom"><span class="mini-dot"></span>Permission first</div>
+              </div>
+            </div>
+
+            <div class="catalog-toolbar" aria-label="Store 검색과 필터">
+              <label class="search-field">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <span class="sr-only">AI App 검색</span>
+                <input id="catalogSearch" type="search" placeholder="업무, capability, AI App 검색" autocomplete="off" />
+                <kbd>Ctrl K</kbd>
+              </label>
+              <div class="filter-group" role="group" aria-label="카테고리 필터">
+                <button class="filter-chip active" type="button" data-category="all" aria-pressed="true">All</button>
+                <button class="filter-chip" type="button" data-category="research" aria-pressed="false">Research</button>
+                <button class="filter-chip" type="button" data-category="documents" aria-pressed="false">Documents</button>
+                <button class="filter-chip" type="button" data-category="automation" aria-pressed="false">Automation</button>
+              </div>
+              <label class="catalog-state-control">
+                <span>State fixture</span>
+                <select id="catalogStateSelect" aria-describedby="catalogStateHelp">
+                  <option value="ready">Demo ready</option>
+                  <option value="loading">Loading</option>
+                  <option value="empty">Empty</option>
+                  <option value="offline">Offline</option>
+                  <option value="error">Error</option>
+                </select>
+              </label>
+              <span class="sr-only" id="catalogStateHelp">실제 catalog authority를 변경하지 않고 접근성 및 복구 화면만 결정적으로 미리 봅니다.</span>
+            </div>
+
+            <div class="section-heading">
+              <div><span class="eyebrow">Curated preview</span><h2>KAIT에서 일할 AI Apps</h2></div>
+              <span id="catalogResultCount">3개 demo 항목</span>
+            </div>
+
+            <p class="sr-only" id="catalogStatusAnnouncer" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="catalog-state-panel state-panel" id="catalogStatePanel" role="region" aria-labelledby="catalogStateTitle" hidden>
+              <span class="state-panel-icon" id="catalogStateIcon" aria-hidden="true">!</span>
+              <div><strong id="catalogStateTitle">Catalog preview state</strong><p id="catalogStateDescription"></p></div>
+              <button class="button button-quiet" id="catalogRetryButton" type="button" hidden>Demo ready로 돌아가기</button>
+            </div>
+
+            <div class="product-grid" id="productGrid">
+              <article class="product-card" data-product="strategy" data-category="research" data-search="사업 전략 리서치 시장 경쟁 조사 browser openai research">
+                <div class="product-art product-art-blue"><span class="product-monogram">S</span><span class="product-art-label">Strategy desk</span></div>
+                <div class="product-card-body">
+                  <div class="card-meta"><span>KAIT Labs · Demo</span><span class="rating" aria-label="평가 정보 없음">New</span></div>
+                  <h3>사업전략 리서치 팀</h3><p>시장·경쟁 자료를 찾고 근거 중심 전략 보고서로 정리하는 AI App.</p>
+                  <div class="tag-row"><span>Research</span><span>Browser</span><span>OpenAI</span></div>
+                  <div class="card-status"><span class="status-badge status-warning">Entitlement unknown</span><span>무료 · preview</span></div>
+                  <button class="button button-secondary button-full" type="button" data-product-detail="strategy">상세 및 요구 조건</button>
+                </div>
+              </article>
+
+              <article class="product-card" data-product="documents" data-category="documents" data-search="회의 문서 정리 녹취 파일 요약 openai local documents">
+                <div class="product-art product-art-violet"><span class="product-monogram">D</span><span class="product-art-label">Document room</span></div>
+                <div class="product-card-body">
+                  <div class="card-meta"><span>KAIT Labs · Demo</span><span class="rating" aria-label="평가 정보 없음">New</span></div>
+                  <h3>회의·문서 정리 전문가</h3><p>선택한 파일과 녹취를 결정사항, 할 일, 공유 문서로 바꾸는 AI App.</p>
+                  <div class="tag-row"><span>Documents</span><span>Local files</span><span>OpenAI</span></div>
+                  <div class="card-status"><span class="status-badge status-warning">Signature unchecked</span><span>무료 · preview</span></div>
+                  <button class="button button-secondary button-full" type="button" data-product-detail="documents">상세 및 요구 조건</button>
+                </div>
+              </article>
+
+              <article class="product-card" data-product="automation" data-category="automation" data-search="반복 업무 자동화 google workspace sheets drive automation">
+                <div class="product-art product-art-green"><span class="product-monogram">A</span><span class="product-art-label">Automation map</span></div>
+                <div class="product-card-body">
+                  <div class="card-meta"><span>KAIT Labs · Demo</span><span class="rating" aria-label="평가 정보 없음">New</span></div>
+                  <h3>반복업무 자동화 팀</h3><p>반복 흐름을 진단하고 승인 가능한 단계로 자동화 설계를 만드는 AI App.</p>
+                  <div class="tag-row"><span>Automation</span><span>Google</span><span>Approval</span></div>
+                  <div class="card-status"><span class="status-badge status-danger">Connection missing</span><span>무료 · preview</span></div>
+                  <button class="button button-secondary button-full" type="button" data-product-detail="automation">상세 및 요구 조건</button>
+                </div>
+              </article>
+            </div>
+
+            <div class="empty-state catalog-empty" id="catalogEmpty" hidden>
+              <span class="empty-icon" aria-hidden="true">⌕</span><h2 id="catalogEmptyTitle">일치하는 demo 항목이 없습니다.</h2><p id="catalogEmptyDescription">검색어를 줄이거나 다른 카테고리를 선택하세요.</p>
+              <button class="button button-secondary" id="clearCatalogFilters" type="button">필터 초기화</button>
+            </div>
+          </section>
+
+          <section class="page" id="page-library" data-title="Library" aria-labelledby="library-heading" hidden>
+            <div class="page-heading"><div><span class="eyebrow">Your AI Apps</span><h1 id="library-heading">Library</h1><p>계정 entitlement와 이 기기의 설치 상태를 분리해 보여 줍니다.</p></div><button class="button button-secondary" type="button" data-unavailable="account">계정 연결</button></div>
+            <div class="state-panel state-panel-warning">
+              <span class="state-panel-icon" aria-hidden="true">!</span><div><strong>Library authority를 확인할 수 없습니다.</strong><p>로그인 session과 entitlement service가 연결되지 않았습니다. 아래 demo 항목은 소유 또는 설치됨을 뜻하지 않습니다.</p></div><button class="button button-quiet" type="button" data-unavailable="account">필요 조건</button>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Library 상태 필터">
+              <button class="active" type="button" aria-pressed="true">All <span>3</span></button><button type="button" aria-pressed="false">Installed <span>0</span></button><button type="button" aria-pressed="false">Needs attention <span>3</span></button>
+            </div>
+            <div class="library-list">
+              <article class="library-row"><div class="library-icon product-art-blue">S</div><div class="library-copy"><span class="eyebrow">Demo projection</span><h2>사업전략 리서치 팀</h2><p>Entitlement unknown · Installation unknown · Engine unknown</p></div><div class="readiness-list"><span><i class="check-unknown">?</i> Ownership</span><span><i class="check-unknown">?</i> Integrity</span><span><i class="check-blocked">×</i> Engine</span></div><button class="button button-secondary" type="button" data-product-detail="strategy">상태 확인</button></article>
+              <article class="library-row"><div class="library-icon product-art-violet">D</div><div class="library-copy"><span class="eyebrow">Demo projection</span><h2>회의·문서 정리 전문가</h2><p>Entitlement unknown · Signature unchecked · Engine unknown</p></div><div class="readiness-list"><span><i class="check-unknown">?</i> Ownership</span><span><i class="check-unknown">?</i> Signature</span><span><i class="check-blocked">×</i> Engine</span></div><button class="button button-secondary" type="button" data-product-detail="documents">상태 확인</button></article>
+              <article class="library-row"><div class="library-icon product-art-green">A</div><div class="library-copy"><span class="eyebrow">Demo projection</span><h2>반복업무 자동화 팀</h2><p>Entitlement unknown · Google connection missing · Engine unknown</p></div><div class="readiness-list"><span><i class="check-unknown">?</i> Ownership</span><span><i class="check-blocked">×</i> Connection</span><span><i class="check-blocked">×</i> Engine</span></div><button class="button button-secondary" type="button" data-product-detail="automation">상태 확인</button></article>
+            </div>
+          </section>
+
+          <section class="page" id="page-downloads" data-title="Downloads" aria-labelledby="downloads-heading" hidden>
+            <div class="page-heading"><div><span class="eyebrow">Delivery queue</span><h1 id="downloads-heading">Downloads</h1><p>다운로드, 검증, 설치는 서로 다른 단계이며 실제 service evidence가 있을 때만 진행률을 표시합니다.</p></div><button class="button button-secondary" type="button" data-unavailable="delivery">Download settings</button></div>
+            <div class="download-summary">
+              <div><span>Active</span><strong>0</strong></div><div><span>Queued</span><strong>0</strong></div><div><span>Failed</span><strong>0</strong></div><div><span>Storage authority</span><strong class="summary-word">Unknown</strong></div>
+            </div>
+            <div class="empty-state large-empty">
+              <span class="empty-icon" aria-hidden="true">⇩</span><h2>Delivery service가 연결되지 않았습니다.</h2><p>실제 queue owner와 저장 위치, 네트워크 정책이 확인되기 전에는 가짜 다운로드 작업이나 진행률을 만들지 않습니다.</p>
+              <div class="requirement-inline"><span><i class="mini-dot mini-dot-warning"></i>Account session</span><span><i class="mini-dot mini-dot-warning"></i>Entitlement</span><span><i class="mini-dot mini-dot-warning"></i>Signed artifact</span><span><i class="mini-dot mini-dot-warning"></i>Install service</span></div>
+              <button class="button button-primary" type="button" data-unavailable="delivery">왜 차단됐나요?</button>
+            </div>
+          </section>
+
+          <section class="page" id="page-connections" data-title="Connections & Permissions" aria-labelledby="connections-heading" hidden>
+            <div class="page-heading"><div><span class="eyebrow">Explicit authority</span><h1 id="connections-heading">Connections &amp; Permissions</h1><p>Provider 연결과 AI App별 행동 권한은 서로 다른 authority입니다.</p></div><button class="button button-secondary" type="button" data-unavailable="account">Add connection</button></div>
+            <div class="two-column-layout">
+              <div>
+                <div class="section-heading compact-heading"><div><h2>Connections</h2><p>현재 계정 session이 없어 connection 상태를 검증할 수 없습니다.</p></div></div>
+                <div class="settings-list">
+                  <div class="setting-row"><div class="provider-icon">O</div><div><strong>OpenAI</strong><span>Account-scoped provider connection</span></div><span class="status-badge status-neutral">Unknown</span><button class="button button-quiet" type="button" data-unavailable="connection">Review</button></div>
+                  <div class="setting-row"><div class="provider-icon">G</div><div><strong>Google Workspace</strong><span>Drive · Sheets · explicit OAuth scopes</span></div><span class="status-badge status-danger">Not connected</span><button class="button button-quiet" type="button" data-unavailable="connection">Requirements</button></div>
+                  <div class="setting-row"><div class="provider-icon">F</div><div><strong>Local files</strong><span>Folder scope must be chosen per app</span></div><span class="status-badge status-neutral">Not granted</span><button class="button button-quiet" type="button" data-unavailable="permission">Review</button></div>
+                </div>
+              </div>
+              <aside class="info-card">
+                <span class="eyebrow">Permission model</span><h2>Global 연결은 App 동의가 아닙니다.</h2><p>Provider 계정을 연결해도 각 AI App이 읽고 쓰고 제출할 수 있는 범위는 별도로 승인되어야 합니다.</p>
+                <ul class="plain-list"><li><span>1</span>목적과 요청 범위 확인</li><li><span>2</span>App별 허용·거부 결정</li><li><span>3</span>마지막 사용과 revoke 기록 확인</li></ul>
+              </aside>
+            </div>
+            <div class="section-heading compact-heading"><div><h2>App permission preview</h2><p>아직 설치된 App이 없으므로 요청된 권한도 canonical 상태가 아닙니다.</p></div></div>
+            <div class="permission-table" role="table" aria-label="App 권한 preview">
+              <div class="permission-table-head" role="row"><span role="columnheader">AI App</span><span role="columnheader">Requested purpose</span><span role="columnheader">Authority state</span><span role="columnheader">Action</span></div>
+              <div class="permission-table-row" role="row"><strong role="cell">회의·문서 정리 전문가</strong><span role="cell">선택한 파일 읽기 · 결과 폴더 쓰기</span><span role="cell" class="status-badge status-neutral">Not requested</span><button role="cell" class="text-button" type="button" data-unavailable="permission">조건 보기</button></div>
+              <div class="permission-table-row" role="row"><strong role="cell">반복업무 자동화 팀</strong><span role="cell">Drive 읽기 · Sheets 초안 만들기</span><span role="cell" class="status-badge status-neutral">Not requested</span><button role="cell" class="text-button" type="button" data-unavailable="permission">조건 보기</button></div>
+            </div>
+          </section>
+
+          <section class="page" id="page-data" data-title="Data" aria-labelledby="data-heading" hidden>
+            <div class="page-heading"><div><span class="eyebrow">Local sovereignty</span><h1 id="data-heading">Data</h1><p>로컬, 동기화, 원격 소유 데이터를 구분하고 authority 없는 수치를 만들지 않습니다.</p></div><button class="button button-secondary" type="button" data-unavailable="data">Export data</button></div>
+            <div class="metric-grid">
+              <article class="metric-card"><span class="metric-icon" aria-hidden="true">▣</span><span>Local app data</span><strong>Not inspected</strong><p>Engine storage projection이 연결되면 App별 사용량과 위치를 표시합니다.</p></article>
+              <article class="metric-card"><span class="metric-icon" aria-hidden="true">↻</span><span>Synced data</span><strong>Account required</strong><p>로그인 authority 없이 동기화 여부나 마지막 시각을 추정하지 않습니다.</p></article>
+              <article class="metric-card"><span class="metric-icon" aria-hidden="true">⌁</span><span>Remote-owned data</span><strong>Connections required</strong><p>Google 등 외부 서비스의 데이터는 해당 provider가 authority를 유지합니다.</p></article>
+            </div>
+            <div class="data-boundary-card">
+              <div><span class="eyebrow">Ownership boundary</span><h2>삭제 버튼보다 먼저 영향 범위를 보여 줍니다.</h2><p>App 제거, 로컬 데이터 삭제, 연결 해제, 계정 로그아웃은 서로 다른 결과를 만듭니다. 실제 작업은 canonical receipt를 남길 수 있을 때만 활성화됩니다.</p></div>
+              <div class="boundary-diagram" aria-label="데이터 owner 경계">
+                <div><span>Device</span><strong>Local files</strong><small>Not inspected</small></div><span aria-hidden="true">↔</span><div><span>KAIT account</span><strong>Entitlements</strong><small>Unavailable</small></div><span aria-hidden="true">↔</span><div><span>Providers</span><strong>Remote data</strong><small>Not connected</small></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="page-settings" data-title="Settings" aria-labelledby="settings-heading" hidden>
+            <div class="page-heading"><div><span class="eyebrow">Consumer controls</span><h1 id="settings-heading">Settings</h1><p>이 preview에서 안전하게 적용 가능한 화면 설정만 동작합니다.</p></div><span class="status-badge status-neutral">Session-only preview</span></div>
+            <div class="settings-layout">
+              <nav class="settings-nav" aria-label="설정 구역"><button class="active" type="button">General</button><button type="button">Accessibility</button><button type="button">Downloads</button><button type="button">Privacy</button><button type="button">Updates</button></nav>
+              <div class="settings-panel">
+                <div class="settings-section"><span class="eyebrow">Appearance</span><h2>화면 밀도와 motion</h2>
+                  <label class="setting-control"><span><strong>Compact density</strong><small>현재 preview의 카드와 행 간격만 줄입니다.</small></span><input id="compactToggle" type="checkbox" role="switch" /></label>
+                  <label class="setting-control"><span><strong>Reduce motion</strong><small>비필수 전환과 이동 효과를 줄입니다.</small></span><input id="motionToggle" type="checkbox" role="switch" /></label>
+                </div>
+                <div class="settings-section"><span class="eyebrow">System readiness</span><h2>현재 연결 상태</h2>
+                  <div class="system-check"><span><i class="mini-dot mini-dot-warning"></i>Account authority</span><strong>Unavailable</strong></div>
+                  <div class="system-check"><span><i class="mini-dot mini-dot-warning"></i>Catalog authority</span><strong>Demo only</strong></div>
+                  <div class="system-check"><span><i class="mini-dot mini-dot-warning"></i>KAIT Engine</span><strong>Not connected</strong></div>
+                  <div class="system-check"><span><i class="mini-dot mini-dot-warning"></i>Release admission</span><strong>execute_ready=false</strong></div>
+                  <button class="button button-secondary" type="button" data-unavailable="diagnostics">View readiness details</button>
+                </div>
+                <div class="settings-section"><span class="eyebrow">Unavailable in this checkpoint</span><h2>Delivery, privacy, update policy</h2><p>실제 service owner와 persistence가 연결되기 전에는 설정을 저장하거나 적용한 것처럼 표시하지 않습니다.</p><button class="button button-disabled" type="button" disabled>Requires later checkpoint</button></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop" id="dialogBackdrop" hidden></div>
+
+  <section class="dialog product-dialog" id="productDialog" role="dialog" aria-modal="true" aria-labelledby="productDialogTitle" hidden>
+    <div class="dialog-header"><div><span class="eyebrow">AI App detail · Demo</span><h2 id="productDialogTitle">AI App</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="상품 상세 닫기">×</button></div>
+    <div class="product-dialog-hero"><div class="library-icon product-art-blue" id="productDialogIcon">S</div><div><span class="status-badge status-warning" id="productDialogState">Entitlement unknown</span><p id="productDialogDescription"></p></div></div>
+    <div class="detail-grid">
+      <div><span>Publisher</span><strong>KAIT Labs · Demo projection</strong></div><div><span>Version / channel</span><strong>Not authority-verified</strong></div><div><span>Download size</span><strong>Unknown</strong></div><div><span>Device compatibility</span><strong>Not evaluated</strong></div>
+    </div>
+    <div class="dialog-section"><h3>Launch readiness</h3><div class="requirement-list" id="productRequirements"></div></div>
+    <div class="dialog-section"><h3>Requested access preview</h3><p id="productAccess"></p><small>실제 요청 범위는 signed package manifest와 permission authority가 연결된 뒤 확인합니다.</small></div>
+    <div class="dialog-footer"><button class="button button-secondary" type="button" data-close-dialog>닫기</button><button class="button button-primary" type="button" data-unavailable="launch">가용 조건 확인</button></div>
+  </section>
+
+  <section class="dialog" id="onboardingDialog" role="dialog" aria-modal="true" aria-labelledby="onboardingDialogTitle" hidden>
+    <div class="dialog-header"><div><span class="eyebrow">Welcome to KAIT Client</span><h2 id="onboardingDialogTitle">설치보다 먼저, 실행 조건을 확인합니다.</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="온보딩 닫기">×</button></div>
+    <p class="dialog-lead">KAIT Client는 Store에서 AI App을 발견하고, entitlement와 signed artifact를 확인하고, 필요한 연결·권한을 승인한 뒤 유일한 KAIT Engine으로 실행하는 소비자 제품입니다.</p>
+    <ol class="onboarding-steps"><li><span>1</span><div><strong>Sign in &amp; verify entitlement</strong><p>계정 authority가 소유권을 확인합니다.</p></div></li><li><span>2</span><div><strong>Download &amp; verify</strong><p>서명된 artifact와 기기 호환성을 검증합니다.</p></div></li><li><span>3</span><div><strong>Review permissions</strong><p>AI App별 목적과 행동 범위를 승인합니다.</p></div></li><li><span>4</span><div><strong>Launch through KAIT Engine</strong><p>모든 readiness 조건이 증명된 경우에만 실행합니다.</p></div></li></ol>
+    <div class="state-panel state-panel-warning compact-state"><span class="state-panel-icon">!</span><div><strong>현재 checkpoint에서는 안내만 제공합니다.</strong><p>Account, delivery, Engine runtime은 아직 연결되지 않았습니다.</p></div></div>
+    <div class="dialog-footer"><button class="button button-primary" type="button" data-close-dialog>Store 둘러보기</button></div>
+  </section>
+
+  <section class="dialog dialog-small" id="profileDialog" role="dialog" aria-modal="true" aria-labelledby="profileDialogTitle" hidden>
+    <div class="dialog-header"><div><span class="eyebrow">Account &amp; Profile</span><h2 id="profileDialogTitle">Signed out</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="프로필 닫기">×</button></div>
+    <div class="profile-placeholder"><span class="account-avatar account-avatar-large" aria-hidden="true">?</span><div><strong>KAIT 계정이 연결되지 않았습니다.</strong><p>Entitlement, devices, sessions, offline identity를 확인할 수 없습니다.</p></div></div>
+    <div class="detail-grid single-column"><div><span>Session</span><strong>SIGNED_OUT</strong></div><div><span>Cached identity</span><strong>None verified</strong></div><div><span>Entitlement summary</span><strong>Unavailable</strong></div></div>
+    <div class="dialog-footer"><button class="button button-secondary" type="button" data-close-dialog>닫기</button><button class="button button-primary" type="button" data-unavailable="account">Sign-in requirements</button></div>
+  </section>
+
+  <section class="dialog dialog-small" id="unavailableDialog" role="dialog" aria-modal="true" aria-labelledby="unavailableDialogTitle" aria-describedby="unavailableDialogDescription" hidden>
+    <div class="dialog-header"><div><span class="eyebrow">Fail-closed preview</span><h2 id="unavailableDialogTitle">현재 사용할 수 없습니다.</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="상태 안내 닫기">×</button></div>
+    <p class="dialog-lead" id="unavailableDialogDescription"></p>
+    <div class="requirement-list" id="unavailableRequirements"></div>
+    <div class="dialog-footer"><button class="button button-primary" type="button" data-close-dialog>확인</button></div>
+  </section>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

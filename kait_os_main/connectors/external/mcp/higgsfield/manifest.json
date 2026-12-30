@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "connector_id": "higgsfield",
+  "display_name": "Higgsfield",
+  "description": "Higgsfield image and video generation tools through the official remote MCP endpoint. KAIT connects the user's Higgsfield account with Authorization Code, PKCE, and public-client dynamic registration.",
+  "icon_url": "https://higgsfield.ai/favicon.ico",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2"
+  ],
+  "authorization_url": "https://mcp.higgsfield.ai/oauth2/authorize",
+  "token_url": "https://mcp.higgsfield.ai/oauth2/token",
+  "oauth_issuer": "https://mcp.higgsfield.ai",
+  "oauth_resource": "https://mcp.higgsfield.ai/mcp",
+  "protected_resource_metadata_url": "https://mcp.higgsfield.ai/.well-known/oauth-protected-resource/mcp",
+  "dynamic_client_registration": {
+    "enabled": true,
+    "registration_endpoint": "https://mcp.higgsfield.ai/oauth2/register",
+    "client_name": "KAIT Higgsfield Connector",
+    "token_endpoint_auth_method": "none"
+  },
+  "token_request_auth_method": "none",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "scopes": [
+    "openid",
+    "email",
+    "offline_access"
+  ],
+  "token_env": "HIGGSFIELD_ACCESS_TOKEN",
+  "access_token_env": "HIGGSFIELD_ACCESS_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://mcp.higgsfield.ai/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://mcp.higgsfield.ai/mcp"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://mcp.higgsfield.ai/oauth2/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "none",
+    "body_format": "form",
+    "resource": "https://mcp.higgsfield.ai/mcp",
+    "token_field_names": {
+      "access_token": "HIGGSFIELD_ACCESS_TOKEN",
+      "refresh_token": "HIGGSFIELD_REFRESH_TOKEN",
+      "expires_at": "HIGGSFIELD_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "higgsfield",
+    "preferred_surface": "mcp",
+    "integration_surfaces": [
+      {
+        "surface": "mcp",
+        "role": "preferred_runtime",
+        "endpoint": "https://mcp.higgsfield.ai/mcp",
+        "protected_resource_metadata": "https://mcp.higgsfield.ai/.well-known/oauth-protected-resource/mcp",
+        "owner": "MCP handler / UserMCPManager / UserTool projection"
+      },
+      {
+        "surface": "cli_adapter",
+        "role": "provider_install_auth_and_agent_packaging",
+        "install_command": "npm install -g @higgsfield/cli",
+        "login_command": "higgsfield auth login",
+        "owner": "dedicated typed handler only if KAIT invokes CLI directly; never arbitrary shell"
+      },
+      {
+        "surface": "skills",
+        "role": "prompt/capability pack for external agents",
+        "label": "Higgsfield official Skill pack",
+        "source": "https://github.com/higgsfield-ai/skills",
+        "source_revision": "fc6a074c35eaada6ccb07930d56ca41337680c11",
+        "skill_version": "0.12.0",
+        "install_command": "npx skills add higgsfield-ai/skills",
+        "owner": "Skill/capability metadata; not connector auth/state owner"
+      }
+    ],
+    "skill_surface": {
+      "contract_version": 1,
+      "summary": "Official Higgsfield provider Skill pack associated by exact canonical Skill name. This metadata does not install, activate, bind, or execute Skills.",
+      "associations": [
+        {
+          "skill": "higgsfield-game-generation",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-generate",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-marketplace-cards",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-product-photoshoot",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-soul-id",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-video-explainer",
+          "relationship": "provider_pack"
+        },
+        {
+          "skill": "higgsfield-websites",
+          "relationship": "provider_pack"
+        }
+      ],
+      "execution_owner_note": "The connector publishes association and source provenance only. Skill artifacts and invocation remain owned by the Skill runtime; processor binding configuration remains owned by ProcessorUnit.config.skills."
+    },
+    "oauth_setup": {
+      "setup_urls": {
+        "service_url": "https://higgsfield.ai/mcp",
+        "protected_resource_metadata": "https://mcp.higgsfield.ai/.well-known/oauth-protected-resource/mcp",
+        "authorization_server_metadata": "https://mcp.higgsfield.ai/.well-known/oauth-authorization-server"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "dynamic_client_registration": {
+        "enabled": true,
+        "public_client": true
+      },
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": false,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "KAIT registers a public OAuth client for the exact callback URI; no client secret or API key is required.",
+          "The same MCP resource indicator is sent during authorization, token exchange, and refresh."
+        ]
+      },
+      "instructions": [
+        "Choose Connect to open the official Higgsfield sign-in and consent flow.",
+        "KAIT creates and stores a user-scoped public OAuth client registration for this callback URI.",
+        "After sign-in, KAIT stores the access and refresh tokens in encrypted connector state and attempts MCP tool synchronization."
+      ]
+    },
+    "capability_surface": {
+      "domain": "media_generation",
+      "actions": [
+        "discover_higgsfield_tools",
+        "generate_image_or_video",
+        "inspect_generation_job",
+        "download_or_register_asset"
+      ],
+      "execution_owner_note": "Capability names are presentation hints. Actual tools are discovered from the official MCP endpoint and executed through the MCP runtime."
+    }
+  }
+}

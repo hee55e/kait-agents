@@ -1,0 +1,143 @@
+{
+  "provider": "minimax-portal",
+  "formatter": "anthropic",
+  "display_name": "MiniMax Portal (OAuth)",
+  "version": "1.0.0",
+  "description": "MiniMax Coding Plan OAuth (device code)",
+  "icon": "minimax",
+  "color": "#0F766E",
+  "default_base_url": "https://api.minimax.io/anthropic",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (Device Code)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "MINIMAX_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "device_code",
+    "device_code_url": "https://api.minimax.io/oauth/code",
+    "token_url": "https://api.minimax.io/oauth/token",
+    "client_id": "78257093-7e40-4613-99e0-527b14b39113",
+    "scopes": [
+      "group_id",
+      "profile",
+      "model.completion"
+    ],
+    "pkce": true,
+    "device_code_state_param": "state",
+    "device_code_grant_type": "urn:ietf:params:oauth:grant-type:user_code",
+    "device_code_param": "user_code",
+    "expires_in_is_absolute": true,
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expired_in"
+    },
+    "device_code_fields": {
+      "user_code": "user_code",
+      "verification_uri": "verification_uri",
+      "expires_in": "expired_in",
+      "interval": "interval",
+      "state": "state"
+    },
+    "status_field": "status",
+    "success_status_value": "success",
+    "error_status_value": "error"
+  },
+  "oauth_token_as_api_key": false,
+  "allow_api_key_fallback": true,
+  "supported_models": [
+    {
+      "id": "MiniMax-M2.7",
+      "display_name": "MiniMax M2.7",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2.7-highspeed",
+      "display_name": "MiniMax M2.7 Highspeed",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2.5",
+      "display_name": "MiniMax M2.5",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2.5-highspeed",
+      "display_name": "MiniMax M2.5 Highspeed",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2.1",
+      "display_name": "MiniMax M2.1",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2.1-highspeed",
+      "display_name": "MiniMax M2.1 Highspeed",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    },
+    {
+      "id": "MiniMax-M2",
+      "display_name": "MiniMax M2",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 204800
+    }
+  ],
+  "config_options": [
+    {
+      "key": "base_url",
+      "type": "text",
+      "label": "Base URL",
+      "description": "MiniMax Anthropic-compatible endpoint",
+      "placeholder": "https://api.minimax.io/anthropic",
+      "default": "https://api.minimax.io/anthropic",
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    }
+  ],
+  "base_provider": "anthropic"
+}

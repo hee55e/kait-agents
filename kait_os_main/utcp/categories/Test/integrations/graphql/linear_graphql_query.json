@@ -1,0 +1,82 @@
+{
+  "name": "linear_graphql_query",
+  "display_name": "Linear GraphQL Query",
+  "description": "Run GraphQL queries or mutations against Linear API for issue, project, and cycle automation.",
+  "version": "1.0.0",
+  "category": "integrations/graphql",
+  "tags": [
+    "linear",
+    "graphql",
+    "project-management",
+    "issues"
+  ],
+  "icon_url": "/tool-icons/external/linear.svg",
+  "env_keys": [
+    "LINEAR_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "graphql",
+    "url": "https://api.linear.app/graphql",
+    "query": "query ListIssues($teamId: String, $first: Int, $includeArchived: Boolean) { issues(filter: { team: { id: { eq: $teamId } } }, first: $first, includeArchived: $includeArchived) { nodes { id identifier title priority state { name } assignee { name } } pageInfo { hasNextPage endCursor } } }",
+    "auth": {
+      "auth_type": "bearer",
+      "token": "${env.LINEAR_API_KEY}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "teamId": {
+        "type": "string",
+        "description": "Linear team ID filter (optional)"
+      },
+      "first": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Number of records to fetch"
+      },
+      "includeArchived": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include archived issues"
+      },
+      "query": {
+        "type": "string",
+        "description": "Custom GraphQL query override"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "description": "GraphQL response data"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "GraphQL errors if any"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List team issues",
+      "input": {
+        "teamId": "team_123",
+        "first": 30
+      }
+    },
+    {
+      "name": "Run custom query",
+      "input": {
+        "query": "query { viewer { id name email } }"
+      }
+    }
+  ]
+}

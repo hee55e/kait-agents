@@ -1,0 +1,52 @@
+{
+  "name": "ai_builder/toolsmith",
+  "display_name": "Toolsmith",
+  "description": "도구 제작 워크플로우 엔진. canonical 도구 세트만 제공합니다.",
+  "icon": "🛠️",
+  "order": 10,
+  "color": "#9B59B6",
+  "profiles": {
+    "agent_minimal": {
+      "description": "에이전트가 Toolsmith를 실전 운영할 때 쓰는 압축 코어 세트 (2-tool architecture)",
+      "tools": [
+        "connector_tools",
+        "toolsmith"
+      ]
+    },
+    "full": {
+      "description": "Toolsmith canonical 도구 세트",
+      "tools": [
+        "connector_tools",
+        "tool_manager",
+        "toolsmith",
+        "toolsmith_goal_loop",
+        "list_tool_categories",
+        "list_tools",
+        "get_tool_info",
+        "list_user_env_keys",
+        "check_env_available",
+        "delete_user_tool",
+        "bind_tool_to_processor",
+        "get_processor_tools",
+        "toolsmith_plan_tool",
+        "toolsmith_apply_tool"
+      ]
+    }
+  },
+  "tool_tiers": {
+    "connector_tools": "core",
+    "tool_manager": "core",
+    "toolsmith": "core",
+    "toolsmith_plan_tool": "core",
+    "toolsmith_apply_tool": "core",
+    "list_tool_categories": "core",
+    "list_tools": "core",
+    "get_tool_info": "core",
+    "get_processor_tools": "core",
+    "list_user_env_keys": "advanced",
+    "check_env_available": "advanced",
+    "delete_user_tool": "advanced",
+    "bind_tool_to_processor": "advanced",
+    "toolsmith_goal_loop": "advanced"
+  }
+}

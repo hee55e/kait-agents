@@ -1,0 +1,20 @@
+{
+  "name": "codex_compat",
+  "display_name": "Codex Compatibility",
+  "description": "Codex-style tool names mapped onto KAIT UTCP runtime primitives.",
+  "icon": "🧰",
+  "order": 55,
+  "tools": [
+    "exec_command",
+    "write_stdin",
+    "session_status",
+    "apply_patch",
+    "list",
+    "read",
+    "search",
+    "parallel",
+    "list_mcp_resources",
+    "list_mcp_resource_templates",
+    "read_mcp_resource"
+  ]
+}

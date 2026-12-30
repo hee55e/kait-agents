@@ -1,0 +1,386 @@
+{
+  "name": "toolsmith_apply_tool",
+  "display_name": "Toolsmith Apply Tool",
+  "description": "도구 생성/수정/재사용과 선택적 바인딩을 하나의 워크플로우로 실행합니다. HTTP는 query를 표준 필드로 사용합니다.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.1",
+  "icon_url": "/tool-icons/toolsmith/toolsmith_apply_tool.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update",
+          "reuse"
+        ],
+        "description": "실행 모드"
+      },
+      "build_spec": {
+        "type": "object",
+        "description": "도구 스펙(생성/수정/재사용 기준 정보)",
+        "properties": {
+          "tool_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "provider_type": {
+            "type": "string"
+          },
+          "inputs_schema": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "outputs_schema": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "python_code": {
+            "type": "string"
+          },
+          "url_template": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "properties": {
+              "Authorization": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "body_template": {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "description": "Optional serialized body template"
+              }
+            },
+            "additionalProperties": true
+          },
+          "body_preprocessor": {
+            "type": "object",
+            "properties": {
+              "remove_empty_fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "async_operation": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "poll_interval_seconds": {
+                "type": "integer"
+              },
+              "max_wait_seconds": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "env_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "output_type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "icon_url": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model": {
+            "type": "string"
+          },
+          "system_prompt": {
+            "type": "string"
+          },
+          "command_name": {
+            "type": "string"
+          },
+          "tool_provider": {
+            "type": "object",
+            "properties": {
+              "provider_type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "tool_name"
+        ],
+        "additionalProperties": true
+      },
+      "bind_to_processor": {
+        "type": "boolean",
+        "description": "실행 후 프로세서 바인딩 여부",
+        "default": false
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "바인딩 대상 프로세서 ID (선택)"
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "검증만 수행하고 실제 반영하지 않음",
+        "default": false
+      },
+      "smoke_test": {
+        "type": "boolean",
+        "description": "가벼운 존재성 스모크 테스트 실행",
+        "default": false
+      },
+      "strict_required": {
+        "type": "boolean",
+        "description": "true면 create 모드 자동 보정 없이 필수 필드를 엄격 검증",
+        "default": false
+      },
+      "skip_env_check": {
+        "type": "boolean",
+        "description": "true면 env key 검증 단계를 건너뛰고 워크플로우를 계속 진행",
+        "default": false
+      },
+      "native_validation_profile": {
+        "type": "string",
+        "enum": [
+          "open",
+          "balanced",
+          "strict"
+        ],
+        "description": "native/python 코드 사전검증 강도 (기본: open)",
+        "default": "open"
+      },
+      "response_options": {
+        "type": "object",
+        "description": "응답 압축/확장 옵션 (기본 compact)",
+        "properties": {
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "verbose"
+            ],
+            "default": "compact"
+          },
+          "include_provider_profiles": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_input_contract": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_utcp_guide": {
+            "type": "boolean",
+            "default": false
+          },
+          "omit_null_fields": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_payload_bytes": {
+            "type": "integer",
+            "default": 0,
+            "enum": [
+              0
+            ],
+            "minimum": 1024,
+            "maximum": 1000000
+          }
+        }
+      }
+    },
+    "required": [
+      "mode",
+      "build_spec"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "action_trace": {
+            "type": "array"
+          },
+          "created_or_updated_tool": {
+            "type": "object"
+          },
+          "bind_result": {
+            "type": "object"
+          },
+          "utcp_guide_compact": {
+            "type": "object"
+          },
+          "availability": {
+            "type": "object",
+            "properties": {
+              "same_turn_hot_reload": {
+                "type": "boolean"
+              },
+              "effective_from": {
+                "type": "string"
+              }
+            }
+          },
+          "resolved_build_spec": {
+            "type": "object"
+          },
+          "autofilled_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input_contract": {
+            "type": "object"
+          },
+          "next_steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.workflow",
+    "function": "toolsmith_apply_tool"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "name": "User Corpus Retrieval Filter",
+  "author": "KAIT System",
+  "version": "1.0.1",
+  "description": "Retrieves query-relevant embedded entries from the user's selected corpus processors and projects them beside the current user input without changing stable user-corpus system context.",
+  "entry_point": "user_corpus_retrieval_filter.py",
+  "class_name": "UserCorpusRetrievalFilter",
+  "filter_type": "user_corpus_retrieval",
+  "recommended": false,
+  "selection_policy": "selectable",
+  "output_type": "late_context_parts",
+  "icon": "search",
+  "tags": [
+    "memory",
+    "corpus",
+    "user-profile",
+    "retrieval",
+    "semantic-search",
+    "late-context"
+  ],
+  "features": [
+    "query-sensitive user-corpus semantic retrieval",
+    "embedded index/none projection candidates only",
+    "stable content duplication prevention",
+    "multi-processor scope enforcement",
+    "input-adjacent late-context projection",
+    "unexpected provider and database failures propagate to ContextBuilder policy"
+  ],
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.user_corpus_retrieval_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "strict",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": false
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "user_id",
+      "session_id",
+      "current_input",
+      "original_user_input",
+      "user_message",
+      "processor_config_fingerprint",
+      "user_corpus_membership"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Settings for the explicitly selected user-corpus retrieval lane. Selection is owned by ProcessorUnit.perception_pipeline.",
+    "properties": {
+      "rag_preset": {
+        "type": "string",
+        "ui_type": "button_group",
+        "label": "RAG 강도",
+        "enum": [
+          "off",
+          "low",
+          "medium",
+          "high",
+          "unlimited"
+        ],
+        "default": "medium",
+        "helper": "Controls search strength after this LATE CONTEXT filter is selected. Off makes the selected filter a no-op."
+      },
+      "top_k": {
+        "type": "integer",
+        "label": "검색 결과 수",
+        "description": "Preset 기본값을 덮어쓸 최대 결과 수 (0 = preset 기본값)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "max_tokens": {
+        "type": "integer",
+        "label": "최대 토큰",
+        "description": "Preset 기본값을 덮어쓸 출력 예산 (0 = preset 기본값, -1 = 제한 없음)",
+        "default": 0,
+        "minimum": -1
+      },
+      "selection_mode": {
+        "type": "string",
+        "label": "코퍼스 선택 모드",
+        "enum": [
+          "profile_or_all",
+          "profile"
+        ],
+        "default": "profile_or_all"
+      },
+      "processor_ids": {
+        "type": "array",
+        "ui_type": "user_corpus_picker",
+        "label": "고정 코퍼스 ID 목록",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "helper": "비워두면 프로필 키를 우선 사용하고 selection_mode에 따라 전체 사용자 Corpus로 fallback합니다."
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "[Retrieved Knowledge (Semantic Search)]"
+    ],
+    "description": "One ordered late-context section containing relevant embedded index/none matches from selected user corpus processors."
+  },
+  "note": "This filter can run without the stable user_corpus filter. Stable content bodies remain excluded. Legacy processor.config.user_corpus_filter settings are read only as selected-filter compatibility fallbacks and never activate this filter. User-corpus membership and revision vectors are not yet materialized, so this dynamic filter is never stored as a reusable projection.",
+  "materialized_projection": {
+    "enabled": false,
+    "revision_dependencies": [],
+    "identity_dependencies": [],
+    "query_dependencies": [],
+    "projection_dependencies": [],
+    "materializer_version": "user-corpus-retrieval-filter-v1",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "truncate_middle",
+      "chars_per_token": 4
+    }
+  }
+}

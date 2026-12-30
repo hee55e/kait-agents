@@ -1,0 +1,3 @@
+# Memory/RAG runtime (MEMORY_ENABLED=true).
+# Keep this production subset aligned with requirements-optional.txt.
+chromadb==1.5.9

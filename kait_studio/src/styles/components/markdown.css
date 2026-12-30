@@ -1,0 +1,7 @@
+/*
+  Markdown renderer SSOT stylesheet.
+  This imports the contract-owned CSS before React mounts so chat/session history never first-paints as raw browser text.
+  Do not duplicate these rules in component CSS; update components/common/markdown/markdownThemeContract.css instead.
+*/
+
+@import "../../components/common/markdown/markdownThemeContract.css";

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-plan",
+  "display_name": "Plan",
+  "description": "Plan and todo execution-state management with a separate dedicated Goal continuation surface.",
+  "icon_url": "/connector-icons/native/native-plan.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_categories": [
+      "ai_os_runtime/planning"
+    ],
+    "utcp_tools": [
+      "plan",
+      "goal"
+    ],
+    "capabilities": [
+      "planning.action",
+      "planning.plan_state",
+      "planning.todo_state",
+      "planning.goal_state",
+      "planning.goal_continuation",
+      "planning.multi_plan"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "separate_plan_and_goal_action_tools",
+      "summary": "Plan owns the tactical execution spine; Goal separately owns cross-turn objective continuation over the canonical planning active_goal SSOT. The connector is catalog/UI disclosure only; UTCP manuals and planning handlers own schema, validation, locking, and persistence.",
+      "actions": [
+        {
+          "id": "plan",
+          "tool": "plan",
+          "label": "Plan",
+          "description": "Dedicated execution-spine surface for plan steps, todos, progress, and evidence refs; it does not expose Goal lifecycle fields.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        },
+        {
+          "id": "goal",
+          "tool": "goal",
+          "label": "Goal",
+          "description": "Dedicated active-goal continuation surface for cross-turn wake/closure semantics backed by the canonical planning active_goal SSOT.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "planning_authority_boundary",
+          "label": "Planning authority boundary",
+          "collapsed": true,
+          "tools": [
+            "plan",
+            "goal"
+          ],
+          "description": "The UTCP plan and goal manuals are separate public contracts over shared planning storage: Plan owns tactical execution state; Goal owns active_goal lifecycle and continuation. tools/handlers/planning/** remains the single validation, locking, mutation, and persistence owner."
+        }
+      ],
+      "policy_surfaces": [
+        "planning.scope",
+        "planning.scope_lock",
+        "planning.plan_key",
+        "planning.goal_state",
+        "planning.summary_view",
+        "tool_execution_gate"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+    "type_name": "merge_result",
+    "version": "1.0.0",
+    "category": "debug",
+    "description": "Result of merging parallel execution branches",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "strategy": {
+                "type": "string"
+            },
+            "branches": {
+                "type": "object"
+            },
+            "merged_content": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": false
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "json_block"
+    }
+}

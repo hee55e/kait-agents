@@ -1,0 +1,84 @@
+{
+  "name": "openweather_current",
+  "display_name": "OpenWeather Current Weather",
+  "description": "Get current weather conditions by city name using OpenWeather Current Weather API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "weather",
+    "openweather",
+    "forecast",
+    "utility"
+  ],
+  "icon_url": "https://openweathermap.org/favicon.ico",
+  "env_keys": [
+    "OPENWEATHER_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.openweathermap.org/data/2.5/weather",
+    "method": "GET",
+    "query_params": {
+      "q": "${inputs.city}",
+      "appid": "${env.OPENWEATHER_API_KEY}",
+      "units": "${inputs.units}",
+      "lang": "${inputs.lang}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City query (e.g., Seoul,KR or Tokyo,JP)"
+      },
+      "units": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "metric",
+          "imperial"
+        ],
+        "default": "metric",
+        "description": "Temperature/wind unit system"
+      },
+      "lang": {
+        "type": "string",
+        "default": "en",
+        "description": "Language code for weather description"
+      }
+    },
+    "required": [
+      "city"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "weather": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "main": {
+        "type": "object"
+      },
+      "wind": {
+        "type": "object"
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Current weather in Tokyo",
+      "input": {
+        "city": "Tokyo,JP",
+        "units": "metric"
+      }
+    }
+  ]
+}

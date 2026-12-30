@@ -1,0 +1,49 @@
+/* ========================================
+   Color Style: Aurora
+   Dark aurora palette for spatial work.
+   Cyan/violet lives in atmospheric depth, not in every inactive panel.
+   ======================================== */
+
+[data-theme="dark"][data-color-style="aurora"] {
+  --color-base: oklch(0.120 0.026 250);
+  --color-mantle: oklch(0.155 0.030 244);
+  --color-crust: oklch(0.195 0.034 236);
+  --color-surface-0: oklch(0.240 0.038 226);
+  --color-surface-1: oklch(0.282 0.042 220);
+  --color-surface-2: oklch(0.326 0.046 216);
+  --color-panel-border: oklch(0.400 0.044 218);
+  --color-overlay-0: oklch(0.620 0.050 218);
+  --color-overlay-1: oklch(0.812 0.044 218);
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 20%;
+  --color-style-gradient-focus-a-stop: 44%;
+  --color-style-gradient-focus-a-feather-stop: 24%;
+  --color-style-gradient-focus-a-color: rgb(108 255 225 / 0.30);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 16%;
+  --color-style-gradient-focus-b-stop: 32%;
+  --color-style-gradient-focus-b-feather-stop: 20%;
+  --color-style-gradient-focus-b-color: rgb(119 128 255 / 0.22);
+  --color-style-gradient-focus-core-blend: 52%;
+  --color-style-gradient-focus-feather-blend: 22%;
+  --color-style-gradient-ambient-soft-blend: 16%;
+  --color-style-gradient-ambient-blend: 26%;
+  --color-style-gradient-ambient-strong-blend: 16%;
+  --color-style-gradient-canvas-angle: 214deg;
+  --color-style-gradient-canvas-mid-stop: 54%;
+  --color-style-gradient-canvas-start: oklch(0.120 0.026 250);
+  --color-style-gradient-canvas-mid: oklch(0.180 0.036 232);
+  --color-style-gradient-canvas-end: oklch(0.245 0.044 218);
+  --color-style-gradient-panel-angle: 176deg;
+  --color-style-gradient-panel-mid-stop: 46%;
+  --color-style-gradient-panel-start: rgb(11 20 31 / 0.94);
+  --color-style-gradient-panel-mid: rgb(16 31 44 / 0.955);
+  --color-style-gradient-panel-end: rgb(23 28 49 / 0.965);
+  --color-style-gradient-chrome-angle: 148deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: rgb(10 17 28 / 0.955);
+  --color-style-gradient-chrome-mid: rgb(12 34 42 / 0.965);
+  --color-style-gradient-chrome-end: rgb(24 29 48 / 0.975);
+  --shell-spotlight: oklch(0.78 0.070 205 / 0.044);
+  --panel-ambient-shadow: 0 18px 48px oklch(0 0 0 / 0.26);
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@kait/surface",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared assistant-declared surface contract, parsers and catalog factory. Consumed by KAIT Studio and KAIT Chat through a path alias so both apps compile the same single copy.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  }
+}

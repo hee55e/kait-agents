@@ -1,0 +1,21 @@
+{
+  "type_name": "interrupt",
+  "display_name": "Interrupt Flow",
+  "description": "Pauses execution for human input.",
+  "class_name": "InterruptEdge",
+  "entry_point": "interrupt_edge.py",
+  "priority": 2,
+  "ui_config": {
+    "color": "#F97316",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": false,
+    "properties_schema": {
+      "continue_node_id": {"type": "node_selector"},
+      "interrupt_type": {"type": "string", "enum": ["approval", "confirmation", "input", "review"]},
+      "interrupt_message": {"type": "string"},
+      "timeout_seconds": {"type": "number"},
+      "reject_node": {"type": "node_selector"}
+    }
+  }
+}

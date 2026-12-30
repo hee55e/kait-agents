@@ -1,0 +1,46 @@
+{
+  "name": "apply_patch",
+  "display_name": "Apply Patch (Codex Compat)",
+  "description": "Apply Codex patch grammar (*** Begin Patch ... *** End Patch) against filesystem.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "patch",
+    "filesystem",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "filesystem"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "policy": {
+    "filesystem_action": "overwrite",
+    "use_filesystem_policy": true
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "apply_patch"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "patch": {
+        "type": "string",
+        "description": "Patch text using Codex apply_patch grammar."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "patch"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "name": "fal_chatterbox_text_to_speech",
+  "display_name": "fal Chatterbox - Text to Speech",
+  "description": "fal Model APIs의 Chatterbox text-to-speech queue endpoint를 통해 텍스트를 음성으로 합성합니다.",
+  "category": "media/audio",
+  "icon_url": "https://fal.ai/favicon.ico",
+  "env_keys": [
+    "FAL_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "음성으로 합성할 텍스트"
+      },
+      "audio_url": {
+        "type": "string",
+        "description": "스타일/톤 참조용 오디오 URL"
+      },
+      "exaggeration": {
+        "type": "number",
+        "default": 0.25,
+        "description": "감정 과장도 (0.0~1.0)"
+      },
+      "temperature": {
+        "type": "number",
+        "default": 0.7,
+        "description": "생성 다양성"
+      },
+      "cfg": {
+        "type": "number",
+        "default": 0.5,
+        "description": "가이던스 강도"
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 위한 시드"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "low"
+        ],
+        "default": "normal",
+        "description": "fal queue 우선순위"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "audio": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://queue.fal.run/fal-ai/chatterbox/text-to-speech",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Key ${env.FAL_KEY}",
+      "Content-Type": "application/json",
+      "X-Fal-Queue-Priority": "${inputs.priority}"
+    },
+    "body_template": {
+      "text": "${inputs.text}",
+      "audio_url": "${inputs.audio_url}",
+      "exaggeration": "${inputs.exaggeration}",
+      "temperature": "${inputs.temperature}",
+      "cfg": "${inputs.cfg}",
+      "seed": "${inputs.seed}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "audio_url",
+        "seed"
+      ]
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "audio_url": "${attachments.audio[0].url}"
+      }
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://queue.fal.run/fal-ai/chatterbox/text-to-speech/requests/${operation_name}/status",
+      "result_url_template": "https://queue.fal.run/fal-ai/chatterbox/text-to-speech/requests/${operation_name}/response",
+      "operation_path": "request_id",
+      "completion_field": "status",
+      "completion_value": "COMPLETED",
+      "failure_path": "error",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 300
+    }
+  },
+  "metadata": {
+    "output_type": "audio",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "format": "wav"
+    },
+    "timing_hints": {
+      "estimated_seconds": 20,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "2026-03-20 기준 fal Chatterbox API 문서의 queue status/result 분리 계약을 사용합니다.",
+      "audio_url이 비어 있고 오디오 첨부가 있으면 첫 번째 오디오 첨부 URL을 자동 참조합니다.",
+      "fal queue status는 COMPLETED여도 error 필드를 포함할 수 있으므로 failure_path=error를 사용합니다."
+    ],
+    "tags": [
+      "audio",
+      "fal",
+      "tts",
+      "speech",
+      "queue"
+    ]
+  }
+}

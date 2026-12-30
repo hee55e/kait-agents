@@ -1,0 +1,21 @@
+{
+  "type_name": "error",
+  "display_name": "Error Flow",
+  "description": "Handles errors and routes to recovery.",
+  "class_name": "ErrorEdge",
+  "entry_point": "error_edge.py",
+  "priority": 0,
+  "ui_config": {
+    "color": "#EF4444",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": false,
+    "properties_schema": {
+      "error_node_id": {"type": "node_selector"},
+      "strategy": {"type": "string", "enum": ["fallback", "retry", "ignore"]},
+      "retry_count": {"type": "number"},
+      "retry_delay": {"type": "number"},
+      "continue_node": {"type": "node_selector"}
+    }
+  }
+}

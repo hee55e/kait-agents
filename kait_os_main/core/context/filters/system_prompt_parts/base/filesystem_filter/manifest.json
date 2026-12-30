@@ -1,0 +1,460 @@
+{
+  "name": "Filesystem Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "IDE 지향 파일시스템 컨텍스트 필터. 허용 경로/정책/뷰포트/최근 수정 파일/질의 path 힌트를 시스템 프롬프트에 주입합니다.",
+  "entry_point": "filesystem_filter.py",
+  "class_name": "FileSystemFilter",
+  "filter_type": "filesystem",
+  "processor_config_key": "filesystem_filter",
+  "recommended": true,
+  "output_type": "system_prompt_parts",
+  "icon": "hard-drive",
+  "tags": [
+    "filesystem",
+    "ide",
+    "workspace",
+    "policy"
+  ],
+  "features": [
+    "허용된 파일시스템 경로 목록 제공",
+    "read_only 및 dangerous_actions 정책 노출",
+    "활성 작업 디렉토리 기준 Git 저장소 자동 감지",
+    "브랜치/dirty/ahead-behind/변경 개수 컨텍스트 제공",
+    "사용자 질의 기반 동적 코드 검색 스냅샷 제공",
+    "프로세서 바인딩 파일시스템 도구 상태 노출",
+    "뷰포트(파일/브라우저/터미널) 세션 요약",
+    "최근 수정 파일 스냅샷 제공",
+    "사용자 질의 기반 path anchor 힌트 제공"
+  ],
+  "config": {
+    "enabled": true,
+    "output_level": "compact",
+    "hide_empty_fields": true,
+    "emit_delta": true,
+    "include_health_probe": true,
+    "health_probe_timeout_seconds": 0.08,
+    "min_budget_for_health_probe_ms": 15,
+    "include_recent_files": true,
+    "recent_files_prioritize_viewport": true,
+    "recent_files_limit": 20,
+    "max_scan_depth": 3,
+    "max_scan_files_per_root": 300,
+    "max_scan_dirs_per_root": 160,
+    "recent_scan_timeout_seconds": 0.12,
+    "recent_files_fallback_scan": false,
+    "max_viewport_activity_files": 12,
+    "max_viewports": 12,
+    "viewport_timeout_seconds": 0.35,
+    "include_work_coordination": true,
+    "max_coordination_claims": 6,
+    "max_coordination_conflicts": 4,
+    "max_coordination_focus_files": 6,
+    "include_guidelines": false,
+    "guidelines_once_per_session": true,
+    "include_git_context": true,
+    "git_status_timeout_seconds": 0.35,
+    "git_query_related_only": true,
+    "include_query_search_context": true,
+    "query_search_max_results": 6,
+    "query_search_max_terms": 2,
+    "query_search_timeout_seconds": 1.0,
+    "query_search_max_per_term": 3,
+    "query_search_rg_fallback": false,
+    "max_total_budget_ms": 180,
+    "min_budget_for_git_ms": 20,
+    "min_budget_for_dynamic_search_ms": 60,
+    "min_budget_for_recent_files_ms": 70,
+    "max_recent_scan_roots": 1,
+    "cache_ttl_seconds": 3.0,
+    "resolve_tool_manuals": false,
+    "max_tool_manual_resolutions": 8,
+    "excluded_dirs": [
+      ".git",
+      ".venv",
+      "venv",
+      "__pycache__",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      "node_modules",
+      "dist",
+      "build",
+      "target",
+      "chroma_data",
+      ".idea",
+      ".vscode"
+    ]
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.filesystem_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id",
+      "current_input",
+      "original_user_input",
+      "user_message",
+      "query",
+      "input"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "파일시스템 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "Filesystem 필터 활성화 여부",
+        "default": true
+      },
+      "output_level": {
+        "type": "string",
+        "label": "출력 레벨",
+        "description": "filesystem 컨텍스트 출력 레벨(compact/standard/debug)",
+        "default": "compact",
+        "enum": [
+          "compact",
+          "standard",
+          "debug"
+        ]
+      },
+      "hide_empty_fields": {
+        "type": "boolean",
+        "label": "빈 필드 숨김",
+        "description": "빈 값(0/None/empty)에 해당하는 필드를 기본적으로 숨김",
+        "default": true
+      },
+      "emit_delta": {
+        "type": "boolean",
+        "label": "델타 출력",
+        "description": "이전 턴 대비 변경 필드(changed_fields)를 compact payload에 포함",
+        "default": true
+      },
+      "include_health_probe": {
+        "type": "boolean",
+        "label": "헬스 프로브 포함",
+        "description": "list/read/search/glob 샘플 프로브를 실행해 런타임 일관성을 점검",
+        "default": true
+      },
+      "health_probe_timeout_seconds": {
+        "type": "number",
+        "label": "헬스 프로브 타임아웃(초)",
+        "description": "헬스 프로브 단일 호출 타임아웃",
+        "default": 0.08,
+        "minimum": 0.02,
+        "maximum": 1.0
+      },
+      "min_budget_for_health_probe_ms": {
+        "type": "integer",
+        "label": "헬스 프로브 최소 예산(ms)",
+        "description": "남은 예산이 이 값 미만이면 헬스 프로브를 스킵",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 800
+      },
+      "include_recent_files": {
+        "type": "boolean",
+        "label": "최근 파일 포함",
+        "description": "허용 경로에서 최근 수정 파일 스냅샷을 포함",
+        "default": true
+      },
+      "recent_files_prioritize_viewport": {
+        "type": "boolean",
+        "label": "뷰포트 우선 최근파일",
+        "description": "최근 파일 목록 생성 시 Viewport에서 수정/활성 파일을 우선 반영",
+        "default": true
+      },
+      "recent_files_limit": {
+        "type": "integer",
+        "label": "최근 파일 개수",
+        "description": "최근 수정 파일 최대 개수",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 200
+      },
+      "max_scan_depth": {
+        "type": "integer",
+        "label": "스캔 깊이",
+        "description": "최근 파일 스냅샷 스캔 깊이",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 8
+      },
+      "max_scan_files_per_root": {
+        "type": "integer",
+        "label": "루트당 스캔 파일 수",
+        "description": "허용 경로 루트당 최대 스캔 파일 수",
+        "default": 300,
+        "minimum": 50,
+        "maximum": 2000
+      },
+      "max_scan_dirs_per_root": {
+        "type": "integer",
+        "label": "루트당 스캔 디렉토리 수",
+        "description": "최근 파일 스캔 중 루트당 최대 순회 디렉토리 수",
+        "default": 160,
+        "minimum": 10,
+        "maximum": 5000
+      },
+      "recent_scan_timeout_seconds": {
+        "type": "number",
+        "label": "최근파일 스캔 타임아웃(초)",
+        "description": "최근 파일 스캔 강제 종료 시간",
+        "default": 0.12,
+        "minimum": 0.03,
+        "maximum": 2.0
+      },
+      "recent_files_fallback_scan": {
+        "type": "boolean",
+        "label": "비Git 스캔 폴백 사용",
+        "description": "Git 기반 최근 파일 수집 실패 시 파일시스템 순회 스캔을 수행할지 여부",
+        "default": false
+      },
+      "max_viewport_activity_files": {
+        "type": "integer",
+        "label": "뷰포트 활동 파일 상한",
+        "description": "최근 변경 병합 시 반영할 Viewport 파일 활동 최대 개수",
+        "default": 12,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "max_viewports": {
+        "type": "integer",
+        "label": "뷰포트 표시 수",
+        "description": "컨텍스트에 포함할 최대 뷰포트 세션 수",
+        "default": 12,
+        "minimum": 1,
+        "maximum": 50
+      },
+      "viewport_timeout_seconds": {
+        "type": "number",
+        "label": "뷰포트 조회 타임아웃(초)",
+        "description": "뷰포트 세션 조회 최대 대기 시간",
+        "default": 0.35,
+        "minimum": 0.05,
+        "maximum": 2.0
+      },
+      "include_work_coordination": {
+        "type": "boolean",
+        "label": "협업 충돌 회피 포함",
+        "description": "작업 claim/충돌 요약(work_coordination)을 포함",
+        "default": true
+      },
+      "max_coordination_claims": {
+        "type": "integer",
+        "label": "작업 claim 최대 개수",
+        "description": "work_coordination.claims 최대 개수",
+        "default": 6,
+        "minimum": 0,
+        "maximum": 50
+      },
+      "max_coordination_conflicts": {
+        "type": "integer",
+        "label": "충돌 최대 개수",
+        "description": "work_coordination.conflicts 및 avoid_overlap 최대 개수",
+        "default": 4,
+        "minimum": 0,
+        "maximum": 20
+      },
+      "max_coordination_focus_files": {
+        "type": "integer",
+        "label": "집중 파일 최대 개수",
+        "description": "work_coordination.focus_files 최대 개수",
+        "default": 6,
+        "minimum": 0,
+        "maximum": 30
+      },
+      "include_guidelines": {
+        "type": "boolean",
+        "label": "작업 가이드 포함",
+        "description": "파일시스템 도구 사용 가이드라인 포함 여부",
+        "default": false
+      },
+      "guidelines_once_per_session": {
+        "type": "boolean",
+        "label": "가이드 1회 주입",
+        "description": "세션당 1회만 filesystem_guidelines를 포함",
+        "default": true
+      },
+      "include_git_context": {
+        "type": "boolean",
+        "label": "Git 컨텍스트 포함",
+        "description": "활성 작업 디렉토리 기준 Git 저장소 상태를 컨텍스트에 포함",
+        "default": true
+      },
+      "git_status_timeout_seconds": {
+        "type": "number",
+        "label": "Git 상태 타임아웃(초)",
+        "description": "Git 상태 수집 subprocess 타임아웃",
+        "default": 0.35,
+        "minimum": 0.1,
+        "maximum": 5.0
+      },
+      "git_query_related_only": {
+        "type": "boolean",
+        "label": "Git 질의 시에만 수집",
+        "description": "사용자 질의가 Git 관련일 때만 Git 상태를 수집",
+        "default": true
+      },
+      "include_query_search_context": {
+        "type": "boolean",
+        "label": "동적 검색 컨텍스트 포함",
+        "description": "사용자 질의어로 허용 디렉토리/활성 레포에서 동적 검색 후 요약 포함",
+        "default": true
+      },
+      "query_search_max_results": {
+        "type": "integer",
+        "label": "검색 결과 최대 개수",
+        "description": "동적 검색 컨텍스트에 포함할 최대 매치 수",
+        "default": 6,
+        "minimum": 0,
+        "maximum": 50
+      },
+      "query_search_max_terms": {
+        "type": "integer",
+        "label": "검색어 최대 개수",
+        "description": "사용자 질의에서 추출할 최대 검색어 수",
+        "default": 2,
+        "minimum": 1,
+        "maximum": 8
+      },
+      "query_search_timeout_seconds": {
+        "type": "number",
+        "label": "검색 타임아웃(초)",
+        "description": "동적 검색 subprocess 타임아웃",
+        "default": 1.0,
+        "minimum": 0.5,
+        "maximum": 10.0
+      },
+      "query_search_max_per_term": {
+        "type": "integer",
+        "label": "검색어별 최대 매치",
+        "description": "각 검색어별 수집 매치 제한",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 20
+      },
+      "query_search_rg_fallback": {
+        "type": "boolean",
+        "label": "비Git rg 폴백",
+        "description": "검색 루트가 Git 레포가 아닐 때 rg 검색을 폴백으로 허용",
+        "default": false
+      },
+      "max_total_budget_ms": {
+        "type": "integer",
+        "label": "총 예산(ms)",
+        "description": "필터 전체 실행 시간 예산(밀리초)",
+        "default": 180,
+        "minimum": 40,
+        "maximum": 2000
+      },
+      "min_budget_for_git_ms": {
+        "type": "integer",
+        "label": "Git 최소 예산(ms)",
+        "description": "남은 예산이 이 값 미만이면 Git 수집 스킵",
+        "default": 20,
+        "minimum": 5,
+        "maximum": 1000
+      },
+      "min_budget_for_dynamic_search_ms": {
+        "type": "integer",
+        "label": "동적검색 최소 예산(ms)",
+        "description": "남은 예산이 이 값 미만이면 동적 검색 스킵",
+        "default": 60,
+        "minimum": 10,
+        "maximum": 1200
+      },
+      "min_budget_for_recent_files_ms": {
+        "type": "integer",
+        "label": "최근파일 최소 예산(ms)",
+        "description": "남은 예산이 이 값 미만이면 최근 파일 스캔 스킵",
+        "default": 70,
+        "minimum": 10,
+        "maximum": 1200
+      },
+      "max_recent_scan_roots": {
+        "type": "integer",
+        "label": "최근파일 스캔 루트 수",
+        "description": "최근 파일 스캔 대상 루트 디렉토리 최대 개수",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 5
+      },
+      "cache_ttl_seconds": {
+        "type": "number",
+        "label": "캐시 TTL(초)",
+        "description": "최근파일/Git/동적검색 캐시 유지 시간",
+        "default": 3.0,
+        "minimum": 0.5,
+        "maximum": 30.0
+      },
+      "resolve_tool_manuals": {
+        "type": "boolean",
+        "label": "도구 매뉴얼 해석",
+        "description": "filesystem 도구 분류 시 UTCP 매뉴얼 조회 사용 여부",
+        "default": false
+      },
+      "max_tool_manual_resolutions": {
+        "type": "integer",
+        "label": "도구 매뉴얼 조회 상한",
+        "description": "필터 1회 실행에서 수행할 최대 매뉴얼 조회 수",
+        "default": 8,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "excluded_dirs": {
+        "type": "array",
+        "label": "스캔 제외 디렉토리",
+        "description": "최근 파일 스캔에서 제외할 디렉토리 이름",
+        "items": {
+          "type": "string"
+        },
+        "default": [
+          ".git",
+          ".venv",
+          "venv",
+          "__pycache__",
+          "node_modules",
+          "dist",
+          "build"
+        ]
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "filesystem"
+  ],
+  "recommended_tools": [
+    "list_allowed_directories",
+    "directory_tree",
+    "list_directory",
+    "read_file",
+    "search_files",
+    "grep",
+    "glob",
+    "generate_repo_map",
+    "create_directory",
+    "write_file",
+    "edit_file",
+    "delete_file"
+  ]
+}

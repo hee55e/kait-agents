@@ -1,0 +1,21 @@
+{
+  "name": "board",
+  "display_name": "Board",
+  "description": "Persistent visual workspaces with revision-safe mutation, checkpoints, bounded context, and draft-only Plan derivation.",
+  "icon": "▦",
+  "order": 37,
+  "profiles": {
+    "core": {
+      "description": "Use the unified Board action surface for durable visual workspace state.",
+      "tools": [
+        "board"
+      ]
+    },
+    "full": {
+      "description": "Board aggregate reads, revision-safe mutations, context projection, snapshots, and Plan drafts.",
+      "tools": [
+        "board"
+      ]
+    }
+  }
+}

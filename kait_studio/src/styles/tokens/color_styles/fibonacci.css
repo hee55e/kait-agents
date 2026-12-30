@@ -1,0 +1,45 @@
+/* ========================================
+   Color Style: Fibonacci Pink
+   Soft rose gradient palette for light UI.
+   Decorative mesh is restrained so product surfaces remain calm.
+   ======================================== */
+
+[data-theme="light"][data-color-style="fibonacci"] {
+  --color-base: oklch(0.992 0.006 350);
+  --color-mantle: oklch(0.970 0.012 350);
+  --color-crust: oklch(0.944 0.018 350);
+  --color-surface-0: oklch(0.908 0.024 350);
+  --color-surface-1: oklch(0.870 0.030 350);
+  --color-surface-2: oklch(0.826 0.036 350);
+  --color-panel-border: oklch(0.762 0.040 350);
+  --color-overlay-0: oklch(0.558 0.046 350);
+  --color-overlay-1: oklch(0.430 0.044 350);
+  --color-text: oklch(0.250 0.036 350);
+  --color-subtext-0: oklch(0.526 0.040 350);
+  --color-subtext-1: oklch(0.420 0.038 350);
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 18%;
+  --color-style-gradient-focus-a-stop: 40%;
+  --color-style-gradient-focus-a-color: rgb(255 219 236 / 0.70);
+  --color-style-gradient-focus-b-x: 82%;
+  --color-style-gradient-focus-b-y: 14%;
+  --color-style-gradient-focus-b-stop: 32%;
+  --color-style-gradient-focus-b-color: rgb(255 241 247 / 0.64);
+  --color-style-gradient-canvas-angle: 164deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.996 0.004 350);
+  --color-style-gradient-canvas-mid: oklch(0.976 0.012 350);
+  --color-style-gradient-canvas-end: oklch(0.925 0.026 350);
+  --color-style-gradient-panel-angle: 146deg;
+  --color-style-gradient-panel-mid-stop: 48%;
+  --color-style-gradient-panel-start: rgb(255 255 255 / 0.84);
+  --color-style-gradient-panel-mid: rgb(255 245 249 / 0.86);
+  --color-style-gradient-panel-end: rgb(250 226 237 / 0.86);
+  --color-style-gradient-chrome-angle: 124deg;
+  --color-style-gradient-chrome-mid-stop: 42%;
+  --color-style-gradient-chrome-start: rgb(255 255 255 / 0.88);
+  --color-style-gradient-chrome-mid: rgb(255 247 250 / 0.88);
+  --color-style-gradient-chrome-end: rgb(248 229 238 / 0.88);
+  --shell-spotlight: oklch(0.965 0.026 356 / 0.060);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.36 0.022 350 / 0.074);
+}

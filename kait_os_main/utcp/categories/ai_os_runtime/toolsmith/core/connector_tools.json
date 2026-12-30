@@ -1,0 +1,85 @@
+{
+  "name": "connector_tools",
+  "display_name": "Connector Tools",
+  "description": "Find local connectors with list. Use inspect for declared actions and, for dynamic MCP, the processor's view of local registrations (mcp_inventory). Only declared action IDs support bind/unbind. Inventory is not live discovery, permission or proof of execution.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/toolsmith/tool_manager.svg",
+  "metadata": {
+    "requires_db": true,
+    "serial_execution": false,
+    "action_lock_enabled": false
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["list", "inspect", "bind", "unbind"],
+        "description": "Connector management action. Send only fields owned by the selected action."
+      },
+      "connector_id": {
+        "type": "string",
+        "description": "Connector identity from list results. Required for inspect, bind, and unbind."
+      },
+      "connector_action": {
+        "type": "string",
+        "description": "Declared connector action id from inspect results. Required for bind and unbind."
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "Target processor id. Omit to use the current processor when available."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional list filter over connector id, name, description, and type."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 100,
+        "description": "Maximum connectors returned by list."
+      }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "hint": {"type": "string"},
+          "type": {"type": "string"},
+          "retryable": {"type": "boolean"},
+          "retry_after_ms": {"type": "integer", "minimum": 0},
+          "details": {"type": ["object", "array", "string", "number", "boolean"]}
+        },
+        "required": ["message"],
+        "additionalProperties": true
+      },
+      "data": {"type": "object"},
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {"type": "integer"},
+          "truncated": {"type": "boolean"},
+          "limits": {"type": "object"},
+          "warnings": {"type": "array", "items": {"type": "string"}},
+          "trace_id": {"type": "string"}
+        }
+      }
+    },
+    "required": ["success"]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.connector_tools",
+    "function": "connector_tools"
+  }
+}

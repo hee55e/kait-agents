@@ -1,0 +1,129 @@
+@layer components {
+/* ========================================
+   Debug Panel - Compact Readability Layout
+   ======================================== */
+
+.debug-panel {
+  @apply flex flex-col h-full min-h-0;
+  background: linear-gradient(180deg,
+      var(--panel-bg) 0%,
+      color-mix(in srgb, var(--bg-secondary) 50%, var(--panel-bg)) 100%);
+  border: none;
+  box-shadow: -4px 0 16px oklch(0 0 0 / 0.12);
+}
+
+.debug-panel-header {
+  @apply flex items-center gap-3 px-3 py-2.5;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.debug-panel-header-title {
+  @apply flex items-center gap-2 shrink-0;
+}
+
+.debug-panel-header-title svg {
+  color: var(--color-orange);
+}
+
+.debug-panel-header-title h2 {
+  @apply text-sm font-semibold;
+  color: var(--text-primary);
+}
+
+.debug-panel-toolbar {
+  @apply flex items-center gap-2 min-w-0 flex-1;
+}
+
+.debug-segmented-control {
+  @apply inline-flex items-center rounded-md p-0.5 min-w-0;
+  background: color-mix(in srgb, var(--bg-tertiary) 82%, transparent);
+  border: 1px solid var(--panel-border);
+}
+
+.debug-segmented-control__button {
+  @apply inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] whitespace-nowrap transition-colors;
+  color: var(--text-muted);
+}
+
+.debug-segmented-control__button:hover {
+  color: var(--text-primary);
+}
+
+.debug-segmented-control__button.is-active {
+  background: oklch(from var(--color-orange) l c h / 0.12);
+  color: var(--color-orange);
+}
+
+.debug-trace-context {
+  @apply px-3 py-2 space-y-2;
+  border-bottom: 1px solid var(--panel-border);
+  background: color-mix(in srgb, var(--bg-secondary) 45%, transparent);
+}
+
+.debug-trace-context-topline {
+  @apply flex items-center gap-2 min-w-0;
+}
+
+.debug-trace-selector {
+  @apply flex-1 min-w-0;
+}
+
+.debug-trace-selector select {
+  @apply w-full text-xs min-w-0;
+}
+
+.debug-trace-summary {
+  @apply flex flex-wrap gap-1.5;
+}
+
+.debug-chip {
+  @apply inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] leading-none;
+  border: 1px solid var(--panel-border);
+  background: color-mix(in srgb, var(--bg-tertiary) 75%, transparent);
+  color: var(--text-muted);
+}
+
+.debug-chip--interactive {
+  @apply shrink-0 transition-colors;
+}
+
+.debug-chip--interactive:hover,
+.debug-chip--active {
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+
+.debug-chip--success {
+  color: var(--color-green);
+}
+
+.debug-chip--error {
+  color: var(--color-red);
+}
+
+.debug-chip--warning {
+  color: var(--color-yellow);
+}
+
+.debug-chip--streaming {
+  color: var(--color-orange);
+}
+
+.debug-chip--muted {
+  color: var(--text-muted);
+}
+
+.debug-content {
+  @apply flex-1 min-h-0 overflow-y-auto;
+}
+
+.debug-empty-state {
+  @apply p-5 text-center text-xs;
+  color: var(--text-muted);
+}
+
+.debug-empty-state svg {
+  @apply mx-auto mb-3;
+  opacity: 0.35;
+}
+}

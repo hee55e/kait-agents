@@ -1,0 +1,8 @@
+{
+  "type_name": "python_sandbox",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.sandbox_factory",
+  "target_symbol": "get_python_sandbox",
+  "invoke": true
+}

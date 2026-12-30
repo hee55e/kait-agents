@@ -1,0 +1,68 @@
+{
+  "name": "jules_create_session",
+  "description": "Creates a new Jules session for a specific task (e.g., bug fixing, feature implementation).",
+  "icon_url": "/tool-icons/external_agent/jules_create_session.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url": "https://jules.googleapis.com/v1alpha/sessions",
+    "headers": {
+      "x-goog-api-key": "${env.JULES_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "sourceContext": {
+        "source": "${inputs.source}",
+        "githubRepoContext": {
+          "startingBranch": "${inputs.startingBranch}"
+        }
+      },
+      "automationMode": "${inputs.automationMode}",
+      "title": "${inputs.title}",
+      "requirePlanApproval": "${inputs.requirePlanApproval}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "The task for Jules (e.g., 'Fix the login bug')."
+      },
+      "source": {
+        "type": "string",
+        "description": "The source name (e.g., 'sources/github/owner/repo')."
+      },
+      "startingBranch": {
+        "type": "string",
+        "description": "The branch to start from.",
+        "default": "main"
+      },
+      "automationMode": {
+        "type": "string",
+        "description": "Automation mode.",
+        "default": "AUTO_CREATE_PR",
+        "enum": [
+          "AUTO_CREATE_PR",
+          "PR_ONLY",
+          "NONE"
+        ]
+      },
+      "title": {
+        "type": "string",
+        "description": "The title for the session."
+      },
+      "requirePlanApproval": {
+        "type": "boolean",
+        "description": "Whether explicit plan approval is required.",
+        "default": false
+      }
+    },
+    "required": [
+      "prompt",
+      "source"
+    ]
+  },
+  "category": "external_agent"
+}

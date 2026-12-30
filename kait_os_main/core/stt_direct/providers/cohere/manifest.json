@@ -1,0 +1,129 @@
+{
+  "provider": "cohere",
+  "entry_point": "provider.py",
+  "class_name": "CohereTranscribeProvider",
+  "display_name": "Cohere Transcribe 2",
+  "version": "1.0.0",
+  "description": "Cohere Transcribe 2 batch speech-to-text (2B and 450M Nano, 14 languages incl. Korean)",
+  "icon": "audio-waveform",
+  "color": "#39594D",
+  "supported_models": [
+    {
+      "id": "cohere-transcribe-2.0-nano",
+      "display_name": "Cohere Transcribe 2 Nano",
+      "description": "450M. Fastest and cheapest; best default for clean single-speaker audio.",
+      "supports": ["transcription", "timestamps", "language_detection", "clean_transcript"],
+      "languages": "14개 언어 (ko 포함), 자동 감지"
+    },
+    {
+      "id": "cohere-transcribe-2.0",
+      "display_name": "Cohere Transcribe 2",
+      "description": "2B. Highest accuracy; stronger on rare proper nouns, noise, far-field and code-switching.",
+      "supports": ["transcription", "timestamps", "language_detection", "clean_transcript"],
+      "languages": "14개 언어 (ko 포함), 자동 감지"
+    },
+    {
+      "id": "cohere-transcribe-03-2026",
+      "display_name": "Cohere Transcribe (1st gen)",
+      "description": "2B first generation. No auto language detection, no word timestamps, no clean mode.",
+      "supports": ["transcription"],
+      "languages": "14개 언어, 언어 지정 필수"
+    },
+    {
+      "id": "cohere-transcribe-arabic-07-2026",
+      "display_name": "Cohere Transcribe Arabic",
+      "description": "Arabic/English fine-tune. No auto language detection, no word timestamps, no clean mode.",
+      "supports": ["transcription"],
+      "languages": "ar, en"
+    }
+  ],
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "Cohere API 키가 저장된 환경변수 이름",
+      "placeholder": "COHERE_API_KEY",
+      "helper": "비워두면 COHERE_API_KEY 사용. 무료 트라이얼 키로 실험 가능"
+    },
+    {
+      "key": "base_url",
+      "type": "text",
+      "label": "API 엔드포인트",
+      "description": "Cohere API origin",
+      "placeholder": "https://api.cohere.com",
+      "helper": "경로는 /v2/audio/transcriptions 고정"
+    },
+    {
+      "key": "model",
+      "type": "select",
+      "label": "모델",
+      "description": "Transcribe 2 Nano(450M) 또는 Transcribe 2(2B)",
+      "default": "cohere-transcribe-2.0-nano",
+      "options": [
+        { "value": "cohere-transcribe-2.0-nano", "label": "Transcribe 2 Nano (450M)" },
+        { "value": "cohere-transcribe-2.0", "label": "Transcribe 2 (2B)" },
+        { "value": "cohere-transcribe-03-2026", "label": "Transcribe 1st gen (2B)" },
+        { "value": "cohere-transcribe-arabic-07-2026", "label": "Transcribe Arabic" }
+      ]
+    },
+    {
+      "key": "language",
+      "type": "text",
+      "label": "언어 힌트",
+      "description": "ISO-639-1 코드 또는 auto. Cohere는 이 필드를 생략할 수 없습니다.",
+      "placeholder": "ko, en, ja",
+      "helper": "비워두면 auto(자동 감지)로 전송"
+    },
+    {
+      "key": "transcript_mode",
+      "type": "select",
+      "label": "전사 모드",
+      "description": "verbatim=말한 그대로, clean=간투어·반복 제거",
+      "default": "verbatim",
+      "options": [
+        { "value": "verbatim", "label": "Verbatim (말한 그대로)" },
+        { "value": "clean", "label": "Clean (간투어 제거)" }
+      ]
+    },
+    {
+      "key": "chunk_seconds",
+      "type": "range",
+      "label": "분할 길이(초)",
+      "description": "25MB 업로드 상한을 넘을 때 나눌 단위",
+      "default": 600,
+      "min": 60,
+      "max": 1800,
+      "step": 60
+    }
+  ],
+  "presets": [
+    {
+      "id": "cohere-nano",
+      "display_name": "Cohere Transcribe 2 Nano",
+      "description": "기본 권장. 클린 단일화자 오디오에 충분하고 가장 빠름",
+      "config": {
+        "api_key_env": "COHERE_API_KEY",
+        "model": "cohere-transcribe-2.0-nano"
+      }
+    },
+    {
+      "id": "cohere-2.0",
+      "display_name": "Cohere Transcribe 2 (2B)",
+      "description": "고유명사·노이즈·다화자에서 정확도 우선",
+      "config": {
+        "api_key_env": "COHERE_API_KEY",
+        "model": "cohere-transcribe-2.0"
+      }
+    }
+  ],
+  "notes": [
+    "배치 전용입니다. 스트리밍·화자분리·자유 프롬프트·커스텀 어휘를 지원하지 않습니다.",
+    "language 필드는 필수입니다. 자동 감지는 값을 비우는 게 아니라 'auto'를 보내야 합니다.",
+    "업로드 상한 25MB. 업로드 전 16kHz 모노 FLAC으로 변환해 전송하므로 대부분의 긴 녹음이 1회 요청으로 처리됩니다.",
+    "transcript_mode=clean과 단어 타임스탬프는 Transcribe 2 계열에서만 동작합니다.",
+    "로컬 실행(오픈 웨이트)은 이 provider가 아니라 별도 경로가 필요합니다 — 백엔드 런타임에 torch/transformers가 없습니다."
+  ],
+  "api_endpoint": "https://api.cohere.com",
+  "auth_type": "bearer_token"
+}

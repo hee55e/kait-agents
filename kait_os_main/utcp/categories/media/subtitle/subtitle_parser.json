@@ -1,0 +1,100 @@
+{
+  "name": "subtitle_parser",
+  "display_name": "Subtitle Parser (SRT)",
+  "description": "Parse .srt subtitle files into structured chunks for batch processing",
+  "version": "1.0.0",
+  "category": "media/subtitle",
+  "tags": [
+    "subtitle",
+    "srt",
+    "parser",
+    "batch"
+  ],
+  "icon_url": "/tool-icons/media/subtitle_parser.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "file_content": {
+        "type": "string",
+        "description": "Raw SRT file content"
+      },
+      "chunk_size": {
+        "type": "integer",
+        "default": 10,
+        "description": "Number of subtitle entries per chunk (1-50)",
+        "minimum": 1,
+        "maximum": 50
+      }
+    },
+    "required": [
+      "file_content"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "total_chunks": {
+        "type": "integer"
+      },
+      "total_subtitles": {
+        "type": "integer"
+      },
+      "chunk_size": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.media.subtitle_handlers",
+    "function": "subtitle_parser"
+  }
+}

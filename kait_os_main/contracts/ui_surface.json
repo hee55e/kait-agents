@@ -1,0 +1,186 @@
+{
+  "schema": "kait.ui_surface.v1",
+  "language": "kait-ui",
+  "wireVersion": 1,
+  "payloadKind": "html",
+  "maxPayloadBytes": 65536,
+  "frame": {
+    "minHeightPx": 120,
+    "defaultHeightPx": 320,
+    "maxHeightPx": 720
+  },
+  "sandbox": [
+    "allow-scripts",
+    "allow-forms",
+    "allow-modals",
+    "allow-popups",
+    "allow-downloads"
+  ],
+  "bridge": {
+    "globalName": "kait",
+    "sendMethod": "send",
+    "sendTextMaxLength": 2000,
+    "childToParent": {
+      "send": {
+        "type": "kait-ui/send",
+        "keys": [
+          "type",
+          "text"
+        ],
+        "requiredKeys": [
+          "type",
+          "text"
+        ]
+      },
+      "resize": {
+        "type": "kait-ui/resize",
+        "keys": [
+          "type",
+          "height"
+        ],
+        "requiredKeys": [
+          "type",
+          "height"
+        ]
+      },
+      "state": {
+        "type": "kait-ui/state",
+        "keys": [
+          "type",
+          "state"
+        ],
+        "requiredKeys": [
+          "type",
+          "state"
+        ]
+      }
+    },
+    "parentToChild": {
+      "stateRestore": {
+        "type": "kait-ui/state-restore",
+        "keys": [
+          "type",
+          "state"
+        ],
+        "requiredKeys": [
+          "type",
+          "state"
+        ]
+      },
+      "spent": {
+        "type": "kait-ui/spent",
+        "keys": [
+          "type"
+        ],
+        "requiredKeys": [
+          "type"
+        ]
+      }
+    }
+  },
+  "assets": {
+    "attribute": "data-kait-asset",
+    "resolveInFragment": "asset",
+    "maxAssets": 8,
+    "maxAssetBytes": 8388608,
+    "allowedPrefixes": [
+      "/files/",
+      "/api/v1/"
+    ],
+    "allowedSchemes": [
+      "assets://"
+    ],
+    "messages": {
+      "request": {
+        "type": "kait-ui/asset-request",
+        "direction": "childToParent",
+        "keys": [
+          "type",
+          "id",
+          "src"
+        ],
+        "requiredKeys": [
+          "type",
+          "id",
+          "src"
+        ]
+      },
+      "deliver": {
+        "type": "kait-ui/asset",
+        "direction": "parentToChild",
+        "keys": [
+          "type",
+          "id",
+          "bytes",
+          "mime"
+        ],
+        "requiredKeys": [
+          "type",
+          "id",
+          "bytes"
+        ]
+      },
+      "failed": {
+        "type": "kait-ui/asset-failed",
+        "direction": "parentToChild",
+        "keys": [
+          "type",
+          "id",
+          "reason"
+        ],
+        "requiredKeys": [
+          "type",
+          "id"
+        ]
+      }
+    }
+  },
+  "maxSends": 3,
+  "state": {
+    "maxEntries": 64,
+    "maxValueLength": 2000
+  },
+  "guidance": {
+    "default": "minimal",
+    "values": [
+      "minimal",
+      "guided"
+    ]
+  },
+  "interaction": {
+    "localStateSends": false,
+    "dispatchIsExplicit": true,
+    "preservesStateAcrossUpdates": true
+  },
+  "theme": {
+    "attribute": "data-theme",
+    "values": [
+      "light",
+      "dark"
+    ],
+    "default": "dark",
+    "tokens": {
+      "foreground": "--kait-fg",
+      "muted": "--kait-muted",
+      "surface": "--kait-surface",
+      "border": "--kait-border",
+      "accent": "--kait-accent"
+    },
+    "baseStyle": {
+      "role": "default",
+      "overridable": true,
+      "provides": [
+        "font",
+        "foreground",
+        "padding"
+      ]
+    }
+  },
+  "contentSecurityPolicy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'",
+  "deniedCapabilities": [
+    "network",
+    "storage",
+    "top-level-navigation",
+    "host-page-access"
+  ]
+}

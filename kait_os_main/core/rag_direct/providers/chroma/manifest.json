@@ -1,0 +1,7 @@
+{
+  "provider": "chroma",
+  "entry_point": "provider.py",
+  "class_name": "ChromaRAGProvider",
+  "display_name": "Chroma RAG",
+  "description": "Local ChromaDB-based RAG provider"
+}

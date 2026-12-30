@@ -1,0 +1,122 @@
+{
+  "name": "User Corpus Filter",
+  "author": "KAIT System",
+  "version": "1.1.0",
+  "description": "Injects query-independent stable context from the user's selected corpus processors. Non-empty content bodies are loaded directly and index entries remain processor-aware recall hooks rendered with prefix compression. Query-sensitive semantic retrieval is an independently selectable LATE CONTEXT filter.",
+  "entry_point": "user_corpus_filter.py",
+  "class_name": "UserCorpusFilter",
+  "filter_type": "user_corpus",
+  "recommended": false,
+  "output_type": "system_prompt_parts",
+  "icon": "brain",
+  "tags": [
+    "memory",
+    "knowledge",
+    "corpus",
+    "user-profile",
+    "shared-policy"
+  ],
+  "features": [
+    "유저 공통 코퍼스 컨텍스트 주입",
+    "프로필 기반 코퍼스 선택",
+    "프로세서별 코퍼스와 독립 동작",
+    "활성 노드 중심 Always-On 주입",
+    "query-sensitive retrieval delegated to user_corpus_retrieval"
+  ],
+  "config": {
+    "enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.user_corpus_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id",
+      "user_id",
+      "processor_config_fingerprint",
+      "user_corpus_membership"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "User Corpus 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "User Corpus 필터 활성화 여부",
+        "default": true
+      },
+      "selection_mode": {
+        "type": "string",
+        "label": "코퍼스 선택 모드",
+        "description": "프로필 키 미설정 시 처리 방식",
+        "enum": [
+          "profile_or_all",
+          "profile"
+        ],
+        "default": "profile_or_all"
+      },
+      "processor_ids": {
+        "type": "array",
+        "ui_type": "user_corpus_picker",
+        "label": "고정 코퍼스 ID 목록",
+        "description": "설정 시 프로필보다 우선 적용됩니다. 목록에서 선택하면 UUID를 직접 입력할 필요가 없습니다.",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "helper": "비워두면 프로필 키(user_corpus_processor_ids)를 우선 사용하고, selection_mode에 따라 전체 코퍼스로 fallback합니다."
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "[Activated Knowledge Modules]",
+      "[Relevant Memories from Corpus]",
+      "[Corpus Recall Router]"
+    ],
+    "description": "Stable user-level corpus system context without query-sensitive semantic results."
+  },
+  "note": "User Corpus membership comes from explicit processor_ids, validated user profile keys, or the configured fallback. Query-sensitive semantic matches are produced separately by user_corpus_retrieval in late_context_parts.",
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "user_corpus_filter": {
+        "enabled": true,
+        "selection_mode": "profile_or_all"
+      }
+    }
+  },
+  "materialized_projection": {
+    "enabled": false,
+    "revision_dependencies": [],
+    "identity_dependencies": [],
+    "query_dependencies": [],
+    "projection_dependencies": [],
+    "materializer_version": "user-corpus-stable-filter-v2",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "error",
+      "chars_per_token": 4
+    }
+  }
+}

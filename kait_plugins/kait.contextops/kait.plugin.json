@@ -1,0 +1,23 @@
+{
+  "id": "kait.contextops",
+  "name": "KAIT ContextOps",
+  "description": "Plugin-first runtime extension for context governance and tool handler contracts.",
+  "version": "1.0.0",
+  "kind": "tooling",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "extensions": {
+    "context_filters": [
+      "filters"
+    ],
+    "tool_handlers": [
+      "handlers"
+    ]
+  },
+  "maintainers": [
+    "kait-core"
+  ]
+}

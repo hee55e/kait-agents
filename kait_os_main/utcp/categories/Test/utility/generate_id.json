@@ -1,0 +1,57 @@
+{
+  "name": "generate_id",
+  "display_name": "Generate ID",
+  "description": "Generate unique identifiers (UUID, timestamp, sequential).",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "id",
+    "uuid",
+    "generate"
+  ],
+  "icon_url": "/tool-icons/utility/generate_id.svg",
+  "implementation": {
+    "type": "python",
+    "code": "import uuid\nimport time\nfrom datetime import datetime\n\ndef execute(id_type='uuid', prefix='', suffix='', **kwargs):\n    try:\n        if id_type == 'uuid':\n            id_value = str(uuid.uuid4())\n        elif id_type == 'timestamp':\n            id_value = str(int(time.time() * 1000))\n        elif id_type == 'datetime':\n            id_value = datetime.now().strftime('%Y%m%d_%H%M%S_%f')\n        else:\n            id_value = str(uuid.uuid4())\n        \n        result = f\"{prefix}{id_value}{suffix}\"\n        \n        return {'id': result, 'type': id_type}\n    except Exception as e:\n        return {'error': str(e), 'id': None}\n"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "id_type": {
+        "type": "string",
+        "enum": [
+          "uuid",
+          "timestamp",
+          "datetime"
+        ],
+        "default": "uuid",
+        "description": "Type of ID to generate"
+      },
+      "prefix": {
+        "type": "string",
+        "default": "",
+        "description": "Prefix to add"
+      },
+      "suffix": {
+        "type": "string",
+        "default": "",
+        "description": "Suffix to add"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Generated ID"
+      },
+      "type": {
+        "type": "string"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native"
+  }
+}

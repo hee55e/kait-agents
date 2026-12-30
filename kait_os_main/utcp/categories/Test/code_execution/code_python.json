@@ -1,0 +1,64 @@
+{
+  "name": "code_python",
+  "display_name": "Code (Python)",
+  "description": "Executes Python code to process data. Provides the same functionality as n8n's Code node in Python mode.",
+  "version": "1.0.0",
+  "category": "code_execution",
+  "tags": [
+    "code",
+    "python",
+    "script",
+    "custom"
+  ],
+  "icon_url": "/tool-icons/code_execution/code_python.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "Python code to execute. Access input data via the 'items' variable and return an 'items' list."
+      },
+      "sandbox_mode": {
+        "type": "boolean",
+        "default": true,
+        "description": "Sandbox mode (safe execution environment)"
+      },
+      "timeout": {
+        "type": "integer",
+        "default": 30,
+        "description": "Execution timeout (seconds)"
+      }
+    },
+    "required": [
+      "code"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.code_handler",
+    "function": "code_python"
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "description": "Processed data"
+      },
+      "execution_time": {
+        "type": "number",
+        "description": "Execution time (seconds)"
+      }
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "Data transformation",
+        "input": {
+          "code": "# items is the input data list\nfor item in items:\n    item['upper_name'] = item['name'].upper()\nreturn items"
+        }
+      }
+    ]
+  }
+}

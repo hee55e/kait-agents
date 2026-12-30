@@ -1,0 +1,35 @@
+{
+    "type_name": "api_response",
+    "version": "1.0.0",
+    "category": "tool",
+    "description": "Raw API call response",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "status": {
+                "type": "integer"
+            },
+            "headers": {
+                "type": "object"
+            },
+            "body": {
+                "type": "object"
+            },
+            "url": {
+                "type": "string"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": false,
+            "description": "Raw API responses are not persisted by default"
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "code_block"
+    }
+}

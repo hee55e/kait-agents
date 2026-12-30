@@ -1,0 +1,102 @@
+{
+  "name": "kling_recognize_image",
+  "display_name": "Kling - Recognize Image",
+  "description": "Kling image recognition API(/v1/videos/image-recognize)를 UTCP HTTP 도구로 래핑합니다. 입력 이미지를 분할 인식해 마스크 이미지를 반환합니다.",
+  "category": "media/image",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "string",
+        "description": "Image URL or raw base64 string to recognize. If omitted, the first attached image is used."
+      },
+      "filename": {
+        "type": "string",
+        "description": "우선 참조할 첨부 파일명/URL"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "is_contain": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/image-recognize",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "image": "${inputs.image}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "image": "${attachments.images[0].base64}"
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "image"
+      ]
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "connector_id": "kling",
+    "connector_type": "rest",
+    "connector_display_name": "Kling",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 15,
+      "show_progress_bar": false
+    },
+    "notes": [
+      "첫 번째 첨부 이미지는 image 입력으로 자동 주입할 수 있습니다.",
+      "문서상 create 응답에 task_result.images가 바로 포함되므로 sync HTTP contract로 분류합니다.",
+      "media/image 후처리가 task_result.images[*].url을 재귀적으로 수집해 저장합니다."
+    ],
+    "tags": [
+      "image",
+      "recognition",
+      "segmentation",
+      "kling",
+      "sync"
+    ]
+  }
+}

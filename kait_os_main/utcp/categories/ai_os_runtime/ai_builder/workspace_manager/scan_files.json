@@ -1,0 +1,120 @@
+{
+  "name": "scan_files",
+  "display_name": "Scan Workspace Files",
+  "description": "지정된 디렉토리를 재귀적으로 스캔하여 파일 트리 구조를 반환합니다.\n\n사용 시나리오:\n- AI가 프로젝트 구조를 파악할 때\n- 특정 패턴의 파일을 찾을 때 (예: *.py, config/*.json)\n- 워크스페이스에 추가할 파일을 탐색할 때\n\n보안:\n- 위험한 시스템 디렉토리 접근 제한\n- 최대 스캔 깊이 및 파일 수 제한\n- node_modules, .git 등 자동 제외",
+  "version": "1.0.0",
+  "category": "ai_builder/workspace_manager",
+  "tags": ["scan", "directory", "files", "tree", "explore"],
+  "icon_url": "/tool-icons/ai_builder/scan_files.svg",
+  "tool_provider": {
+    "provider_type": "workspace_manager",
+    "handler": "workspace_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "const": "scan_files",
+        "description": "액션 타입 (자동 설정됨)"
+      },
+      "root_path": {
+        "type": "string",
+        "description": "스캔할 루트 디렉토리 경로 (절대 경로)"
+      },
+      "pattern": {
+        "type": "string",
+        "description": "파일 필터링 glob 패턴 (예: *.py, *.js)",
+        "default": "*"
+      },
+      "max_depth": {
+        "type": "integer",
+        "description": "최대 탐색 깊이 (1-10)",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 10
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "제외할 파일/폴더 패턴 목록",
+        "default": ["node_modules", "__pycache__", ".git", "dist", "build", ".venv"]
+      }
+    },
+    "required": ["root_path"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "성공 여부"
+      },
+      "root_path": {
+        "type": "string",
+        "description": "스캔한 루트 경로"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" },
+            "name": { "type": "string" },
+            "size": { "type": "integer" },
+            "extension": { "type": "string" }
+          }
+        },
+        "description": "발견된 파일 목록 (상대 경로)"
+      },
+      "directories": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "발견된 디렉토리 목록 (상대 경로)"
+      },
+      "tree": {
+        "type": "string",
+        "description": "텍스트 트리 표현"
+      },
+      "total_files": {
+        "type": "integer",
+        "description": "총 파일 수"
+      },
+      "total_directories": {
+        "type": "integer",
+        "description": "총 디렉토리 수"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Python 파일만 스캔",
+      "description": "src 디렉토리에서 Python 파일만 찾기",
+      "input": {
+        "action": "scan_files",
+        "root_path": "E:\\Projects\\my-app\\src",
+        "pattern": "*.py",
+        "max_depth": 5
+      }
+    },
+    {
+      "name": "설정 파일 탐색",
+      "description": "프로젝트 루트에서 설정 파일 찾기",
+      "input": {
+        "action": "scan_files",
+        "root_path": "E:\\Projects\\my-app",
+        "pattern": "*.json",
+        "max_depth": 2
+      }
+    },
+    {
+      "name": "전체 구조 파악",
+      "description": "프로젝트 전체 구조 스캔",
+      "input": {
+        "action": "scan_files",
+        "root_path": "E:\\Projects\\my-app",
+        "max_depth": 3
+      }
+    }
+  ]
+}

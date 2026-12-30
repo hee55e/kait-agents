@@ -1,0 +1,66 @@
+{
+  "type_name": "processor_start",
+  "version": "1.0.0",
+  "category": "ui",
+  "description": "Processor execution status indicator (processor_start in frontend)",
+  "aliases": [
+    "processor_status"
+  ],
+  "schema": {
+    "type": "object",
+    "required": [
+      "processor_name"
+    ],
+    "properties": {
+      "processor_name": {
+        "type": "string",
+        "description": "Display name of the processor"
+      },
+      "processor_type": {
+        "type": "string",
+        "description": "Runtime kind identifier (for example llm, utcp, chain, script_node, or plugin-defined)"
+      },
+      "processor_id": {
+        "type": "string"
+      },
+      "step": {
+        "type": "integer"
+      },
+      "completed": {
+        "type": "boolean",
+        "default": false
+      },
+      "execution_time": {
+        "type": "number",
+        "description": "Execution time in milliseconds"
+      }
+    }
+  },
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": false,
+      "description": "Status indicators are transient UI elements"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "processor_start",
+      "chunk_mode": "replace"
+    }
+  },
+  "style": {
+    "preset": "processor_start",
+    "overridable": []
+  },
+  "frontend": {
+    "default_template": "default",
+    "available_templates": [
+      "default",
+      "minimal"
+    ],
+    "template_hints": {
+      "default": "Status badge with processor name and type",
+      "minimal": "Icon-only status indicator"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "name": "slack_get_conversation_history",
+  "display_name": "Slack Conversation History",
+  "description": "Fetch message history from a Slack conversation via conversations.history.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "slack",
+    "history",
+    "messages",
+    "conversation"
+  ],
+  "icon_url": "/tool-icons/external/slack.svg",
+  "env_keys": [
+    "SLACK_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://slack.com/api/conversations.history",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.SLACK_BOT_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "channel": "${inputs.channel}",
+      "latest": "${inputs.latest}",
+      "oldest": "${inputs.oldest}",
+      "inclusive": "${inputs.inclusive}",
+      "limit": "${inputs.limit}",
+      "cursor": "${inputs.cursor}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "description": "Channel ID"
+      },
+      "latest": {
+        "type": "string",
+        "description": "End timestamp"
+      },
+      "oldest": {
+        "type": "string",
+        "description": "Start timestamp"
+      },
+      "inclusive": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include boundary timestamps"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 100,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Number of messages"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor"
+      }
+    },
+    "required": [
+      "channel"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "has_more": {
+        "type": "boolean"
+      },
+      "response_metadata": {
+        "type": "object",
+        "properties": {
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get recent messages",
+      "input": {
+        "channel": "C0123456789",
+        "limit": 20
+      }
+    }
+  ]
+}

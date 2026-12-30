@@ -1,0 +1,145 @@
+{
+  "name": "bfl_flux2_klein_4b_generate_image",
+  "display_name": "BFL FLUX.2 [Klein 4B] - Generate Image",
+  "description": "Black Forest Labs FLUX.2 [Klein 4B]로 비용 효율적인 이미지를 생성합니다.",
+  "category": "media/image",
+  "icon_url": "/tool-icons/external/black-forest-labs.svg",
+  "env_keys": [
+    "BFL_API_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 생성 프롬프트"
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 이미지 너비(px)"
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 이미지 높이(px)"
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 높이기 위한 선택적 시드"
+      },
+      "safety_tolerance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "default": 2,
+        "description": "입출력 moderation 허용치. 0이 가장 엄격합니다."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png"
+        ],
+        "default": "jpeg",
+        "description": "다운로드할 결과 이미지 포맷"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "string",
+        "description": "BFL delivery signed URL"
+      },
+      "downloaded_data": {
+        "type": "string",
+        "description": "BFL delivery URL에서 즉시 내려받은 base64 이미지 데이터"
+      },
+      "downloaded_mime_type": {
+        "type": "string",
+        "description": "다운로드된 이미지 MIME 타입"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.bfl.ai/v1/flux-2-klein-4b",
+    "http_method": "POST",
+    "headers": {
+      "accept": "application/json",
+      "x-key": "${env.BFL_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "width": "${inputs.width}",
+      "height": "${inputs.height}",
+      "seed": "${inputs.seed}",
+      "safety_tolerance": "${inputs.safety_tolerance}",
+      "output_format": "${inputs.output_format}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "width",
+        "height",
+        "seed"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "${operation_name}",
+      "operation_path": "polling_url",
+      "completion_field": "status",
+      "completion_value": "Ready",
+      "failure_values": [
+        "Task not found",
+        "Request Moderated",
+        "Content Moderated",
+        "Error",
+        "Failed"
+      ],
+      "result_path": "result.sample",
+      "poll_interval_seconds": 1,
+      "max_wait_seconds": 300,
+      "download_result": true
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 20,
+      "progress_poll_interval": 1,
+      "show_progress_bar": true
+    },
+    "preview_hints": {
+      "default_dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "format": "jpeg"
+    },
+    "notes": [
+      "BFL 글로벌 endpoint(api.bfl.ai)를 사용하며, 초기 응답의 polling_url을 그대로 사용합니다.",
+      "FLUX.2 [Klein 4B]는 비용 효율과 실시간성에 초점을 둔 라인입니다.",
+      "delivery URL은 약 10분 후 만료되므로 handler가 즉시 이미지를 다운로드해 base64로 반환합니다."
+    ],
+    "tags": [
+      "image",
+      "generation",
+      "bfl",
+      "flux",
+      "klein",
+      "async"
+    ]
+  }
+}

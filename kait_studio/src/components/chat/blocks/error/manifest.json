@@ -1,0 +1,20 @@
+{
+  "type": "error",
+  "label": "Error",
+  "category": "ui",
+
+  "templates": {
+    "minimal": {
+      "label": "Minimal",
+      "description": "Compact expandable diagnostic marker",
+      "component": "./DetailedStyle.tsx",
+      "default": true,
+      "features": ["traceback", "context_info", "expandable"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["expanded", "setExpanded"]
+  }
+}

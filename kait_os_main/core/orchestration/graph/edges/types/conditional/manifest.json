@@ -1,0 +1,28 @@
+{
+  "type_name": "conditional",
+  "display_name": "Conditional Flow",
+  "description": "Routes based on evaluated conditions.",
+  "class_name": "ConditionalEdge",
+  "entry_point": "conditional_edge.py",
+  "priority": 1,
+  "ui_config": {
+    "color": "#F59E0B",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": true,
+    "properties_schema": {
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "condition": {"type": "expression"},
+            "target": {"type": "node_selector"}
+          }
+        }
+      },
+      "default_node_id": {"type": "node_selector"},
+      "evaluation_mode": {"type": "string", "enum": ["first_match", "all_matches", "priority"]}
+    }
+  }
+}

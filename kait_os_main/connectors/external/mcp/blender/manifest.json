@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "connector_id": "blender",
+  "display_name": "Blender",
+  "description": "Official Blender Lab MCP 1.0.3: inspect scenes and objects, search API/manual documentation, capture screenshots, render and execute reviewed Blender Python. Requires Blender 5.1+ and the official MCP extension.",
+  "icon_url": "/connector-icons/blender.png",
+  "auth_type": "none",
+  "auth_modes": [
+    "none"
+  ],
+  "connector_type": "mcp",
+  "mcp_server_config": {
+    "command": "uvx",
+    "args": [
+      "--from",
+      "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp",
+      "blender-mcp",
+      "--transport",
+      "stdio"
+    ],
+    "transport": "stdio",
+    "env": {
+      "BLENDER_MCP_HOST": "127.0.0.1",
+      "BLENDER_MCP_PORT": "9876"
+    }
+  },
+  "metadata": {
+    "provider_identity": "blender_lab",
+    "preferred_surface": "mcp",
+    "credential_kind": "none",
+    "local_first": true,
+    "official_url": "https://www.blender.org/",
+    "documentation_url": "https://www.blender.org/lab/mcp-server/",
+    "official_repository": "https://projects.blender.org/lab/blender_mcp",
+    "official_package_version": "1.0.3",
+    "official_source_commit_checked": "2cea8d566dde07fbac28a61d698909d69724e853",
+    "official_license": "GPL-3.0-or-later",
+    "research_note": "KAIT DOCS/source/blender_mcp_official_research_2026-10-19.md",
+    "blender_version_min": "5.1.0",
+    "addon_download_url": "https://projects.blender.org/lab/blender_mcp/releases/download/v1.0.3/mcp-1.0.3.zip",
+    "addon_sha256": "a7a9da816192502e5a0a202a396444e266b47d8fc4f74ad4698048bd43040707",
+    "capability_surface": {
+      "contract_version": 1,
+      "summary": "Official Blender Lab MCP. Start the MCP extension in Blender 5.1+ on localhost:9876, then discover and register selected tools. Python execution is not sandboxed.",
+      "expected_tools": [
+        "execute_blender_code",
+        "execute_blender_code_for_cli",
+        "get_blendfile_summary_datablocks",
+        "get_blendfile_summary_datablocks_for_cli",
+        "get_blendfile_summary_missing_files",
+        "get_blendfile_summary_missing_files_for_cli",
+        "get_blendfile_summary_of_linked_libraries",
+        "get_blendfile_summary_of_linked_libraries_for_cli",
+        "get_blendfile_summary_path_info",
+        "get_blendfile_summary_path_info_for_cli",
+        "get_blendfile_summary_usage_guess",
+        "get_blendfile_summary_usage_guess_for_cli",
+        "get_object_detail_summary",
+        "get_objects_summary",
+        "get_python_api_docs",
+        "get_screenshot_of_area_as_image",
+        "get_screenshot_of_window_as_image",
+        "get_screenshot_of_window_as_json",
+        "jump_to_tab_by_name",
+        "jump_to_tab_by_space_type",
+        "jump_to_view3d_object_by_name",
+        "jump_to_view3d_object_data_by_name",
+        "render_thumbnail_to_path",
+        "render_viewport_to_path",
+        "search_api_docs",
+        "search_manual_docs"
+      ],
+      "actions": [
+        {
+          "id": "get_objects_summary",
+          "tool": "get_objects_summary",
+          "label": "Scene objects",
+          "description": "Inspect collection hierarchy and scene objects.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_object_detail_summary",
+          "tool": "get_object_detail_summary",
+          "label": "Object details",
+          "description": "Inspect transforms, modifiers, materials and relationships.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_python_api_docs",
+          "tool": "get_python_api_docs",
+          "label": "Blender API documentation",
+          "description": "Read bundled Blender Python API documentation without a running scene.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_screenshot_of_window_as_image",
+          "tool": "get_screenshot_of_window_as_image",
+          "label": "Blender screenshot",
+          "description": "Capture the current Blender window; requires a running interactive instance.",
+          "risk": "medium",
+          "presentation": "primary"
+        },
+        {
+          "id": "execute_blender_code",
+          "tool": "execute_blender_code",
+          "label": "Execute Blender Python",
+          "description": "Run reviewed Python with full Blender process authority; this is not sandboxed.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ]
+    },
+    "notes": "Blender 5.1+ required (4.5 is unsupported). In Blender Preferences > Extensions, add https://lab.blender.org/, install and enable MCP, then Start its server on localhost:9876. In KAIT, review local-process approval, discover tools, and register only what you need. No token/OAuth is required. Credentialless/connected does not prove Blender is reachable. Arbitrary Python can modify/delete files or access the network: review approvals and use an isolated machine for untrusted content. CLI variants require blender on the backend PATH or BLENDER_PATH. Do not expose the unauthenticated TCP listener to a LAN.",
+    "runtime_requirements": [
+      "uvx, Git and Python >=3.10; first launch downloads the pinned official source and ranged dependencies.",
+      "Blender >=5.1, official MCP extension 1.0.3 enabled, loopback TCP server started.",
+      "CLI tools additionally require BLENDER_PATH or blender on backend PATH."
+    ],
+    "setup_instructions": [
+      "Install Blender 5.1+ and official MCP extension 1.0.3 from Blender Lab.",
+      "Enable the extension and Start the loopback server in its preferences.",
+      "Open Blender in KAIT; review local-process admission, discover and register selected tools.",
+      "Keep arbitrary-code execution under the existing approval gate; never auto-approve based on tool annotations."
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "name": "tavily_extract",
+  "display_name": "Tavily Extract",
+  "description": "Extract clean raw content from one or more webpages using Tavily Extract. Use this when World needs to read the body of a specific URL rather than only search-result snippets.",
+  "version": "1.0.0",
+  "category": "web_search/tavily",
+  "tags": [
+    "extract",
+    "web",
+    "document",
+    "tavily",
+    "content"
+  ],
+  "icon_url": "/tool-icons/search/tavily.svg",
+  "env_keys": [
+    "TAVILY_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${env.TAVILY_API_KEY}"
+    },
+    "body_template": {
+      "urls": "${inputs.urls}",
+      "query": "${inputs.query}",
+      "chunks_per_source": "${inputs.chunks_per_source}",
+      "extract_depth": "${inputs.extract_depth}",
+      "include_images": "${inputs.include_images}",
+      "include_favicon": "${inputs.include_favicon}",
+      "format": "${inputs.format}",
+      "timeout": "${inputs.timeout}",
+      "include_usage": "${inputs.include_usage}"
+    },
+    "url_template": "https://api.tavily.com/extract",
+    "http_method": "POST",
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "query",
+        "chunks_per_source",
+        "extract_depth",
+        "include_images",
+        "include_favicon",
+        "format",
+        "timeout",
+        "include_usage"
+      ]
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "URL or URLs to extract content from."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional user intent for reranking extracted chunks."
+      },
+      "chunks_per_source": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "description": "When query is provided, limit relevant chunks returned per source."
+      },
+      "extract_depth": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "advanced"
+        ],
+        "default": "basic",
+        "description": "basic is faster/lower cost; advanced retrieves more embedded content/tables with higher latency/cost."
+      },
+      "include_images": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include image URLs extracted from the target pages."
+      },
+      "include_favicon": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include favicon URL for each extracted page."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "text"
+        ],
+        "default": "markdown",
+        "description": "Extraction output format."
+      },
+      "timeout": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 60,
+        "description": "Maximum extraction timeout in seconds."
+      },
+      "include_usage": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include Tavily credit usage metadata."
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "raw_content": {
+              "type": "string"
+            },
+            "images": {
+              "type": "array"
+            },
+            "favicon": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "failed_results": {
+        "type": "array"
+      },
+      "response_time": {
+        "type": "number"
+      },
+      "request_id": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Extract a webpage",
+      "input": {
+        "urls": ["https://en.wikipedia.org/wiki/Artificial_intelligence"],
+        "extract_depth": "basic"
+      }
+    },
+    {
+      "name": "Extract multiple webpages with images",
+      "input": {
+        "urls": [
+          "https://example.com/a",
+          "https://example.com/b"
+        ],
+        "include_images": true
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key is read from TAVILY_API_KEY.",
+    "World maps action=open / URL->DOCUMENT to this engine when selected.",
+    "Use search for discovery; use extract/open when the page body is required."
+  ]
+}

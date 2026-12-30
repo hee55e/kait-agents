@@ -1,0 +1,33 @@
+{
+  "name": "code_artifact",
+  "version": "1.0",
+  "description": "Displays executable code with syntax highlighting and optional preview.",
+  "usage": "Use for generated code, scripts, or interactive code demonstrations.",
+  "schema": {
+    "code": {
+      "type": "string",
+      "description": "The source code content"
+    },
+    "language": {
+      "type": "string",
+      "description": "Programming language for syntax highlighting",
+      "enum": ["javascript", "typescript", "python", "html", "css", "json", "sql", "bash", "markdown"]
+    },
+    "executable": {
+      "type": "boolean",
+      "description": "Whether the code can be executed in a sandbox",
+      "default": false
+    },
+    "preview": {
+      "type": "boolean",
+      "description": "Whether to show a live preview (for HTML/CSS/JS)",
+      "default": false
+    }
+  },
+  "render_contract": {
+    "max_lines": 500,
+    "supports_streaming": true,
+    "supports_interaction": true,
+    "sandbox_required_for_execution": true
+  }
+}

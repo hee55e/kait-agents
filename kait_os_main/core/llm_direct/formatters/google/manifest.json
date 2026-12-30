@@ -1,0 +1,6 @@
+{
+  "formatter": "google",
+  "entry_point": "formatter.py",
+  "class_name": "GoogleMessageFormatter",
+  "display_name": "Gemini Formatter"
+}

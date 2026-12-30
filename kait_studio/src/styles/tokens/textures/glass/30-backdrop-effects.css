@@ -1,0 +1,159 @@
+/* Shared backdrop-layer pseudo-elements and solid fallbacks for glass surfaces. */
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-texture="glass"] .panel-surface,
+  [data-texture="glass"] .panel,
+  [data-texture="glass"] .card,
+  [data-texture="glass"] .right-dock-panel,
+  [data-texture="glass"] .panel-chrome,
+  [data-texture="glass"] .panel-header,
+  [data-texture="glass"] .app-bar,
+  [data-texture="glass"] .brand-chip,
+  [data-texture="glass"] .header-action-group,
+  [data-texture="glass"] .header-more-menu,
+  [data-texture="glass"] .workspace-canvas-tabbar,
+  [data-texture="glass"] .workspace-canvas-tab.is-active,
+  [data-texture="glass"] .corpus-viewport-shell,
+  [data-texture="glass"] .corpus-tree-surface,
+  [data-texture="glass"] .corpus-editor-surface,
+  [data-texture="glass"] .corpus-settings-surface,
+  [data-texture="glass"] .corpus-empty-surface,
+  [data-texture="glass"] .corpus-graph-surface {
+    isolation: isolate;
+  }
+
+  [data-texture="glass"] .panel-surface,
+  [data-texture="glass"] .panel,
+  [data-texture="glass"] .card,
+  [data-texture="glass"] .right-dock-panel,
+  [data-texture="glass"] .panel-chrome,
+  [data-texture="glass"] .panel-header,
+  [data-texture="glass"] .app-bar,
+  [data-texture="glass"] .brand-chip,
+  [data-texture="glass"] .header-action-group,
+  [data-texture="glass"] .workspace-canvas-tab.is-active,
+  [data-texture="glass"] .corpus-viewport-shell,
+  [data-texture="glass"] .corpus-tree-surface,
+  [data-texture="glass"] .corpus-editor-surface,
+  [data-texture="glass"] .corpus-settings-surface,
+  [data-texture="glass"] .corpus-empty-surface,
+  [data-texture="glass"] .corpus-graph-surface {
+    position: relative;
+  }
+
+  [data-texture="glass"] .workspace-canvas-tabbar {
+    position: absolute;
+  }
+
+  [data-texture="glass"] .panel-surface > *,
+  [data-texture="glass"] .panel > *,
+  [data-texture="glass"] .card > *,
+  [data-texture="glass"] .right-dock-panel > *,
+  [data-texture="glass"] .panel-chrome > *,
+  [data-texture="glass"] .panel-header > *,
+  [data-texture="glass"] .app-bar > *,
+  [data-texture="glass"] .brand-chip > *,
+  [data-texture="glass"] .header-action-group > *,
+  [data-texture="glass"] .header-more-menu > *,
+  [data-texture="glass"] .workspace-canvas-tabbar > *,
+  [data-texture="glass"] .workspace-canvas-tab.is-active > *,
+  [data-texture="glass"] .corpus-viewport-shell > *,
+  [data-texture="glass"] .corpus-tree-surface > *,
+  [data-texture="glass"] .corpus-editor-surface > *,
+  [data-texture="glass"] .corpus-settings-surface > *,
+  [data-texture="glass"] .corpus-empty-surface > *,
+  [data-texture="glass"] .corpus-graph-surface > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  [data-texture="glass"] .panel-surface::before,
+  [data-texture="glass"] .panel::before,
+  [data-texture="glass"] .card::before,
+  [data-texture="glass"] .right-dock-panel::before,
+  [data-texture="glass"] .panel-chrome::before,
+  [data-texture="glass"] .panel-header::before,
+  [data-texture="glass"] .app-bar::before,
+  [data-texture="glass"] .brand-chip::before,
+  [data-texture="glass"] .header-action-group::before,
+  [data-texture="glass"] .header-more-menu::before,
+  [data-texture="glass"] .workspace-canvas-tabbar::before,
+  [data-texture="glass"] .workspace-canvas-tab.is-active::before,
+  [data-texture="glass"] .corpus-viewport-shell::before,
+  [data-texture="glass"] .corpus-tree-surface::before,
+  [data-texture="glass"] .corpus-editor-surface::before,
+  [data-texture="glass"] .corpus-settings-surface::before,
+  [data-texture="glass"] .corpus-empty-surface::before,
+  [data-texture="glass"] .corpus-graph-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 0;
+    background: var(--glass-layer-fill, var(--glass-surface-stack));
+    backdrop-filter: var(--glass-layer-filter, var(--backdrop-filter-panel));
+    -webkit-backdrop-filter: var(--glass-layer-filter, var(--backdrop-filter-panel));
+  }
+
+  [data-texture="glass"] .panel-surface::after,
+  [data-texture="glass"] .panel::after,
+  [data-texture="glass"] .card::after,
+  [data-texture="glass"] .right-dock-panel::after,
+  [data-texture="glass"] .panel-chrome::after,
+  [data-texture="glass"] .panel-header::after,
+  [data-texture="glass"] .app-bar::after,
+  [data-texture="glass"] .brand-chip::after,
+  [data-texture="glass"] .header-action-group::after,
+  [data-texture="glass"] .header-more-menu::after,
+  [data-texture="glass"] .workspace-canvas-tabbar::after,
+  [data-texture="glass"] .workspace-canvas-tab.is-active::after,
+  [data-texture="glass"] .corpus-viewport-shell::after,
+  [data-texture="glass"] .corpus-tree-surface::after,
+  [data-texture="glass"] .corpus-editor-surface::after,
+  [data-texture="glass"] .corpus-settings-surface::after,
+  [data-texture="glass"] .corpus-empty-surface::after,
+  [data-texture="glass"] .corpus-graph-surface::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 0;
+    opacity: var(--glass-edge-opacity, 0.8);
+    /* Unified glass edge: Structural logic is shared, only values are themed */
+    background: var(--glass-edge-background);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    mix-blend-mode: var(--glass-edge-blend-mode, screen);
+  }
+
+  [data-texture="glass"] .panel-surface,
+  [data-texture="glass"] .panel,
+  [data-texture="glass"] .card,
+  [data-texture="glass"] .right-dock-panel,
+  [data-texture="glass"] .corpus-viewport-shell,
+  [data-texture="glass"] .corpus-tree-surface,
+  [data-texture="glass"] .corpus-editor-surface,
+  [data-texture="glass"] .corpus-settings-surface,
+  [data-texture="glass"] .corpus-empty-surface,
+  [data-texture="glass"] .corpus-graph-surface {
+    background: transparent !important;
+  }
+
+  [data-texture="glass"] .panel-chrome,
+  [data-texture="glass"] .panel-header,
+  [data-texture="glass"] .app-bar,
+  [data-texture="glass"] .brand-chip,
+  [data-texture="glass"] .header-action-group,
+  [data-texture="glass"] .header-more-menu {
+    background: transparent !important;
+  }
+
+  [data-texture="glass"] .workspace-canvas-tabbar,
+  [data-texture="glass"] .workspace-canvas-tab.is-active {
+    background: transparent;
+  }
+}

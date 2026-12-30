@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-user",
+  "display_name": "User",
+  "description": "Read account information the current user has explicitly shared with selected AI processors.",
+  "icon_url": "/connector-icons/native/native-user.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "user_profile"
+    ],
+    "capabilities": [
+      "user.profile.read"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "explicit_tool_binding",
+      "summary": "Bind User Profile in Actions. Enable the connector and select which fields to share in Settings. Both the processor binding and the account sharing settings are required.",
+      "actions": [
+        {
+          "id": "user_profile",
+          "tool": "user_profile",
+          "label": "User Profile",
+          "description": "Read explicitly shared profile fields for the current account.",
+          "presentation": "primary"
+        }
+      ]
+    }
+  }
+}

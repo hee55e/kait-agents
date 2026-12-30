@@ -1,0 +1,286 @@
+{
+  "name": "messenger",
+  "display_name": "Messenger",
+  "description": "List AI-bound KAIT messenger channels and perform provider-neutral text send, pin/unpin, or reaction actions. Provider recipients and credentials are resolved only from authenticated runtime context and existing Messenger Bridge state.",
+  "version": "1.0.0",
+  "category": "communication/messenger",
+  "tags": ["messenger", "communication", "discord", "provider-neutral"],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "json",
+    "hide_tool_call": false,
+    "risk_level": "safe",
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "mutating_actions": ["send", "set_pin", "add_reaction"],
+    "lock_arg_keys": ["channel_id"],
+    "lock_include_action": false,
+    "authorization_contract": {
+      "connector_instance_arg": "channel_id",
+      "connector_id_prefix": "messenger-channel:"
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "list_channels": {"fields": [], "additionalProperties": false},
+        "send": {"fields": ["channel_id", "target", "text", "idempotency_key"], "required": ["channel_id", "text", "idempotency_key"], "additionalProperties": false},
+        "set_pin": {"fields": ["channel_id", "target", "message_id", "pinned", "idempotency_key"], "required": ["channel_id", "message_id", "pinned", "idempotency_key"], "additionalProperties": false},
+        "add_reaction": {"fields": ["channel_id", "target", "message_id", "emoji", "idempotency_key"], "required": ["channel_id", "message_id", "emoji", "idempotency_key"], "additionalProperties": false}
+      }
+    },
+    "usage_policy": "list_channels is read-only. send, set_pin, and add_reaction are governed by the authenticated Owner's central allow|ask|deny policy: allow dispatches without HITL, ask requires one exact-action approval, and deny blocks dispatch. Mutations also require a caller-supplied idempotency key and a distributed channel-scoped execution lock. Kakao and other providers remain default-deny unless their adapter explicitly declares the requested capability."
+  },
+  "icon_url": "/tool-icons/messenger/messenger.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.messenger.handler",
+    "function": "messenger"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["list_channels", "send", "set_pin", "add_reaction"],
+        "description": "Messenger action to execute."
+      },
+      "channel_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Owner- and current-AI-bound KAIT channel handle returned by list_channels."
+      },
+      "target": {
+        "type": "string",
+        "enum": ["current_session", "last_active"],
+        "default": "current_session",
+        "description": "Server-resolved delivery context; arbitrary session or provider recipient identifiers are not accepted."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "Plain text to send."
+      },
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Opaque message handle returned by a successful send or otherwise obtained from the same verified channel."
+      },
+      "pinned": {
+        "type": "boolean",
+        "description": "Desired pin state; false performs unpin."
+      },
+      "emoji": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Unicode or provider-supported reaction emoji."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Stable caller key for one exact external mutation."
+      }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "status": {"type": "string"},
+      "action": {"type": "string"},
+      "data": {
+        "oneOf": [
+          {"$ref": "#/$defs/list_channels_data"},
+          {"$ref": "#/$defs/send_data"},
+          {"$ref": "#/$defs/set_pin_data"},
+          {"$ref": "#/$defs/add_reaction_data"}
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": false,
+    "$defs": {
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "send": {"type": "boolean"},
+          "set_pin": {"type": "boolean"},
+          "add_reaction": {"type": "boolean"}
+        },
+        "required": ["send", "set_pin", "add_reaction"],
+        "additionalProperties": false
+      },
+      "channel": {
+        "type": "object",
+        "properties": {
+          "channel_id": {"type": "string", "format": "uuid"},
+          "label": {"type": "string"},
+          "platform": {"type": "string"},
+          "status": {"type": "string"},
+          "capabilities": {"$ref": "#/$defs/capabilities"}
+        },
+        "required": ["channel_id", "label", "platform", "status", "capabilities"],
+        "additionalProperties": false
+      },
+      "list_channels_data": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/channel"}
+          },
+          "count": {"type": "integer", "minimum": 0}
+        },
+        "required": ["channels", "count"],
+        "additionalProperties": false
+      },
+      "send_data": {
+        "type": "object",
+        "properties": {
+          "channel_id": {"type": "string", "format": "uuid"},
+          "message_id": {"type": "string"},
+          "idempotency_replayed": {"type": "boolean"}
+        },
+        "required": ["channel_id", "idempotency_replayed"],
+        "additionalProperties": false
+      },
+      "set_pin_data": {
+        "type": "object",
+        "properties": {
+          "channel_id": {"type": "string", "format": "uuid"},
+          "message_id": {"type": "string"},
+          "pinned": {"type": "boolean"},
+          "idempotency_replayed": {"type": "boolean"}
+        },
+        "required": ["channel_id", "message_id", "pinned", "idempotency_replayed"],
+        "additionalProperties": false
+      },
+      "add_reaction_data": {
+        "type": "object",
+        "properties": {
+          "channel_id": {"type": "string", "format": "uuid"},
+          "message_id": {"type": "string"},
+          "emoji": {"type": "string"},
+          "idempotency_replayed": {"type": "boolean"}
+        },
+        "required": ["channel_id", "message_id", "emoji", "idempotency_replayed"],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "retryable": {"type": "boolean"}
+        },
+        "required": ["code", "message", "retryable"],
+        "additionalProperties": false
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "success": {"const": true},
+          "status": {"const": "ok"},
+          "action": {"const": "list_channels"},
+          "data": {"$ref": "#/$defs/list_channels_data"}
+        },
+        "required": ["success", "status", "action", "data"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "success": {"const": true},
+          "status": {"const": "completed"},
+          "action": {"const": "send"},
+          "data": {"$ref": "#/$defs/send_data"}
+        },
+        "required": ["success", "status", "action", "data"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "success": {"const": true},
+          "status": {"const": "completed"},
+          "action": {"const": "set_pin"},
+          "data": {"$ref": "#/$defs/set_pin_data"}
+        },
+        "required": ["success", "status", "action", "data"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "success": {"const": true},
+          "status": {"const": "completed"},
+          "action": {"const": "add_reaction"},
+          "data": {"$ref": "#/$defs/add_reaction_data"}
+        },
+        "required": ["success", "status", "action", "data"],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "success": {"const": false},
+          "status": {
+            "type": "string",
+            "enum": ["error", "unsupported", "conflict", "pending", "uncertain", "rejected"]
+          },
+          "action": {"type": "string"},
+          "error": {"$ref": "#/$defs/error"}
+        },
+        "required": ["success", "status", "action", "error"],
+        "additionalProperties": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "agent_creator",
+  "display_name": "Agent Creator",
+  "description": "A tool collection for creating a runnable agent by provisioning a ProcessorUnit, wiring a simple graph, and creating the AI instance in one step.",
+  "icon_url": "/tool-icons/profile/category.svg",
+  "tags": [
+    "agent_create",
+    "agent",
+    "processor",
+    "graph",
+    "ai_builder"
+  ]
+}

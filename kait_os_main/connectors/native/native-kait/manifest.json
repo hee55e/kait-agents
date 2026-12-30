@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-kait",
+  "display_name": "KAIT",
+  "description": "Read-only KAIT documentation window. Search, list, and fetch the internal KAIT DOCS owner surface and the repository docs surface, route a code path to its architecture owner through the architecture manifest, and validate the documentation contract. Every call reads the current files, so documentation edits are reflected immediately.",
+  "icon_url": "/connector-icons/native/native-kait.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": ["kait_docs"],
+    "capabilities": [
+      "kait.docs.search",
+      "kait.docs.fetch",
+      "kait.docs.owner_routing",
+      "kait.docs.contract_check"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "One read-only documentation action surface over the current repository files. Search, list, fetch, route a code path to its owner document, and validate the documentation manifest contract. Nothing is cached between calls.",
+      "actions": [
+        {
+          "id": "kait_docs",
+          "tool": "kait_docs",
+          "label": "KAIT Docs",
+          "description": "Search, list, and fetch KAIT documentation, route a code path to its architecture owner, and validate the documentation contract. Read-only; every call reads the current files.",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "KAIT_CONFIG",
+        "kait.allowed_surfaces",
+        "kait.max_read_chars",
+        "kait.max_search_results"
+      ]
+    },
+    "skill_surface": {
+      "contract_version": 1,
+      "summary": "The kait-docs skill prefers this connector's action tool for KAIT documentation lookups and owner routing, and falls back to discovery, file_ops, and focused shell reads when the tool is not callable.",
+      "associations": [
+        {
+          "skill": "kait-docs",
+          "relationship": "companion",
+          "description": "KAIT documentation lookup, architecture owner routing, and implementation verification workflow."
+        }
+      ],
+      "execution_owner_note": "Documentation surface ownership stays with the repository docs and the architecture manifest. Skill availability, processor binding, and invocation remain owned by the Skill system; this association grants no tool access."
+    },
+    "settings_panel": "kait",
+    "settings_schema": {
+      "env_key": "KAIT_CONFIG",
+      "contract_version": 1,
+      "fields": [
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "default": true,
+          "label_key": "kaitConnector.schema.enabled.label",
+          "description_key": "kaitConnector.schema.enabled.description"
+        },
+        {
+          "key": "dangerous_actions.search",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "kaitConnector.actions.search.label",
+          "description_key": "kaitConnector.actions.search.description"
+        },
+        {
+          "key": "dangerous_actions.list",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "kaitConnector.actions.list.label",
+          "description_key": "kaitConnector.actions.list.description"
+        },
+        {
+          "key": "dangerous_actions.fetch",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "kaitConnector.actions.fetch.label",
+          "description_key": "kaitConnector.actions.fetch.description"
+        },
+        {
+          "key": "dangerous_actions.owner",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "kaitConnector.actions.owner.label",
+          "description_key": "kaitConnector.actions.owner.description"
+        },
+        {
+          "key": "dangerous_actions.contract",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "kaitConnector.actions.contract.label",
+          "description_key": "kaitConnector.actions.contract.description"
+        },
+        {
+          "key": "allowed_surfaces",
+          "type": "multiselect",
+          "default": ["internal", "public"],
+          "options": ["internal", "public"],
+          "label_key": "kaitConnector.schema.allowedSurfaces.label",
+          "description_key": "kaitConnector.schema.allowedSurfaces.description"
+        },
+        {
+          "key": "max_read_chars",
+          "type": "integer",
+          "default": 60000,
+          "minimum": 500,
+          "maximum": 200000,
+          "label_key": "kaitConnector.schema.maxReadChars.label",
+          "description_key": "kaitConnector.schema.maxReadChars.description"
+        },
+        {
+          "key": "max_search_results",
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50,
+          "label_key": "kaitConnector.schema.maxSearchResults.label",
+          "description_key": "kaitConnector.schema.maxSearchResults.description"
+        }
+      ]
+    }
+  }
+}

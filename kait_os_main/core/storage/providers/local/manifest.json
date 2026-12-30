@@ -1,0 +1,6 @@
+{
+  "type_name": "local",
+  "entry_point": "provider.py",
+  "class_name": "LocalStorageProvider",
+  "description": "Local filesystem-backed storage provider."
+}

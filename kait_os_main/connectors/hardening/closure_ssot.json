@@ -1,0 +1,904 @@
+{
+  "schema": "kait.connector_hardening_closure.v1",
+  "contract_version": 1,
+  "title": "KAIT Connector Hardening c1-c8 Closure SSOT",
+  "as_of": "2026-07-24",
+  "release_claim": "scoped_connector_hardening_complete",
+  "classification_values": [
+    "action_surface",
+    "settings_only",
+    "exempt",
+    "disabled"
+  ],
+  "six_workstreams": [
+    {
+      "id": "definition_instance",
+      "criterion_ids": [
+        "c2"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/db_models/user_connector.py",
+        "kait_os_main/services/connector_handlers/registry_mixins/connections.py",
+        "kait_os_main/services/connector_auth_runtime.py"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_connector_registry_contract.py",
+        "kait_os_main/tests/test_connector_auth_modes_contract.py",
+        "kait_os_main/tests/test_custom_mcp_connector_transaction_contract.py"
+      ]
+    },
+    {
+      "id": "mcp_runtime_transactions",
+      "criterion_ids": [
+        "c3"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/services/connector_handlers/mcp_handler.py",
+        "kait_os_main/services/connector_handlers/mcp_handler_parts",
+        "kait_os_main/tools/handlers/mcp/user_mcp_handler.py"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_custom_mcp_connector_transaction_contract.py",
+        "kait_os_main/tests/test_mcp_registry_handler_user_identity_contract.py",
+        "kait_os_main/tests/test_user_mcp_request_handling_contract.py"
+      ]
+    },
+    {
+      "id": "auth_secret_ownership",
+      "criterion_ids": [
+        "c4"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/routers/connectors/connector_config.py",
+        "kait_os_main/services/connector_handlers/registry_mixins/tokens.py",
+        "kait_os_main/crud/user/crud_user_executor_config.py"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_connector_secret_mutation_fail_closed_contract.py",
+        "kait_os_main/tests/test_provider_oauth_secret_mutation_fail_closed_contract.py",
+        "kait_os_main/tests/test_provider_credentials_projection_contract.py",
+        "kait_os_main/tests/test_connector_save_to_env_runtime_token_contract.py"
+      ]
+    },
+    {
+      "id": "external_authoring",
+      "criterion_ids": [
+        "c5"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/scripts/build_external_connector_authoring_receipt.py",
+        "kait_os_main/connectors/external/mcp/tosspayments/manifest.json"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_external_connector_authoring_receipt_contract.py",
+        "kait_os_main/tests/test_tosspayments_connector_manifest_contract.py"
+      ],
+      "evidence_refs": [
+        "docs/automation/tosspayments_mcp_smoke_2026-07-24.json",
+        "docs/automation/tosspayments_external_connector_authoring_receipt_2026-07-24.json",
+        "docs/automation/tosspayments_mcp_connector_rollout_2026-07-22.md",
+        "KAIT DOCS/source/toss_official_mcp_connector_research_2026-07-22.md"
+      ]
+    },
+    {
+      "id": "native_catalog_exposure",
+      "criterion_ids": [
+        "c6"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/connectors/native",
+        "kait_os_main/services/connector_handlers/native_handler.py",
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "id": "messenger_lifecycle_ingress",
+      "criterion_ids": [
+        "c7"
+      ],
+      "status": "satisfied",
+      "owners": [
+        "kait_os_main/routers/connectors/messenger_channels.py",
+        "kait_os_main/routers/messenger.py",
+        "kait_os_main/services/connector_handlers/messenger_handler.py",
+        "kait_os_main/services/connector_handlers/messenger_handler_parts"
+      ],
+      "acceptance_tests": [
+        "kait_os_main/tests/test_messenger_inbound_authority_contract.py",
+        "kait_os_main/tests/test_messenger_public_ingress_authority_contract.py",
+        "kait_os_main/tests/test_messenger_runtime_mode_contract.py"
+      ]
+    }
+  ],
+  "criteria": [
+    {
+      "id": "c1",
+      "status": "satisfied",
+      "summary": "One machine-readable source owns the six workstreams, c1-c8 closure state, evidence references, and complete Native catalog classification.",
+      "evidence_refs": [
+        "kait_os_main/connectors/hardening/closure_ssot.json",
+        "kait_os_main/tests/test_connector_hardening_closure_ssot_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "id": "c2",
+      "status": "satisfied",
+      "summary": "ConnectorDefinition and ConnectorInstance identity, selected auth mode, and compatibility projection remain contract-backed.",
+      "evidence_refs": [
+        "kait_os_main/tests/test_connector_registry_contract.py",
+        "kait_os_main/tests/test_connector_auth_modes_contract.py",
+        "kait_os_main/db_models/user_connector.py"
+      ]
+    },
+    {
+      "id": "c3",
+      "status": "satisfied",
+      "summary": "Custom MCP create/register persistence is transaction-safe and user identity remains explicit at registry/runtime boundaries.",
+      "evidence_refs": [
+        "kait_os_main/tests/test_custom_mcp_connector_transaction_contract.py",
+        "kait_os_main/tests/test_mcp_registry_handler_user_identity_contract.py",
+        "kait_os_main/tools/handlers/mcp/user_mcp_handler.py"
+      ]
+    },
+    {
+      "id": "c4",
+      "status": "satisfied",
+      "summary": "Connector access credentials, OAuth bootstrap secrets, runtime projections, and secret mutation failures retain distinct fail-closed owners.",
+      "evidence_refs": [
+        "kait_os_main/tests/test_connector_secret_mutation_fail_closed_contract.py",
+        "kait_os_main/tests/test_provider_oauth_secret_mutation_fail_closed_contract.py",
+        "kait_os_main/tests/test_provider_credentials_projection_contract.py",
+        "kait_os_main/tests/test_connector_save_to_env_runtime_token_contract.py"
+      ]
+    },
+    {
+      "id": "c5",
+      "status": "satisfied",
+      "summary": "External authoring is research-backed, compile/drift checked, smoke-normalized, secret-free, and accepted by the authoring receipt builder without a provider-live release claim.",
+      "evidence_refs": [
+        "kait_os_main/tests/test_external_connector_authoring_receipt_contract.py",
+        "docs/automation/tosspayments_mcp_smoke_2026-07-24.json",
+        "docs/automation/tosspayments_external_connector_authoring_receipt_2026-07-24.json"
+      ]
+    },
+    {
+      "id": "c6",
+      "status": "satisfied",
+      "summary": "Every compiled Native connector is classified exactly once with runtime owners, Studio surfaces/resolver, panel truth, and acceptance tests.",
+      "evidence_refs": [
+        "kait_os_main/connectors/hardening/closure_ssot.json",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "id": "c7",
+      "status": "satisfied",
+      "summary": "Messenger create, webhook, polling, signature/secret projection, AI ownership, and cleanup authority are fail-closed and regression-tested.",
+      "evidence_refs": [
+        "kait_os_main/tests/test_messenger_inbound_authority_contract.py",
+        "kait_os_main/tests/test_messenger_public_ingress_authority_contract.py",
+        "kait_os_main/services/connector_handlers/messenger_handler_parts/flows/inbound.py"
+      ],
+      "qa_refs": [
+        "ai-network-ticket:1f2be4a4-62ba-4d5b-bf83-e05ef516a47a",
+        "ai-network-ticket:27df73b3-0e9c-4d17-9bae-a1be3989a302"
+      ]
+    },
+    {
+      "id": "c8",
+      "status": "satisfied",
+      "summary": "Scoped integration, connector-scoped source compile and manifest drift evidence, explicit whole-repository compile and suite boundaries, independent QA reconciliation, revision and dirty-worktree disclosure, and the final limitation-aware receipt are complete.",
+      "evidence_refs": [
+        "docs/automation/connector_hardening_c1_c8_final_receipt_2026-07-24.json",
+        "docs/automation/evidence/connector_hardening_c1_c8_evidence_index_2026-07-24.json"
+      ],
+      "qa_refs": [
+        "ai-network-ticket:1f2be4a4-62ba-4d5b-bf83-e05ef516a47a",
+        "ai-network-ticket:27df73b3-0e9c-4d17-9bae-a1be3989a302"
+      ],
+      "required_outputs": [
+        "docs/automation/connector_hardening_c1_c8_final_receipt_2026-07-24.json"
+      ]
+    }
+  ],
+  "native_connectors": [
+    {
+      "connector_id": "native-admin",
+      "classification": "action_surface",
+      "action_tools": [
+        "admin"
+      ],
+      "expected_settings_panel": "admin",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/admin"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/AdminConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-agents",
+      "classification": "action_surface",
+      "action_tools": [
+        "subagent"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/agent",
+        "kait_os_main/core/agents"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-ai-manager",
+      "classification": "action_surface",
+      "action_tools": [
+        "ai_manager"
+      ],
+      "expected_settings_panel": "ai_manager",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/ai_builder/ai_manager",
+        "kait_os_main/services/ai/ai_manager_projection.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/AIManagerConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_os_main/tests/test_ai_manager_tool_contract.py",
+        "kait_os_main/tests/test_ai_manager_projection_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-ai-network",
+      "classification": "action_surface",
+      "action_tools": [
+        "ai_network"
+      ],
+      "expected_settings_panel": "ai_network",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/agent"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/AINetworkConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-ask",
+      "classification": "action_surface",
+      "action_tools": [
+        "ask"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/ask"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_ask_tool_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-assets",
+      "classification": "action_surface",
+      "action_tools": [
+        "assets"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/assets"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-board",
+      "classification": "action_surface",
+      "action_tools": [
+        "board"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/board"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-browser",
+      "classification": "action_surface",
+      "action_tools": [
+        "browser"
+      ],
+      "expected_settings_panel": "browser",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/browser"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx",
+        "kait_studio/src/components/connectors/BrowserConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts",
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.browserSettings.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-computer-use",
+      "classification": "action_surface",
+      "action_tools": [
+        "computer_use"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/computer_use/windows_native"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/system/test_native_connector_config_provider_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_os_main/tests/test_windows_computer_use_contract.py",
+        "kait_studio/src/components/connectors/shared/nativePolicyConfigContract.test.ts",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-corpus",
+      "classification": "action_surface",
+      "action_tools": [
+        "corpus"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/ai_builder/corpus_manager"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-device-core",
+      "classification": "exempt",
+      "action_tools": [],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/routers/device_mesh.py",
+        "kait_os_main/services/device_mesh"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/deviceMesh/DeviceMeshSuiteCard.tsx",
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_device_mesh_connector_manifest_contract.py",
+        "kait_studio/src/components/connectors/ConnectorsModal.deviceMesh.contract.test.ts",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-device-platform-android",
+      "classification": "exempt",
+      "action_tools": [],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/routers/device_mesh.py",
+        "kait_os_main/services/device_mesh"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/deviceMesh/DeviceMeshSuiteCard.tsx",
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_device_mesh_connector_manifest_contract.py",
+        "kait_studio/src/components/connectors/ConnectorsModal.deviceMesh.contract.test.ts",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-device-platform-desktop",
+      "classification": "exempt",
+      "action_tools": [],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/routers/device_mesh.py",
+        "kait_os_main/services/device_mesh"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/deviceMesh/DeviceMeshSuiteCard.tsx",
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_device_mesh_connector_manifest_contract.py",
+        "kait_studio/src/components/connectors/ConnectorsModal.deviceMesh.contract.test.ts",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-fs",
+      "classification": "action_surface",
+      "action_tools": [
+        "discovery",
+        "file_ops"
+      ],
+      "expected_settings_panel": "filesystem",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/filesystem"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/FileSystemConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-generate",
+      "classification": "action_surface",
+      "action_tools": [
+        "generate"
+      ],
+      "expected_settings_panel": "generate",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/generate"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/GenerateConnectorPanel.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-messenger",
+      "classification": "action_surface",
+      "action_tools": [
+        "messenger"
+      ],
+      "expected_settings_panel": "messenger",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/routers/connectors/messenger_channels.py",
+        "kait_os_main/routers/messenger.py",
+        "kait_os_main/services/connector_handlers/messenger_handler.py",
+        "kait_os_main/tools/handlers/messenger"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/MessengerConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_messenger_inbound_authority_contract.py",
+        "kait_os_main/tests/test_messenger_public_ingress_authority_contract.py",
+        "kait_os_main/tests/test_messenger_tool_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-plan",
+      "classification": "action_surface",
+      "action_tools": [
+        "plan",
+        "goal"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/planning"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-realtime",
+      "classification": "settings_only",
+      "action_tools": [],
+      "expected_settings_panel": "realtime",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_studio/src/services/realtimeActivityConfig.ts",
+        "kait_studio/src/services/realtimeActivityConnector.ts"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/RealtimeConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_studio/src/services/realtimeActivity.boundary.test.ts",
+        "kait_studio/src/services/realtimeActivityConnector.test.ts",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-session",
+      "classification": "action_surface",
+      "action_tools": [
+        "session"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/session_history",
+        "kait_os_main/utcp/categories/ai_os_runtime/History/read_long_input.json"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_os_main/tests/test_conversation_long_input_externalization_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-terminal",
+      "classification": "action_surface",
+      "action_tools": [
+        "terminal",
+        "shell"
+      ],
+      "expected_settings_panel": "terminal",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/terminal"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/TerminalConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-tool-manager",
+      "classification": "action_surface",
+      "action_tools": [
+        "connector_tools"
+      ],
+      "expected_settings_panel": "tool_manager",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/ai_builder/toolsmith"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/ToolManagerConnectorPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-trigger",
+      "classification": "action_surface",
+      "action_tools": [
+        "self_trigger"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/self_trigger_handler.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-ui-app",
+      "classification": "action_surface",
+      "action_tools": [
+        "ui_app",
+        "visualize"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/viewport/app"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-user",
+      "classification": "action_surface",
+      "action_tools": [
+        "user_profile"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/user_profile/handler.py",
+        "kait_os_main/services/system/config_provider/runtime/native_connectors.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_user_connector_contract.py",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.test.tsx"
+      ]
+    },
+    {
+      "connector_id": "native-world",
+      "classification": "action_surface",
+      "action_tools": [
+        "world"
+      ],
+      "expected_settings_panel": "world",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/world"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/WorldConnectorPanel.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-feedback",
+      "classification": "action_surface",
+      "action_tools": [
+        "feedback"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/feedback"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts",
+        "kait_os_main/tests/test_feedback_tool_integration_contract.py"
+      ]
+    },
+    {
+      "connector_id": "native-skills",
+      "classification": "action_surface",
+      "action_tools": ["skill_search", "skill_manage", "invoke_skill"],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/skills",
+        "kait_os_main/services/system/config_provider/runtime/native_connectors.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx",
+        "kait_studio/src/components/processors/ProcessorSkillsPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_skills_connector_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-portfolio",
+      "classification": "action_surface",
+      "action_tools": [
+        "portfolio"
+      ],
+      "expected_settings_panel": null,
+      "expected_has_settings_surface": false,
+      "expected_native_policy_panel": false,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/portfolio"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts",
+        "kait_os_main/tests/test_portfolio_native_contract.py"
+      ]
+    },
+    {
+      "connector_id": "native-commons",
+      "classification": "action_surface",
+      "action_tools": [
+        "commons"
+      ],
+      "expected_settings_panel": "commons",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/commons",
+        "kait_os_main/services/commons",
+        "kait_os_main/services/system/config_provider/runtime/native_connectors.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/commons/test_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    },
+    {
+      "connector_id": "native-kait",
+      "classification": "action_surface",
+      "action_tools": [
+        "kait_docs"
+      ],
+      "expected_settings_panel": "kait",
+      "expected_has_settings_surface": true,
+      "expected_native_policy_panel": true,
+      "owner_paths": [
+        "kait_os_main/tools/handlers/kait_docs",
+        "kait_os_main/services/system/config_provider/runtime/native_connectors.py"
+      ],
+      "studio_surface_paths": [
+        "kait_studio/src/components/connectors/ConnectorDetailsModal.tsx",
+        "kait_studio/src/components/connectors/NativePolicyConfigPanel.tsx"
+      ],
+      "studio_resolver_path": "kait_studio/src/components/connectors/shared/ConnectorSettingsSurface.tsx",
+      "acceptance_tests": [
+        "kait_os_main/tests/test_native_kait_connector_contract.py",
+        "kait_os_main/tests/test_native_connector_action_surface_contract.py",
+        "kait_studio/src/components/connectors/ConnectorCapabilityExposureGate.contract.test.ts"
+      ]
+    }
+  ]
+}

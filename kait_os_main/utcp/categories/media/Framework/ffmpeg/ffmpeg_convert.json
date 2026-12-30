@@ -1,0 +1,91 @@
+{
+  "name": "ffmpeg_convert",
+  "display_name": "FFmpeg Convert",
+  "description": "Convert video/audio files between formats using FFmpeg.\n\nSupported formats: mp4, mkv, avi, mov, webm, mp3, wav, aac, flac, ogg, etc.\n\nIMPORTANT: Use absolute paths from allowed directories. Call discovery(action='roots') first.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "audio",
+    "convert",
+    "format",
+    "transcode"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {input} {extra_args} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input file path (absolute path required)"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output file path (format determined by extension)"
+      },
+      "extra_args": {
+        "type": "string",
+        "description": "Additional FFmpeg arguments (e.g., '-c:v libx264 -crf 23')",
+        "default": ""
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string",
+        "description": "FFmpeg output"
+      },
+      "stderr": {
+        "type": "string",
+        "description": "FFmpeg stderr (progress info)"
+      },
+      "exit_code": {
+        "type": "integer",
+        "description": "Exit code (0 = success)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Convert MP4 to MKV",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/output.mkv"
+      }
+    },
+    {
+      "name": "Convert with H.264 codec",
+      "input": {
+        "input": "C:/Videos/input.avi",
+        "output": "C:/Videos/output.mp4",
+        "extra_args": "-c:v libx264 -preset medium -crf 23"
+      }
+    },
+    {
+      "name": "Convert to WebM for web",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/output.webm",
+        "extra_args": "-c:v libvpx-vp9 -crf 30 -b:v 0"
+      }
+    }
+  ]
+}

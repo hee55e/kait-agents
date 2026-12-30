@@ -1,0 +1,92 @@
+.studio-signup {
+  color-scheme: light;
+  color: #13223b;
+  background: #fff;
+  min-block-size: 100dvh;
+  font-family: Inter, "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.studio-signup__header { border-bottom: 1px solid #e8edf4; }
+.studio-signup__header-inner {
+  max-inline-size: 1120px; margin-inline: auto; padding: 10px clamp(18px, 5vw, 48px);
+  min-block-size: 64px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.studio-signup__brand { display: inline-flex; align-items: center; gap: 5px; font-size: .95rem; font-weight: 700; }
+.studio-signup__brand svg { inline-size: 30px; block-size: 30px; color: #1e51b9; }
+.studio-signup__progress { color: #536176; font-size: .875rem; text-align: end; font-variant-numeric: tabular-nums; }
+.studio-signup__main { inline-size: min(100% - 2 * clamp(18px, 5vw, 48px), 600px); margin-inline: auto; padding-block: clamp(28px, 9vh, 84px) 48px; }
+.studio-signup__main h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 5vw, 2.875rem); font-weight: 700; line-height: 1.22; letter-spacing: -.025em; word-break: keep-all; overflow-wrap: anywhere; }
+.studio-signup__main h1:focus { outline: none; }
+.studio-signup__lead { margin: 0 0 28px; max-inline-size: 54ch; color: #46566d; word-break: keep-all; overflow-wrap: anywhere; }
+.studio-signup__choices { display: grid; justify-items: start; gap: 10px; }
+.studio-signup :is(button, a, select, input) { font: inherit; }
+.studio-signup :is(button, a, select, input):focus-visible { outline: 2px solid #174daf !important; outline-offset: 3px; }
+.studio-signup__primary, .studio-signup__quiet, .studio-signup__row { min-block-size: 44px; border-radius: 7px; text-align: start; overflow-wrap: anywhere; }
+.studio-signup__primary { display: inline-flex; align-items: center; gap: 12px; padding: 10px 17px; background: #2056ba; color: white; font-weight: 650 !important; }
+.studio-signup__primary:hover:not(:disabled) { background: #184797; color: white; }
+.studio-signup__primary:disabled { background: #edf1f7; color: #58677c; }
+.studio-signup__quiet { display: inline-flex; align-items: center; gap: 7px; padding: 5px 0; color: #2553a1; }
+.studio-signup__quiet:hover { text-decoration: underline; }
+.studio-signup__back { margin-block-end: 22px; }
+.studio-signup__later { margin-block-start: 25px; color: #536176; text-decoration: underline; text-underline-offset: 3px; }
+.studio-signup__alternatives { margin-block-start: 25px; border-top: 1px solid #e8edf4; display: grid; }
+.studio-signup__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; color: #243858; border-bottom: 1px solid #e8edf4; border-radius: 0; }
+.studio-signup__row:not(:disabled):hover { color: #1e51b9; }
+.studio-signup svg:not(.kait-mark) { flex: none; }
+.studio-signup__status { margin-block: 10px; color: #46566d; overflow-wrap: anywhere; }
+.studio-signup__error { margin-block: 10px; color: #a12b27; }
+.studio-signup details { margin-block: 16px 0; color: #46566d; }
+.studio-signup summary { cursor: pointer; width: fit-content; color: #2553a1; }
+.studio-signup__rows { display: grid; margin: 14px 0; }
+.studio-signup__rows > :disabled { color: #5c6778; }
+
+.studio-signup__model { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-block-size: 52px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e8edf4; cursor: pointer; overflow-wrap: anywhere; }
+.studio-signup__model span { display: grid; }
+.studio-signup__model small { color: #46566d; font-size: .8rem; }
+.studio-signup__model input { margin-inline: 3px; accent-color: #2056ba; }
+.studio-signup__effort, .studio-signup__manual { display: grid; gap: 8px; margin-block: 10px 15px; }
+.studio-signup__effort select, .studio-signup__manual input { padding: 8px; min-inline-size: 0; border: 1px solid #9caabd; border-radius: 6px; background: white; color: #13223b; }
+.studio-signup__step-actions, .studio-signup__result { margin-block: 20px; }
+/* The primary action of a step must never require scrolling to find. On a common
+   laptop window (1264x649) the step-2 CTA landed at top 727 / bottom 773, past the
+   649px viewport, so a first-time user saw the form but not how to continue.
+   Keep the action row pinned to the bottom of the viewport instead of shortening
+   or hiding any field above it. */
+.studio-signup__step-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  margin-block: 20px 0;
+  padding-block: 14px;
+  background: #fff;
+  box-shadow: 0 -1px 0 #e8edf4;
+}
+.studio-signup__result { border-block: 1px solid #e8edf4; padding-block: 14px; overflow-wrap: anywhere; }
+.studio-signup__result h2 { font-weight: 700; }
+
+/* Guided provider forms inherit the signup type system, including Korean. */
+.studio-signup__manual label { display: grid; gap: 6px; min-inline-size: 0; }
+.studio-signup__manual :is(input, select) { max-inline-size: 100%; min-inline-size: 0; inline-size: 100%; }
+.studio-signup__status { overflow-wrap: anywhere; }
+
+/* Step 2 (managed/local provider) submits from inside its own form, so its primary
+   action needs the same pinned treatment as __step-actions. Measured before the fix:
+   CTA top 673 / bottom 718 in a 649px viewport -> offscreen, no visible way forward. */
+.studio-signup__cta {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block: 14px;
+  background: #fff;
+  box-shadow: 0 -1px 0 #e8edf4;
+}
+
+/* Short viewports: reclaim the generous vertical rhythm so onboarding content and
+   its action row fit without a scroll hunt. Nothing is removed. */
+@media (max-height: 720px) {
+  .studio-signup__main { padding-block: 22px 24px; }
+  .studio-signup__lead { margin-block-end: 18px; }
+  .studio-signup__back { margin-block-end: 14px; }
+}

@@ -1,0 +1,8 @@
+{
+  "type_name": "tool_permission_service",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.tools.tool_permission_service",
+  "target_symbol": "get_tool_permission_service",
+  "invoke": true
+}

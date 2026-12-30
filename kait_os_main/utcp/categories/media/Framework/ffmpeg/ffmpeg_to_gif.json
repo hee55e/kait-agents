@@ -1,0 +1,104 @@
+{
+  "name": "ffmpeg_to_gif",
+  "display_name": "FFmpeg Video to GIF",
+  "description": "Convert video segment to animated GIF.\n\nTips for smaller file size:\n- Use lower fps (10-15)\n- Use smaller width (320-480)\n- Use shorter duration\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "gif",
+    "animation",
+    "convert"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -ss {start} -t {duration} -i {input} -vf fps={fps},scale={width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse -loop 0 {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output GIF file path"
+      },
+      "start": {
+        "type": "string",
+        "description": "Start time (HH:MM:SS or seconds)",
+        "default": "00:00:00"
+      },
+      "duration": {
+        "type": "string",
+        "description": "Duration to convert",
+        "default": "5"
+      },
+      "fps": {
+        "type": "integer",
+        "description": "Frames per second (10-30)",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 30
+      },
+      "width": {
+        "type": "integer",
+        "description": "Output width in pixels",
+        "default": 480,
+        "minimum": 100,
+        "maximum": 1920
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create 5-second GIF from start",
+      "input": {
+        "input": "C:/Videos/funny_clip.mp4",
+        "output": "C:/GIFs/funny.gif",
+        "duration": "5",
+        "fps": 15,
+        "width": 480
+      }
+    },
+    {
+      "name": "Create high-quality GIF from middle",
+      "input": {
+        "input": "C:/Videos/movie.mp4",
+        "output": "C:/GIFs/scene.gif",
+        "start": "00:05:30",
+        "duration": "3",
+        "fps": 24,
+        "width": 640
+      }
+    }
+  ]
+}

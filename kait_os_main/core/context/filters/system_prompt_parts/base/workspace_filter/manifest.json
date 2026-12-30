@@ -1,0 +1,287 @@
+{
+  "name": "Workspace Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "실시간 워크스페이스 필터. 로컬 파일 시스템을 스캔하여 포커스 파일과 디렉토리 구조를 LLM 컨텍스트에 주입합니다.",
+  "entry_point": "workspace_filter.py",
+  "class_name": "WorkspaceFilter",
+  "filter_type": "workspace",
+  "output_type": "system_prompt_parts",
+  "icon": "folder-open",
+  "tags": [
+    "filesystem",
+    "realtime",
+    "code-context"
+  ],
+  "config": {
+    "enabled": true,
+    "root_path": "",
+    "focus": [],
+    "display_options": {
+      "show_directory_structure": false,
+      "directory_structure_max_lines": 100,
+      "show_active_files": false
+    },
+    "content_options": {
+      "include_full_content": true,
+      "max_total_length": 300000,
+      "focus_file_summary_length": 0,
+      "max_focus_file_chars": 0
+    },
+    "scan_options": {
+      "max_depth": 3,
+      "file_extensions": [
+        ".py",
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".md",
+        ".txt",
+        ".json"
+      ],
+      "exclude_patterns": [
+        "node_modules",
+        "__pycache__",
+        ".git",
+        "dist",
+        "build",
+        ".venv"
+      ],
+      "max_files": 100,
+      "max_file_size": "500KB"
+    }
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "워크스페이스 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "워크스페이스 필터 활성화 여부",
+        "default": true
+      },
+      "workspace_management": {
+        "type": "object",
+        "label": "워크스페이스 관리",
+        "description": "포커스 파일과 디렉토리를 전체 화면에서 관리합니다",
+        "helper": "여러 경로의 파일을 그룹화하여 관리할 수 있습니다",
+        "ui_type": "workspace_management_launcher"
+      },
+      "root_path": {
+        "type": "string",
+        "label": "워크스페이스 경로",
+        "description": "스캔할 루트 디렉토리 절대 경로",
+        "placeholder": "C:\\Projects\\my-project",
+        "ui_type": "folder_picker"
+      },
+      "focus": {
+        "type": "array",
+        "label": "포커스 파일",
+        "description": "LLM에게 전체 내용을 보여줄 파일/폴더 목록 (root_path 기준 상대 경로)",
+        "items": {
+          "type": "string"
+        },
+        "ui_type": "file_picker_multi"
+      },
+      "display_options": {
+        "type": "object",
+        "label": "표시 옵션",
+        "properties": {
+          "show_directory_structure": {
+            "type": "boolean",
+            "label": "디렉토리 구조 표시",
+            "description": "트리 형태로 폴더 구조를 컨텍스트에 포함",
+            "default": false
+          },
+          "directory_structure_max_lines": {
+            "type": "integer",
+            "label": "구조 최대 라인 수",
+            "description": "디렉토리 구조 출력의 최대 라인 수 (0 = 무제한)",
+            "default": 100,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "show_active_files": {
+            "type": "boolean",
+            "label": "활성 파일 목록 표시",
+            "description": "스캔된 파일들의 경로 목록을 표시",
+            "default": false
+          }
+        }
+      },
+      "content_options": {
+        "type": "object",
+        "label": "콘텐츠 옵션",
+        "properties": {
+          "include_full_content": {
+            "type": "boolean",
+            "label": "전체 내용 포함",
+            "description": "포커스 파일의 전체 내용을 포함 (비활성화 시 요약만)",
+            "default": true
+          },
+          "max_total_length": {
+            "type": "integer",
+            "label": "최대 컨텍스트 길이",
+            "description": "워크스페이스 컨텍스트의 최대 문자 수",
+            "default": 300000,
+            "minimum": 10000,
+            "maximum": 1000000
+          },
+          "focus_file_summary_length": {
+            "type": "integer",
+            "label": "요약 길이",
+            "description": "'전체 내용 포함' 비활성화 시 파일당 요약 글자 수 (0 = 전체)",
+            "default": 0,
+            "minimum": 0
+          },
+          "max_focus_file_chars": {
+            "type": "integer",
+            "label": "포커스 파일당 최대 원문 글자 수",
+            "description": "거대 포커스 파일의 원문 투입량을 명시적으로 제한합니다 (0 = 제한 없음, 기존 동작 유지)",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        }
+      },
+      "scan_options": {
+        "type": "object",
+        "label": "스캔 옵션",
+        "properties": {
+          "max_depth": {
+            "type": "integer",
+            "label": "최대 깊이",
+            "description": "디렉토리 탐색 최대 깊이",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 10
+          },
+          "file_extensions": {
+            "type": "array",
+            "label": "파일 확장자",
+            "description": "스캔할 파일 확장자 목록",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              ".py",
+              ".js",
+              ".jsx",
+              ".ts",
+              ".tsx",
+              ".md",
+              ".txt",
+              ".json"
+            ]
+          },
+          "exclude_patterns": {
+            "type": "array",
+            "label": "제외 패턴",
+            "description": "스캔에서 제외할 폴더/파일 패턴",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "node_modules",
+              "__pycache__",
+              ".git",
+              "dist",
+              "build",
+              ".venv"
+            ]
+          },
+          "max_files": {
+            "type": "integer",
+            "label": "최대 파일 수",
+            "description": "스캔할 최대 파일 개수",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "max_file_size": {
+            "type": "string",
+            "label": "최대 파일 크기",
+            "description": "개별 파일의 최대 크기 (예: 500KB, 1MB)",
+            "default": "500KB",
+            "pattern": "^\\d+(\\.\\d+)?\\s*(B|KB|MB|GB|K|M|G)?$"
+          }
+        }
+      }
+    }
+  },
+  "usage_example": {
+    "config": {
+      "workspace_filter": {
+        "enabled": true,
+        "root_path": "E:\\Projects\\my-app",
+        "focus": [
+          "src/main.py",
+          "config/settings.json"
+        ],
+        "display_options": {
+          "show_directory_structure": true,
+          "directory_structure_max_lines": 50
+        },
+        "content_options": {
+          "include_full_content": true,
+          "max_total_length": 200000,
+          "max_focus_file_chars": 0
+        },
+        "scan_options": {
+          "max_depth": 4,
+          "max_files": 50
+        }
+      }
+    }
+  },
+  "recommended_tool_categories": [
+    "ai_builder/workspace_manager"
+  ],
+  "recommended_tools": [
+    "set_root_path",
+    "scan_files",
+    "update_focus_paths"
+  ],
+  "materialized_projection": {
+    "enabled": true,
+    "revision_dependencies": [
+      "workspace_focus_revision"
+    ],
+    "identity_dependencies": [],
+    "query_dependencies": [],
+    "projection_dependencies": [],
+    "materializer_version": "workspace-focus-filter-v2",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "truncate_middle",
+      "chars_per_token": 4
+    }
+  }
+}

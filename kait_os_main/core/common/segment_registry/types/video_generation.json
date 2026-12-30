@@ -1,0 +1,30 @@
+{
+    "type_name": "video_generation",
+    "version": "1.0.0",
+    "category": "media",
+    "description": "Output of a video generation process",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "video_url": {
+                "type": "string"
+            },
+            "metadata": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": true,
+            "configurable": true,
+            "description": "Generated videos should be persisted by default"
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "media_card"
+    }
+}

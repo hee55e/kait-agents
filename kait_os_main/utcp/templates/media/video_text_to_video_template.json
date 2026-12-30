@@ -1,0 +1,72 @@
+{
+  "name": "template_video_text_to_video",
+  "display_name": "Template - Text to Video",
+  "description": "텍스트 프롬프트만으로 비디오를 생성하는 기본 템플릿",
+  "category": "media/video",
+  "env_keys": [
+    "YOUR_API_KEY"
+  ],
+  "version": "0.1.0",
+  "icon_url": "🎬",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "비디오 생성 프롬프트"
+      },
+      "model": {
+        "type": "string",
+        "default": "video-model-v1"
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "default": 8
+      },
+      "resolution": {
+        "type": "string",
+        "default": "1280x720"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.example.com/v1/videos",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.YOUR_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "model": "${inputs.model}",
+      "prompt": "${inputs.prompt}",
+      "duration_seconds": "${inputs.duration_seconds}",
+      "resolution": "${inputs.resolution}"
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api.example.com/v1/videos/${operation_name}",
+      "operation_path": "id",
+      "completion_field": "status",
+      "completion_value": "completed",
+      "failure_value": "failed",
+      "result_path": "result.video_url",
+      "poll_interval_seconds": 10,
+      "max_wait_seconds": 600,
+      "download_result": false
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "video_path": "result.video_url",
+    "hide_tool_call": true,
+    "preview_hints": {
+      "dimensions_from_input": "resolution",
+      "duration_from_input": "duration_seconds",
+      "format": "mp4"
+    }
+  }
+}

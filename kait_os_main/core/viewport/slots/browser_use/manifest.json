@@ -1,0 +1,78 @@
+{
+    "slot_type": "browser_use",
+    "title": "Browser Use",
+    "icon": "Globe",
+    "description": "Managed Browser-Use runtime backed by the local browser-use source tree. Supports local Chromium, Chrome profile reuse, remote CDP, and Browser-Use cloud sessions.",
+    "entry_point": "session.py",
+    "class_name": "BrowserUseViewportSession",
+    "version": "1.0.0",
+    "author": "KAIT Core Team",
+    "capabilities": {
+        "singleton": false,
+        "closable": true,
+        "ai_controllable": true,
+        "requires_backend": true,
+        "supports_vision": true,
+        "supports_auth_persistence": true,
+        "supports_keyboard": true,
+        "supports_mouse": true
+    },
+    "config_schema": {
+        "type": "object",
+        "properties": {
+            "headed": {
+                "type": "boolean",
+                "default": false,
+                "description": "Launch Browser-Use in headed mode."
+            },
+            "profile": {
+                "type": "string",
+                "description": "Chrome profile name/directory for Browser-Use managed local sessions."
+            },
+            "cdp_url": {
+                "type": "string",
+                "description": "Connect Browser-Use to an existing CDP endpoint."
+            },
+            "use_cloud": {
+                "type": "boolean",
+                "default": false,
+                "description": "Provision a Browser-Use cloud session."
+            },
+            "cloud_timeout": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Browser-Use cloud session timeout in minutes."
+            },
+            "cloud_proxy_country_code": {
+                "type": "string",
+                "description": "Browser-Use cloud proxy country code."
+            },
+            "cloud_profile_id": {
+                "type": "string",
+                "description": "Browser-Use cloud profile identifier."
+            }
+        }
+    },
+    "stream_events": [
+        "browser_state",
+        "browser_use_event",
+        "error"
+    ],
+    "actions": {
+        "browser_use_command": {
+            "description": "Execute a raw Browser-Use browser command.",
+            "params": {
+                "command": "string",
+                "params": "object"
+            }
+        },
+        "get_state": {
+            "description": "Get structured state from the active Browser-Use session.",
+            "params": {}
+        }
+    },
+    "dependencies": {
+        "python": [],
+        "system": []
+    }
+}

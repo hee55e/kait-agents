@@ -1,0 +1,7 @@
+{
+  "type_name": "execution_pending_input_consumer",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.pending_input_runtime_state",
+  "target_symbol": "consume_execution_pending_input_injection_state"
+}

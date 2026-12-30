@@ -1,0 +1,7 @@
+{
+  "type_name": "execution_restart_history_source_resolver",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.restart_history_routing",
+  "target_symbol": "resolve_restart_history_source_execution_id"
+}

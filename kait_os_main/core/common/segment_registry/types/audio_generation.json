@@ -1,0 +1,36 @@
+{
+    "type_name": "audio_generation",
+    "version": "1.0.0",
+    "category": "media",
+    "description": "Output of an audio generation process",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "audio_url": {
+                "type": "string"
+            },
+            "b64_json": {
+                "type": "string"
+            },
+            "transcript": {
+                "type": "string"
+            },
+            "metadata": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": true,
+            "configurable": true,
+            "description": "Generated audio should be persisted by default"
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "media_card"
+    }
+}

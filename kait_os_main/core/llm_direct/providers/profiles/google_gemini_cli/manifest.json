@@ -1,0 +1,109 @@
+{
+  "provider": "google-gemini-cli",
+  "formatter": "google",
+  "display_name": "Google Gemini CLI (OAuth)",
+  "version": "1.0.0",
+  "description": "Legacy compatibility profile for Gemini CLI OAuth. Hidden from new configurations after the June 18, 2026 individual-account service transition to Antigravity CLI.",
+  "hidden": true,
+  "deprecated": true,
+  "deprecated_reason": "Google stopped serving Gemini CLI requests for free, Google AI Pro, and Google AI Ultra individual accounts on June 18, 2026. Existing enterprise/legacy configs remain loadable. Use a supported Google API key path for new third-party integrations; the Antigravity FAQ does not permit third-party use of Antigravity login.",
+  "icon": "google",
+  "color": "#34A853",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "GEMINI_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token_url": "https://oauth2.googleapis.com/token",
+    "scopes": [
+      "https://www.googleapis.com/auth/cloud-platform",
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ],
+    "client_id": "681255809395-oo8ft2oprdrnp9e3aqf6av3hmdib135j.apps.googleusercontent.com",
+    "client_id_env": [
+      "OPENCLAW_GEMINI_OAUTH_CLIENT_ID",
+      "GEMINI_CLI_OAUTH_CLIENT_ID"
+    ],
+    "client_secret_env": [
+      "OPENCLAW_GEMINI_OAUTH_CLIENT_SECRET",
+      "GEMINI_CLI_OAUTH_CLIENT_SECRET"
+    ],
+    "redirect_uri": "http://localhost:8085/oauth2callback",
+    "client_credentials_source": "gemini_cli",
+    "redirect_uri_env": "GEMINI_CLI_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "auth_params": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type"
+    },
+    "post_exchange": {
+      "type": "google_gemini_cli"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "oauth_project_id_mode": "opt_in",
+  "auth_mode_provider_overrides": {
+    "oauth": "google-gemini-cli-oauth",
+    "api_key": "google"
+  },
+  "config_options": [
+    {
+      "key": "project_id",
+      "type": "text",
+      "label": "Project ID (OAuth)",
+      "description": "OAuth 사용 시 X-Goog-User-Project에 사용할 GCP 프로젝트 ID",
+      "placeholder": "my-gcp-project",
+      "helper": "권한 있는 프로젝트를 입력하세요. 비워두면 자동 탐색된 project_id를 사용합니다. 빈 값으로 저장하면 헤더를 보내지 않습니다.",
+      "applies_to_auth_modes": [
+        "oauth"
+      ]
+    }
+  ],
+  "supported_models": [
+    {
+      "id": "gemini-3-pro-preview",
+      "display_name": "Gemini 3 Pro (Preview)",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 200000,
+      "max_output_tokens": 65536
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "display_name": "Gemini 3 Flash (Preview)",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 32768
+    }
+  ],
+  "base_provider": "google"
+}

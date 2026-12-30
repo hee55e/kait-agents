@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-skills-title native-skills-desc">
+  <title id="native-skills-title">Skills</title>
+  <desc id="native-skills-desc">Workflow nodes matching the shared Skill glyph on a slate blue app tile.</desc>
+  <defs>
+    <linearGradient id="native-skills-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7E92B8"/>
+      <stop offset="1" stop-color="#536685"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-skills-bg)"/>
+  <g transform="translate(44 44) scale(7)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="8" height="8" x="3" y="3" rx="2"/>
+    <path d="M7 11v4a2 2 0 0 0 2 2h4"/>
+    <rect width="8" height="8" x="13" y="13" rx="2"/>
+  </g>
+</svg>

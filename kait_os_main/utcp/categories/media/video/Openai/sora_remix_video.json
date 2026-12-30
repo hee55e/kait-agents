@@ -1,0 +1,116 @@
+{
+  "name": "sora_remix_video",
+  "display_name": "Sora - Remix Video",
+  "description": "완료된 OpenAI Sora 비디오를 기반으로 프롬프트 한 가지 변경을 적용한 새 비디오를 생성합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/sora-color.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "리믹스할 완료된 기존 OpenAI 비디오 ID"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "적용할 변경 사항을 한 가지 중심으로 설명하는 프롬프트"
+      }
+    },
+    "required": [
+      "video_id",
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "저장된 비디오 ID"
+      },
+      "url": {
+        "type": "string",
+        "description": "비디오 URL"
+      },
+      "duration_seconds": {
+        "type": "number",
+        "description": "비디오 길이"
+      },
+      "resolution": {
+        "type": "string",
+        "description": "비디오 해상도"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.openai.com/v1/videos/{video_id}/remix",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.OPENAI_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}"
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api.openai.com/v1/videos/${operation_name}",
+      "operation_path": "id",
+      "completion_field": "status",
+      "completion_value": "completed",
+      "failure_value": "failed",
+      "poll_interval_seconds": 15,
+      "max_wait_seconds": 600,
+      "download_result": true,
+      "download_url_template": "https://api.openai.com/v1/videos/${operation_name}/content"
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "default_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "default_duration": 8,
+      "format": "mp4"
+    },
+    "timing_hints": {
+      "estimated_seconds": 180,
+      "progress_poll_interval": 15,
+      "show_progress_bar": true
+    },
+    "download_auth": {
+      "header_name": "Authorization",
+      "env_key": "OPENAI_API_KEY",
+      "prefix": "Bearer "
+    },
+    "examples": [
+      {
+        "description": "색감만 변경하는 리믹스",
+        "input": {
+          "video_id": "video_abc123",
+          "prompt": "Shift the color palette to teal, sand, and rust, with a warm backlight."
+        }
+      }
+    ],
+    "notes": [
+      "리믹스는 단일 변경을 중심으로 짧게 지시할수록 원본 구조와 프레이밍을 안정적으로 유지합니다",
+      "완료 후 다운로드 URL은 임시이므로 KAIT는 생성 즉시 Gallery 저장 경로로 보존합니다"
+    ],
+    "tags": [
+      "video",
+      "generation",
+      "sora",
+      "openai",
+      "remix"
+    ]
+  }
+}

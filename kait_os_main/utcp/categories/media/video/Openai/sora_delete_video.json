@@ -1,0 +1,71 @@
+{
+  "name": "sora_delete_video",
+  "display_name": "Sora - Delete Video",
+  "description": "OpenAI 저장소에서 특정 Sora 비디오 작업을 삭제합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/sora-color.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "삭제할 OpenAI 비디오 작업 ID"
+      }
+    },
+    "required": [
+      "video_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "삭제된 비디오 ID"
+      },
+      "object": {
+        "type": "string",
+        "description": "삭제 응답 객체 타입"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "삭제 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.openai.com/v1/videos/{video_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bearer ${env.OPENAI_API_KEY}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "examples": [
+      {
+        "description": "불필요한 비디오 삭제",
+        "input": {
+          "video_id": "video_68d7512d07848190b3e45da0ecbebcde004da08e1e0678d5"
+        }
+      }
+    ],
+    "notes": [
+      "삭제는 OpenAI 저장소 기준이며, 이미 KAIT Gallery에 저장한 로컬 사본은 별도로 정리해야 합니다"
+    ],
+    "tags": [
+      "video",
+      "sora",
+      "openai",
+      "delete",
+      "cleanup"
+    ]
+  }
+}

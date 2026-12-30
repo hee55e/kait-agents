@@ -1,0 +1,75 @@
+{
+  "name": "Discord User Prompt Filter",
+  "author": "KAIT Team",
+  "version": "1.0.0",
+  "description": "Discord 사용자의 현재 메시지를 발화자 정보와 함께 제공합니다. 멀티모달 콘텐츠(이미지 등)를 지원합니다.",
+  "entry_point": "discord_user_prompt_filter.py",
+  "class_name": "DiscordUserPromptFilter",
+  "filter_type": "discord_user_prompt",
+  "output_type": "user_prompt_parts",
+  "icon": "user",
+  "tags": [
+    "user-prompt",
+    "discord",
+    "multi-user",
+    "multimodal"
+  ],
+  "features": [
+    "Discord 발화자 정보 포함 (username, user_id)",
+    "타임스탬프 포맷팅 (오전/오후 형식)",
+    "멀티모달 콘텐츠 지원 (이미지 등)",
+    "Discord CDN 첨부파일 자동 다운로드/변환",
+    "message_id 포함 (리액션/스레드 작업용)"
+  ],
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Discord 사용자 프롬프트 필터 설정",
+    "properties": {},
+    "additionalInfo": "이 필터는 수동 활성화 전용입니다. Perception Pipeline에 명시적으로 추가해야 합니다."
+  },
+  "comparison": {
+    "vs_user_prompt_filter": "user_prompt_filter는 KAIT 사용자용, discord_user_prompt는 Discord 사용자 정보 포함"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "perception_pipeline": [
+        "discord_user_prompt_filter"
+      ]
+    },
+    "pipeline_state": {
+      "discord_channel_id": "123456789",
+      "discord_username": "철수",
+      "discord_user_id": "111222333",
+      "discord_message_id": "444555666"
+    }
+  },
+  "recommended_tool_categories": [
+    "communication/discord"
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "name": "serpapi_news_search",
+  "display_name": "SerpAPI News Search",
+  "description": "Search Google News via SerpAPI for real-time news articles and headlines.\n\n📰 NEWS SEARCH FEATURES:\n- Real-time Google News results\n- News-specific filtering\n- Publication date and source info\n- Thumbnail images for articles\n- Related news stories\n\nWHEN TO USE:\n- Breaking news and current events\n- Industry/sector news monitoring\n- Company/brand news tracking\n- Topic trend analysis\n- News aggregation for reports\n\nADVANTAGES:\n- Dedicated news engine (not mixed with web results)\n- Source credibility indicators\n- Publication timestamps\n- Story clusters/related articles",
+  "version": "1.0.0",
+  "category": "web_search/serpapi",
+  "tags": [
+    "news",
+    "search",
+    "google",
+    "media",
+    "current-events",
+    "journalism"
+  ],
+  "icon_url": "/tool-icons/search/serpapi.svg",
+  "env_keys": [
+    "SERPAPI_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://serpapi.com/search.json",
+    "method": "GET",
+    "query_params": {
+      "api_key": "${env.SERPAPI_API_KEY}",
+      "engine": "google_news",
+      "q": "${inputs.query}",
+      "gl": "${inputs.country}",
+      "hl": "${inputs.language}",
+      "topic_token": "${inputs.topic_token}"
+    },
+    "response_transform": {
+      "type": "jmespath",
+      "expression": "{news_results: news_results[*].{title: title, link: link, source: source.name, date: date, snippet: snippet, thumbnail: thumbnail, stories: stories}, menu_links: menu_links}",
+      "fallback": "raw"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "News search query. Use specific terms for better results."
+      },
+      "country": {
+        "type": "string",
+        "default": "us",
+        "description": "Two-letter country code for localized news (e.g., 'kr', 'us', 'jp')"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Two-letter language code (e.g., 'ko', 'en', 'ja')"
+      },
+      "topic_token": {
+        "type": "string",
+        "description": "Topic token from menu_links to explore specific news topics"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "news_results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Article headline"
+            },
+            "link": {
+              "type": "string",
+              "description": "Article URL"
+            },
+            "source": {
+              "type": "string",
+              "description": "News source name"
+            },
+            "date": {
+              "type": "string",
+              "description": "Publication date/time"
+            },
+            "snippet": {
+              "type": "string",
+              "description": "Article snippet"
+            },
+            "thumbnail": {
+              "type": "string",
+              "description": "Article thumbnail image URL"
+            },
+            "stories": {
+              "type": "array",
+              "description": "Related stories in the same cluster"
+            }
+          }
+        },
+        "description": "News article results"
+      },
+      "menu_links": {
+        "type": "array",
+        "description": "Topic navigation links with tokens for drilling down"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tech industry news",
+      "description": "Latest technology news",
+      "input": {
+        "query": "artificial intelligence",
+        "language": "en",
+        "country": "us"
+      }
+    },
+    {
+      "name": "Korean news search",
+      "description": "Search Korean news sources",
+      "input": {
+        "query": "Samsung Electronics semiconductors",
+        "language": "ko",
+        "country": "kr"
+      }
+    },
+    {
+      "name": "Company news tracking",
+      "description": "Monitor company-specific news",
+      "input": {
+        "query": "NVIDIA earnings report",
+        "country": "us"
+      }
+    },
+    {
+      "name": "Breaking news",
+      "description": "Get latest breaking news",
+      "input": {
+        "query": "breaking news technology",
+        "language": "en"
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key from SERPAPI_API_KEY environment variable",
+    "News results include publication date and source",
+    "Use menu_links topic_token to explore related topics",
+    "Results are grouped by story clusters when available",
+    "Thumbnails can be embedded in responses",
+    "Great for current events and real-time news monitoring"
+  ]
+}

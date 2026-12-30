@@ -1,0 +1,34 @@
+{
+  "name": "list_mcp_resources",
+  "display_name": "List MCP Resources (Codex Compat)",
+  "description": "List pseudo-resources derived from registered MCP tools for the active user.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "mcp",
+    "resources",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "list_mcp_resources"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

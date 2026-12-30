@@ -1,0 +1,7 @@
+{
+  "type_name": "state_event_scope_key_builder",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.events.state_event_channel",
+  "target_symbol": "build_state_event_scope_key"
+}

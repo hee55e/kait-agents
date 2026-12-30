@@ -1,0 +1,6 @@
+{
+  "formatter": "openai",
+  "entry_point": "formatter.py",
+  "class_name": "OpenAIMessageFormatter",
+  "display_name": "OpenAI Formatter"
+}

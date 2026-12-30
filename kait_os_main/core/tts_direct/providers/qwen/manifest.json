@@ -1,0 +1,296 @@
+{
+  "provider": "qwen",
+  "aliases": [
+    "qwen-tts",
+    "dashscope-qwen-tts",
+    "alibaba-qwen-tts"
+  ],
+  "entry_point": "provider.py",
+  "class_name": "QwenTTSProvider",
+  "display_name": "Alibaba DashScope Qwen TTS",
+  "version": "2.1.0",
+  "description": "Alibaba Cloud DashScope Qwen speech synthesis provider. Tracks the HTTP/SSE Qwen TTS API with streaming audio output, voice cloning, and voice design.",
+  "icon": "vocal",
+  "color": "#0F62FE",
+  "supported_models": [
+    {
+      "id": "qwen3-tts-instruct-flash",
+      "display_name": "Qwen3 TTS Instruct Flash",
+      "description": "Stable speech synthesis model with instruction control and streaming audio output.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "instruct",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-instruct-flash-2026-01-26",
+      "display_name": "Qwen3 TTS Instruct Flash 2026-01-26",
+      "description": "Latest instruct snapshot for expressive speech synthesis with natural-language instruction control.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "instruct",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vd-2026-01-26",
+      "display_name": "Qwen3 TTS Voice Design 2026-01-26",
+      "description": "Latest speech synthesis model for custom voices created from text descriptions.",
+      "supports": [
+        "streaming_output",
+        "voice_design",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-vc-2026-01-22",
+      "display_name": "Qwen3 TTS Voice Cloning 2026-01-22",
+      "description": "Latest speech synthesis model for voices created from audio samples.",
+      "supports": [
+        "streaming_output",
+        "voice_cloning",
+        "custom_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash",
+      "display_name": "Qwen3 TTS Flash",
+      "description": "Stable speech synthesis model with character-based billing, multilingual output, and streaming audio output.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash-2025-11-27",
+      "display_name": "Qwen3 TTS Flash 2025-11-27",
+      "description": "Latest Qwen3 flash snapshot with multilingual and dialect voice output.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen3-tts-flash-2025-09-18",
+      "display_name": "Qwen3 TTS Flash 2025-09-18",
+      "description": "Earlier Qwen3 flash snapshot for streaming speech synthesis.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "singapore",
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts",
+      "display_name": "Qwen TTS",
+      "description": "Legacy Beijing-only speech synthesis stable model.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-latest",
+      "display_name": "Qwen TTS Latest",
+      "description": "Legacy Beijing-only latest alias for Qwen TTS.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-2025-05-22",
+      "display_name": "Qwen TTS 2025-05-22",
+      "description": "Legacy Beijing-only Qwen TTS snapshot version.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    },
+    {
+      "id": "qwen-tts-2025-04-10",
+      "display_name": "Qwen TTS 2025-04-10",
+      "description": "Legacy Beijing-only earlier Qwen TTS snapshot version.",
+      "supports": [
+        "streaming_output",
+        "multilingual",
+        "system_voices"
+      ],
+      "regions": [
+        "beijing"
+      ]
+    }
+  ],
+  "voices": {
+    "prebuilt": [],
+    "dynamic": true
+  },
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "DashScope API 키가 저장된 환경변수",
+      "placeholder": "DASHSCOPE_API_KEY",
+      "helper": "https://www.alibabacloud.com/help/en/model-studio/get-api-key"
+    },
+    {
+      "key": "voice_name",
+      "type": "text",
+      "label": "음성 이름",
+      "description": "Qwen 시스템 음성 또는 생성된 custom voice 이름",
+      "default": "Cherry"
+    },
+    {
+      "key": "language_type",
+      "type": "select",
+      "label": "언어",
+      "description": "단일 언어 텍스트인 경우 정확한 언어를 지정하면 발음 품질이 향상됩니다.",
+      "default": "Auto",
+      "options": [
+        {
+          "value": "Auto",
+          "label": "Auto"
+        },
+        {
+          "value": "Chinese",
+          "label": "Chinese"
+        },
+        {
+          "value": "English",
+          "label": "English"
+        },
+        {
+          "value": "German",
+          "label": "German"
+        },
+        {
+          "value": "Italian",
+          "label": "Italian"
+        },
+        {
+          "value": "Portuguese",
+          "label": "Portuguese"
+        },
+        {
+          "value": "Spanish",
+          "label": "Spanish"
+        },
+        {
+          "value": "Japanese",
+          "label": "Japanese"
+        },
+        {
+          "value": "Korean",
+          "label": "Korean"
+        },
+        {
+          "value": "French",
+          "label": "French"
+        },
+        {
+          "value": "Russian",
+          "label": "Russian"
+        }
+      ]
+    },
+    {
+      "key": "instructions",
+      "type": "text",
+      "label": "발화 지시문",
+      "description": "qwen3-tts-instruct-flash 계열에서 사용할 자연어 음성 제어 지시문"
+    },
+    {
+      "key": "stream_output",
+      "type": "boolean",
+      "label": "스트리밍 출력",
+      "description": "SSE로 Base64 오디오 청크를 받아 즉시 재생 가능한 바이트로 변환합니다.",
+      "default": true
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": "리전",
+      "description": "DashScope API 서비스 리전",
+      "default": "singapore",
+      "options": [
+        {
+          "value": "singapore",
+          "label": "Singapore (International)"
+        },
+        {
+          "value": "beijing",
+          "label": "Beijing (Chinese Mainland)"
+        }
+      ]
+    }
+  ],
+  "api_endpoint": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+  "auth_type": "api_key",
+  "documentation_url": "https://www.alibabacloud.com/help/en/model-studio/qwen-tts",
+  "related_docs": [
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-api",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-cloning",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-design"
+  ],
+  "presets": [
+    {
+      "id": "qwen3-tts-flash",
+      "display_name": "Qwen3 TTS Flash",
+      "description": "DashScope Singapore 기본 음성 합성",
+      "config": {
+        "api_key_env": "DASHSCOPE_API_KEY",
+        "model": "qwen3-tts-flash",
+        "voice": "Cherry",
+        "language_type": "Auto",
+        "region": "singapore",
+        "stream_output": true
+      }
+    }
+  ]
+}

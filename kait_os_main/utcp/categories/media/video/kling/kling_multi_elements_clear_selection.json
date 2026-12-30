@@ -1,0 +1,74 @@
+{
+  "name": "kling_multi_elements_clear_selection",
+  "display_name": "Kling - Multi-Elements Clear Selection",
+  "description": "Kling Multi-Elements 세션의 선택 영역을 모두 비웁니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "Selection session id"
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/multi-elements/clear-selection",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": [
+      {
+        "code_path": "code",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 400
+      },
+      {
+        "code_path": "data.status",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 422
+      }
+    ],
+    "body_template": {
+      "session_id": "${inputs.session_id}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "tags": [
+      "video",
+      "kling",
+      "multi-elements",
+      "selection"
+    ]
+  }
+}

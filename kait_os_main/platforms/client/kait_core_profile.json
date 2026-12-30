@@ -1,0 +1,59 @@
+{
+  "profile_name": "kait_core",
+  "mode": "balanced",
+  "use_gitignore": true,
+  "exclude_dirs": [
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "__pycache__",
+    "node_modules",
+    "dist",
+    "build",
+    "out",
+    "target",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "kait_sdk",
+    "tests",
+    "test",
+    "docs",
+    "External sources",
+    "openclaw-main",
+    "kait_studio",
+    "kait_desktop",
+    "kait_core_desktop",
+    "workbench"
+  ],
+  "exclude_globs": [
+    "*.pyc",
+    "*.pyo",
+    "*.pyd",
+    "*.so",
+    "*.dll",
+    "*.dylib",
+    "*.log",
+    "*.tmp",
+    "*.swp"
+  ],
+  "force_include_globs": [
+    "kait_core/dist/**"
+  ],
+  "extra_module_imports": [],
+  "data_dirs": [
+    "kait_core/dist"
+  ],
+  "data_extensions": [],
+  "extra_hiddenimports": [],
+  "extra_submodule_packages": [],
+  "collect_all_packages": [],
+  "nuitka_include_packages": [],
+  "nuitka_include_package_data": [],
+  "nuitka_nofollow_imports": [],
+  "nuitka_follow_profile_package_collections": false,
+  "pyinstaller_excludes": [
+    "kait_sdk"
+  ]
+}

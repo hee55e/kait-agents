@@ -1,0 +1,288 @@
+{
+  "name": "read_file",
+  "display_name": "Read File",
+  "description": "Read one file with explicit modes (full, preview, range, head, tail, page, auto). Before edit/batch_edit, read the smallest current range containing the target with line_numbers=false and copy only a small literal oldText/anchor; use line_numbers=true only when selecting an edits[].line target. Supports binary-safe previews, UTF-8-boundary-safe truncation, streamed line-window reads for large text files, and reports request_mode/effective_mode when auto or page resolves internally. When the whole file was read, the result includes file_sha256 (SHA-256 of the bytes on disk); pass it as expected_file_sha256 to a later write/edit to refuse the change if the file was modified in between.",
+  "version": "3.3.1",
+  "category": "filesystem",
+  "tags": [
+    "file",
+    "read",
+    "text",
+    "content",
+    "preview"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "policy": {
+    "policy_domain": "filesystem"
+  },
+  "icon_url": "/tool-icons/filesystem/read_file.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "read_file"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Path to the file to read"
+      },
+      "encoding": {
+        "type": "string",
+        "description": "Text encoding (default: utf-8)",
+        "default": "utf-8"
+      },
+      "mode": {
+        "type": "string",
+        "description": "Read mode: auto | preview | range | full | head | tail | page. page keeps page semantics in the external response even when it reuses the internal range reader.",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "preview",
+          "range",
+          "full",
+          "head",
+          "tail",
+          "page"
+        ]
+      },
+      "max_lines": {
+        "type": "integer",
+        "description": "Preferred line-count parameter for preview/head/tail. Line budget for preview mode and auto-mode previews. In mode=head and mode=tail, max_lines is the head/tail line-count input used when present.",
+        "minimum": 1
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Range mode start line (0-based).",
+        "default": 0,
+        "minimum": 0
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Range/page line-count parameter. Line window size for mode=range and mode=page. In mode=head and mode=tail, limit is used only when max_lines is absent.",
+        "minimum": 1
+      },
+      "normalize_newlines": {
+        "type": "boolean",
+        "description": "Normalize output newlines to LF ('\\n').",
+        "default": true
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional grouped guardrail and response-shape settings.",
+        "properties": {
+          "guardrails": {
+            "type": "object",
+            "description": "Common guardrails for read budget and execution limits.",
+            "properties": {
+              "max_nodes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_total_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "time_budget_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300000
+              },
+              "max_results": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "quick",
+                  "balanced",
+                  "deep"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "description": "Response-shape controls.",
+            "properties": {
+              "view": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "full"
+                ]
+              },
+              "include_normalized_size": {
+                "type": "boolean"
+              },
+              "max_output_chars": {
+                "type": "integer",
+                "description": "Maximum response payload size (characters) before payload compaction. Default 200000.",
+                "minimum": 1024,
+                "maximum": 2000000,
+                "default": 200000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "line_numbers": {
+        "type": "boolean",
+        "description": "Prefix text read output with cat -n style line numbers by default; set false for literal plain file text.",
+        "default": true
+      }
+    },
+    "required": [
+      "path"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Read entire file",
+      "input": {
+        "path": "config.py"
+      }
+    },
+    {
+      "name": "Preview large file (100 lines max)",
+      "input": {
+        "path": "large_log.txt",
+        "mode": "preview",
+        "max_lines": 100
+      }
+    },
+    {
+      "name": "Read lines 100-200",
+      "input": {
+        "path": "data.csv",
+        "mode": "range",
+        "offset": 100,
+        "limit": 100
+      }
+    },
+    {
+      "name": "Read first 50 lines",
+      "input": {
+        "path": "server.log",
+        "mode": "head",
+        "max_lines": 50
+      }
+    },
+    {
+      "name": "Read last 50 lines",
+      "input": {
+        "path": "server.log",
+        "mode": "tail",
+        "max_lines": 50
+      }
+    }
+  ]
+}

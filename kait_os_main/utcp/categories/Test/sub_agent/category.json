@@ -1,0 +1,10 @@
+{
+  "name": "sub_agent",
+  "display_name": "sub_agent",
+  "description": "sub_agent",
+  "icon": "🤝",
+  "order": 42,
+  "tools": [
+    "gemini_browser_agent"
+  ]
+}

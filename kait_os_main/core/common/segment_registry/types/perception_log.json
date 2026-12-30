@@ -1,0 +1,58 @@
+{
+  "type_name": "perception_log",
+  "version": "1.0.0",
+  "category": "debug",
+
+  "description": "IntentParser cognitive state log for debugging perception pipeline",
+
+  "schema": {
+    "type": "object",
+    "properties": {
+      "cognitive_state": {
+        "type": "object",
+        "description": "Full cognitive state from IntentParser",
+        "properties": {
+          "primary_intent": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "history_stretching_factor": { "type": "number" },
+          "multimodal_priority_boost": { "type": "boolean" },
+          "temporal_keywords": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "primed_tools": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": true,
+      "description": "Debug logs not persisted by default"
+    },
+    "stream": {
+      "default": false,
+      "event_type": "perception_log",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "perception_log",
+    "overridable": ["collapsed_by_default"]
+  },
+
+  "frontend": {
+    "default_template": "cognitive_badge",
+    "available_templates": ["cognitive_badge", "detailed"],
+    "template_hints": {
+      "cognitive_badge": "Compact badge with expandable details",
+      "detailed": "Always-expanded full cognitive state view"
+    }
+  }
+}

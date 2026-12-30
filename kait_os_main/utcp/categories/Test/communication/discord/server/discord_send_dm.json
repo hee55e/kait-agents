@@ -1,0 +1,82 @@
+{
+  "name": "discord_send_dm",
+  "display_name": "Discord - Send DM",
+  "description": "Discord 사용자에게 개인 메시지(DM)를 전송합니다. DM 채널을 생성하거나 기존 채널을 사용합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "description": "메시지를 보낼 사용자 ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "메시지 내용 (최대 2000자)"
+      },
+      "embeds": {
+        "type": "array",
+        "description": "임베드 메시지 배열 (선택사항)",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "description": "전송된 메시지 ID"
+      },
+      "channel_id": {
+        "type": "string",
+        "description": "DM 채널 ID"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/users/@me/channels",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "recipient_id": "${inputs.user_id}"
+    }
+  },
+  "metadata": {
+    "note": "이 도구는 2단계로 작동합니다: 1) DM 채널 생성, 2) 메시지 전송. 실제 구현 시 Native Handler로 체이닝 필요.",
+    "examples": [
+      {
+        "description": "사용자에게 DM 전송",
+        "input": {
+          "user_id": "9876543210",
+          "content": "안녕하세요! 중요한 공지사항입니다."
+        }
+      }
+    ]
+  }
+}

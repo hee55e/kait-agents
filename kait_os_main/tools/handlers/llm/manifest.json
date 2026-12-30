@@ -1,0 +1,20 @@
+{
+  "handler_name": "llm",
+  "provider_types": [
+    "llm"
+  ],
+  "entry_point": "llm_handler.py",
+  "class_name": "LLMHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "LLM Handler",
+  "description": "Direct LLM API calls",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

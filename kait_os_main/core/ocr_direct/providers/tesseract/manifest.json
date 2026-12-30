@@ -1,0 +1,19 @@
+{
+    "provider": "tesseract",
+    "entry_point": "provider.py",
+    "class_name": "TesseractOCRProvider",
+    "display_name": "Tesseract OCR",
+    "version": "1.0.0",
+    "description": "Open Source Tesseract OCR Engine (Local)",
+    "icon": "terminal",
+    "color": "#333333",
+    "config_options": [
+        {
+            "key": "tesseract_cmd",
+            "type": "text",
+            "label": "Tesseract Command Path",
+            "placeholder": "/usr/bin/tesseract or C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+            "helper": "Leave empty if in PATH"
+        }
+    ]
+}

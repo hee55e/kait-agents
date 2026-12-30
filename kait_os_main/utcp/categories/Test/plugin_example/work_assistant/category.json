@@ -1,0 +1,7 @@
+{
+  "name": "work_assistant",
+  "display_name": "Work Assistant",
+  "description": "Work-assistance toolset built on real external APIs (Google, Microsoft Graph, Todoist, Notion, Slack, Zoom, GitHub Actions)",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "tags": ["productivity", "calendar", "tasks", "mail", "docs", "workflow"]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "google_maps_geocode",
+  "display_name": "Google Maps Geocode",
+  "description": "Convert addresses into geographic coordinates using Google Maps Geocoding API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "google-maps",
+    "geocoding",
+    "location",
+    "maps"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GOOGLE_MAPS_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://maps.googleapis.com/maps/api/geocode/json",
+    "method": "GET",
+    "query_params": {
+      "address": "${inputs.address}",
+      "language": "${inputs.language}",
+      "region": "${inputs.region}",
+      "key": "${env.GOOGLE_MAPS_API_KEY}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Address to geocode"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Language for address components"
+      },
+      "region": {
+        "type": "string",
+        "description": "Region bias (ccTLD country code)"
+      }
+    },
+    "required": [
+      "address"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "status": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Geocode a full address",
+      "input": {
+        "address": "1600 Amphitheatre Parkway, Mountain View, CA"
+      }
+    }
+  ]
+}

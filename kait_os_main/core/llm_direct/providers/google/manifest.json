@@ -1,0 +1,1826 @@
+{
+  "provider": "google",
+  "formatter": "google",
+  "entry_point": "provider.py",
+  "class_name": "GoogleProvider",
+  "display_name": "Google (Gemini)",
+  "version": "2.5.0",
+  "description": "Google Gemini models - Gemini 4 (Carbon/Neon/Hydrogen) + Gemini 3.8/3.6/3.5/3.1 + Nano Banana + Deep Research (2026.12)",
+  "icon": "google",
+  "color": "#4285F4",
+  "auth_methods": [
+    {
+      "id": "oauth_antigravity",
+      "label": "OAuth (Antigravity legacy; third-party unsupported)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "GOOGLE_API_KEY"
+    }
+  ],
+  "auth_default": "api_key",
+  "oauth_config_by_auth_mode": {
+    "oauth_gemini_cli": {
+      "flow": "authorization_code",
+      "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+      "token_url": "https://oauth2.googleapis.com/token",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-platform",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile"
+      ],
+      "client_id": "681255809395-oo8ft2oprdrnp9e3aqf6av3hmdib135j.apps.googleusercontent.com",
+      "client_id_env": [
+        "OPENCLAW_GEMINI_OAUTH_CLIENT_ID",
+        "GEMINI_CLI_OAUTH_CLIENT_ID"
+      ],
+      "client_secret_env": [
+        "OPENCLAW_GEMINI_OAUTH_CLIENT_SECRET",
+        "GEMINI_CLI_OAUTH_CLIENT_SECRET"
+      ],
+      "redirect_uri": "http://localhost:8085/oauth2callback",
+      "client_credentials_source": "gemini_cli",
+      "redirect_uri_env": "GEMINI_CLI_OAUTH_REDIRECT_URI",
+      "pkce": true,
+      "auth_params": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "token_fields": {
+        "access_token": "access_token",
+        "refresh_token": "refresh_token",
+        "expires_in": "expires_in",
+        "token_type": "token_type"
+      },
+      "post_exchange": {
+        "type": "google_gemini_cli"
+      }
+    },
+    "oauth_antigravity": {
+      "flow": "authorization_code",
+      "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+      "token_url": "https://oauth2.googleapis.com/token",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-platform",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "https://www.googleapis.com/auth/cclog",
+        "https://www.googleapis.com/auth/experimentsandconfigs"
+      ],
+      "client_id": "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com",
+      "client_id_env": "ANTIGRAVITY_CLIENT_ID",
+      "client_secret_env": "ANTIGRAVITY_CLIENT_SECRET",
+      "redirect_uri": "http://localhost:51121/oauth-callback",
+      "redirect_uri_env": "GOOGLE_ANTIGRAVITY_REDIRECT_URI",
+      "pkce": true,
+      "auth_params": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "token_fields": {
+        "access_token": "access_token",
+        "refresh_token": "refresh_token",
+        "expires_in": "expires_in",
+        "token_type": "token_type"
+      },
+      "post_exchange": {
+        "type": "google_antigravity"
+      }
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "oauth_project_id_mode": "opt_in",
+  "oauth_storage_provider_by_auth_mode": {
+    "oauth_gemini_cli": "google-gemini-cli",
+    "oauth_antigravity": "antigravity"
+  },
+  "auth_mode_provider_overrides": {
+    "oauth_gemini_cli": "google-gemini-cli-oauth",
+    "oauth_antigravity": "antigravity"
+  },
+  "supported_models_by_auth_mode": {
+    "oauth_gemini_cli": [
+      {
+        "id": "gemini-3-pro-preview",
+        "display_name": "Gemini 3 Pro (Preview)",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "structured_outputs"
+        ],
+        "context_window": 200000,
+        "max_output_tokens": 65536
+      },
+      {
+        "id": "gemini-3-flash-preview",
+        "display_name": "Gemini 3 Flash (Preview)",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "structured_outputs"
+        ],
+        "context_window": 128000,
+        "max_output_tokens": 32768
+      }
+    ],
+    "oauth_antigravity": [
+      {
+        "id": "gemini-3-pro-low",
+        "display_name": "Gemini 3 Pro (Low)",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3-pro-high",
+        "display_name": "Gemini 3 Pro",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3.1-pro-low",
+        "display_name": "Gemini 3.1 Pro (Low)",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3.1-pro-high",
+        "display_name": "Gemini 3.1 Pro (High)",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3-flash",
+        "display_name": "Gemini 3 Flash",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3.5-flash",
+        "display_name": "Gemini 3.5 Flash",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "file_search",
+          "url_context",
+          "grounding",
+          "google_maps",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3.1-flash-lite",
+        "display_name": "Gemini 3.1 Flash-Lite",
+        "supports": [
+          "text",
+          "vision",
+          "audio",
+          "video",
+          "tools",
+          "thinking",
+          "structured_outputs",
+          "caching",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "gemini-3.1-flash-image",
+        "display_name": "Gemini 3.1 Flash Image",
+        "supports": [
+          "text",
+          "vision",
+          "image_generation",
+          "thinking",
+          "grounding"
+        ]
+      },
+      {
+        "id": "gemini-3-pro-image",
+        "display_name": "Nano Banana Pro",
+        "supports": [
+          "text",
+          "vision",
+          "image_generation",
+          "thinking",
+          "structured_outputs",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "deep-research-preview-04-2026",
+        "display_name": "Gemini Deep Research Preview",
+        "supports": [
+          "text",
+          "tools",
+          "thinking",
+          "grounding"
+        ]
+      },
+      {
+        "id": "deep-research-max-preview-04-2026",
+        "display_name": "Gemini Deep Research Max Preview",
+        "supports": [
+          "text",
+          "tools",
+          "thinking",
+          "grounding"
+        ]
+      },
+      {
+        "id": "antigravity-preview-05-2026",
+        "display_name": "Antigravity Agent Preview",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "thinking",
+          "file_search",
+          "url_context",
+          "grounding",
+          "code_execution"
+        ]
+      },
+      {
+        "id": "claude-sonnet-4-5",
+        "display_name": "Claude 4.5 Sonnet",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "structured_outputs"
+        ]
+      },
+      {
+        "id": "claude-sonnet-4-5-thinking",
+        "display_name": "Claude 4.5 Sonnet Thinking",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "thinking",
+          "structured_outputs"
+        ]
+      },
+      {
+        "id": "claude-opus-4-5-thinking",
+        "display_name": "Claude 4.5 Opus Thinking",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "thinking",
+          "structured_outputs"
+        ]
+      },
+      {
+        "id": "claude-opus-4-6-thinking",
+        "display_name": "Claude 4.6 Opus Thinking",
+        "supports": [
+          "text",
+          "vision",
+          "tools",
+          "thinking",
+          "structured_outputs"
+        ]
+      }
+    ]
+  },
+  "retired_models": [
+    {
+      "id": "gemini-3-pro-preview",
+      "deprecated": true,
+      "shutdown_date": "2026-03-09",
+      "recommended_replacement": "gemini-3.1-pro-preview",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-3.1-flash-lite-preview",
+      "deprecated": true,
+      "shutdown_date": "2026-05-25",
+      "recommended_replacement": "gemini-3.1-flash-lite",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-2.0-flash",
+      "deprecated": true,
+      "shutdown_date": "2026-06-01",
+      "recommended_replacement": "gemini-3.6-flash",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-2.0-flash-lite",
+      "deprecated": true,
+      "shutdown_date": "2026-06-01",
+      "recommended_replacement": "gemini-3.1-flash-lite",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-3.1-flash-image-preview",
+      "deprecated": true,
+      "shutdown_date": "2026-06-25",
+      "recommended_replacement": "gemini-nano-banana-2.1",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-2.5-computer-use-preview-10-2025",
+      "deprecated": true,
+      "shutdown_date": "2026-07-28",
+      "recommended_replacement": "gemini-3.8-flash",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-robotics-er-1.6-preview",
+      "deprecated": true,
+      "shutdown_date": "2026-08-31",
+      "recommended_replacement": "gemini-robotics-er-2-preview",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "antigravity-preview-05-2026",
+      "deprecated": true,
+      "shutdown_date": "2026-10-05",
+      "recommended_replacement": "antigravity-preview-09-2026",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "deep-research-pro-preview-12-2025",
+      "deprecated": true,
+      "shutdown_date": "2026-10-23",
+      "recommended_replacement": "deep-research-preview-04-2026",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "deprecated": true,
+      "shutdown_date": "2026-12-01",
+      "recommended_replacement": "gemini-3.8-flash",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "notes": "2026-12-01 종료. AI Studio에서 선택 불가. 엔드포인트는 gemini-3.8-flash로 자동 라우팅됩니다."
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "deprecated": true,
+      "shutdown_date": "2026-12-01",
+      "recommended_replacement": "gemini-3.5-flash-lite",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "notes": "2026-12-01 종료. AI Studio에서 선택 불가. 엔드포인트는 gemini-3.5-flash-lite로 자동 라우팅됩니다."
+    },
+    {
+      "id": "gemini-4-argon",
+      "deprecated": true,
+      "shutdown_date": "2026-12-15",
+      "recommended_replacement": "gemini-4-carbon",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "documentation_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "notes": "2026-12-15 종료 예정. AI Studio에서 선택 불가. API 요청은 gemini-4-carbon으로 자동 라우팅됩니다."
+    }
+  ],
+  "retired_models_by_auth_mode": {
+    "oauth_gemini_cli": [],
+    "oauth_antigravity": []
+  },
+  "config_options_by_auth_mode": {
+    "oauth_gemini_cli": [
+      {
+        "key": "project_id",
+        "type": "text",
+        "label": "Project ID (OAuth)",
+        "description": "OAuth 사용 시 X-Goog-User-Project에 사용할 GCP 프로젝트 ID",
+        "placeholder": "my-gcp-project",
+        "helper": "권한 있는 프로젝트를 입력하세요. 비워두면 자동 탐색된 project_id를 사용합니다. 빈 값으로 저장하면 헤더를 보내지 않습니다."
+      },
+      {
+        "key": "reasoning",
+        "type": "nested_config",
+        "label": "추론 (Reasoning) 설정",
+        "expanded_by_default": false,
+        "description": "AI의 사고 과정을 제어합니다",
+        "nested_options": [
+          {
+            "key": "effort",
+            "type": "select",
+            "label": "추론 강도",
+            "default": "auto",
+            "options": [
+              {
+                "value": "none",
+                "label": "없음",
+                "helper": "thinking 비활성화 (budget=0)"
+              },
+              {
+                "value": "auto",
+                "label": "자동",
+                "helper": "동적 추론 (budget=-1)"
+              },
+              {
+                "value": "minimal",
+                "label": "최소 (Flash 전용)",
+                "helper": "Gemini 3 Flash 전용 레벨. 기타 모델은 nearest level로 보정"
+              },
+              {
+                "value": "low",
+                "label": "낮음",
+                "helper": "빠른 응답이 필요할 때 사용하세요. 간단한 문제에 적합합니다"
+              },
+              {
+                "value": "medium",
+                "label": "보통",
+                "helper": "Gemini 3.1 Pro/3 Flash: 균형 잡힌 사고. Gemini 3 Pro(기본)는 지원 레벨로 자동 보정됩니다"
+              },
+              {
+                "value": "high",
+                "label": "높음",
+                "helper": "복잡한 문제 해결에 적합한 깊은 추론 모드입니다"
+              },
+              {
+                "value": "xhigh",
+                "label": "최고",
+                "helper": "최대 추론 예산(32768) 요청. 미지원 모델은 지원 범위로 보정"
+              }
+            ]
+          },
+          {
+            "key": "show_reasoning",
+            "type": "boolean",
+            "label": "추론(Thinking) 비용 활성화",
+            "default": true,
+            "description": "기본 ON. OFF이면 thinking_budget=0으로 강제합니다."
+          }
+        ]
+      }
+    ],
+    "oauth_antigravity": [
+      {
+        "key": "project_id",
+        "type": "text",
+        "label": "Quota Project ID",
+        "description": "cloudcode-pa quota billing에 사용할 GCP Project ID",
+        "placeholder": "ANTIGRAVITY_PROJECT_ID"
+      },
+      {
+        "key": "gateway_mode",
+        "type": "select",
+        "label": "Gateway Mode",
+        "description": "Antigravity(Gateway) vs Gemini Cloud API(cloudaicompanion) 선택",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "자동 (기본)"
+          },
+          {
+            "value": "cloudcode",
+            "label": "Antigravity (cloudcode-pa)"
+          },
+          {
+            "value": "cloudaicompanion",
+            "label": "Gemini Cloud API (cloudaicompanion)"
+          }
+        ]
+      },
+      {
+        "key": "allow_public_fallback",
+        "type": "boolean",
+        "label": "Public API Fallback",
+        "description": "auto 모드에서 generativelanguage/cloudaicompanion으로 폴백을 허용합니다",
+        "default": false
+      },
+      {
+        "key": "allow_env_fallback",
+        "type": "boolean",
+        "label": "Env Token Fallback",
+        "description": "OAuth 토큰이 없을 때 환경변수/유저 Env 토큰으로 폴백 허용",
+        "default": false
+      },
+      {
+        "key": "reasoning",
+        "type": "nested_config",
+        "label": "추론 (Reasoning) 설정",
+        "expanded_by_default": false,
+        "description": "AI의 사고 과정을 제어합니다",
+        "nested_options": [
+          {
+            "key": "effort",
+            "type": "select",
+            "label": "추론 강도",
+            "default": "auto",
+            "options": [
+              {
+                "value": "none",
+                "label": "없음",
+                "helper": "thinking 비활성화 (budget=0)"
+              },
+              {
+                "value": "auto",
+                "label": "자동",
+                "helper": "동적 추론 (budget=-1)"
+              },
+              {
+                "value": "minimal",
+                "label": "최소 (Flash 전용)",
+                "helper": "Gemini 3 Flash 전용 레벨. 기타 모델은 nearest level로 보정"
+              },
+              {
+                "value": "low",
+                "label": "낮음",
+                "helper": "빠른 응답이 필요할 때 사용하세요. 간단한 문제에 적합합니다"
+              },
+              {
+                "value": "medium",
+                "label": "보통",
+                "helper": "Gemini 3.1 Pro/3 Flash: 균형 잡힌 사고. Gemini 3 Pro(기본)는 지원 레벨로 자동 보정됩니다"
+              },
+              {
+                "value": "high",
+                "label": "높음",
+                "helper": "복잡한 문제 해결에 적합한 깊은 추론 모드입니다"
+              },
+              {
+                "value": "xhigh",
+                "label": "최고",
+                "helper": "최대 추론 예산(32768) 요청. 미지원 모델은 지원 범위로 보정"
+              }
+            ]
+          },
+          {
+            "key": "show_reasoning",
+            "type": "boolean",
+            "label": "추론(Thinking) 비용 활성화",
+            "default": true,
+            "description": "기본 ON. OFF이면 thinking_budget=0으로 강제합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "native_tools_by_auth_mode": {
+    "oauth_gemini_cli": [],
+    "oauth_antigravity": []
+  },
+  "supported_models": [
+    {
+      "id": "gemini-4-carbon",
+      "display_name": "Gemini 4 Carbon",
+      "description": "최강 추론 모델. 복잡한 소프트웨어 엔지니어링, 멀티모달 지식 노동, 과학적 추론, 사이버보안 방어에 최적화되어 있으며 어려운 문제에서 더 많은 thinking 토큰을 사용합니다.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-11-10",
+      "notes": "GA. thinking_level low/medium/high, 서버 기본 medium. temperature/top_p/top_k는 서버에서 무시됩니다. 명시적 캐싱 미지원(암시적만). Free tier 미제공. long decode 시 최대 1,048,576 출력."
+    },
+    {
+      "id": "gemini-4-neon",
+      "display_name": "Gemini 4 Neon",
+      "description": "frontier급 지능으로 복잡한 소프트웨어 엔지니어링·지식 노동·과학 워크플로를 빠르게 end-to-end 완수하는 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-11-18",
+      "notes": "GA. thinking_level low/medium/high/xhigh, 서버 기본 high. temperature/top_p/top_k는 서버에서 무시됩니다. 명시적 캐싱 미지원. Free tier 미제공."
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "display_name": "Gemini 4 Hydrogen",
+      "description": "일상 코딩과 에이전틱 워크플로에 속도와 효율을 제공하는 경량 frontier 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-11-12",
+      "notes": "GA. thinking_level low/medium/high/xhigh, 서버 기본 high. temperature/top_p/top_k는 서버에서 무시됩니다. 명시적 캐싱 미지원. Gemini 4 중 유일하게 Free tier 제공."
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "display_name": "Gemini 3.5 Flash-Lite",
+      "description": "고처리량 실행을 위해 최적화된 가장 빠르고 비용 효율적인 3.5 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-07-21",
+      "notes": "GA. thinking_level minimal/low/medium/high, 서버 기본 minimal. gemini-2.5-flash 및 gemini-3.5-flash의 권장 대체 모델."
+    },
+    {
+      "id": "gemini-nano-banana-2.1",
+      "display_name": "Nano Banana 2.1",
+      "description": "시각 품질, 타이포그래피, 멀티턴 일관성이 개선된 고효율 이미지 생성·편집 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "image_generation",
+        "thinking",
+        "grounding"
+      ],
+      "release_date": "2026-10-06",
+      "notes": "GA. 입력 131,072 / 출력 32,768 토큰. Google Search grounding 지원, Google Maps grounding·file search·function calling·구조화 출력·URL context·캐싱 미지원. image_size 1K(기본)/2K/4K 지원, 1:4·4:1·1:8·8:1 파노라마 비율은 2K·4K에서 타일링 아티팩트 수정됨. gemini-3.1-flash-image-preview 및 gemini-2.5-flash-image-preview의 권장 대체 모델.",
+      "context_window": 131072,
+      "max_output_tokens": 32768
+    },
+    {
+      "id": "gemini-3.1-flash-lite-image",
+      "display_name": "Nano Banana 2 Lite",
+      "description": "속도와 비용이 주 제약인 고볼륨 대화형 용도의 초저지연 이미지 생성·편집 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "image_generation",
+        "thinking"
+      ],
+      "release_date": "2026-06-30",
+      "notes": "GA. 입력 65,536 / 출력 4,096 토큰. thinking_level minimal·high(서버 기본 minimal). image_size는 1024px(1K)만 지원하며 2K·4K는 미지원. 14종 aspect ratio 지원. Google Search grounding·file search·function calling·구조화 출력·URL context·캐싱 미지원. 다중 레퍼런스 입력과 멀티턴 순차 편집에는 최적화되지 않았습니다.",
+      "context_window": 65536,
+      "max_output_tokens": 4096
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "display_name": "Gemini 3.1 Pro (Preview)",
+      "description": "Gemini 3 Pro 계열의 성능/신뢰성을 개선한 프리뷰 모델. 토큰 효율과 사실 일관성, 정밀한 도구 사용이 강화되었습니다.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-02-19",
+      "notes": "Google AI Studio 문서 기준 2026년 2월 최신 업데이트 모델."
+    },
+    {
+      "id": "gemini-3.1-pro-preview-customtools",
+      "display_name": "Gemini 3.1 Pro (Preview Custom Tools)",
+      "description": "bash + custom tools 혼합 워크플로를 우선시하도록 조정된 Gemini 3.1 Pro 프리뷰 변형.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "notes": "커스텀 도구 우선 사용에 최적화된 엔드포인트. 일부 비도구 시나리오에서 품질 변동 가능."
+    },
+    {
+      "id": "gemini-3-pro-image",
+      "display_name": "Nano Banana Pro",
+      "description": "스튜디오 수준의 4K 비주얼 생성, 복잡한 레이아웃 및 텍스트 렌더링을 지원하는 추론 엔진 기반의 프로페셔널 디자인 모델. (Gemini 3 Pro Image)",
+      "supports": [
+        "text",
+        "vision",
+        "image_generation",
+        "thinking",
+        "structured_outputs",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "context_window": 65536,
+      "max_output_tokens": 32768,
+      "release_date": "2025-11-20",
+      "notes": "Nano Banana Pro 정식 출시(GA) 버전. 사고 과정(Thinking) 출력 및 이미지 생성을 동시에 안정적으로 지원."
+    },
+    {
+      "id": "gemini-3.1-flash-image",
+      "display_name": "Gemini 3.1 Flash Image",
+      "description": "메인스트림 가격대 및 지연 시간이 최적화된 이미지 생성 및 대화형 편집 모델. 텍스트+이미지/PDF 입력과 텍스트+이미지 출력을 지원합니다. (Nano Banana 2)",
+      "supports": [
+        "text",
+        "vision",
+        "image_generation",
+        "thinking",
+        "grounding"
+      ],
+      "context_window": 131072,
+      "max_output_tokens": 32768,
+      "notes": "Nano Banana 2 정식 출시(GA) 버전. 0.5K/1K/2K/4K 해상도와 확장 비율(1:4, 4:1, 1:8, 8:1) 지원. Image Search Grounding 지원."
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "display_name": "Gemini 3.1 Flash-Lite",
+      "description": "Gemini 3 계열의 초고속, 예산 친화적인 경량 멀티모달 모델. 고빈도, 가벼운 태스크 최적화.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-02-20",
+      "notes": "정식 출시(GA) 등급. 저비용, 고속 성능 제공."
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "display_name": "Gemini 3 Flash (Preview)",
+      "description": "속도와 고성능 지능이 조화된 모델. 뛰어난 검색 및 그라운딩 능력.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2025-12-17",
+      "notes": "지식 컷오프: 2025년 1월. 함수 호출, 코드 실행, 검색 그라운딩 지원."
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "display_name": "Gemini 3.5 Flash",
+      "description": "최상위 속도와 frontier 성능을 제공하는 가장 지능적인 Flash 모델. 에이전트 및 코딩 최적화.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2026-05-30",
+      "notes": "지식 컷오프: 2025년 1월. 생각 보존(Thought Preservation) 및 도구 결합 지원."
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "display_name": "Gemini 3.6 Flash",
+      "description": "복잡한 에이전틱·멀티모달 작업에서 더 적은 토큰과 도구 호출로 높은 성능을 제공하는 프로덕션 Flash 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "notes": "GA. 기본 thinking level은 medium이며 medium/high를 지원합니다. temperature, top_p, top_k 및 마지막 model turn prefill은 허용되지 않습니다."
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "display_name": "Gemini 3.8 Flash",
+      "description": "GA Flash 모델. 텍스트·이미지·영상·음성·PDF 입력과 텍스트 출력을 지원합니다.",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "notes": "GA. thinking: low/medium/high, 서버 기본 medium. minimal/none/OFF는 LOW로 보정. sampling, candidate_count, thinking_budget 및 마지막 model turn prefill은 전송하지 않습니다. Computer Use·이미지/음성 생성·Live는 KAIT에서 광고하지 않습니다. Interactions custom-tool roundtrip 및 step.* 프로토콜은 별도 미완료 경계입니다."
+    },
+    {
+      "id": "gemini-2.5-flash-image",
+      "display_name": "Gemini 2.5 Flash Image",
+      "description": "지연 시간이 짧은 멀티모달 및 이미지 생성 모델. (Nano Banana)",
+      "supports": [
+        "text",
+        "vision",
+        "image_generation",
+        "structured_outputs",
+        "caching",
+        "grounding"
+      ],
+      "context_window": 65536,
+      "max_output_tokens": 32768,
+      "release_date": "2025-10-02",
+      "notes": "이미지 및 텍스트 입출력을 동시에 지원합니다."
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "display_name": "Gemini 2.5 Flash-Lite",
+      "description": "최저 비용 및 최고 처리량을 위해 최적화된 가장 빠른 Flash 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "tools",
+        "thinking",
+        "structured_outputs",
+        "caching",
+        "file_search",
+        "url_context",
+        "grounding",
+        "google_maps",
+        "code_execution"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "release_date": "2025-07-22",
+      "notes": "Google Maps 지원. 가장 빠른 응답 속도가 필요한 단순 작업에 적합."
+    },
+    {
+      "id": "deep-research-preview-04-2026",
+      "display_name": "Gemini Deep Research Preview",
+      "description": "수백 개의 소스를 자율적으로 계획/실행 및 탐색하여 검증된 인터랙티브 보고서를 생성하는 에이전틱 모델.",
+      "supports": [
+        "text",
+        "tools",
+        "thinking",
+        "grounding"
+      ],
+      "notes": "Beta Interactions API 전용. background/store/previous_interaction_id 제약을 따릅니다."
+    },
+    {
+      "id": "deep-research-max-preview-04-2026",
+      "display_name": "Gemini Deep Research Max Preview",
+      "description": "수백 개의 소스에 대한 가장 포괄적이고 가변적인 자율적 컨텍스트 수집 및 리서치 요약 모델.",
+      "supports": [
+        "text",
+        "tools",
+        "thinking",
+        "grounding"
+      ],
+      "notes": "Beta Interactions API 전용. background/store/previous_interaction_id 제약을 따릅니다."
+    },
+    {
+      "id": "antigravity-preview-09-2026",
+      "display_name": "Antigravity Agent Preview (2026-09)",
+      "description": "보안 격리된 Linux 샌드박스 내부에서 자율적으로 계획, 코드 실행, 파일 및 웹 브라우징을 관리하는 managed agent.",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "thinking",
+        "file_search",
+        "url_context",
+        "grounding",
+        "code_execution"
+      ],
+      "notes": "Google DeepMind Advanced Agentic Coding 전용 managed 에이전트. antigravity-preview-05-2026(2026-10-05 종료)의 후속 모델."
+    },
+    {
+      "id": "gemini-robotics-er-2-preview",
+      "display_name": "Gemini Robotics ER 2 Preview",
+      "description": "고급 비디오 이해, 공간 추론, 다단계 도구 오케스트레이션, 다중 로봇 협업을 제공하는 엠보디드 추론 모델.",
+      "supports": [
+        "text",
+        "vision",
+        "thinking",
+        "structured_outputs"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "notes": "Preview. thinking_level minimal/low/medium/high, 서버 기본 high. gemini-robotics-er-1.6-preview(2026-08-31 종료)의 후속."
+    }
+  ],
+  "config_options": [
+    {
+      "key": "base_url",
+      "helper": "⚠️ Google GenAI API 전용 엔드포인트 (v1beta/models/... 형식을 따르는 서버여야 함. OpenAI 호환 프록시는 지원하지 않습니다.)"
+    },
+    {
+      "key": "api_key_env",
+      "placeholder": "GOOGLE_API_KEY"
+    },
+    {
+      "key": "vertexai",
+      "type": "boolean",
+      "label": "Vertex AI 모드",
+      "description": "Vertex AI 호환 API 사용",
+      "default": false,
+      "helper": "커스텀 엔드포인트 사용 시 활성화하세요"
+    },
+    {
+      "key": "model_override",
+      "type": "text",
+      "label": "모델명 직접 입력 (선택)",
+      "description": "목록에 없는 모델을 사용하려면 입력하세요",
+      "placeholder": "gemini-3.1-pro-preview",
+      "helper": "이 값이 설정되면 위의 모델 선택을 무시합니다"
+    },
+    {
+      "key": "google_transport",
+      "type": "select",
+      "label": "Google Transport",
+      "description": "Google provider의 기본 전송 표면을 선택합니다. 기본값은 공식 GA 권장 경로인 Interactions API입니다.",
+      "default": "interactions",
+      "options": [
+        {
+          "value": "interactions",
+          "label": "Interactions API (기본)",
+          "helper": "Gemini 모델/에이전트용 공식 권장 경로. previous_interaction_id, 실행 step 관측, background 실행을 지원합니다."
+        },
+        {
+          "value": "generate_content",
+          "label": "generateContent (레거시 호환)",
+          "helper": "명시적 하위 호환 모드. 기존 Gemini generateContent 요청 경로를 유지합니다."
+        },
+        {
+          "value": "auto",
+          "label": "자동 (레거시 휴리스틱)",
+          "helper": "기존 동작 보존: Interactions-only agent는 Interactions, 일반 Gemini 모델은 generateContent를 사용합니다."
+        }
+      ]
+    },
+    {
+      "key": "top_k",
+      "type": "number",
+      "label": "Top K",
+      "description": "상위 K개의 토큰만 고려 (Gemini 전용)",
+      "default": 40,
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite"
+      ],
+      "helper": "낮을수록 보수적, 높을수록 다양한 응답. Gemini 3.6 Flash에서는 지원되지 않습니다."
+    },
+    {
+      "key": "media_resolution",
+      "type": "select",
+      "label": "이미지 해상도",
+      "description": "이미지 분석 품질 제어. 낮음=빠름/저비용, 높음=정밀/고비용",
+      "default": "medium",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite"
+      ],
+      "options": [
+        {
+          "value": "low",
+          "label": "낮음 (280 토큰)",
+          "helper": "빠른 스캔, 대략적 분석에 적합"
+        },
+        {
+          "value": "medium",
+          "label": "중간 (560 토큰)",
+          "helper": "PDF 문서, 일반 이미지 분석 권장"
+        },
+        {
+          "value": "high",
+          "label": "높음 (1120 토큰)",
+          "helper": "상세 분석, OCR, 세밀한 객체 인식 권장"
+        },
+        {
+          "value": "unspecified",
+          "label": "기본값",
+          "helper": "모델의 기본 설정 사용"
+        }
+      ]
+    },
+    {
+      "key": "safety_settings",
+      "type": "nested_config",
+      "label": "안전 필터 (Safety Settings)",
+      "expanded_by_default": false,
+      "description": "Gemini 조정 가능 안전 필터. 기본값은 OFF이며, 설정한 카테고리만 요청에 전달됩니다.",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite"
+      ],
+      "nested_options": [
+        {
+          "key": "harassment",
+          "type": "select",
+          "label": "Harassment",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "block_none",
+              "label": "Block none"
+            },
+            {
+              "value": "block_few",
+              "label": "Block few"
+            },
+            {
+              "value": "block_some",
+              "label": "Block some"
+            },
+            {
+              "value": "block_most",
+              "label": "Block most"
+            },
+            {
+              "value": "unspecified",
+              "label": "Unspecified"
+            }
+          ]
+        },
+        {
+          "key": "hate_speech",
+          "type": "select",
+          "label": "Hate Speech",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "block_none",
+              "label": "Block none"
+            },
+            {
+              "value": "block_few",
+              "label": "Block few"
+            },
+            {
+              "value": "block_some",
+              "label": "Block some"
+            },
+            {
+              "value": "block_most",
+              "label": "Block most"
+            },
+            {
+              "value": "unspecified",
+              "label": "Unspecified"
+            }
+          ]
+        },
+        {
+          "key": "sexually_explicit",
+          "type": "select",
+          "label": "Sexually Explicit",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "block_none",
+              "label": "Block none"
+            },
+            {
+              "value": "block_few",
+              "label": "Block few"
+            },
+            {
+              "value": "block_some",
+              "label": "Block some"
+            },
+            {
+              "value": "block_most",
+              "label": "Block most"
+            },
+            {
+              "value": "unspecified",
+              "label": "Unspecified"
+            }
+          ]
+        },
+        {
+          "key": "dangerous",
+          "type": "select",
+          "label": "Dangerous",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "block_none",
+              "label": "Block none"
+            },
+            {
+              "value": "block_few",
+              "label": "Block few"
+            },
+            {
+              "value": "block_some",
+              "label": "Block some"
+            },
+            {
+              "value": "block_most",
+              "label": "Block most"
+            },
+            {
+              "value": "unspecified",
+              "label": "Unspecified"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 (Reasoning) 설정",
+      "expanded_by_default": false,
+      "description": "AI의 사고 과정을 제어합니다",
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "auto",
+          "options": [
+            {
+              "value": "none",
+              "label": "없음",
+              "helper": "thinking 비활성화 (budget=0)"
+            },
+            {
+              "value": "auto",
+              "label": "자동",
+              "helper": "동적 추론 (budget=-1)"
+            },
+            {
+              "value": "minimal",
+              "label": "최소 (Flash 전용)",
+              "helper": "Gemini 3 Flash 전용 레벨. 기타 모델은 nearest level로 보정"
+            },
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "빠른 응답이 필요할 때 사용하세요. 간단한 문제에 적합합니다"
+            },
+            {
+              "value": "medium",
+              "label": "보통",
+              "helper": "Gemini 3.1 Pro/3 Flash: 균형 잡힌 사고. Gemini 3 Pro(기본)는 지원 레벨로 자동 보정됩니다"
+            },
+            {
+              "value": "high",
+              "label": "높음",
+              "helper": "복잡한 문제 해결에 적합한 깊은 추론 모드입니다"
+            },
+            {
+              "value": "xhigh",
+              "label": "최고",
+              "helper": "최대 추론 예산(32768) 요청. 미지원 모델은 지원 범위로 보정"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론(Thinking) 비용 활성화",
+          "default": true,
+          "description": "기본 ON. OFF이면 thinking_budget=0으로 강제합니다."
+        }
+      ]
+    },
+    {
+      "key": "interactions",
+      "type": "nested_config",
+      "label": "Interactions API 옵션",
+      "expanded_by_default": false,
+      "description": "Google Interactions API 실행 옵션. 일반 Gemini 모델은 기본 Interactions transport에서 사용하며, agent 계열은 background/store 제약을 강제합니다.",
+      "nested_options": [
+        {
+          "key": "background",
+          "type": "boolean",
+          "label": "백그라운드 실행",
+          "default": true,
+          "description": "Deep Research 장기 작업은 보통 ON을 권장합니다"
+        },
+        {
+          "key": "store",
+          "type": "boolean",
+          "label": "상태 저장",
+          "default": true,
+          "description": "OFF면 server-side state(previous_interaction_id)와 background 제약이 적용됩니다"
+        },
+        {
+          "key": "thinking_summaries",
+          "type": "select",
+          "label": "Thinking Summary",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "자동",
+              "helper": "가능한 경우 thought summary를 반환"
+            },
+            {
+              "value": "none",
+              "label": "없음",
+              "helper": "thought summary를 비활성화"
+            }
+          ]
+        },
+        {
+          "key": "file_search_stores",
+          "type": "text",
+          "label": "File Search Store Names",
+          "placeholder": "store_a,store_b",
+          "description": "쉼표(,)로 구분된 file search store 이름 목록"
+        }
+      ]
+    },
+    {
+      "key": "response_modalities",
+      "type": "select",
+      "label": "출력 형식",
+      "description": "응답에 포함할 콘텐츠 유형. 설정 안 하면 프롬프트에 따라 모델이 결정",
+      "applies_to_models": [
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-2.5-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-3.1-flash-lite-image"
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "자동 (모델 결정)",
+          "helper": "프롬프트에 따라 모델이 텍스트/이미지 출력을 결정"
+        },
+        {
+          "value": "text",
+          "label": "텍스트만",
+          "helper": "텍스트 응답만 생성"
+        },
+        {
+          "value": "image",
+          "label": "이미지만",
+          "helper": "이미지 생성만 수행"
+        },
+        {
+          "value": "text_and_image",
+          "label": "텍스트 + 이미지",
+          "helper": "텍스트와 이미지를 함께 생성 (인터리빙)"
+        }
+      ]
+    },
+    {
+      "key": "image_aspect_ratio",
+      "type": "select",
+      "label": "이미지 비율",
+      "description": "생성할 이미지의 가로세로 비율. 설정 안 하면 모델이 결정",
+      "applies_to_models": [
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-2.5-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-3.1-flash-lite-image"
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "자동 (모델 결정)"
+        },
+        {
+          "value": "1:1",
+          "label": "1:1 (정사각형)"
+        },
+        {
+          "value": "16:9",
+          "label": "16:9 (와이드)"
+        },
+        {
+          "value": "9:16",
+          "label": "9:16 (세로)"
+        },
+        {
+          "value": "21:9",
+          "label": "21:9 (울트라와이드)"
+        },
+        {
+          "value": "4:3",
+          "label": "4:3 (표준)"
+        },
+        {
+          "value": "3:4",
+          "label": "3:4 (세로 표준)"
+        },
+        {
+          "value": "4:5",
+          "label": "4:5 (인스타그램)"
+        },
+        {
+          "value": "5:4",
+          "label": "5:4 (가로 인스타)"
+        },
+        {
+          "value": "3:2",
+          "label": "3:2 (DSLR)"
+        },
+        {
+          "value": "2:3",
+          "label": "2:3 (세로 DSLR)"
+        },
+        {
+          "value": "1:4",
+          "label": "1:4 (초세로)"
+        },
+        {
+          "value": "4:1",
+          "label": "4:1 (초가로)"
+        },
+        {
+          "value": "1:8",
+          "label": "1:8 (파노라마 세로)"
+        },
+        {
+          "value": "8:1",
+          "label": "8:1 (파노라마 가로)"
+        }
+      ]
+    },
+    {
+      "key": "image_size",
+      "type": "select",
+      "label": "이미지 해상도",
+      "description": "Gemini 이미지 생성 프리뷰 모델 해상도(0.5K/1K/2K/4K). 미설정 시 기본값 사용",
+      "applies_to_models": [
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1"
+      ],
+      "options": [
+        {
+          "value": "",
+          "label": "자동 (기본값)"
+        },
+        {
+          "value": "0.5K",
+          "label": "0.5K"
+        },
+        {
+          "value": "1K",
+          "label": "1K"
+        },
+        {
+          "value": "2K",
+          "label": "2K"
+        },
+        {
+          "value": "4K",
+          "label": "4K"
+        }
+      ]
+    },
+    {
+      "key": "cached_content",
+      "type": "text",
+      "label": "Cached Content ID (Explicit Caching)",
+      "description": "미리 생성된 캐시 콘텐츠 ID (예: 'caches/cx-12345'). 설정 시 해당 컨텍스트가 프롬프트 앞에 자동 삽입됩니다.",
+      "placeholder": "caches/...",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite"
+      ],
+      "helper": "대용량 문서/프롬프트 재사용 시 비용 절감. 암시적 캐싱(Implicit)은 자동 적용되므로 설정 불필요."
+    },
+    {
+      "key": "use_explicit_caching",
+      "type": "boolean",
+      "label": "자동 명시적 캐싱 (Auto Explicit Caching)",
+      "description": "시스템 프롬프트에 대해 명시적 캐시 생성/사용 활성화",
+      "default": false,
+      "helper": "활성화 시 긴 시스템 프롬프트를 자동으로 캐시하여 비용을 절감합니다 (TTL 관리 포함).",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-flash-preview",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "key": "file_search_store_names",
+      "type": "text",
+      "label": "File Search Store Names",
+      "description": "file_search 네이티브 도구에 전달할 스토어 이름 목록 (쉼표 구분)",
+      "placeholder": "store_a,store_b",
+      "applies_to_models": [
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-preview",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ],
+      "helper": "예: store_a,store_b. 비워두면 SDK/서버 기본 동작을 사용합니다."
+    },
+    {
+      "key": "file_search_metadata_filter",
+      "type": "text",
+      "label": "File Search Metadata Filter",
+      "description": "AIP-160 문법의 metadata_filter 문자열. File Search 검색 대상을 메타데이터로 제한합니다.",
+      "placeholder": "author = \"Robert Graves\"",
+      "applies_to_models": [
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-preview",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ],
+      "helper": "Google File Search는 다른 Gemini built-in tools와 함께 사용할 수 없습니다."
+    },
+    {
+      "key": "cache_ttl",
+      "type": "text",
+      "label": "캐시 유지 시간 (TTL)",
+      "description": "명시적 캐시의 수명 (예: 300s, 1h)",
+      "default": "300s",
+      "placeholder": "300s",
+      "helper": "접미사 s(초), m(분), h(시간) 사용 가능. 기본값: 300s (5분).",
+      "show_if": {
+        "key": "use_explicit_caching",
+        "value": true
+      }
+    },
+    {
+      "key": "tool_choice",
+      "type": "select",
+      "label": "도구 실행 모드 (Tool Choice)",
+      "description": "모델의 도구 사용 동작을 제어합니다",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 (Auto)",
+          "helper": "모델이 도구 사용 여부를 스스로 판단합니다"
+        },
+        {
+          "value": "any",
+          "label": "강제 (Any/Required)",
+          "helper": "반드시 하나 이상의 도구를 사용하도록 강제합니다"
+        },
+        {
+          "value": "validated",
+          "label": "검증 (Validated)",
+          "helper": "자연어와 도구 사용을 섞되, 스키마 준수를 보장합니다 (Gemini 2.0+)"
+        },
+        {
+          "value": "none",
+          "label": "사용 안 함 (None)",
+          "helper": "도구 사용을 금지합니다"
+        }
+      ]
+    }
+  ],
+  "native_tools": [
+    {
+      "type": "file_search",
+      "display_name": "File Search",
+      "description": "등록된 파일 스토어를 대상으로 검색/근거 인용을 수행합니다. metadata_filter를 지원하며 다른 Gemini built-in tools와는 함께 사용할 수 없습니다.",
+      "applies_to_models": [
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-preview",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "type": "url_context",
+      "display_name": "URL Context",
+      "description": "URL 내용을 직접 가져와 분석합니다 (HTML, PDF, CSV 등 지원). Grounding과 결합 가능.",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "type": "grounding",
+      "display_name": "Google Search Grounding",
+      "description": "실시간 웹 검색으로 최신 정보 제공 (Gemini 3 지식 컷오프: 2025.01)",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3.1-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen",
+        "gemini-nano-banana-2.1"
+      ]
+    },
+    {
+      "type": "google_maps",
+      "display_name": "Google Maps Grounding",
+      "description": "Google Maps 데이터(장소, 리뷰, 위치)를 기반으로 답변 (위치 정보 필요).",
+      "applies_to_models": [
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ]
+    },
+    {
+      "type": "code_execution",
+      "display_name": "Code Execution",
+      "description": "안전한 환경에서 Python 코드 실행",
+      "applies_to_models": [
+        "gemini-3-pro-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3-pro-image",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ]
+    }
+  ],
+  "tool_categories": {
+    "native_tools": {
+      "exclusive": true,
+      "note": "Google 네이티브 도구 활성화 시 UTCP 도구는 비활성화됩니다. 특히 file_search는 다른 Gemini built-in tools와 결합되지 않습니다."
+    }
+  },
+  "api_endpoint": "https://generativelanguage.googleapis.com/v1beta",
+  "auth_type": "api_key",
+  "documentation_url": "https://ai.google.dev/gemini-api/docs"
+}

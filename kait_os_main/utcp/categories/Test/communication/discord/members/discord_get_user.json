@@ -1,0 +1,74 @@
+{
+  "name": "discord_get_user",
+  "display_name": "Discord - Get User Info",
+  "description": "Discord 사용자의 공개 정보를 조회합니다. 사용자명, 아바타, 배너 등을 확인할 수 있습니다. **참고**: 서버 멤버 정보(닉네임, 역할 등)는 discord_get_member를 사용하세요.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "description": "조회할 사용자 ID"
+      }
+    },
+    "required": [
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "사용자 ID"
+      },
+      "username": {
+        "type": "string",
+        "description": "사용자명"
+      },
+      "global_name": {
+        "type": "string",
+        "description": "글로벌 표시 이름"
+      },
+      "avatar": {
+        "type": "string",
+        "description": "아바타 해시"
+      },
+      "banner": {
+        "type": "string",
+        "description": "배너 해시"
+      },
+      "accent_color": {
+        "type": "integer",
+        "description": "프로필 강조 색상"
+      },
+      "bot": {
+        "type": "boolean",
+        "description": "봇 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/users/{user_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "사용자 정보 조회",
+        "input": {
+          "user_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

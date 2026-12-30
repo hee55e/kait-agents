@@ -1,0 +1,119 @@
+{
+  "node_type": "script_node",
+  "entry_point": "script_node.py",
+  "class_name": "ScriptNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "script_node",
+    "name_keys": ["name", "label"],
+    "config_keys": ["config"],
+    "name_fallback_prefix": "Script"
+  },
+  "display_name": "Script Node",
+  "description": "가벼운 Python 코드를 실행하여 데이터 변환 및 가공을 수행하는 Glue Logic 노드",
+  "icon": "terminal",
+  "color": "#F59E0B",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력. execute(input_data, ctx) 함수의 input_data 인자로 전달됩니다."
+    },
+    "output": {
+      "type": "any",
+      "description": "execute() 함수의 반환값. 코드에 따라 어떤 타입이든 가능합니다."
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "top"},
+        {"id": "left", "position": "left"}
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "bottom"},
+        {"id": "right", "position": "right"}
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "code",
+      "type": "code_editor",
+      "label": "Python 코드",
+      "description": "데이터 변환을 수행할 Python 코드. execute(input_data, ctx) 함수를 정의해야 합니다.",
+      "placeholder": "def execute(input_data, ctx):\n    # input_data: 이전 노드의 출력\n    # ctx: 실행 컨텍스트 (node_outputs, variables 등)\n    return input_data",
+      "language": "python",
+      "required": true
+    },
+    {
+      "key": "input_variables",
+      "type": "key_value_editor",
+      "label": "입력 변수",
+      "description": "코드에서 사용할 추가 변수. Expression 사용 가능.",
+      "helper": "예: {\"threshold\": 0.5, \"data\": \"${nodes.prev_node.result}\"}"
+    },
+    {
+      "key": "timeout_seconds",
+      "type": "number",
+      "label": "타임아웃 (초)",
+      "description": "코드 실행 제한 시간",
+      "default": 5,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    }
+  ],
+  "code_template": "def execute(input_data, ctx):\n    \"\"\"\n    데이터 변환 함수\n    \n    Args:\n        input_data: 이전 노드의 출력\n        ctx: 실행 컨텍스트\n            - node_outputs: 모든 노드의 출력 딕셔너리\n            - variables: input_variables에서 정의한 변수들\n            - step: 현재 스텝 번호\n    \n    Returns:\n        다음 노드로 전달할 데이터\n    \"\"\"\n    import json\n    \n    # 예시: JSON 문자열을 딕셔너리로 변환\n    if isinstance(input_data, str):\n        try:\n            return json.loads(input_data)\n        except:\n            pass\n    \n    return input_data",
+  "segment_config": {
+    "segment_type": "script_result",
+    "default_persist": true,
+    "default_stream": true,
+    "response_segments": [
+      {
+        "key": "content",
+        "type": "boolean",
+        "label": "세션 저장",
+        "description": "스크립트 실행 결과를 세션 히스토리에 저장하는 DB 게이트",
+        "default": true
+      },
+      {
+        "key": "stream",
+        "type": "boolean",
+        "label": "실시간 스트리밍",
+        "description": "실행 결과를 클라이언트에 실시간으로 전송",
+        "default": true
+      }
+    ]
+  },
+  "expression_guide": {
+    "title": "Expression System",
+    "description": "input_variables에서 동적 값을 사용할 수 있습니다",
+    "expressions": [
+      {
+        "pattern": "${input}",
+        "description": "이전 노드의 전체 출력"
+      },
+      {
+        "pattern": "${nodes.node_id}",
+        "description": "특정 노드의 출력"
+      },
+      {
+        "pattern": "${user_input}",
+        "description": "사용자의 최초 입력"
+      }
+    ]
+  },
+  "security_info": {
+    "title": "보안 정보",
+    "description": "Script 노드는 런타임 Sandbox Provider 계약을 통해 실행됩니다",
+    "allowed_modules": ["json", "datetime", "math", "re", "collections", "itertools", "time"],
+    "restrictions": [
+      "파일 시스템 접근 불가",
+      "네트워크 접근 불가",
+      "eval, exec, __import__ 사용 불가"
+    ]
+  }
+}

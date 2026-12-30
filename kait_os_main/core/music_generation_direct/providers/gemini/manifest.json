@@ -1,0 +1,45 @@
+{
+  "provider": "gemini",
+  "aliases": ["google"],
+  "entry_point": "provider.py",
+  "class_name": "GeminiLyriaRealtimeProvider",
+  "display_name": "Gemini Lyria Realtime",
+  "icon": "music",
+  "color": "#4285F4",
+  "description": "Gemini API realtime streaming instrumental music generation via Lyria Realtime.",
+  "version": "1.0.0",
+  "supported_models": [
+    {
+      "id": "models/lyria-realtime-exp",
+      "display_name": "Lyria Realtime (Experimental)",
+      "supports": [
+        "realtime",
+        "streaming_audio",
+        "weighted_prompts",
+        "music_generation_config",
+        "playback_control"
+      ],
+      "output_audio": {
+        "format": "pcm16",
+        "sample_rate_hz": 48000,
+        "channels": 2
+      }
+    }
+  ],
+  "auth_type": "api_key",
+  "api_key_env": "GOOGLE_API_KEY",
+  "notes": [
+    "Experimental Gemini API surface. The default SDK api_version is v1alpha.",
+    "Lyria Realtime is instrumental-only and emits watermarkable 16-bit PCM stereo audio."
+  ],
+  "presets": [
+    {
+      "id": "gemini-lyria-realtime",
+      "label": "Gemini Lyria Realtime",
+      "config": {
+        "model": "models/lyria-realtime-exp",
+        "api_version": "v1alpha"
+      }
+    }
+  ]
+}

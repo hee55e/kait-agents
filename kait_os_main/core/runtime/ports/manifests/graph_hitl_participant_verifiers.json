@@ -1,0 +1,8 @@
+{
+  "type_name": "graph_hitl_participant_verifiers",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.graph_hitl_transition_barrier",
+  "target_symbol": "graph_hitl_checkpoint_participant_verifiers",
+  "invoke": true
+}

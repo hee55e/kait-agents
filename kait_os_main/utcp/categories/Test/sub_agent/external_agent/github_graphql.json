@@ -1,0 +1,82 @@
+{
+  "name": "github_graphql",
+  "display_name": "GitHub GraphQL API",
+  "description": "Query GitHub data using GraphQL API.\n\nUse cases:\n- Get repository information (stars, forks, issues)\n- Search repositories and users\n- Fetch detailed project data\n\nFeatures:\n- Precise data fetching with GraphQL\n- Custom queries supported\n- Rate limit aware",
+  "version": "1.0.0",
+  "category": "external_agent",
+  "tags": [
+    "github",
+    "graphql",
+    "api",
+    "repository",
+    "code"
+  ],
+  "icon_url": "/tool-icons/external/github.svg",
+  "env_keys": [
+    "GITHUB_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "graphql",
+    "url": "https://api.github.com/graphql",
+    "auth": {
+      "auth_type": "bearer",
+      "token": "${env.GITHUB_TOKEN}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "description": "Repository owner (username or organization)"
+      },
+      "name": {
+        "type": "string",
+        "description": "Repository name"
+      },
+      "query": {
+        "type": "string",
+        "description": "Custom GraphQL query (optional, overrides default)"
+      }
+    },
+    "required": [
+      "owner",
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "description": "GraphQL response data"
+      },
+      "errors": {
+        "type": "array",
+        "description": "GraphQL errors if any"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get repository info",
+      "input": {
+        "owner": "anthropics",
+        "name": "claude-code"
+      }
+    },
+    {
+      "name": "Get React repo stats",
+      "input": {
+        "owner": "facebook",
+        "name": "react"
+      }
+    }
+  ],
+  "usage_notes": [
+    "Requires GITHUB_TOKEN environment variable",
+    "Create token at github.com/settings/tokens",
+    "Token needs 'repo' scope for private repos",
+    "Rate limit: 5000 requests/hour with token"
+  ]
+}

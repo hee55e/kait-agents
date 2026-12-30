@@ -1,0 +1,19 @@
+{
+  "workflow_id": "sandbox.echo",
+  "name": "Sandbox Echo",
+  "description": "Echoes the current input via a ScriptNode.",
+  "graph": {
+    "nodes": {
+      "echo": {
+        "type": "script_node",
+        "name": "Echo Input",
+        "config": {
+          "code": "def execute(input_data, ctx, **kwargs):\n    return {\"echo\": input_data, \"note\": \"sandbox workflow\"}",
+          "timeout_seconds": 2
+        }
+      }
+    },
+    "edges": [],
+    "entry_node_id": "echo"
+  }
+}

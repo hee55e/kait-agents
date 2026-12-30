@@ -1,0 +1,7 @@
+{
+  "provider": "postgres_fts",
+  "entry_point": "provider.py",
+  "class_name": "PostgresFTSProvider",
+  "display_name": "Postgres FTS",
+  "description": "PostgreSQL full-text search RAG provider"
+}

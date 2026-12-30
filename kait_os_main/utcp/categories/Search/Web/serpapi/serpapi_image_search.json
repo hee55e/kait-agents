@@ -1,0 +1,229 @@
+{
+  "name": "serpapi_image_search",
+  "display_name": "SerpAPI Image Search",
+  "description": "Search Google Images via SerpAPI and get structured image results with metadata.\n\n🖼️ IMAGE SEARCH FEATURES:\n- Full Google Images results\n- Thumbnail and original image URLs\n- Image metadata (size, source, title)\n- Advanced filters (size, color, type, license)\n- Related searches\n\n🧠 PROACTIVE VISUAL ENHANCEMENT:\nLike tavily_image_search, use this proactively when visuals would enhance the response:\n- Fashion/style recommendations\n- Product comparisons\n- Design inspiration\n- Technical diagrams\n- Location/travel imagery\n\nADVANTAGES OVER TAVILY:\n- More filter options (size, color, type, license)\n- Higher result count (100 per page)\n- Related image searches\n- Source website info",
+  "version": "1.0.0",
+  "category": "web_search/serpapi",
+  "tags": [
+    "image",
+    "search",
+    "visual",
+    "google",
+    "media",
+    "design"
+  ],
+  "icon_url": "/tool-icons/search/serpapi.svg",
+  "env_keys": [
+    "SERPAPI_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://serpapi.com/search.json",
+    "method": "GET",
+    "query_params": {
+      "api_key": "${env.SERPAPI_API_KEY}",
+      "engine": "google_images",
+      "q": "${inputs.query}",
+      "location": "${inputs.location}",
+      "gl": "${inputs.country}",
+      "hl": "${inputs.language}",
+      "ijn": "${inputs.page}",
+      "imgsz": "${inputs.size}",
+      "imgc": "${inputs.color}",
+      "imgtype": "${inputs.type}",
+      "tbs": "${inputs.license}",
+      "safe": "${inputs.safe}",
+      "chips": "${inputs.chips}"
+    },
+    "response_transform": {
+      "type": "jmespath",
+      "expression": "{images: images_results[*].{title: title, url: original, thumbnail: thumbnail, source: source, source_url: link, width: original_width, height: original_height}, related_searches: related_searches, suggested_searches: suggested_searches}",
+      "fallback": "raw"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Image search query. Be specific for better results (e.g., 'minimalist logo design black white' instead of 'logo')"
+      },
+      "location": {
+        "type": "string",
+        "description": "Geographic location for search context"
+      },
+      "country": {
+        "type": "string",
+        "default": "us",
+        "description": "Two-letter country code"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Two-letter language code"
+      },
+      "page": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Page number (each page has ~100 images)"
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "l",
+          "m",
+          "i"
+        ],
+        "description": "Image size filter: l=large, m=medium, i=icon"
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "color",
+          "gray",
+          "trans"
+        ],
+        "description": "Color filter: color=full color, gray=black&white, trans=transparent"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "face",
+          "photo",
+          "clipart",
+          "lineart",
+          "animated"
+        ],
+        "description": "Image type filter"
+      },
+      "license": {
+        "type": "string",
+        "enum": [
+          "il:cl",
+          "il:ol",
+          "il:fmc",
+          "il:fm"
+        ],
+        "description": "License filter: cl=Creative Commons, ol=commercial use, fmc=modify commercially, fm=modify"
+      },
+      "safe": {
+        "type": "string",
+        "enum": [
+          "active",
+          "off"
+        ],
+        "default": "active",
+        "description": "Safe search filter"
+      },
+      "chips": {
+        "type": "string",
+        "description": "Suggested search refinement chips from Google (use value from related_searches)"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Image title"
+            },
+            "url": {
+              "type": "string",
+              "description": "Original image URL"
+            },
+            "thumbnail": {
+              "type": "string",
+              "description": "Thumbnail URL"
+            },
+            "source": {
+              "type": "string",
+              "description": "Source website name"
+            },
+            "source_url": {
+              "type": "string",
+              "description": "Source page URL"
+            },
+            "width": {
+              "type": "integer",
+              "description": "Original width in pixels"
+            },
+            "height": {
+              "type": "integer",
+              "description": "Original height in pixels"
+            }
+          }
+        },
+        "description": "Array of image results"
+      },
+      "related_searches": {
+        "type": "array",
+        "description": "Related search suggestions with chips for refinement"
+      },
+      "suggested_searches": {
+        "type": "array",
+        "description": "Suggested search queries"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Design inspiration",
+      "description": "Find modern UI design examples",
+      "input": {
+        "query": "modern dashboard UI dark mode",
+        "size": "l",
+        "type": "photo"
+      }
+    },
+    {
+      "name": "Logo references with license",
+      "description": "Find reusable logo designs",
+      "input": {
+        "query": "minimalist tech company logo",
+        "license": "il:cl",
+        "color": "color"
+      }
+    },
+    {
+      "name": "Product images",
+      "description": "Find product photos",
+      "input": {
+        "query": "wireless headphones product photo white background",
+        "size": "l",
+        "type": "photo"
+      }
+    },
+    {
+      "name": "Transparent PNG icons",
+      "description": "Find icons with transparent background",
+      "input": {
+        "query": "settings gear icon",
+        "color": "trans",
+        "size": "m"
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key from SERPAPI_API_KEY environment variable",
+    "Each page returns ~100 images (use 'page' for pagination)",
+    "Use license filter for commercial use requirements",
+    "Results include both thumbnail (fast) and original (full-res) URLs",
+    "Image URLs can be embedded directly in markdown: ![title](url)"
+  ],
+  "rendering_hints": {
+    "display_as": "image_gallery",
+    "thumbnail_size": "medium",
+    "show_metadata": true
+  }
+}

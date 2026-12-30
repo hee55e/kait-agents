@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-world",
+  "display_name": "World",
+  "description": "World information capability surface for search, page reading, image search, local time/calculation, and future structured world data.",
+  "icon_url": "/connector-icons/native/native-world.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "world",
+    "settings_panel": "world",
+    "settings_schema": {
+      "type": "tool",
+      "tool_name": "world",
+      "actions": [
+        "capabilities",
+        "list_binding_sets",
+        "get_binding_set",
+        "upsert_binding_set",
+        "delete_binding_set",
+        "activate_binding_set"
+      ],
+      "binding_owner": "user_id",
+      "activation_scopes": [
+        "processor",
+        "user_default"
+      ]
+    },
+    "utcp_categories": [
+      "world"
+    ],
+    "capabilities": [
+      "world.search",
+      "world.open",
+      "world.find",
+      "world.image_search",
+      "world.time",
+      "world.calculate"
+    ],
+    "notes": "Connector settings are managed through world(action=...) rather than provider-specific connector pages. Typed runtime policy is owned by the native-world WORLD_CONFIG provider; binding-set actions remain owned by world(action=...).",
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "World exposes a single action tool over external-world evidence/data lookup with provider binding sets and untrusted-content provenance.",
+      "actions": [
+        {
+          "id": "world",
+          "tool": "world",
+          "label": "World",
+          "description": "Search/read the web, inspect sources, find in documents, search images, and use deterministic world utilities through one evidence-first action surface.",
+          "risk": "medium",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "routes",
+          "label": "World routes",
+          "collapsed": true,
+          "tools": [
+            "world"
+          ],
+          "description": "The world(action=...) manual owns search/open/find/image_search/time/calculate plus binding-set control."
+        }
+      ],
+      "policy_surfaces": [
+        "world.provider_order",
+        "world.source_policy",
+        "world.budget",
+        "world.browser_fallback",
+        "world.untrusted_content"
+      ]
+    }
+  }
+}

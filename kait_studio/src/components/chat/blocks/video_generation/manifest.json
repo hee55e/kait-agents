@@ -1,0 +1,18 @@
+{
+  "type": "video_generation",
+  "label": "Video",
+  "category": "media",
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Default view for Video",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    }
+  },
+  "props": {
+    "required": [
+      "block"
+    ]
+  }
+}

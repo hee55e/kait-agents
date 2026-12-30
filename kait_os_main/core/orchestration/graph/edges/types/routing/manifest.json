@@ -1,0 +1,22 @@
+{
+  "type_name": "routing",
+  "display_name": "Routing Flow",
+  "description": "Routes by output parsing, tool-call selection, an LLM router, or semantic similarity.",
+  "class_name": "RoutingEdge",
+  "entry_point": "routing_edge.py",
+  "priority": 2,
+  "ui_config": {
+    "color": "#3B82F6",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": true,
+    "properties_schema": {
+      "routes": {"type": "object"},
+      "routing_mode": {"type": "string", "enum": ["output_parsing", "tool_call", "llm_router", "semantic"]},
+      "fallback_node_id": {"type": "node_selector"},
+      "router_model": {"type": "string"},
+      "router_prompt": {"type": "string"},
+      "similarity_threshold": {"type": "number"}
+    }
+  }
+}

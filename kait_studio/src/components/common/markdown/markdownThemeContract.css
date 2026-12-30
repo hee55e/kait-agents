@@ -1,0 +1,684 @@
+/*
+  Source of truth for markdown theme CSS.
+
+  This file is the authoritative declaration. markdownThemeContract.ts imports it with
+  `?raw` and injects it at runtime; it does not generate this file. Edit the CSS here.
+
+  Imported by src/styles/components/markdown.css for pre-React first paint.
+
+  Every selector below must match a class the renderer actually emits. A selector that
+  matches nothing is worse than a missing rule: the CSS looks like it owns the surface
+  while Tailwind quietly does, and the intended property never applies. The table shipped
+  that way for its whole life (.markdown-table-header vs the real .markdown-th), which is
+  how it lost its hairlines and ignored `|:---:|` alignment. renderer.boundary.test.ts
+  now checks every selector against markdownClassHooks.ts.
+*/
+
+.markdown-content {
+  --md-text-primary: var(--text-primary);
+  --md-text-secondary: var(--text-muted);
+  --md-accent: var(--accent-primary);
+  --md-link: var(--md-accent);
+  --md-hashtag: var(--md-accent);
+  --md-font-sans: var(--font-sans);
+  --md-font-mono: var(--font-mono);
+  --md-ui-letter-spacing: var(--font-ui-letter-spacing);
+  --md-ui-line-height: var(--font-ui-line-height);
+  --md-reading-measure: min(100%, 72ch);
+  --md-paragraph-gap: 0.66rem;
+  --md-section-gap: 1rem;
+  --md-heading-gap-before: 1.35rem;
+  --md-heading-gap-after: 0.52rem;
+  --md-list-gap: 0.58rem;
+  --md-inline-code-bg: color-mix(in srgb, var(--bg-secondary) 74%, var(--md-accent) 26%);
+  --md-inline-code-border: color-mix(in srgb, var(--md-accent) 30%, var(--border-default) 70%);
+  --md-inline-code-text: color-mix(in srgb, var(--md-accent) 48%, var(--md-text-primary) 52%);
+}
+
+[data-theme="light"] .markdown-content {
+  --md-inline-code-bg: color-mix(in srgb, var(--bg-primary) 84%, var(--md-accent) 16%);
+  --md-inline-code-border: color-mix(in srgb, var(--md-accent) 24%, rgba(15, 23, 42, 0.1) 76%);
+  --md-inline-code-text: color-mix(in srgb, var(--md-accent) 34%, var(--md-text-primary) 66%);
+}
+
+.markdown-content .katex,
+.markdown-content .katex * {
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.markdown-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* KaTeX owns its own metrics: `.katex` ships font-size 1.21em so math x-height matches
+   surrounding text, and `.katex-display` ships a 1em vertical margin. The old
+   `.markdown-math-inline` / `.markdown-math-block` rules that tried to override those
+   never matched a single element (the hooks are markdown-inline-math /
+   markdown-block-math), so reviving them now would silently shrink inline math and
+   tighten display spacing. Removed instead of rebound: the current rendering is the one
+   that has always shipped. Wrapper geometry belongs to MathRenderer's Tailwind classes. */
+
+.markdown-content .katex-display::-webkit-scrollbar {
+  height: 4px;
+}
+
+.markdown-content .katex-display::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 999px;
+}
+
+.markdown-content {
+  color: var(--md-text-primary);
+  font-family: var(--md-font-sans);
+  letter-spacing: var(--md-ui-letter-spacing);
+  line-height: var(--md-ui-line-height);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.markdown-content .markdown-alert {
+  color: var(--text-primary);
+}
+
+.markdown-content .markdown-alert * {
+  border-color: currentColor;
+}
+
+.markdown-content .markdown-alert a {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+.markdown-content .markdown-alert .markdown-p:first-child {
+  margin-top: 0;
+}
+
+.markdown-content .markdown-alert .markdown-p:last-child {
+  margin-bottom: 0;
+}
+
+/* strong / em carry no class hook: the renderer emits `font-semibold` / `italic` and
+   they inherit color, so a color rule here would only restate inheritance. */
+
+.markdown-content .markdown-link {
+  color: var(--md-link);
+  text-decoration-color: color-mix(in srgb, var(--md-link) 55%, transparent);
+}
+
+.markdown-content .markdown-link:hover {
+  text-decoration-color: var(--md-link);
+}
+
+.markdown-content .markdown-hashtag {
+  color: var(--md-hashtag);
+}
+
+.markdown-content .markdown-inline-code {
+  background: var(--md-inline-code-bg);
+  border: 1px solid var(--md-inline-code-border);
+  border-radius: 0.42rem;
+  color: var(--md-inline-code-text);
+  font-family: var(--md-font-mono);
+  padding: 0.05rem 0.34rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  line-height: 1.45;
+}
+
+.markdown-content pre,
+.markdown-content pre code {
+  font-family: var(--md-font-mono);
+}
+
+.markdown-content .markdown-ul {
+  padding-inline-start: 1.25rem;
+}
+
+.markdown-content .markdown-ol {
+  /* Keep outside markers inside clipped chat columns, including larger text. */
+  padding-inline-start: max(1.25rem, calc(4ch + 0.75em));
+}
+
+.markdown-content .markdown-li {
+  padding-left: 0.125rem;
+}
+
+/* Table: a relational grid, not a nested card. The chat column already owns the
+   perimeter, so the table contributes horizontal rules only — no outer frame,
+   no vertical dividers, no zebra fill. Selectors target the classes the renderer
+   actually emits (markdown-th / markdown-td); alignment is owned per-cell by
+   getMarkdownTableAlignClass so `|:---:|` / `---:` reach the cell. */
+.markdown-content .markdown-table-container {
+  background: transparent;
+}
+
+.markdown-content .markdown-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.markdown-content .markdown-th {
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.markdown-content .markdown-td {
+  border-bottom: 1px solid color-mix(in srgb, var(--border-default) 58%, transparent);
+  color: var(--text-primary);
+}
+
+.markdown-content .markdown-tbody .markdown-tr:hover {
+  background: color-mix(in srgb, var(--bg-hover) 62%, transparent);
+}
+
+.markdown-content .markdown-tbody .markdown-tr:last-child .markdown-td {
+  border-bottom-color: transparent;
+}
+
+.markdown-content .markdown-table .markdown-p:first-child {
+  margin-top: 0;
+}
+
+.markdown-content .markdown-table .markdown-p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content .markdown-table .markdown-ul,
+.markdown-content .markdown-table .markdown-ol {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+/* Reading measure applies to prose. Code blocks and math blocks are excluded on purpose:
+   they carry their own width owner (CodeBlockRenderer's container, MathRenderer's w-full)
+   and clamping them to 72ch would narrow code that legitimately needs the full column.
+   The previous `.markdown-code-block` / `.markdown-math-block` entries never matched —
+   the real hooks are markdown-code-block-container / markdown-block-math. */
+.markdown-content .markdown-p,
+.markdown-content .markdown-ul,
+.markdown-content .markdown-ol,
+.markdown-content .markdown-blockquote,
+.markdown-content .markdown-table-container,
+.markdown-content .markdown-hr,
+.markdown-content .markdown-alert {
+  max-width: var(--md-reading-measure);
+}
+
+.markdown-content .markdown-p {
+  margin: var(--md-paragraph-gap) 0;
+}
+
+.markdown-content .markdown-p:first-child,
+.markdown-content .markdown-ul:first-child,
+.markdown-content .markdown-ol:first-child,
+.markdown-content .markdown-blockquote:first-child,
+.markdown-content .markdown-table-container:first-child,
+.markdown-content .markdown-alert:first-child {
+  margin-top: 0;
+}
+
+.markdown-content .markdown-p:last-child,
+.markdown-content .markdown-ul:last-child,
+.markdown-content .markdown-ol:last-child,
+.markdown-content .markdown-blockquote:last-child,
+.markdown-content .markdown-table-container:last-child,
+.markdown-content .markdown-alert:last-child {
+  margin-bottom: 0;
+}
+
+/* `.markdown-heading` is emitted only by the live editor overlay, whose root is
+   `.markdown-live-root` — never inside `.markdown-content` — and the live editor styles
+   headings through `.md-live-heading-line`. Rendered headings carry `.markdown-h1..h6`
+   plus their own Tailwind weight/margins, so this selector could never match. */
+.markdown-content .markdown-h1 {
+  font-size: clamp(1.24rem, 1.08rem + 0.52vw, 1.5rem);
+  margin-top: 0.1rem;
+}
+
+.markdown-content .markdown-h2 {
+  font-size: clamp(1.1rem, 1rem + 0.34vw, 1.28rem);
+}
+
+.markdown-content .markdown-h3 {
+  font-size: 1rem;
+  letter-spacing: -0.012em;
+}
+
+.markdown-content .markdown-h4,
+.markdown-content .markdown-h5,
+.markdown-content .markdown-h6 {
+  font-size: 0.92rem;
+  letter-spacing: -0.006em;
+}
+
+.markdown-content .markdown-ul,
+.markdown-content .markdown-ol {
+  margin: var(--md-list-gap) 0 var(--md-section-gap);
+}
+
+.markdown-content .markdown-li {
+  margin: 0.22rem 0;
+}
+
+.markdown-content .markdown-li > .markdown-p {
+  margin: 0.2rem 0;
+}
+
+.markdown-content .markdown-blockquote {
+  margin: 1rem 0;
+  padding: 0.1rem 0 0.1rem 1rem;
+  color: color-mix(in srgb, var(--text-primary) 74%, var(--text-muted) 26%);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--md-accent) 42%, var(--border-default) 58%);
+}
+
+.markdown-content .markdown-blockquote .markdown-p {
+  margin: 0.48rem 0;
+}
+
+.markdown-content .markdown-hr {
+  margin: 1.55rem 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
+}
+
+/* The code block owns its surface through CodeBlockRenderer's Tailwind classes
+   (my-2 / rounded-lg / border / bg-ide-bg). Declaring those here would make CSS
+   override Tailwind and hand the block back to a second owner. */
+.markdown-content pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.66rem 0.82rem;
+  line-height: 1.48;
+}
+
+.markdown-content .markdown-table-container {
+  margin: 1.05rem 0 1.22rem;
+  overflow-x: auto;
+}
+
+.markdown-content .markdown-th,
+.markdown-content .markdown-td {
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+  /* Prose wraps inside the column; a dense table still scrolls instead of
+     crushing every column to an unreadable width. */
+  min-width: 4.5rem;
+}
+
+.markdown-content .markdown-th:first-child,
+.markdown-content .markdown-td:first-child {
+  padding-inline-start: 0;
+}
+
+.markdown-content .markdown-th:last-child,
+.markdown-content .markdown-td:last-child {
+  padding-inline-end: 0;
+}
+
+.markdown-content .markdown-alert {
+  margin: 1rem 0 1.12rem;
+  padding: 0.76rem 0.9rem;
+  border-radius: 0.92rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.markdown-live-root,
+.markdown-live-editor {
+  --md-live-line-height: 1.5rem;
+  --md-live-paragraph-gap: 0.06rem;
+  --md-live-section-gap: 1.5rem;
+  --md-live-active-empty-line-height: 1.5rem;
+  --md-live-heading-gap-before: 0.58rem;
+  --md-live-heading-gap-after: 0.14rem;
+  --md-live-measure: min(100%, 72ch);
+  color: var(--text-primary);
+  font-size: 0.955rem;
+  line-height: var(--md-live-line-height);
+  letter-spacing: var(--font-ui-letter-spacing);
+}
+
+.markdown-live-editor textarea {
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.markdown-live-editor .md-live-preview-line {
+  max-width: var(--md-live-measure);
+  color: var(--text-primary);
+  font-size: inherit;
+  line-height: inherit;
+  min-height: var(--md-live-line-height);
+  padding: 0;
+}
+
+.markdown-live-editor .md-live-empty-line {
+  color: transparent;
+  height: var(--md-live-section-gap);
+  line-height: var(--md-live-section-gap);
+  min-height: var(--md-live-section-gap);
+  padding: 0;
+}
+
+.markdown-live-editor .md-live-empty-line-active {
+  height: var(--md-live-active-empty-line-height);
+  line-height: var(--md-live-active-empty-line-height);
+  min-height: var(--md-live-active-empty-line-height);
+}
+
+
+.markdown-live-editor .md-live-paragraph-line {
+  color: color-mix(in srgb, var(--text-primary) 93%, var(--text-muted) 7%);
+}
+
+.markdown-live-editor .md-live-heading-line {
+  color: var(--text-primary);
+  font-weight: 660;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  margin-bottom: var(--md-live-heading-gap-after);
+  padding-top: var(--md-live-heading-gap-before);
+  text-wrap: balance;
+}
+
+.markdown-live-editor .md-live-heading-line-depth-1 {
+  font-size: clamp(1.45rem, 1.1rem + 1.05vw, 1.95rem);
+}
+
+.markdown-live-editor .md-live-heading-line-depth-2 {
+  font-size: clamp(1.22rem, 1.02rem + 0.62vw, 1.46rem);
+}
+
+.markdown-live-editor .md-live-heading-line-depth-rest {
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
+}
+
+.markdown-live-editor .md-live-bullet-line,
+.markdown-live-editor .md-live-ordered-line,
+.markdown-live-editor .md-live-task-line {
+  padding-left: 0.12rem;
+}
+
+.markdown-live-editor .md-live-blockquote-line {
+  color: color-mix(in srgb, var(--text-primary) 76%, var(--text-muted) 24%);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--md-accent) 38%, var(--border-default) 62%);
+  padding-left: 0.8rem;
+}
+
+.markdown-live-editor .md-live-code-line {
+  color: color-mix(in srgb, var(--text-primary) 90%, var(--md-accent) 10%);
+  font-family: var(--md-font-mono);
+  font-size: 0.89rem;
+  letter-spacing: -0.01em;
+  background: color-mix(in srgb, var(--bg-primary) 84%, var(--bg-tertiary) 16%);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--border-default) 72%, transparent), inset -1px 0 0 color-mix(in srgb, var(--border-default) 72%, transparent);
+  padding-left: 0.78rem;
+  padding-right: 0.78rem;
+}
+
+.markdown-live-editor .md-live-code-line[data-line-kind="code-fence"] {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--bg-primary) 78%, var(--bg-tertiary) 22%);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--border-default) 82%, transparent), inset -1px 0 0 color-mix(in srgb, var(--border-default) 82%, transparent), inset 0 1px 0 color-mix(in srgb, var(--border-default) 82%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--border-default) 55%, transparent);
+}
+
+.markdown-live-editor .md-live-table-header-line,
+.markdown-live-editor .md-live-table-row-line,
+.markdown-live-editor .md-live-table-block-line {
+  --md-live-table-border: color-mix(in srgb, var(--border-default) 68%, transparent);
+  --md-live-table-border-soft: color-mix(in srgb, var(--border-default) 38%, transparent);
+  --md-live-table-header: color-mix(in srgb, var(--bg-tertiary) 28%, var(--bg-primary) 72%);
+  --md-live-table-hover: color-mix(in srgb, var(--bg-hover) 74%, var(--bg-tertiary) 26%);
+  --md-live-table-row-even: color-mix(in srgb, var(--bg-tertiary) 12%, transparent);
+  --md-live-table-surface: color-mix(in srgb, var(--bg-primary) 90%, var(--bg-tertiary) 10%);
+  font-family: var(--font-sans);
+  font-size: 0.89rem;
+  max-width: min(100%, 82ch);
+}
+
+.markdown-live-editor .md-live-table-block {
+  display: block;
+  width: min(100%, 82ch);
+  overflow: hidden;
+  border: 1px solid var(--md-live-table-border);
+  border-radius: 0.78rem;
+  background: var(--md-live-table-surface);
+}
+
+.markdown-live-editor .md-live-table-wrapper-classic {
+  contain: layout paint;
+}
+
+.markdown-live-editor .md-live-table-scroller {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+.markdown-live-editor .md-live-table-scroller::-webkit-scrollbar {
+  height: 6px;
+}
+
+.markdown-live-editor .md-live-table-scroller::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border-default) 58%, transparent);
+  border-radius: 999px;
+}
+
+.markdown-live-editor .md-live-table {
+  width: 100%;
+  min-width: max(100%, calc(var(--md-live-table-cols, 1) * 5.75rem));
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: color-mix(in srgb, var(--text-primary) 90%, var(--text-muted) 10%);
+  table-layout: auto;
+}
+
+.markdown-live-editor .md-live-table-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--md-live-table-cols, 1), minmax(5.75rem, 1fr));
+  width: min(100%, 82ch);
+  color: color-mix(in srgb, var(--text-primary) 88%, var(--text-muted) 12%);
+  background: var(--md-live-table-surface);
+  border-left: 1px solid var(--md-live-table-border);
+  border-right: 1px solid var(--md-live-table-border);
+  overflow: hidden;
+}
+
+.markdown-live-editor .md-live-table-grid-editing {
+  background: color-mix(in srgb, var(--md-accent) 5%, var(--md-live-table-surface) 95%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-accent) 16%, var(--md-live-table-border) 84%);
+}
+
+.markdown-live-editor .md-live-table-header-line .md-live-table-grid {
+  border-top: 1px solid var(--md-live-table-border);
+  border-radius: 0.78rem 0.78rem 0 0;
+  background: var(--md-live-table-header);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--md-accent) 18%, var(--border-default) 82%);
+}
+
+.markdown-live-editor .md-live-table-separator-line {
+  pointer-events: none;
+  max-width: min(100%, 82ch);
+  overflow: visible;
+}
+
+.markdown-live-editor .md-live-table-separator-collapsed,
+.markdown-live-editor .md-live-table-source-collapsed {
+  height: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.markdown-live-editor .md-live-table-separator-line .md-live-table-grid {
+  height: 0;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.markdown-live-editor .md-live-table-row-line .md-live-table-grid {
+  border-bottom: 1px solid var(--md-live-table-border-soft);
+}
+
+.markdown-live-editor .md-live-table-row-line-last .md-live-table-grid {
+  border-radius: 0 0 0.78rem 0.78rem;
+}
+
+.markdown-live-editor .md-live-table-head .md-live-table-row {
+  background: var(--md-live-table-header);
+}
+
+.markdown-live-editor .md-live-table-body .md-live-table-row:nth-child(even) {
+  background: var(--md-live-table-row-even);
+}
+
+.markdown-live-editor .md-live-table-body .md-live-table-row:hover {
+  background: var(--md-live-table-hover);
+}
+
+.markdown-live-editor .md-live-table-cell {
+  min-width: 0;
+  max-width: 28rem;
+  overflow: hidden;
+  font: inherit;
+  padding: 0.42rem 0.78rem;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.markdown-live-editor .md-live-table-grid .md-live-table-cell {
+  display: block;
+  padding-bottom: 0;
+  padding-top: 0;
+}
+
+.markdown-live-editor .md-live-table-cell-editing {
+  background: color-mix(in srgb, var(--md-accent) 7%, transparent);
+}
+
+.markdown-live-editor .md-live-table-cell-editing .md-live-syntax-ghost {
+  color: color-mix(in srgb, var(--text-muted) 50%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.markdown-live-editor .md-live-table-cell-trailing-source {
+  display: inline;
+  color: color-mix(in srgb, var(--text-muted) 42%, transparent);
+}
+
+.markdown-live-editor .md-live-table-grid-editing .md-live-caret-marker {
+  margin-inline: 0.01rem;
+}
+
+.markdown-live-editor .md-live-table-grid .md-live-table-cell + .md-live-table-cell,
+.markdown-live-editor .md-live-table th + th,
+.markdown-live-editor .md-live-table td + td {
+  border-left: 1px solid var(--md-live-table-border-soft);
+}
+
+.markdown-live-editor .md-live-table-row + .md-live-table-row .md-live-table-cell,
+.markdown-live-editor .md-live-table-body .md-live-table-row:first-child .md-live-table-cell {
+  border-top: 1px solid var(--md-live-table-border-soft);
+}
+
+.markdown-live-editor .md-live-table-cell-header {
+  color: var(--text-primary);
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+
+.markdown-live-editor .md-live-table-cell-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.markdown-live-editor .md-live-table-separator-cell {
+  display: none;
+}
+
+.markdown-live-editor .md-live-table-cell-align-center {
+  text-align: center;
+}
+
+.markdown-live-editor .md-live-table-cell-align-right {
+  text-align: right;
+}
+
+.markdown-live-editor .md-live-math-line {
+  color: var(--text-primary);
+}
+
+.markdown-live-editor .md-live-math-shell {
+  display: inline-flex;
+  width: min(100%, 72ch);
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.82rem;
+  background: color-mix(in srgb, var(--bg-primary) 90%, var(--bg-tertiary) 10%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-default) 70%, transparent);
+  overflow-x: auto;
+}
+
+/* The live editor's math shell never had its block margins suppressed: this rule targeted
+   `.markdown-math-block` while the hook is `markdown-block-math`, so it matched nothing.
+   Removed rather than rebound, for the same reason as the KaTeX rules above — rebinding
+   would change how live math has always looked, and that is a separate visual decision
+   that needs its own evidence, not a side effect of a selector cleanup. */
+
+.markdown-live-editor .md-live-block-source-spacer {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+}
+
+.markdown-live-editor .md-live-rule-line {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.markdown-live-editor .md-live-preview-line-active {
+  color: var(--text-primary);
+}
+
+.markdown-live-editor .md-live-selection-highlight {
+  background: color-mix(in srgb, var(--md-accent, var(--accent-primary)) 28%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+  text-decoration-color: transparent;
+}
+
+.markdown-live-editor .md-live-preview-line[data-line-selection-full="true"]::after {
+  content: '';
+  display: inline-block;
+  min-width: 0.55ch;
+}
+
+.corpus-live-editor-frame .markdown-live-root {
+  padding-top: 0.1rem;
+}
+
+@media (max-width: 760px) {
+  .markdown-content {
+    --md-reading-measure: 100%;
+  }
+
+  .markdown-live-root,
+  .markdown-live-editor {
+    --md-live-measure: 100%;
+    font-size: 0.94rem;
+  }
+}

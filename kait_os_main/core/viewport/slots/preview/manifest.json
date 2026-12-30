@@ -1,0 +1,120 @@
+{
+  "slot_type": "preview",
+  "title": "Preview",
+  "icon": "Eye",
+  "description": "Media file preview. Supports images, videos, audio, PDFs, and documents.",
+
+  "entry_point": "session.py",
+  "class_name": "PreviewViewportSession",
+  "version": "1.0.0",
+  "author": "KAIT Core Team",
+
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "supports_vision": true,
+    "streaming_media": true
+  },
+
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "file_path": {
+        "type": "string",
+        "description": "File to preview"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL to preview (alternative to file_path)"
+      },
+      "media_type": {
+        "type": "string",
+        "enum": ["auto", "image", "video", "audio", "pdf", "document", "markdown"],
+        "default": "auto",
+        "description": "Force specific media type"
+      },
+      "autoplay": {
+        "type": "boolean",
+        "default": false,
+        "description": "Autoplay video/audio"
+      },
+      "loop": {
+        "type": "boolean",
+        "default": false,
+        "description": "Loop video/audio"
+      },
+      "zoom": {
+        "type": "number",
+        "default": 1.0,
+        "minimum": 0.1,
+        "maximum": 10.0,
+        "description": "Initial zoom level for images"
+      }
+    }
+  },
+
+  "stream_events": [
+    "preview_state",
+    "media_loaded",
+    "media_error",
+    "playback_update",
+    "zoom_changed"
+  ],
+
+  "actions": {
+    "load": {
+      "description": "Load a file or URL for preview",
+      "params": {"file_path": "string", "url": "string"}
+    },
+    "play": {
+      "description": "Play video/audio",
+      "params": {}
+    },
+    "pause": {
+      "description": "Pause video/audio",
+      "params": {}
+    },
+    "seek": {
+      "description": "Seek to position",
+      "params": {"position": "number"}
+    },
+    "zoom": {
+      "description": "Set zoom level for images",
+      "params": {"level": "number"}
+    },
+    "rotate": {
+      "description": "Rotate image",
+      "params": {"degrees": "integer"}
+    },
+    "get_info": {
+      "description": "Get media metadata",
+      "params": {}
+    },
+    "screenshot": {
+      "description": "Capture current frame (video only)",
+      "params": {}
+    }
+  },
+
+  "supported_formats": {
+    "image": [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".ico"],
+    "video": [".mp4", ".webm", ".ogg", ".mov", ".avi", ".mkv"],
+    "audio": [".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"],
+    "pdf": [".pdf"],
+    "document": [".doc", ".docx", ".docm", ".dot", ".dotx", ".dotm", ".xls", ".xlsx", ".xlsm", ".xlsb", ".xlt", ".xltx", ".xltm", ".ppt", ".pptx", ".pptm", ".pps", ".ppsx", ".ppsm", ".pot", ".potx", ".potm", ".rtf", ".odt", ".ott", ".ods", ".ots", ".odp", ".otp", ".hwp", ".hwpx"],
+    "markdown": [".md", ".markdown"]
+  },
+
+  "tools": [
+    "viewport_preview_load",
+    "viewport_preview_control",
+    "viewport_preview_info"
+  ],
+
+  "dependencies": {
+    "python": [],
+    "system": []
+  }
+}

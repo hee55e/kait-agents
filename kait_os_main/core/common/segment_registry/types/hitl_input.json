@@ -1,0 +1,105 @@
+{
+  "type_name": "hitl_input",
+  "version": "1.0.0",
+  "category": "ui",
+  "description": "Human-in-the-loop approval/input request (canonical: hitl_input, legacy alias: hitl_request)",
+  "aliases": [
+    "hitl",
+    "hitl_request"
+  ],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "description": "Tool requesting approval (Recursion-Level HITL)"
+      },
+      "tool_args": {
+        "type": "object",
+        "description": "Tool arguments for approval"
+      },
+      "tool_call_id": {
+        "type": "string"
+      },
+      "resume_token": {
+        "type": "string",
+        "description": "Token to resume execution after decision"
+      },
+      "checkpoint_id": {
+        "type": "string",
+        "description": "Graph checkpoint ID (Graph-Level HITL)"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Custom prompt for user (Graph-Level HITL)"
+      },
+      "input_type": {
+        "type": "string",
+        "enum": [
+          "approval",
+          "input",
+          "choice"
+        ],
+        "default": "approval",
+        "description": "Type of user interaction required"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Available choices for choice input_type"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Why approval is needed"
+      },
+      "risk_level": {
+        "type": "string",
+        "enum": [
+          "safe",
+          "moderate",
+          "high"
+        ],
+        "default": "moderate"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "timeout"
+        ],
+        "default": "pending"
+      }
+    }
+  },
+  "behavior": {
+    "persist": {
+      "default": true,
+      "configurable": false,
+      "description": "HITL decisions are always persisted for audit"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "hitl_required",
+      "chunk_mode": "replace"
+    }
+  },
+  "style": {
+    "preset": "hitl_input",
+    "overridable": []
+  },
+  "frontend": {
+    "default_template": "inline",
+    "available_templates": [
+      "inline",
+      "modal"
+    ],
+    "template_hints": {
+      "inline": "Inline approval card in chat (Recursion-Level)",
+      "modal": "Full-screen modal for complex decisions (Graph-Level)"
+    }
+  }
+}

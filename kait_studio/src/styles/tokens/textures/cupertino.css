@@ -1,0 +1,305 @@
+/* ========================================
+   Texture: Cupertino (iOS/Figma/macOS-inspired)
+   Minimal rounded finish with soft depth and crisp borders
+   ======================================== */
+
+[data-texture="cupertino"] {
+  /* ----------------------------------------
+     1. Surfaces & Materials
+     ---------------------------------------- */
+  --panel-bg: var(--texture-cupertino-panel-bg, color-mix(in srgb, var(--bg-secondary) 78%, var(--bg-primary)));
+  --panel-bg-elevated: var(--texture-cupertino-panel-bg-elevated, color-mix(in srgb, var(--bg-elevated) 86%, var(--bg-primary)));
+  --panel-border: var(--texture-cupertino-panel-border, oklch(from var(--text-primary) l c h / 0.14));
+
+  --input-bg: color-mix(in srgb, var(--panel-bg-elevated) 86%, transparent);
+  --input-bg-focus: color-mix(in srgb, var(--panel-bg-elevated) 94%, var(--accent-primary) 6%);
+  --btn-bg-hover: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  --hover-bg: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+
+  --glass-bg: var(--texture-cupertino-glass-bg, color-mix(in srgb, var(--panel-bg-elevated) 90%, transparent));
+  --glass-bg-light: var(--texture-cupertino-glass-bg-light, color-mix(in srgb, var(--panel-bg-elevated) 82%, transparent));
+  --glass-bg-heavy: var(--texture-cupertino-glass-bg-heavy, color-mix(in srgb, var(--panel-bg-elevated) 96%, var(--bg-primary)));
+  --glass-border: var(--texture-cupertino-glass-border, oklch(from var(--text-primary) l c h / 0.12));
+  --glass-border-light: var(--texture-cupertino-glass-border-light, oklch(from var(--text-primary) l c h / 0.22));
+
+  --modal-bg-glass: color-mix(in srgb, var(--panel-bg-elevated) 94%, var(--bg-primary));
+  --modal-glass-border: oklch(from var(--text-primary) l c h / 0.12);
+  --modal-glass-shadow: var(--texture-cupertino-modal-shadow,
+    0 18px 46px -20px oklch(0 0 0 / 0.55),
+    0 2px 8px oklch(0 0 0 / 0.2));
+  --modal-icon-shadow: var(--texture-cupertino-modal-icon-shadow,
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    0 2px 10px oklch(0 0 0 / 0.18));
+
+  /* ----------------------------------------
+     2. Borders
+     ---------------------------------------- */
+  --border-default: var(--texture-cupertino-border-default, oklch(from var(--text-primary) l c h / 0.14));
+  --border-subtle: var(--texture-cupertino-border-subtle, oklch(from var(--text-primary) l c h / 0.08));
+  --border-strong: var(--texture-cupertino-border-strong, oklch(from var(--text-primary) l c h / 0.2));
+  --border-width-default: 1px;
+  --border-width-focus: 2px;
+
+  /* ----------------------------------------
+     3. Shadows & Depth
+     ---------------------------------------- */
+  --shadow-sm: var(--texture-cupertino-shadow-sm,
+    0 1px 2px oklch(0 0 0 / 0.22),
+    0 6px 14px -10px oklch(0 0 0 / 0.5),
+    inset 0 1px 0 oklch(1 0 0 / 0.18));
+  --shadow-md: var(--texture-cupertino-shadow-md,
+    0 12px 28px -18px oklch(0 0 0 / 0.55),
+    0 2px 6px oklch(0 0 0 / 0.18),
+    inset 0 1px 0 oklch(1 0 0 / 0.16));
+  --shadow-lg: var(--texture-cupertino-shadow-lg,
+    0 24px 48px -24px oklch(0 0 0 / 0.62),
+    0 8px 18px -8px oklch(0 0 0 / 0.28),
+    inset 0 1px 0 oklch(1 0 0 / 0.14));
+  --shadow-xl: var(--texture-cupertino-shadow-xl,
+    0 32px 72px -28px oklch(0 0 0 / 0.68),
+    0 10px 24px -10px oklch(0 0 0 / 0.32),
+    inset 0 1px 0 oklch(1 0 0 / 0.12));
+
+  --panel-ambient-shadow: var(--texture-cupertino-panel-ambient-shadow, 0 24px 64px -48px oklch(from var(--accent-primary) l c h / 0.42));
+  --shadow-glow: var(--texture-cupertino-shadow-glow, 0 0 28px oklch(from var(--accent-primary) l c h / 0.18));
+
+  /* ----------------------------------------
+     4. Geometry (rounded, minimal)
+     ---------------------------------------- */
+  --radius-sm: var(--texture-cupertino-radius-sm, 10px);
+  --radius-md: var(--texture-cupertino-radius-md, 14px);
+  --radius-lg: var(--texture-cupertino-radius-lg, 18px);
+  --radius-xl: var(--texture-cupertino-radius-xl, 24px);
+  --radius-2xl: var(--texture-cupertino-radius-2xl, 28px);
+
+  --radius-node: var(--texture-cupertino-radius-node, 18px);
+  --radius-card: var(--texture-cupertino-radius-card, 20px);
+  --radius-modal: var(--texture-cupertino-radius-modal, 24px);
+  --radius-button: var(--texture-cupertino-radius-button, 14px);
+  --radius-input: var(--texture-cupertino-radius-input, 14px);
+  --radius-panel: var(--texture-cupertino-radius-panel, 20px);
+
+  /* ----------------------------------------
+     5. Typography
+     ---------------------------------------- */
+  --font-heading: "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  --font-sans: "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* ----------------------------------------
+     6. Effects
+     ---------------------------------------- */
+  --backdrop-filter-panel: var(--texture-cupertino-backdrop-filter-panel, blur(16px) saturate(125%));
+  --backdrop-filter-overlay: var(--texture-cupertino-backdrop-filter-overlay, blur(12px) saturate(110%));
+  --glass-blur: var(--texture-cupertino-glass-blur, blur(10px) saturate(1.12));
+  --glass-blur-heavy: var(--texture-cupertino-glass-blur-heavy, blur(16px) saturate(1.2));
+
+  --noise-opacity-subtle: var(--texture-cupertino-noise-subtle, 0.01);
+  --noise-opacity-light: var(--texture-cupertino-noise-light, 0.018);
+  --noise-opacity-medium: var(--texture-cupertino-noise-medium, 0.03);
+  --noise-opacity-strong: var(--texture-cupertino-noise-strong, 0.045);
+  --material-matte: var(--texture-cupertino-material-matte, 0.012);
+  --material-satin: var(--texture-cupertino-material-satin, 0.008);
+  --material-gloss: var(--texture-cupertino-material-gloss, 0.02);
+
+  --overlay-backdrop: oklch(0 0 0 / 0.42);
+  --overlay-backdrop-heavy: oklch(0 0 0 / 0.52);
+
+  /* ----------------------------------------
+     7. Motion (keep responsive)
+     ---------------------------------------- */
+  --duration-fast: 45ms;
+  --duration-normal: 72ms;
+  --duration-slow: 108ms;
+  --easing-default: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-colors:
+    color var(--duration-normal) var(--easing-default),
+    background-color var(--duration-normal) var(--easing-default),
+    border-color var(--duration-normal) var(--easing-default);
+
+  /* ----------------------------------------
+     8. Accent & Gradients
+     ---------------------------------------- */
+  --accent-glow: oklch(from var(--accent-primary) l c h / 0.2);
+  --gradient-primary: linear-gradient(
+    142deg,
+    color-mix(in srgb, var(--accent-primary) 78%, white) 0%,
+    color-mix(in srgb, var(--accent-primary) 66%, black) 100%
+  );
+  --gradient-subtle: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%,
+    color-mix(in srgb, var(--accent-primary) 2%, transparent) 100%
+  );
+  --gradient-radial-center: radial-gradient(
+    ellipse at 50% 28%,
+    color-mix(in srgb, var(--accent-primary) 14%, transparent) 0%,
+    transparent 70%
+  );
+
+  --shell-accent-1: oklch(from var(--accent-primary) l c h / 0.06);
+  --shell-accent-2: oklch(from var(--accent-hover) l c h / 0.05);
+  --shell-spotlight: oklch(from var(--accent-primary) l c h / 0.03);
+
+  /* ----------------------------------------
+     9. Node Surfaces
+     ---------------------------------------- */
+  --node-bg: color-mix(in srgb, var(--panel-bg) 92%, var(--bg-primary));
+  --node-bg-elevated: color-mix(in srgb, var(--panel-bg-elevated) 92%, var(--bg-primary));
+  --node-border: oklch(from var(--text-primary) l c h / 0.14);
+  --node-border-subtle: oklch(from var(--text-primary) l c h / 0.08);
+  --shadow-node:
+    0 14px 32px -18px oklch(0 0 0 / 0.52),
+    0 3px 8px oklch(0 0 0 / 0.18),
+    inset 0 1px 0 oklch(1 0 0 / 0.14);
+  --shadow-node-selected:
+    0 0 0 2px color-mix(in srgb, var(--accent-primary) 52%, transparent),
+    0 20px 40px -22px oklch(from var(--accent-primary) l c h / 0.4);
+
+  --script-node-bg: color-mix(in srgb, var(--panel-bg) 92%, var(--bg-primary));
+  --script-node-header: color-mix(in srgb, var(--panel-bg-elevated) 94%, var(--bg-primary));
+  --script-node-border: oklch(from var(--text-primary) l c h / 0.14);
+  --script-node-inset: inset 0 1px 0 oklch(1 0 0 / 0.12);
+  --script-node-shadow: 0 10px 24px -16px oklch(0 0 0 / 0.5);
+  --minimap-mask: oklch(from var(--bg-primary) l c h / 0.72);
+
+  --select-arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23768393' d='M3 4.5L6 8l3-3.5H3z'/%3E%3C/svg%3E");
+}
+
+/* ----------------------------------------
+   Component-level finish (high-impact preview baseline)
+   ---------------------------------------- */
+[data-texture="cupertino"] .app-shell {
+  background:
+    radial-gradient(120% 120% at 50% -12%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-secondary) 24%, var(--bg-primary)) 0%, var(--bg-primary) 100%);
+}
+
+[data-texture="cupertino"] .app-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(80% 44% at 50% 0%, color-mix(in srgb, var(--accent-primary) 8%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, oklch(1 0 0 / 0.02) 0%, transparent 24%);
+}
+
+[data-texture="cupertino"] .canvas-shell {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel-bg-elevated) 32%, transparent) 0%,
+      color-mix(in srgb, var(--panel-bg) 8%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    inset 0 -1px 0 oklch(0 0 0 / 0.12);
+}
+
+[data-texture="cupertino"] .panel-surface,
+[data-texture="cupertino"] .panel-sidebar,
+[data-texture="cupertino"] .panel,
+[data-texture="cupertino"] .card,
+[data-texture="cupertino"] .bento-region {
+  border-color: var(--panel-border);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 oklch(1 0 0 / 0.16);
+}
+
+[data-texture="cupertino"] .panel-chrome,
+[data-texture="cupertino"] .panel-header {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel-bg-elevated) 96%, transparent) 0%,
+      color-mix(in srgb, var(--panel-bg) 90%, transparent) 100%
+    );
+  box-shadow:
+    0 1px 0 oklch(0 0 0 / 0.1),
+    inset 0 1px 0 oklch(1 0 0 / 0.14);
+}
+
+[data-texture="cupertino"] .btn,
+[data-texture="cupertino"] .btn-secondary,
+[data-texture="cupertino"] .btn-ghost,
+[data-texture="cupertino"] .btn-danger,
+[data-texture="cupertino"] .btn-success {
+  border-radius: 14px;
+}
+
+[data-texture="cupertino"] .btn-secondary {
+  background: color-mix(in srgb, var(--panel-bg-elevated) 94%, var(--bg-primary));
+  border-color: var(--border-default);
+}
+
+[data-texture="cupertino"] .btn-icon,
+[data-texture="cupertino"] .btn-icon-sm {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel-bg-elevated) 82%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+[data-texture="cupertino"] .btn-icon:hover:not(:disabled),
+[data-texture="cupertino"] .btn-icon-sm:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 32%, var(--border-default));
+  transform: translateY(-1px) translateZ(0);
+}
+
+[data-texture="cupertino"] .btn-icon:active:not(:disabled),
+[data-texture="cupertino"] .btn-icon-sm:active:not(:disabled) {
+  transform: translateY(0) translateZ(0);
+}
+
+[data-texture="cupertino"] .toggle-btn {
+  border-radius: 12px;
+}
+
+[data-texture="cupertino"] .input,
+[data-texture="cupertino"] .select,
+[data-texture="cupertino"] .textarea {
+  border-radius: 14px;
+  border-color: var(--border-default);
+  background: color-mix(in srgb, var(--panel-bg-elevated) 90%, var(--bg-primary));
+}
+
+[data-texture="cupertino"] .input:focus,
+[data-texture="cupertino"] .select:focus,
+[data-texture="cupertino"] .textarea:focus {
+  border-color: color-mix(in srgb, var(--accent-primary) 52%, var(--border-default));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+[data-texture="cupertino"] .chat-full-input .chat-input-container {
+  border-radius: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-texture="cupertino"] .chat-full-input .chat-input-container:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-texture="cupertino"] .chat-send-button {
+  border-radius: 14px;
+}
+
+[data-texture="cupertino"] .chat-send-button--mini {
+  border-radius: var(--radius-full);
+}
+
+[data-texture="cupertino"] .list-item,
+[data-texture="cupertino"] .sidebar-ai-item {
+  border-radius: 12px;
+}
+
+[data-texture="cupertino"] .list-item:hover,
+[data-texture="cupertino"] .sidebar-ai-item:hover {
+  background: color-mix(in srgb, var(--accent-primary) 11%, transparent);
+}

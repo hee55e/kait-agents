@@ -1,0 +1,55 @@
+{
+  "name": "read_long_input",
+  "display_name": "Read Long Input",
+  "category": "ai_os_runtime/History",
+  "version": "1.0.0",
+  "description": "Read a bounded Unicode code-point range from a durable long-input asset referenced by an opaque handle in conversation metadata. Authorization comes from the authenticated current user/AI/session and matching persisted source message; execution-only assets additionally require the current execution. Do not pass owner IDs or storage paths. Use next_offset to continue; never infer omitted text.",
+  "icon_url": "/tool-icons/memory/search_session_history.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "read_long_input"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "Opaque lai_ handle copied exactly from the long_input_asset manifest in conversation metadata.",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Zero-based Unicode code-point offset. Use next_offset from the previous successful read.",
+        "minimum": 0,
+        "default": 0
+      },
+      "max_chars": {
+        "type": "integer",
+        "description": "Maximum Unicode code points requested for this call. The handler clamps values above 60000 and also enforces per-turn call, character, and UTF-8 byte budgets.",
+        "minimum": 1,
+        "maximum": 60000,
+        "default": 12000
+      }
+    },
+    "required": [
+      "handle"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "description": "Verified text range and receipt containing schema, handle, revision, Unicode range, total/returned counts, next_offset, eof, applied max_chars, and remaining per-turn budget. Unknown handles and owner/scope mismatches return the same non-enumerating error."
+  },
+  "metadata": {
+    "category": "ai_builder",
+    "subcategory": "memory_manager",
+    "version": "1.0.0",
+    "author": "KAIT System",
+    "requires_db": true,
+    "data_sovereignty": true,
+    "connector_id": "native-session",
+    "connector_type": "native",
+    "risk_level": "safe"
+  }
+}

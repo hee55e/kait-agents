@@ -1,0 +1,513 @@
+{
+  "name": "assets",
+  "display_name": "Assets",
+  "description": "Register, inspect, save, share, or perceive assets. Prefer document/DOM/UI state and deterministic parsing. Perceive only when media itself needs visual understanding; avoid screenshot loops. deliver_result: handoff.",
+  "version": "4.7.0",
+  "category": "assets",
+  "tags": [
+    "assets",
+    "ingest",
+    "analyze",
+    "provision",
+    "materialize",
+    "perceive"
+  ],
+  "icon_url": "/tool-icons/assets/default.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.assets.handler",
+    "function": "assets"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "deliver_result: private local file.",
+        "enum": [
+          "ingest",
+          "analyze",
+          "provision",
+          "materialize",
+          "perceive",
+          "deliver_result",
+          "status"
+        ]
+      },
+      "source": {
+        "description": "Source asset, URL, data URL, or path.",
+        "type": "string"
+      },
+      "profiles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "basic",
+            "palette",
+            "layout_grid"
+          ]
+        },
+        "minItems": 1,
+        "description": "Basic default."
+      },
+      "delivery": {
+        "type": "string",
+        "enum": [
+          "absolute_url",
+          "signed_url"
+        ],
+        "description": "External URL delivery. Both modes are probed before success; absolute_url is a stable non-expiring bearer link and signed_url is an expiring signed bearer link."
+      },
+      "consumer": {
+        "type": "string",
+        "description": "Provision-only metadata label; does not bind browser/process/header/cookie access."
+      },
+      "expires_in_seconds": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "asset_or_operation_id": {
+        "type": "string",
+        "description": "Background operation id."
+      },
+      "destination": {
+        "type": "string",
+        "description": "Relative: app files root. Absolute: ACL-gated."
+      },
+      "overwrite": {
+        "type": "boolean"
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 20,
+        "description": "Make model-viewable; skip if already clearly visible in context."
+      },
+      "target_type": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "image",
+          "audio",
+          "video"
+        ]
+      },
+      "detail": {
+        "type": "string",
+        "enum": [
+          "low",
+          "auto",
+          "high"
+        ]
+      },
+      "contact_sheet": {
+        "type": "boolean",
+        "description": "Perceive 2-9 public image URLs as one numbered preview."
+      },
+      "video_window": {
+        "type": "object",
+        "description": "No video_read? reference as source. {}=6s; [start,end) ≤30s/24 frames. 25 MiB connector default, 100 MiB max.",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {"type": "string", "enum": ["both", "frames", "audio", "metadata"]},
+          "start_seconds": {"type": "number", "minimum": 0},
+          "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+          "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 60},
+          "crop": {
+            "type": "object", "description": "Source pixels from top left.", "additionalProperties": false,
+            "properties": {
+              "x": {"type": "integer", "minimum": 0}, "y": {"type": "integer", "minimum": 0},
+              "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}
+            },
+            "required": ["x", "y", "width", "height"]
+          }
+        }
+      },
+      "pages": {
+        "type": "string",
+        "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$"
+      },
+      "max_bytes_per_source": {
+        "type": "integer",
+        "minimum": 1024
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "minimum": 1024
+      },
+      "download_timeout_seconds": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 180
+      },
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "description": "Materialize batch.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "description": "Source asset, URL, data URL, or path.",
+              "type": "string"
+            },
+            "destination": {
+              "type": "string",
+              "description": "Relative: app files root. Absolute: ACL-gated."
+            },
+            "overwrite": {
+              "type": "boolean",
+              "description": "Replace an existing destination file."
+            }
+          },
+          "required": [
+            "source"
+          ]
+        }
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "metadata": {
+    "background_task": {
+      "compatible": true,
+      "contract_version": "tool_background_task.v1",
+      "adapter": "assets_long_operation",
+      "task_handle": "asset_or_operation_id",
+      "immediate_ack_result_kind": "background_start",
+      "terminal_journal_event": "tool_background_task",
+      "terminal_actor_kind": "tool_result",
+      "terminal_result_delivery": "execution_journal_tool_result_actor_wake",
+      "polling_role": "manual_inspection_live_tail_recovery_control",
+      "semantic_cache_boundary": "background_mode_excluded"
+    },
+    "output_type": "default",
+    "output_type_by_action": {
+      "perceive": "multimedia"
+    },
+    "required_env_by_action": {
+      "provision": [
+        "ASSETS_EXTERNAL_URL"
+      ]
+    },
+    "accepted_legacy_env_fallbacks_by_action": {
+      "provision": {
+        "ASSETS_EXTERNAL_URL": [
+          "EXTERNAL_URL"
+        ]
+      }
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "ingest": {
+          "fields": [
+            "source"
+          ],
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "analyze": {
+          "fields": [
+            "source",
+            "profiles"
+          ],
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "provision": {
+          "fields": [
+            "source",
+            "delivery",
+            "consumer",
+            "expires_in_seconds"
+          ],
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "materialize": {
+          "fields": [
+            "source",
+            "items",
+            "destination",
+            "overwrite"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "source"
+            ],
+            [
+              "items"
+            ]
+          ]
+        },
+        "perceive": {
+          "fields": [
+            "source",
+            "sources",
+            "target_type",
+            "detail",
+            "max_bytes_per_source",
+            "max_total_bytes",
+            "download_timeout_seconds",
+            "contact_sheet",
+            "video_window",
+            "pages"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "source"
+            ],
+            [
+              "sources"
+            ]
+          ]
+        },
+        "deliver_result": {
+          "fields": ["source"],
+          "required": ["source"],
+          "additionalProperties": false
+        },
+        "status": {
+          "fields": [
+            "asset_or_operation_id"
+          ],
+          "required": [
+            "asset_or_operation_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "description": "Flat public result envelope for all assets actions. Action-specific result fields are optional siblings selected by the returned action; no branch-union combiners are used in the public tool manifest.",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the assets tool call succeeded."
+      },
+      "action": {
+        "type": "string",
+        "description": "Resolved or attempted assets action."
+      },
+      "asset_or_operation_id": {
+        "type": "string",
+        "description": "Background assets operation id for action=status recovery."
+      },
+      "operation_status": {
+        "type": "string",
+        "description": "Background operation state for action=status."
+      },
+      "source_action": {
+        "type": "string",
+        "description": "Original action that created the background operation."
+      },
+      "result_pending": {
+        "type": "boolean",
+        "description": "True while the background operation is still running."
+      },
+      "terminal_result_available": {
+        "type": "boolean",
+        "description": "True when terminal_result contains the completed/failed operation payload."
+      },
+      "result_summary": {
+        "type": "object",
+        "description": "Compact terminal result summary for manual background recovery.",
+        "additionalProperties": true
+      },
+      "terminal_result": {
+        "type": "object",
+        "description": "Public terminal payload recovered for a completed or failed background operation.",
+        "additionalProperties": true
+      },
+      "asset": {
+        "type": "object",
+        "description": "Registered or resolved asset metadata for ingest/analyze/provision/materialize actions.",
+        "additionalProperties": true
+      },
+      "renderability": {
+        "type": "object",
+        "description": "For unmanaged local ingest, explains why no chat-renderable locator was created.",
+        "properties": {
+          "status": {"type": "string", "enum": ["reference_only"]},
+          "hint": {"type": "string"}
+        },
+        "required": ["status", "hint"],
+        "additionalProperties": false
+      },
+      "analysis": {
+        "type": "object",
+        "description": "Deterministic file-level analysis payload for analyze actions.",
+        "additionalProperties": true
+      },
+      "provision": {
+        "type": "object",
+        "description": "Externally verified delivery URL, access requirements, and consumer-label semantics.",
+        "additionalProperties": true
+      },
+      "materialized": {
+        "type": "object",
+        "description": "Workspace materialization outcome for materialize actions.",
+        "properties": {
+          "workspace_path": {
+            "type": "string",
+            "description": "Materialized destination path. Relative input stays under the KAIT files root and yields a canonical_url; absolute input returns a normalized absolute OS path."
+          },
+          "file_ops_path": {
+            "type": "string",
+            "description": "Path in the file_ops filesystem namespace. Pass it unchanged to file_ops; the receiving context still needs read access."
+          },
+          "bytes_copied": {
+            "type": "integer"
+          },
+          "overwritten": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      },
+      "segments": {
+        "type": "array",
+        "description": "Model-viewable multimodal segments returned by perceive.",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "assets": {
+        "type": "array",
+        "description": "Asset records associated with perceive output segments.",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "partial_success": {
+        "type": "boolean",
+        "description": "True when perceive returned usable segments while some sources failed."
+      },
+      "failures": {
+        "type": "array",
+        "description": "Per-source failure details for partial perceive calls.",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Non-debug semantic metadata returned by the asset service.",
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "status_code": {
+        "type": "integer",
+        "description": "HTTP-like status code for structured failures when available."
+      },
+      "batch": {
+        "type": "object",
+        "description": "Batch summary for multi-item materialize calls.",
+        "additionalProperties": true,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "succeeded": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "max_items": {
+            "type": "integer"
+          }
+        }
+      },
+      "materialized_items": {
+        "type": "array",
+        "description": "Per-item materialize outcomes for batch calls; each item contains compact asset/materialized refs, not raw bytes.",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "policy": {
+    "policy_domain": "filesystem",
+    "activation_gate": "assets_local_filesystem"
+  }
+}

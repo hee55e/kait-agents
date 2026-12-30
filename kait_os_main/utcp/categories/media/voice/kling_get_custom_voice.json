@@ -1,0 +1,80 @@
+{
+  "name": "kling_get_custom_voice",
+  "display_name": "Kling - Get Custom Voice",
+  "description": "Retrieves a single Kling custom voice task/result. Looks up the resource by task_id or external_task_id in the path.",
+  "category": "media/voice",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "lookup_id": {
+        "type": "string",
+        "description": "Task id or external_task_id for the custom voice task"
+      }
+    },
+    "required": [
+      "lookup_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "task_status": {
+            "type": "string"
+          },
+          "task_result": {
+            "type": "object",
+            "properties": {
+              "voices": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/custom-voices/{lookup_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "tags": [
+      "voice",
+      "kling",
+      "resource",
+      "query",
+      "sync"
+    ]
+  }
+}

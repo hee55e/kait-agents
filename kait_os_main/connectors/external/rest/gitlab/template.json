@@ -1,0 +1,238 @@
+{
+  "connector_id": "gitlab",
+  "display_name": "GitLab",
+  "description": "GitLab 프로젝트, 이슈, 머지 리퀘스트 조회 도구 세트",
+  "base_url": "https://gitlab.com/api/v4",
+  "auth_header": "PRIVATE-TOKEN",
+  "auth_prefix": "",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "gitlab_list_projects",
+      "display_name": "GitLab - 프로젝트 목록",
+      "description": "현재 토큰으로 볼 수 있는 GitLab 프로젝트 목록을 조회합니다.",
+      "endpoint": "/projects",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "membership": {
+            "type": "boolean",
+            "description": "현재 사용자가 멤버인 프로젝트만 조회",
+            "default": true
+          },
+          "owned": {
+            "type": "boolean",
+            "description": "현재 사용자가 소유한 프로젝트만 조회"
+          },
+          "search": {
+            "type": "string",
+            "description": "프로젝트 이름 검색어"
+          },
+          "visibility": {
+            "type": "string",
+            "description": "가시성 필터",
+            "enum": ["private", "internal", "public"]
+          },
+          "order_by": {
+            "type": "string",
+            "description": "정렬 기준",
+            "default": "last_activity_at"
+          },
+          "sort": {
+            "type": "string",
+            "description": "정렬 방향",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "반환할 프로젝트 수",
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "description": "페이지 번호",
+            "default": 1
+          }
+        }
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "gitlab_get_project",
+      "display_name": "GitLab - 프로젝트 상세",
+      "description": "프로젝트 ID 또는 URL-encoded path로 단일 프로젝트를 조회합니다.",
+      "endpoint": "/projects/${project_id_or_path}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_id_or_path": {
+            "type": "string",
+            "description": "프로젝트 ID 또는 URL-encoded namespace/path"
+          },
+          "statistics": {
+            "type": "boolean",
+            "description": "통계 포함 여부"
+          },
+          "license": {
+            "type": "boolean",
+            "description": "라이선스 포함 여부"
+          }
+        },
+        "required": ["project_id_or_path"]
+      }
+    },
+    {
+      "name": "gitlab_list_project_issues",
+      "display_name": "GitLab - 프로젝트 이슈 목록",
+      "description": "프로젝트의 이슈 목록을 조회합니다.",
+      "endpoint": "/projects/${project_id_or_path}/issues",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_id_or_path": {
+            "type": "string",
+            "description": "프로젝트 ID 또는 URL-encoded namespace/path"
+          },
+          "state": {
+            "type": "string",
+            "description": "이슈 상태",
+            "enum": ["opened", "closed", "all"],
+            "default": "opened"
+          },
+          "labels": {
+            "type": "string",
+            "description": "라벨 필터 (콤마 구분)"
+          },
+          "search": {
+            "type": "string",
+            "description": "이슈 제목/설명 검색어"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "정렬 기준",
+            "default": "created_at"
+          },
+          "sort": {
+            "type": "string",
+            "description": "정렬 방향",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "반환할 이슈 수",
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "description": "페이지 번호",
+            "default": 1
+          }
+        },
+        "required": ["project_id_or_path"]
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "gitlab_get_project_issue",
+      "display_name": "GitLab - 단일 이슈",
+      "description": "프로젝트에서 단일 이슈를 조회합니다.",
+      "endpoint": "/projects/${project_id_or_path}/issues/${issue_iid}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_id_or_path": {
+            "type": "string",
+            "description": "프로젝트 ID 또는 URL-encoded namespace/path"
+          },
+          "issue_iid": {
+            "type": "integer",
+            "description": "프로젝트 내부 이슈 IID"
+          }
+        },
+        "required": ["project_id_or_path", "issue_iid"]
+      }
+    },
+    {
+      "name": "gitlab_list_project_merge_requests",
+      "display_name": "GitLab - 머지 리퀘스트 목록",
+      "description": "프로젝트의 머지 리퀘스트 목록을 조회합니다.",
+      "endpoint": "/projects/${project_id_or_path}/merge_requests",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_id_or_path": {
+            "type": "string",
+            "description": "프로젝트 ID 또는 URL-encoded namespace/path"
+          },
+          "state": {
+            "type": "string",
+            "description": "MR 상태",
+            "enum": ["opened", "closed", "locked", "merged", "all"],
+            "default": "opened"
+          },
+          "labels": {
+            "type": "string",
+            "description": "라벨 필터 (콤마 구분)"
+          },
+          "search": {
+            "type": "string",
+            "description": "MR 제목/설명 검색어"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "정렬 기준",
+            "default": "created_at"
+          },
+          "sort": {
+            "type": "string",
+            "description": "정렬 방향",
+            "enum": ["asc", "desc"],
+            "default": "desc"
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "반환할 MR 수",
+            "default": 20
+          },
+          "page": {
+            "type": "integer",
+            "description": "페이지 번호",
+            "default": 1
+          }
+        },
+        "required": ["project_id_or_path"]
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "gitlab_get_project_merge_request",
+      "display_name": "GitLab - 단일 머지 리퀘스트",
+      "description": "프로젝트에서 단일 머지 리퀘스트를 조회합니다.",
+      "endpoint": "/projects/${project_id_or_path}/merge_requests/${merge_request_iid}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_id_or_path": {
+            "type": "string",
+            "description": "프로젝트 ID 또는 URL-encoded namespace/path"
+          },
+          "merge_request_iid": {
+            "type": "integer",
+            "description": "프로젝트 내부 MR IID"
+          }
+        },
+        "required": ["project_id_or_path", "merge_request_iid"]
+      }
+    }
+  ]
+}

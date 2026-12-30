@@ -1,0 +1,164 @@
+{
+  "name": "kling_lip_sync_video",
+  "display_name": "Kling - Lip Sync Video",
+  "description": "Kling Advanced Lip-Sync API(/v1/videos/advanced-lip-sync)를 UTCP HTTP LRO로 래핑합니다. identify-face의 session_id와 face 선택 정보를 사용해 lip-sync 영상을 생성합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "Face identification session id"
+      },
+      "face_choose": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "face_id": {
+              "type": "string"
+            },
+            "audio_id": {
+              "type": "string"
+            },
+            "sound_file": {
+              "type": "string"
+            },
+            "sound_start_time": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sound_end_time": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sound_insert_time": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sound_volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "original_audio_volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "face_id",
+            "sound_start_time",
+            "sound_end_time",
+            "sound_insert_time"
+          ]
+        },
+        "description": "Lip-sync face selection and audio timing data"
+      },
+      "watermark_enabled": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to request watermarked results"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      }
+    },
+    "required": [
+      "session_id",
+      "face_choose"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/advanced-lip-sync",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "session_id": "${inputs.session_id}",
+      "face_choose": "${inputs.face_choose}",
+      "watermark_info": {
+        "enabled": "${inputs.watermark_enabled}"
+      },
+      "external_task_id": "${inputs.external_task_id}",
+      "callback_url": "${inputs.callback_url}"
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/videos/advanced-lip-sync/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 90,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "현재 lip-sync는 한 사람만 지원하므로 face_choose는 maxItems=1로 제한합니다.",
+      "face_choose[*].audio_id와 sound_file은 상호 배타적이지만 manual은 자동 강제하지 않습니다."
+    ],
+    "tags": [
+      "video",
+      "kling",
+      "lip-sync",
+      "async"
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "name": "x_get_own_mentions",
+  "icon_url": "/connector-icons/x-logo-black.png",
+  "display_name": "X - Get My Mentions",
+  "description": "Resolve the authenticated X account internally, then read one bounded page of its mentions. The caller cannot substitute another user ID.",
+  "category": "communication/x",
+  "env_keys": ["X_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "x",
+    "connector_type": "rest",
+    "provider_identity": "x",
+    "operation": "own_mentions_read",
+    "risk_level": "safe",
+    "read_only": true,
+    "billable_read": true,
+    "provider_content_untrusted": true,
+    "authenticated_user_id_internal": true,
+    "automatic_pagination": false,
+    "automatic_retry": false,
+    "rest_api_contract_version": 1
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.x",
+    "function": "x_get_own_mentions"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "options": {
+        "type": "object",
+        "properties": {
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_results": {"type": "integer", "minimum": 5, "maximum": 100, "default": 10}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "pagination_token": {"type": "string", "minLength": 1, "maxLength": 1024},
+      "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120}
+    },
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

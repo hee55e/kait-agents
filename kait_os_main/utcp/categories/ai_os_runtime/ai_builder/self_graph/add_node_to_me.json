@@ -1,0 +1,187 @@
+{
+  "name": "add_node_to_me",
+  "display_name": "Add Node To Me",
+  "description": "현재 AI Instance에 새 노드를 추가합니다. 새로운 기능이나 처리 단계를 추가할 때 사용합니다.\n\n사용 사례:\n- 새로운 LLM 노드 추가 (분석, 요약 등)\n- 도구 노드 추가 (API 호출, 검색 등)\n- 데이터 변환 노드 추가\n\n안전 메커니즘:\n- 그래프 유효성 검증\n- 샌드박스 테스트\n- 연결성 확인",
+  "version": "1.0.0",
+  "category": "self_graph",
+  "tags": [
+    "self-modify",
+    "node",
+    "add",
+    "graph"
+  ],
+  "icon_url": "/tool-icons/self_graph/add_node_to_me.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "self_modify"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "새 노드 ID (소문자, 숫자, 언더스코어만)"
+      },
+      "node_type": {
+        "type": "string",
+        "enum": [
+          "llm_node",
+          "tool_node",
+          "processor",
+          "script_node",
+          "api_node",
+          "merge_node"
+        ],
+        "description": "노드 타입"
+      },
+      "node_config": {
+        "type": "object",
+        "default": {},
+        "description": "노드 설정 (타입별로 다름)",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "system_prompt": {
+            "type": "string"
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "processor_id": {
+            "type": "string"
+          },
+          "llm_config": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "tool_args": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "connect_from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "이 노드로 연결할 소스 노드 ID (선택)"
+      },
+      "connect_to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "이 노드에서 연결할 타겟 노드 ID (선택)"
+      },
+      "edge_type": {
+        "type": "string",
+        "enum": [
+          "linear",
+          "parallel",
+          "conditional",
+          "selective",
+          "routing",
+          "cyclic",
+          "error",
+          "interrupt",
+          "await"
+        ],
+        "default": "linear",
+        "description": "연결 엣지 타입"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "추가 이유"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "node_id",
+      "node_type",
+      "node_config",
+      "reason"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "modification_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "node_added": {
+        "type": "object",
+        "description": "추가된 노드 정보"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLM 분석 노드 추가",
+      "input": {
+        "node_id": "sentiment_analyzer",
+        "node_type": "llm_node",
+        "node_config": {
+          "llm_config": {
+            "provider": "openai",
+            "model": "gpt-4o-mini",
+            "temperature": 0.3
+          },
+          "system_prompt": "입력 텍스트의 감정을 분석하세요."
+        },
+        "connect_from": "input_processor",
+        "connect_to": "output_formatter",
+        "reason": "사용자 메시지의 감정 분석 기능 추가"
+      }
+    },
+    {
+      "name": "도구 노드 추가",
+      "input": {
+        "node_id": "web_search",
+        "node_type": "tool_node",
+        "node_config": {
+          "tool_name": "tavily_search",
+          "tool_args": {
+            "query": "${input.search_query}"
+          }
+        },
+        "connect_from": "query_extractor",
+        "reason": "웹 검색 기능 추가"
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "notes": "노드 ID는 기존 노드와 중복되면 안 됩니다.",
+    "validation": [
+      "node_id format check",
+      "node_type validity",
+      "graph connectivity"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "KAIT ContextOps Filter",
+  "filter_type": "kait_contextops_filter",
+  "display_name": "KAIT ContextOps Filter",
+  "description": "Injects plugin-first runtime guardrails into system prompt context.",
+  "version": "1.0.0",
+  "output_type": "system_prompt_parts",
+  "entry_point": "filter.py",
+  "class_name": "KaitContextopsFilter",
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  }
+}

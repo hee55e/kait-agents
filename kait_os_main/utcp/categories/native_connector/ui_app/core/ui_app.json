@@ -1,0 +1,305 @@
+{
+  "name": "ui_app",
+  "display_name": "UI App",
+  "description": "Create, revise, inspect, capture, and export versioned interactive UI previews, design mockups, and prototype apps. Default to standalone HTML; escalate to React only when HTML becomes impractical. Reuse one stable app_id for the same concept, prefer patch for localized edits, and use version actions to compare or restore immutable states. Managed /files and runtime asset references are promoted to UI App-owned durable files before a version is saved; never persist signed/public delivery URLs as app source. A successful manage result already renders the app inline; do not enter a screenshot-validation loop. Use Browser only when the user explicitly needs rendered interaction or live-browser evidence, and export when the original source file is needed.",
+  "version": "1.1.0",
+  "category": "ui_app",
+  "tags": ["ui", "app", "artifact", "mockup", "prototype", "native_connector", "action"],
+  "metadata": {
+    "output_type": "app",
+    "connector_id": "native-ui-app",
+    "connector_type": "native",
+    "connector_display_name": "UI App",
+    "input_validation_mode": "lenient",
+    "ontology": {
+      "resource": "ui_app",
+      "identity": "app_id",
+      "scope": "session_or_user_namespace",
+      "mutation_model": "append_only_versions_except_delete",
+      "restore_semantics": "create_new_version_from_snapshot",
+      "boundaries": [
+        "Assets owns source bytes, canonical asset resolution, and delivery URL semantics.",
+        "UI App promotes managed media dependencies into content-addressed /files/ui-app/assets/... before registry persistence.",
+        "Signed/public delivery URLs are projections and must not be durable UI App source identity.",
+        "Browser and viewport sessions own rendered page interaction.",
+        "The existing ViewportAppRegistry owns validation, locking, persistence, and version history."
+      ]
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "list": {
+          "fields": ["action", "limit", "page_token", "filter_type"],
+          "additionalProperties": false,
+          "description": "List UI apps in the current storage namespace to recover identity and avoid duplicates."
+        },
+        "manage": {
+          "fields": [
+            "action", "app_id", "operation", "code", "search", "replace", "type", "title", "styles",
+            "language", "is_streaming", "return_content", "return_visual_content"
+          ],
+          "required": ["app_id"],
+          "additionalProperties": false,
+          "description": "Create, update, patch, upsert, or delete one UI app. Managed asset URLs are promoted before persistence; unresolvable signed/public delivery URLs fail closed instead of creating a broken durable version. Patch uses exact search/replace; restore has its own action."
+        },
+        "list_versions": {
+          "fields": ["action", "app_id", "limit", "page_token"],
+          "required": ["app_id"],
+          "additionalProperties": false,
+          "description": "List compact paginated version history for one UI app."
+        },
+        "get_version": {
+          "fields": ["action", "app_id", "version", "include_code"],
+          "required": ["app_id", "version"],
+          "additionalProperties": false,
+          "description": "Inspect one immutable version; full code is opt-in."
+        },
+        "restore_version": {
+          "fields": ["action", "app_id", "version"],
+          "required": ["app_id", "version"],
+          "additionalProperties": false,
+          "description": "Restore a snapshot by creating a new current version; historical versions remain unchanged."
+        },
+        "screenshot": {
+          "fields": [
+            "action", "app_id", "version", "width", "height", "device_scale_factor",
+            "full_page", "settle_time_ms", "timeout_ms"
+          ],
+          "required": ["app_id"],
+          "additionalProperties": false,
+          "description": "Capture rendered pixels from an immutable app version when explicit visual evidence is needed."
+        },
+        "export": {
+          "fields": ["action", "app_id", "version"],
+          "required": ["app_id"],
+          "additionalProperties": false,
+          "description": "Export one immutable registry version as its original source file; omit version to export the latest."
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.viewport.app.action",
+    "function": "ui_app"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["list", "manage", "list_versions", "get_version", "restore_version", "screenshot", "export"],
+        "description": "UI App lifecycle action."
+      },
+      "app_id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Stable kebab-case UI app identity. Reuse it for every revision of the same concept."
+      },
+      "operation": {
+        "type": "string",
+        "enum": ["create", "update", "patch", "delete", "upsert"],
+        "default": "create",
+        "description": "Mutation mode for action=manage."
+      },
+      "code": {
+        "type": "string",
+        "description": "Full source for create/update/upsert. Omit for exact search/replace patch."
+      },
+      "search": {
+        "type": "string",
+        "description": "Unique exact source fragment to replace for manage operation=patch."
+      },
+      "replace": {
+        "type": "string",
+        "minLength": 0,
+        "description": "Patch replacement; an empty string intentionally removes the search fragment."
+      },
+      "type": {
+        "type": "string",
+        "enum": ["html", "react", "svg", "mermaid", "code"],
+        "default": "html",
+        "description": "UI artifact runtime format. Omit to use standalone HTML. Choose React only when substantial component composition, reusable stateful UI, or complex client-side state would make HTML impractical; interactivity alone is not a reason to choose React."
+      },
+      "title": {"type": "string", "description": "Display title."},
+      "styles": {"type": "string", "description": "Extra CSS for React or HTML apps."},
+      "language": {"type": "string", "default": "javascript", "description": "Code language hint."},
+      "is_streaming": {
+        "type": "boolean",
+        "default": false,
+        "description": "Use only for incremental manage updates."
+      },
+      "return_content": {
+        "type": "boolean",
+        "default": false,
+        "description": "For manage, include full source in the model-facing result."
+      },
+      "return_visual_content": {
+        "type": "boolean",
+        "default": true,
+        "description": "For manage, retain inline content in the frontend visual block."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "One-indexed immutable version number."
+      },
+      "include_code": {
+        "type": "boolean",
+        "default": false,
+        "description": "For get_version, include full source instead of metadata and diff summary only."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4096,
+        "default": 1200,
+        "description": "For screenshot, viewport width in CSS pixels."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4096,
+        "default": 800,
+        "description": "For screenshot, viewport height in CSS pixels."
+      },
+      "device_scale_factor": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 3.0,
+        "default": 1.0,
+        "description": "For screenshot, output device scale factor."
+      },
+      "full_page": {
+        "type": "boolean",
+        "default": false,
+        "description": "For screenshot, capture the full rendered page instead of only the viewport."
+      },
+      "settle_time_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "default": 1000,
+        "description": "For screenshot, additional render settle wait after fonts and images are ready."
+      },
+      "timeout_ms": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 30000,
+        "description": "For screenshot, total capture timeout. settle_time_ms must be smaller."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20,
+        "description": "For list and list_versions, page size."
+      },
+      "page_token": {"type": "string", "description": "For list and list_versions, cursor returned by the previous page."},
+      "filter_type": {
+        "type": "string",
+        "enum": ["html", "react", "svg", "mermaid", "code"],
+        "description": "For list, optional UI artifact format filter."
+      }
+    },
+    "required": ["action"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean", "description": "Present as false on structured facade validation errors."},
+      "status": {"type": "string", "description": "Mutation status or error."},
+      "action": {"type": "string", "description": "Present on facade validation errors."},
+      "app_id": {"type": "string"},
+      "version": {"type": "integer"},
+      "restored_from_version": {"type": "integer"},
+      "current_version": {"type": "integer"},
+      "file": {
+        "type": "object",
+        "description": "Exported source file reference.",
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": "string"},
+          "mime_type": {"type": "string"},
+          "size_bytes": {"type": "integer"}
+        },
+        "additionalProperties": false
+      },
+      "type": {"type": "string"},
+      "persisted_at": {"type": "string"},
+      "code": {"type": "string", "description": "Opt-in full source."},
+      "summary": {"type": "object"},
+      "change_log": {"type": "object"},
+      "count": {"type": "integer"},
+      "total_count": {"type": "integer"},
+      "next_page_token": {"type": "string"},
+      "files_url": {"type": "string", "description": "Rendered screenshot file reference."},
+      "content": {
+        "type": "array",
+        "description": "Model-viewable rendered screenshot image segment.",
+        "items": {"type": "object", "additionalProperties": true}
+      },
+      "requested_viewport": {"type": "object", "additionalProperties": true},
+      "actual_viewport": {"type": "object", "additionalProperties": true},
+      "captured_image": {"type": "object", "additionalProperties": true},
+      "full_page": {"type": "boolean"},
+      "settle_time_ms": {"type": "integer"},
+      "capture_session_reused": {"type": "boolean"},
+      "capture_surface": {"type": "string"},
+      "pixel_source": {"type": "string"},
+      "artifacts": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+      "versions": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+      "__visual_block__": {"type": "object", "description": "Frontend render payload for successful manage actions."},
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details. Underlying compatibility handlers retain their existing structured failures.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": true
+  },
+  "icon_url": "/tool-icons/viewport/manage_app.svg"
+}

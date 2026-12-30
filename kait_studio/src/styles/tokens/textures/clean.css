@@ -1,0 +1,64 @@
+/* ========================================
+   Texture: Clean (Default / Theme-Native)
+   ========================================
+   Clean texture intentionally does not override tokens.
+   This preserves light/dark semantic values as the SSOT.
+*/
+
+[data-texture="clean"] {
+  --kait-mobile-surface-page: color-mix(in oklab, var(--bg-primary) 94%, var(--bg-secondary) 6%);
+  --kait-mobile-surface-shell: color-mix(in oklab, var(--bg-primary) 88%, var(--bg-secondary) 12%);
+  --kait-mobile-surface-card: color-mix(in oklab, var(--bg-primary) 80%, var(--bg-secondary) 20%);
+  --kait-mobile-surface-card-strong: color-mix(in oklab, var(--bg-primary) 72%, var(--bg-secondary) 28%);
+  --kait-mobile-surface-hero: color-mix(in oklab, var(--accent-palette-surface) 78%, var(--bg-primary) 22%);
+  --kait-mobile-surface-cluster: color-mix(in oklab, var(--bg-primary) 92%, var(--accent-palette-support-a) 8%);
+  --kait-mobile-surface-search: color-mix(in oklab, var(--accent-palette-support-b-muted) 70%, var(--bg-primary) 30%);
+  --kait-mobile-surface-row-active: color-mix(in oklab, var(--accent-palette-surface-strong) 72%, var(--bg-primary) 28%);
+  --kait-mobile-surface-chip: color-mix(in oklab, var(--bg-primary) 64%, var(--bg-secondary) 36%);
+  --kait-mobile-surface-chip-active: var(--accent-palette-tag-bg);
+  --kait-mobile-surface-well-neutral: color-mix(in oklab, var(--bg-primary) 42%, var(--bg-secondary) 58%);
+  --kait-mobile-surface-well-accent: var(--accent-palette-well);
+  --kait-mobile-surface-well-warning: color-mix(in oklab, var(--bg-primary) 40%, var(--accent-warning) 60%);
+  --kait-mobile-surface-icon-well: var(--kait-mobile-surface-well-neutral);
+  --kait-mobile-surface-icon-well-active: var(--kait-mobile-surface-well-accent);
+  --kait-mobile-edge-soft: color-mix(in oklab, var(--color-panel-border) 15%, transparent);
+  --kait-mobile-edge-strong: color-mix(in oklab, var(--color-panel-border) 24%, transparent);
+  --kait-mobile-divider: color-mix(in oklab, var(--color-panel-border) 12%, transparent);
+  --kait-mobile-shadow-soft:
+    inset 0 1px 0 oklch(1 0 0 / 0.58),
+    0 1px 2px oklch(0.32 0.018 248 / 0.045),
+    0 10px 26px -22px color-mix(in oklab, var(--accent-primary) 30%, oklch(0.34 0.022 248) 70%);
+  --kait-mobile-shadow-card:
+    inset 0 1px 0 oklch(1 0 0 / 0.62),
+    0 1px 2px oklch(0.32 0.018 248 / 0.05),
+    0 18px 42px -32px color-mix(in oklab, var(--accent-primary) 32%, oklch(0.34 0.022 248) 68%);
+}
+
+:root[data-theme="light"][data-texture="clean"] {
+  --kait-mobile-surface-page: color-mix(in oklab, var(--bg-primary) 96%, var(--bg-secondary) 4%);
+  --kait-mobile-surface-shell: color-mix(in oklab, var(--bg-primary) 92%, var(--bg-secondary) 8%);
+  --kait-mobile-surface-card: color-mix(in oklab, var(--bg-primary) 86%, var(--bg-secondary) 14%);
+  --kait-mobile-surface-card-strong: color-mix(in oklab, var(--bg-primary) 80%, var(--bg-secondary) 20%);
+  --kait-mobile-surface-hero: color-mix(in oklab, var(--accent-palette-surface) 80%, var(--bg-primary) 20%);
+  --kait-mobile-surface-cluster: color-mix(in oklab, var(--bg-primary) 94%, var(--accent-palette-support-a) 6%);
+  --kait-mobile-surface-search: color-mix(in oklab, var(--accent-palette-support-b-muted) 72%, var(--bg-primary) 28%);
+  --kait-mobile-surface-row-active: color-mix(in oklab, var(--accent-palette-surface-strong) 74%, var(--bg-primary) 26%);
+  --kait-mobile-surface-chip: color-mix(in oklab, var(--bg-primary) 72%, var(--bg-secondary) 28%);
+  --kait-mobile-surface-chip-active: var(--accent-palette-tag-bg);
+  --kait-mobile-surface-well-neutral: color-mix(in oklab, var(--bg-primary) 58%, var(--bg-secondary) 42%);
+  --kait-mobile-surface-well-accent: var(--accent-palette-well);
+  --kait-mobile-surface-well-warning: color-mix(in oklab, var(--bg-primary) 58%, var(--accent-warning) 42%);
+  --kait-mobile-surface-icon-well: var(--kait-mobile-surface-well-neutral);
+  --kait-mobile-surface-icon-well-active: var(--kait-mobile-surface-well-accent);
+  --kait-mobile-edge-soft: color-mix(in oklab, var(--color-panel-border) 20%, transparent);
+  --kait-mobile-edge-strong: color-mix(in oklab, var(--color-panel-border) 32%, transparent);
+  --kait-mobile-divider: color-mix(in oklab, var(--color-panel-border) 16%, transparent);
+  --kait-mobile-shadow-soft:
+    inset 0 1px 0 oklch(1 0 0 / 0.58),
+    0 1px 2px oklch(0.32 0.018 248 / 0.045),
+    0 10px 26px -22px color-mix(in oklab, var(--accent-primary) 30%, oklch(0.34 0.022 248) 70%);
+  --kait-mobile-shadow-card:
+    inset 0 1px 0 oklch(1 0 0 / 0.62),
+    0 1px 2px oklch(0.32 0.018 248 / 0.05),
+    0 18px 42px -32px color-mix(in oklab, var(--accent-primary) 32%, oklch(0.34 0.022 248) 68%);
+}

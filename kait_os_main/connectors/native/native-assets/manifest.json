@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-assets",
+  "display_name": "Assets",
+  "description": "Workspace asset ingest, analysis, materialization, provisioning, and multimodal perception surface.",
+  "icon_url": "/connector-icons/native/native-assets.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "assets",
+      "perceive_multimodal"
+    ],
+    "capabilities": [
+      "asset.ingest",
+      "asset.analyze",
+      "asset.materialize",
+      "asset.provision",
+      "asset.perceive"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "granular_first_action_first",
+      "summary": "Assets exposes the unified assets action tool first and keeps specialized perception as collapsed detail.",
+      "actions": [
+        {
+          "id": "assets",
+          "tool": "assets",
+          "label": "Assets",
+          "description": "Ingest, analyze, materialize, provision, and perceive workspace assets.",
+          "risk": "medium",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "sub",
+          "label": "Sub tools",
+          "collapsed": true,
+          "tools": [
+            "perceive_multimodal"
+          ],
+          "description": "Specialized multimodal perception helper retained as a detail manual."
+        }
+      ],
+      "policy_surfaces": [
+        "assets.workspace_copy",
+        "assets.delivery_url",
+        "assets.max_bytes",
+        "assets.media_perception"
+      ]
+    }
+  }
+}

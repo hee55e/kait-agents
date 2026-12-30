@@ -1,0 +1,85 @@
+{
+  "name": "discord_set_nickname",
+  "display_name": "Discord - Set Member Nickname",
+  "description": "Discord 서버에서 멤버의 닉네임을 변경합니다. 빈 문자열을 전달하면 닉네임이 제거됩니다. **주의**: 봇보다 높은 순위의 멤버 닉네임은 변경할 수 없습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "닉네임을 변경할 사용자 ID"
+      },
+      "nick": {
+        "type": "string",
+        "description": "새 닉네임 (빈 문자열 = 닉네임 제거, 최대 32자)"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id",
+      "nick"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "nick": {
+        "type": "string",
+        "description": "설정된 닉네임"
+      },
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "nick": "${inputs.nick}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 닉네임 변경",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "nick": "새로운닉네임"
+        }
+      },
+      {
+        "description": "멤버 닉네임 제거 (원래 이름으로 복원)",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "nick": ""
+        }
+      }
+    ]
+  }
+}

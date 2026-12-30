@@ -1,0 +1,119 @@
+{
+  "name": "pinecone_query_vectors",
+  "display_name": "Pinecone Query Vectors",
+  "description": "Query similar vectors from a Pinecone index host.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "pinecone",
+    "vector-db",
+    "semantic-search",
+    "rag"
+  ],
+  "icon_url": "https://www.pinecone.io/favicon.ico",
+  "env_keys": [
+    "PINECONE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://{index_host}/query",
+    "method": "POST",
+    "headers": {
+      "Api-Key": "${env.PINECONE_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "namespace": "${inputs.namespace}",
+      "vector": "${inputs.vector}",
+      "topK": "${inputs.top_k}",
+      "includeValues": "${inputs.include_values}",
+      "includeMetadata": "${inputs.include_metadata}",
+      "filter": "${inputs.filter}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "index_host": {
+        "type": "string",
+        "description": "Index host (e.g., my-index-xxxx.svc.us-east1-gcp.pinecone.io)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "Namespace to query"
+      },
+      "vector": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Query embedding vector"
+      },
+      "top_k": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Top-K matches"
+      },
+      "include_values": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include vector values in matches"
+      },
+      "include_metadata": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include metadata in matches"
+      },
+      "filter": {
+        "type": "object",
+        "description": "Metadata filter object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "index_host",
+      "vector"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "namespace": {
+        "type": "string"
+      },
+      "usage": {
+        "type": "object"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Top 3 semantic matches",
+      "input": {
+        "index_host": "my-index-xxxx.svc.us-east1-gcp.pinecone.io",
+        "vector": [
+          0.11,
+          -0.23,
+          0.78
+        ],
+        "top_k": 3
+      }
+    }
+  ]
+}

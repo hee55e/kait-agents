@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Frost
+   Cool bright palette for airy product UI.
+   Blue is present as temperature, not decoration.
+   ======================================== */
+
+[data-theme="light"][data-color-style="frost"] {
+  --color-base: oklch(0.988 0.006 245);
+  --color-mantle: oklch(0.968 0.009 245);
+  --color-crust: oklch(0.946 0.012 246);
+  --color-surface-0: oklch(0.918 0.015 247);
+  --color-surface-1: oklch(0.890 0.017 248);
+  --color-surface-2: oklch(0.858 0.020 250);
+  --color-panel-border: oklch(0.800 0.020 250);
+  --color-overlay-0: oklch(0.560 0.030 252);
+  --color-overlay-1: oklch(0.438 0.032 254);
+  --color-text: oklch(0.230 0.028 258);
+  --color-subtext-0: oklch(0.548 0.030 252);
+  --color-subtext-1: oklch(0.438 0.030 254);
+  --shell-spotlight: oklch(from var(--accent-primary) l calc(c * 0.22) h / 0.032);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.42 0.018 250 / 0.075);
+}

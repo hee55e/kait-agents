@@ -1,0 +1,117 @@
+{
+  "name": "discord_create_role",
+  "display_name": "Discord - Create Role",
+  "description": "Discord 서버에 새 역할을 생성합니다. 역할 이름, 색상, 권한, 멘션 가능 여부 등을 설정할 수 있습니다. **주의**: 봇에게 '역할 관리' 권한이 필요합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "역할을 생성할 서버(길드) ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "역할 이름"
+      },
+      "color": {
+        "type": "integer",
+        "description": "역할 색상 (10진수, 예: 빨강=16711680, 초록=65280, 파랑=255)",
+        "default": 0
+      },
+      "hoist": {
+        "type": "boolean",
+        "description": "멤버 목록에서 이 역할 멤버를 별도로 표시할지 여부",
+        "default": false
+      },
+      "mentionable": {
+        "type": "boolean",
+        "description": "누구나 이 역할을 멘션할 수 있는지 여부",
+        "default": false
+      },
+      "permissions": {
+        "type": "string",
+        "description": "권한 비트마스크 (선택사항, 기본값: @everyone 권한 상속)"
+      }
+    },
+    "required": [
+      "guild_id",
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "생성된 역할 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "역할 이름"
+      },
+      "color": {
+        "type": "integer",
+        "description": "역할 색상"
+      },
+      "position": {
+        "type": "integer",
+        "description": "역할 순위"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/roles",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "name": "${inputs.name}",
+      "color": "${inputs.color}",
+      "hoist": "${inputs.hoist}",
+      "mentionable": "${inputs.mentionable}",
+      "permissions": "${inputs.permissions}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "빨간색 VIP 역할 생성",
+        "input": {
+          "guild_id": "1234567890",
+          "name": "VIP",
+          "color": 16711680,
+          "hoist": true,
+          "mentionable": true
+        }
+      },
+      {
+        "description": "기본 역할 생성",
+        "input": {
+          "guild_id": "1234567890",
+          "name": "신규 멤버"
+        }
+      }
+    ],
+    "color_reference": {
+      "red": 16711680,
+      "orange": 16744448,
+      "yellow": 16776960,
+      "green": 65280,
+      "cyan": 65535,
+      "blue": 255,
+      "purple": 9109759,
+      "pink": 16711935,
+      "white": 16777215,
+      "black": 0
+    }
+  }
+}

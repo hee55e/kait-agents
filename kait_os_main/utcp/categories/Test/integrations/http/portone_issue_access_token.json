@@ -1,0 +1,59 @@
+{
+  "name": "portone_issue_access_token",
+  "display_name": "PortOne Issue Access Token",
+  "description": "Issue PortOne REST API v2 access token from API secret.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "portone",
+    "auth",
+    "token",
+    "payments"
+  ],
+  "icon_url": "https://portone.io/favicon.ico",
+  "env_keys": [
+    "PORTONE_API_SECRET"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.portone.io/login/api-secret",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "apiSecret": "${inputs.api_secret}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "api_secret": {
+        "type": "string",
+        "description": "PortOne API secret"
+      }
+    },
+    "required": [
+      "api_secret"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "accessToken": {
+        "type": "string"
+      },
+      "refreshToken": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Issue token",
+      "input": {
+        "api_secret": "PORTONE_API_SECRET_VALUE"
+      }
+    }
+  ]
+}

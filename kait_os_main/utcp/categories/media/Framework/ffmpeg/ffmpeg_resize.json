@@ -1,0 +1,104 @@
+{
+  "name": "ffmpeg_resize",
+  "display_name": "FFmpeg Resize Video",
+  "description": "Resize/scale video to different resolution.\n\nCommon resolutions:\n- 1920:1080 (1080p Full HD)\n- 1280:720 (720p HD)\n- 854:480 (480p SD)\n- 640:360 (360p)\n\nUse -1 to auto-calculate maintaining aspect ratio (e.g., 1280:-1)\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "resize",
+    "scale",
+    "resolution",
+    "720p",
+    "1080p"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {input} -vf scale={width}:{height} {extra_args} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      },
+      "width": {
+        "type": "string",
+        "description": "Target width (pixels or -1 for auto)",
+        "default": "1280"
+      },
+      "height": {
+        "type": "string",
+        "description": "Target height (pixels or -1 for auto)",
+        "default": "-1"
+      },
+      "extra_args": {
+        "type": "string",
+        "description": "Additional encoding arguments",
+        "default": "-c:a copy"
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Resize to 720p (auto height)",
+      "input": {
+        "input": "C:/Videos/4k_video.mp4",
+        "output": "C:/Videos/720p_video.mp4",
+        "width": "1280",
+        "height": "-1"
+      }
+    },
+    {
+      "name": "Resize to 1080p",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/1080p.mp4",
+        "width": "1920",
+        "height": "1080"
+      }
+    },
+    {
+      "name": "Resize to 480p for mobile",
+      "input": {
+        "input": "C:/Videos/hd_video.mp4",
+        "output": "C:/Videos/mobile.mp4",
+        "width": "854",
+        "height": "480",
+        "extra_args": "-c:v libx264 -crf 23 -c:a aac"
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "connector_id": "google_vertex_ai",
+  "display_name": "Google Vertex AI",
+  "description": "Google Vertex AI credentials for Gemini, Imagen, Veo, and Lyria tools. Stores a service account JSON plus project/location runtime env values for Vertex-backed system tools.",
+  "icon_url": "/tool-icons/integrations/vertex_ai.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON",
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "auth_only": true,
+    "credential_kind": "google_service_account_json",
+    "token_validation": "google_service_account_json",
+    "token_label": "Service Account JSON",
+    "token_placeholder": "Paste the full Google service account JSON key",
+    "token_input_multiline": true,
+    "token_setup_guide_url": "https://cloud.google.com/iam/docs/keys-create-delete#creating",
+    "token_setup_instructions": "1. Create or select a Google Cloud project.\n2. Enable billing and the Vertex AI API.\n3. Create a least-privilege service account with Vertex AI permissions.\n4. Create/download a JSON key only when ADC or workload identity is not practical.\n5. Paste the full JSON here and store project/location below.",
+    "required_runtime_env_keys": [
+      "GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON",
+      "GOOGLE_VERTEX_PROJECT_ID",
+      "GOOGLE_VERTEX_LOCATION"
+    ],
+    "runtime_env_fields": [
+      {
+        "env": "GOOGLE_VERTEX_PROJECT_ID",
+        "label": "Google Cloud Project ID",
+        "placeholder": "my-gcp-project",
+        "required": true
+      },
+      {
+        "env": "GOOGLE_VERTEX_LOCATION",
+        "label": "Vertex AI Location",
+        "placeholder": "us-central1",
+        "default": "us-central1",
+        "required": true
+      }
+    ],
+    "runtime_env_aliases": {
+      "GOOGLE_CLOUD_PROJECT": "GOOGLE_VERTEX_PROJECT_ID",
+      "GOOGLE_CLOUD_LOCATION": "GOOGLE_VERTEX_LOCATION"
+    },
+    "runtime_env_static_values": {
+      "GOOGLE_GENAI_USE_VERTEXAI": "true"
+    },
+    "provider_family": "Google Cloud Vertex AI",
+    "base_url_template": "https://{location}-aiplatform.googleapis.com",
+    "capabilities": [
+      "gemini_text",
+      "gemini_multimodal",
+      "gemini_image_generation",
+      "imagen_image_generation",
+      "veo_video_generation",
+      "lyria_music_generation",
+      "embeddings",
+      "rag_file_search"
+    ],
+    "official_url": "https://cloud.google.com/vertex-ai",
+    "documentation_url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview",
+    "quickstart_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/try-gen-ai",
+    "locations_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
+    "adc_url": "https://cloud.google.com/docs/authentication/application-default-credentials",
+    "service_account_security_url": "https://cloud.google.com/iam/docs/best-practices-service-accounts",
+    "service_account_key_security_url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+    "image_api_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/imagen-api",
+    "gemini_image_api_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/image-generation",
+    "video_api_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/veo-video-generation",
+    "music_api_url": "https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/lyria-music-generation",
+    "notes": "This connector stores runtime credential variables only. Vertex-backed tools must consume ${env.GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON}, project/location variables, or the Google Gen AI SDK aliases generated from this connector.",
+    "provider_group": {
+      "id": "google",
+      "name": "Google",
+      "credential_profile": "GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON + project/location"
+    },
+    "credential_profile": "google_vertex_service_account",
+    "service_capabilities": [
+      "vertex_ai",
+      "gemini",
+      "imagen",
+      "veo",
+      "lyria"
+    ]
+  }
+}

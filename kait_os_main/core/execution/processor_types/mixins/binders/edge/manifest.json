@@ -1,0 +1,15 @@
+{
+    "name": "edge_binder",
+    "version": "1.0.0",
+    "description": "Translates Graph Topology (Selective/Conditional Edges) into Navigation Tools.",
+    "class_name": "EdgeBinder",
+    "entry_point": "binder.py",
+    "config": {
+        "default_mode": "delegate",
+        "supported_edge_types": [
+            "selective",
+            "conditional"
+        ],
+        "tool_prefix": "goto_"
+    }
+}

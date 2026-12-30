@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-computer-use",
+  "display_name": "Windows Computer Use",
+  "description": "Visible, interruptible discovery and control of installed applications and application windows on the signed-in Windows desktop through one guarded action tool.",
+  "icon_url": "/connector-icons/native/native-computer-use.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "supported_platforms": [
+      "windows"
+    ],
+    "utcp_tools": [
+      "computer_use"
+    ],
+    "requires_connectors": [
+      "cua-driver"
+    ],
+    "capabilities": [
+      "windows_computer_use.session",
+      "windows_computer_use.app_discovery",
+      "windows_computer_use.window_observation",
+      "windows_computer_use.window_activation",
+      "windows_computer_use.guarded_input",
+      "windows_computer_use.physical_escape_cancel"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "One host-bound computer_use(action=...) facade owns Windows targeting, observation freshness, visible control, cancellation, protected-surface enforcement, and normalized receipts; ordinary bounded actions run without default HITL while Cua Driver remains an internal execution backend.",
+      "actions": [
+        {
+          "id": "computer_use",
+          "tool": "computer_use",
+          "label": "Windows Computer Use",
+          "description": "Start a visible host-desktop session, dynamically discover applications and windows, select an opaque target, observe it, activate it when needed, and perform one guarded action at a time.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "safety-boundary",
+          "label": "Desktop safety boundary",
+          "collapsed": true,
+          "tools": [
+            "computer_use"
+          ],
+          "description": "This attaches to the signed-in Windows desktop. It is not a VM sandbox. Exact terminal, OS authentication/security, KAIT/Codex UI, Windows-key, stale-target, and ambiguous-window operations fail closed; ordinary app titles and system-app classification are not blanket deny rules."
+        }
+      ],
+      "policy_surfaces": [
+        "computer_use.action_policy",
+        "computer_use.background_first_delivery",
+        "computer_use.exact_foreground_retry",
+        "computer_use.protected_surfaces",
+        "computer_use.observation_freshness",
+        "computer_use.physical_escape_cancel"
+      ]
+    }
+  }
+}

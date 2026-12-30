@@ -1,0 +1,341 @@
+{
+  "node_type": "merge_node",
+  "entry_point": "merge_node.py",
+  "class_name": "MergeNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "merge",
+    "name_keys": ["name", "label"],
+    "config_keys": ["config"],
+    "name_fallback_prefix": "Merge"
+  },
+  "display_name": "Merge Node",
+  "description": "병렬 실행된 여러 브랜치의 결과를 수집하고 통합하는 동기화 노드",
+  "icon": "git-merge",
+  "color": "#3B82F6",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "병렬 브랜치들의 출력. 여러 노드에서 동시에 입력을 받습니다."
+    },
+    "output": {
+      "type": "any",
+      "description": "병합된 결과. mode/merge_strategy 설정에 따라 타입이 달라집니다.",
+      "_dynamic_output": {
+        "strategy:dict": {"type": "object", "description": "{branch_name: result, ...}"},
+        "strategy:list": {"type": "array", "description": "[result_a, result_b, ...]"},
+        "strategy:concat": {"type": "string", "description": "문자열 연결 결과"},
+        "strategy:first": {"type": "any", "description": "첫 번째 결과와 동일"},
+        "strategy:custom": {"type": "any", "description": "커스텀 코드 반환값"},
+        "append": {"type": "array", "description": "입력 브랜치 항목을 순차로 이어붙인 리스트"},
+        "combine:position": {"type": "array", "description": "동일 인덱스 기준으로 결합한 리스트"},
+        "combine:fields": {"type": "array", "description": "match_fields 키 기준으로 결합한 리스트"},
+        "combine:all": {"type": "array", "description": "모든 조합(cross product) 결합 리스트"},
+        "choose_branch": {"type": "any", "description": "선택한 단일 브랜치의 원본 출력"}
+      }
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "dynamic",
+      "position": "left",
+      "count_source": "config.branch_names.length || config.branch_count",
+      "default_count": 2,
+      "min": 2,
+      "max": 10,
+      "extra_handles": [
+        {"id": "top", "position": "top"}
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "right"},
+        {"id": "bottom", "position": "bottom"}
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "mode",
+      "type": "select",
+      "label": "모드",
+      "description": "n8n식 병합 모드. strategy는 기존 merge_strategy 하위호환 모드입니다.",
+      "default": "strategy",
+      "options": [
+        {
+          "value": "strategy",
+          "label": "Legacy Strategy",
+          "helper": "기존 merge_strategy(dict/list/concat/first/custom) 사용"
+        },
+        {
+          "value": "append",
+          "label": "Append",
+          "helper": "브랜치 출력들을 순서대로 이어붙임"
+        },
+        {
+          "value": "combine",
+          "label": "Combine",
+          "helper": "position/fields/all 방식으로 결합"
+        },
+        {
+          "value": "choose_branch",
+          "label": "Choose Branch",
+          "helper": "특정 브랜치 출력만 선택해 통과"
+        }
+      ]
+    },
+    {
+      "key": "merge_strategy",
+      "type": "select",
+      "label": "병합 전략",
+      "description": "mode=strategy일 때 사용할 deprecated 병합 전략",
+      "default": "dict",
+      "visible_when": {
+        "field": "mode",
+        "value": "strategy"
+      },
+      "options": [
+        {
+          "value": "dict",
+          "label": "딕셔너리",
+          "helper": "{\"branch_a\": result_a, \"branch_b\": result_b}"
+        },
+        {
+          "value": "list",
+          "label": "리스트",
+          "helper": "[result_a, result_b, ...]"
+        },
+        {
+          "value": "concat",
+          "label": "문자열 연결",
+          "helper": "결과를 문자열로 변환 후 연결"
+        },
+        {
+          "value": "first",
+          "label": "첫 번째만",
+          "helper": "첫 번째로 도착한 결과만 사용"
+        },
+        {
+          "value": "custom",
+          "label": "커스텀",
+          "helper": "사용자 정의 병합 함수 사용"
+        }
+      ]
+    },
+    {
+      "key": "branch_names",
+      "type": "string_array",
+      "label": "브랜치 이름",
+      "description": "각 브랜치에 부여할 이름 (순서대로 매핑)",
+      "placeholder": "브랜치 이름 추가...",
+      "helper": "예: [\"search_result\", \"summary\", \"analysis\"]"
+    },
+    {
+      "key": "append_flatten_lists",
+      "type": "boolean",
+      "label": "리스트 펼치기",
+      "description": "append 모드에서 브랜치 출력이 리스트면 요소 단위로 펼쳐서 병합",
+      "default": true,
+      "visible_when": {
+        "field": "mode",
+        "value": "append"
+      }
+    },
+    {
+      "key": "combine_by",
+      "type": "select",
+      "label": "Combine By",
+      "description": "combine 모드에서 결합 기준",
+      "default": "position",
+      "visible_when": {
+        "field": "mode",
+        "value": "combine"
+      },
+      "options": [
+        {
+          "value": "position",
+          "label": "Position",
+          "helper": "동일 인덱스 항목끼리 결합"
+        },
+        {
+          "value": "fields",
+          "label": "Matching Fields",
+          "helper": "지정한 필드값이 같은 항목끼리 결합"
+        },
+        {
+          "value": "all",
+          "label": "All Combinations",
+          "helper": "모든 조합(cross product) 생성"
+        }
+      ]
+    },
+    {
+      "key": "match_fields",
+      "type": "string_array",
+      "label": "Match Fields",
+      "description": "combine_by=fields에서 사용할 매칭 필드 목록 (dot path 지원)",
+      "placeholder": "id, meta.session_id",
+      "visible_when": {
+        "field": "combine_by",
+        "value": "fields"
+      }
+    },
+    {
+      "key": "keep_unpaired",
+      "type": "boolean",
+      "label": "Unpaired 포함",
+      "description": "combine 모드에서 매칭되지 않은 항목도 결과에 포함",
+      "default": false,
+      "visible_when": {
+        "field": "mode",
+        "value": "combine"
+      }
+    },
+    {
+      "key": "combine_clash_mode",
+      "type": "select",
+      "label": "충돌 처리",
+      "description": "combine 결과에서 키 충돌 시 병합 방식",
+      "default": "namespaced",
+      "visible_when": {
+        "field": "mode",
+        "value": "combine"
+      },
+      "options": [
+        {
+          "value": "namespaced",
+          "label": "Namespaced",
+          "helper": "{branchA: {...}, branchB: {...}} 형태 유지"
+        },
+        {
+          "value": "shallow",
+          "label": "Shallow",
+          "helper": "최상위 키만 병합 (뒤 브랜치 우선)"
+        },
+        {
+          "value": "deep",
+          "label": "Deep",
+          "helper": "중첩 객체까지 재귀 병합"
+        }
+      ]
+    },
+    {
+      "key": "choose_branch",
+      "type": "text",
+      "label": "브랜치 이름",
+      "description": "choose_branch 모드에서 우선 선택할 브랜치 key",
+      "placeholder": "right",
+      "visible_when": {
+        "field": "mode",
+        "value": "choose_branch"
+      }
+    },
+    {
+      "key": "choose_branch_index",
+      "type": "number",
+      "label": "브랜치 인덱스",
+      "description": "이름 미일치 시 사용할 0-based 인덱스",
+      "default": 0,
+      "min": 0,
+      "visible_when": {
+        "field": "mode",
+        "value": "choose_branch"
+      }
+    },
+    {
+      "key": "choose_fallback",
+      "type": "select",
+      "label": "선택 실패 처리",
+      "description": "choose_branch 지정 실패 시 처리 방식",
+      "default": "first",
+      "visible_when": {
+        "field": "mode",
+        "value": "choose_branch"
+      },
+      "options": [
+        {
+          "value": "first",
+          "label": "첫 브랜치",
+          "helper": "첫 번째 브랜치 출력으로 폴백"
+        },
+        {
+          "value": "error",
+          "label": "에러",
+          "helper": "실행 오류로 종료"
+        },
+        {
+          "value": "empty",
+          "label": "빈 결과",
+          "helper": "null 반환"
+        }
+      ]
+    },
+    {
+      "key": "separator",
+      "type": "text",
+      "label": "구분자",
+      "description": "concat 전략에서 결과를 연결할 때 사용할 구분자",
+      "default": "\n---\n",
+      "helper": "'concat' 전략에서만 사용됩니다",
+      "visible_when": {
+        "field": "merge_strategy",
+        "value": "concat"
+      }
+    },
+    {
+      "key": "custom_code",
+      "type": "code_editor",
+      "label": "커스텀 병합 코드",
+      "description": "병합 로직을 수행할 Python 코드. merge(branches) 함수를 정의해야 합니다.",
+      "placeholder": "def merge(branches):\n    # branches = {\"branch_a\": result_a, ...}\n    return combined_result",
+      "language": "python",
+      "visible_when": {
+        "field": "merge_strategy",
+        "value": "custom"
+      }
+    }
+  ],
+  "segment_config": {
+    "segment_type": "merge_result",
+    "default_persist": true,
+    "default_stream": true,
+    "response_segments": [
+      {
+        "key": "content",
+        "type": "boolean",
+        "label": "세션 저장",
+        "description": "병합 결과를 세션 히스토리에 저장하는 DB 게이트",
+        "default": true
+      },
+      {
+        "key": "stream",
+        "type": "boolean",
+        "label": "실시간 스트리밍",
+        "description": "병합 결과를 클라이언트에 실시간으로 전송",
+        "default": true
+      }
+    ]
+  },
+  "behavior_info": {
+    "title": "동작 방식",
+    "description": "Merge 노드는 모든 incoming 엣지의 결과가 도착할 때까지 대기합니다",
+    "steps": [
+      "1. 병렬로 실행된 모든 브랜치가 완료될 때까지 대기",
+      "2. 각 브랜치의 결과를 수집",
+      "3. 선택된 전략에 따라 결과를 병합",
+      "4. 병합된 결과를 다음 노드로 전달"
+    ]
+  },
+  "usage_examples": [
+    {
+      "title": "병렬 API 호출 통합",
+      "description": "여러 API를 병렬로 호출한 후 결과를 하나의 객체로 통합",
+      "strategy": "dict"
+    },
+    {
+      "title": "다중 LLM 응답 연결",
+      "description": "여러 LLM의 응답을 순서대로 연결하여 하나의 텍스트로 생성",
+      "strategy": "concat"
+    }
+  ]
+}

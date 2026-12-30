@@ -1,0 +1,52 @@
+# Hardcoded English UI literal baseline for dashboard surfaces.
+#
+# check-dashboard-english-literals.mjs blocks NEW English user-visible literals; these are
+# the pre-existing ones as of 2026-07-30. Line numbers are informational — entries match on
+# file + tier + text, so unrelated edits above them do not reopen a baselined violation.
+#
+# Most remaining debt is thrown error copy in services/ that cards surface verbatim
+# (err.message). Reducing this list means routing those messages through useTranslation()
+# at the render site, then deleting the entry here.
+src/components/dashboard/cards/BackendLogsCard.tsx:412: [prose] Backend log stream body is unavailable
+src/components/dashboard/cards/EnvSecretsCard.tsx:224: [ui-text] Base URL (optional)
+src/components/dashboard/cards/EnvSecretsCard.tsx:311: [ui-text] Base URL:
+src/components/dashboard/cards/OverviewVisualAssetsCard.tsx:86: [prose] Failed to load.
+src/components/dashboard/cards/OverviewVisualAssetsCard.tsx:137: [ui-text] msgs ·
+src/components/dashboard/context/DashboardMetricsContext.tsx:41: [prose] Failed to load dashboard metrics.
+src/components/dashboard/context/DashboardMetricsContext.tsx:149: [prose] useDashboardMetrics must be used within DashboardMetricsProvider
+src/components/dashboard/DashboardHeader.tsx:23: [ui-text] KAIT dashboard home
+src/components/dashboard/hooks/useAIInventory.ts:37: [prose] Failed to load AI inventory.
+src/components/dashboard/services/dashboardApi.ts:688: [prose] Response payload too large ( bytes).
+src/components/dashboard/services/dashboardApi.ts:694: [prose] Response payload too large.
+src/components/dashboard/services/dashboardApi.ts:716: [prose] Response payload too large.
+src/components/dashboard/services/dashboardApi.ts:767: [prose] Failed to stream backend logs ( ).
+src/components/dashboard/services/dashboardApi.ts:772: [prose] Failed to stream backend logs (empty stream body).
+src/components/dashboard/services/dashboardApi.ts:783: [prose] Failed to load user profile.
+src/components/dashboard/services/dashboardApi.ts:794: [prose] Failed to update user profile.
+src/components/dashboard/services/dashboardApi.ts:803: [prose] Failed to load social account status.
+src/components/dashboard/services/dashboardApi.ts:821: [prose] Failed to start link flow.
+src/components/dashboard/services/dashboardApi.ts:829: [prose] Failed to unlink social account.
+src/components/dashboard/services/dashboardApi.ts:837: [prose] Failed to load social auth audit history.
+src/components/dashboard/services/dashboardApi.ts:852: [prose] Failed to upload profile image.
+src/components/dashboard/services/dashboardApi.ts:855: [prose] Upload response missing image URL.
+src/components/dashboard/services/dashboardApi.ts:864: [prose] Failed to load API keys.
+src/components/dashboard/services/dashboardApi.ts:876: [prose] Failed to create API key.
+src/components/dashboard/services/dashboardApi.ts:887: [prose] Failed to update API key.
+src/components/dashboard/services/dashboardApi.ts:895: [prose] Failed to revoke API key.
+src/components/dashboard/services/dashboardApi.ts:907: [prose] Failed to load AI instances.
+src/components/dashboard/services/dashboardApi.ts:918: [prose] Failed to load AI tokens.
+src/components/dashboard/services/dashboardApi.ts:933: [prose] Failed to create AI token.
+src/components/dashboard/services/dashboardApi.ts:941: [prose] Failed to revoke AI token.
+src/components/dashboard/services/dashboardApi.ts:953: [prose] Failed to load processors.
+src/components/dashboard/services/dashboardApi.ts:962: [prose] Failed to load runtime flags.
+src/components/dashboard/services/dashboardApi.ts:973: [prose] Failed to update runtime flags.
+src/components/dashboard/services/dashboardApi.ts:989: [prose] Failed to load dashboard metrics.
+src/components/dashboard/services/dashboardApi.ts:998: [prose] Failed to load runtime monitor.
+src/components/dashboard/services/dashboardApi.ts:1006: [prose] Failed to cancel runtime execution.
+src/components/dashboard/services/dashboardApi.ts:1014: [prose] Failed to cancel runtime session.
+src/components/dashboard/services/dashboardApi.ts:1022: [prose] Failed to cancel active runtime sessions.
+src/components/dashboard/services/dashboardApi.ts:1046: [prose] Failed to load backend logs.
+src/components/dashboard/services/desktopPerformance.ts:354: [prose] Renderer memory surge detected
+src/components/dashboard/services/desktopPerformance.ts:355: [prose] process grew by MB.
+src/components/dashboard/services/desktopPerformance.ts:366: [prose] Renderer memory is heavy
+src/components/dashboard/services/desktopPerformance.ts:367: [prose] process is using MB working set.

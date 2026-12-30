@@ -1,0 +1,215 @@
+{
+  "name": "kling_create_image_element",
+  "display_name": "Kling - Create Image Element",
+  "description": "Kling custom element API(/v1/general/advanced-custom-elements)를 UTCP HTTP LRO로 래핑합니다. 여러 참조 이미지를 바탕으로 reusable element를 생성합니다.",
+  "category": "media/element",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "element_name": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Element name"
+      },
+      "element_description": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "Element description"
+      },
+      "element_image_list": {
+        "type": "object",
+        "properties": {
+          "frontal_image": {
+            "type": "string",
+            "description": "Front reference image URL or raw base64 string"
+          },
+          "refer_images": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "image_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image_url"
+              ]
+            },
+            "description": "Additional reference images from other angles or close-ups"
+          }
+        },
+        "required": [
+          "frontal_image",
+          "refer_images"
+        ],
+        "description": "Image reference bundle for image-based element creation"
+      },
+      "tag_list": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag_id": {
+              "type": "string",
+              "enum": [
+                "o_101",
+                "o_102",
+                "o_103",
+                "o_104",
+                "o_105",
+                "o_106",
+                "o_107",
+                "o_108"
+              ]
+            }
+          },
+          "required": [
+            "tag_id"
+          ]
+        },
+        "description": "Optional element tags"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "filename": {
+        "type": "string",
+        "description": "우선 참조할 첨부 파일명/URL"
+      }
+    },
+    "required": [
+      "element_name",
+      "element_description"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "integer"
+            },
+            "element_name": {
+              "type": "string"
+            },
+            "element_description": {
+              "type": "string"
+            },
+            "reference_type": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/advanced-custom-elements",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "element_name": "${inputs.element_name}",
+      "element_description": "${inputs.element_description}",
+      "reference_type": "image_refer",
+      "element_image_list": "${inputs.element_image_list}",
+      "tag_list": "${inputs.tag_list}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "if_images_attached": {
+        "element_image_list": {
+          "frontal_image": "${attachments.images[0].base64}",
+          "refer_images": [
+            {
+              "image_url": "${attachments.images[1].base64}"
+            },
+            {
+              "image_url": "${attachments.images[2].base64}"
+            },
+            {
+              "image_url": "${attachments.images[3].base64}"
+            }
+          ]
+        }
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "element_image_list.frontal_image",
+        "element_image_list.refer_images[*].image_url",
+        "tag_list",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/general/advanced-custom-elements/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 600
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 60,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "image_refer 전용 tool입니다.",
+      "첫 번째 첨부 이미지는 frontal_image로, 뒤이은 최대 3장은 refer_images로 자동 주입할 수 있습니다.",
+      "Kling 문서상 추가 참조 이미지는 1-3장을 권장합니다."
+    ],
+    "tags": [
+      "element",
+      "kling",
+      "image",
+      "resource",
+      "async"
+    ]
+  }
+}

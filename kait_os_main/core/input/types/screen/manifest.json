@@ -1,0 +1,7 @@
+{
+  "type_name": "screen",
+  "entry_point": "parser.py",
+  "class_name": "ScreenParser",
+  "display_name": "Screen",
+  "description": "화면 캡처 입력 파서"
+}

@@ -1,0 +1,22 @@
+{
+  "type_name": "parallel",
+  "display_name": "Parallel Flow",
+  "description": "Runs multiple targets concurrently.",
+  "class_name": "ParallelEdge",
+  "entry_point": "parallel_edge.py",
+  "priority": 3,
+  "ui_config": {
+    "color": "#10B981",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": true,
+    "properties_schema": {
+      "targets": {"type": "array", "items": {"type": "node_selector"}},
+      "aggregation_mode": {"type": "string", "enum": ["wait_all", "merge", "first_completed", "race"]},
+      "merge_node": {"type": "node_selector"},
+      "timeout_seconds": {"type": "number", "exclusiveMinimum": 0},
+      "continue_on_error": {"type": "boolean"},
+      "max_concurrent": {"type": "integer", "minimum": 1}
+    }
+  }
+}

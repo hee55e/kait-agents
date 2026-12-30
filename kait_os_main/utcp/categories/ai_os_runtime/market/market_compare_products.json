@@ -1,0 +1,118 @@
+{
+  "name": "market_compare_products",
+  "display_name": "Market Compare Products",
+  "description": "Compare between two and five public market products by slug. Use this for side-by-side reasoning after identifying candidate products.",
+  "version": "1.0.0",
+  "category": "market",
+  "icon_url": "/tool-icons/utility/market.svg",
+  "tags": [
+    "market",
+    "catalog",
+    "compare",
+    "analysis"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.market.read",
+    "function": "market_compare_products"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "slugs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 5,
+        "uniqueItems": true,
+        "description": "Requested product slugs in the order you want the comparison returned."
+      }
+    },
+    "required": [
+      "slugs"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "requested_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  }
+}

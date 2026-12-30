@@ -1,0 +1,1 @@
+{"handler_name": "gemini_computer_use", "provider_types": ["gemini_computer_use"], "entry_point": "gemini_computer_use_handler.py", "class_name": "GeminiComputerUseHandler", "category": "simple", "priority": 100, "dependencies": ["google-genai"]}

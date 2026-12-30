@@ -1,0 +1,119 @@
+{
+  "name": "search_session_history",
+  "category": "ai_os_runtime/History",
+  "version": "1.1.1",
+  "description": "Search past conversation records when a continuity scent appears. This locator returns copy-safe full Session ID, AI ID, and Message ID identifiers; use read_session_history to verify the exact message or turn. Default scope is current_session; session_scope='all' covers the full persisted period unless start_date/end_date are supplied. Indexed locator text is bounded and the result discloses that recall may be incomplete.",
+  "icon_url": "/tool-icons/memory/search_session_history.svg",
+  "tool_provider": {
+    "provider_type": "session_history",
+    "action": "search"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Keyword or short natural-language query to locate prior turns (e.g., 'Gemini 3', 'PostgreSQL error')"
+      },
+      "target_ai_id": {
+        "type": "string",
+        "description": "Full UUID copied from a previous search result's AI ID for an exact-AI search. Omit for the default current-session/current-AI behavior; use session_scope='all' to search every AI.",
+        "nullable": true
+      },
+      "session_scope": {
+        "type": "string",
+        "description": "Broad search boundary. Defaults to current_session. Use current_ai or all for broader searches; all has no implicit date cutoff. Provide session_id or target_ai_id for exact boundaries.",
+        "enum": [
+          "current_session",
+          "current_ai",
+          "all"
+        ],
+        "nullable": true
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Full Session ID UUID for an exact single-session search. Copy it from a previous search result's Session ID. Do not use truncated labels or natural-language names.",
+        "nullable": true
+      },
+      "sender_type": {
+        "type": "string",
+        "description": "Speaker filter.",
+        "enum": [
+          "user",
+          "ai",
+          "tool",
+          "system"
+        ],
+        "nullable": true
+      },
+      "scope": {
+        "type": "string",
+        "description": "Search scope. 'auto' searches everything (message body + tool logs), 'body_only' focuses on message content, and 'tools_only' focuses on tool records.",
+        "enum": [
+          "auto",
+          "body_only",
+          "tools_only"
+        ],
+        "default": "auto",
+        "nullable": true
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Search start date (ISO format: 2024-01-01)",
+        "nullable": true
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Search end date (ISO format: 2024-12-31)",
+        "nullable": true
+      },
+      "sort_by": {
+        "type": "string",
+        "description": "Sort order. 'relevance' = most relevant (default), 'newest' = newest first, 'oldest' = oldest first.",
+        "enum": [
+          "relevance",
+          "newest",
+          "oldest"
+        ],
+        "default": "relevance"
+      },
+      "context_window": {
+        "type": "integer",
+        "description": "Number of messages to include before and after each matched message (0-5)",
+        "minimum": 0,
+        "maximum": 5,
+        "default": 0
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of results to return (default: 10, max: 50)",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 10
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Pagination offset, 0-10000 (default: 0). Use to retrieve results beyond the first page when total results exceed the limit.",
+        "minimum": 0,
+        "maximum": 10000,
+        "default": 0,
+        "nullable": true
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "string",
+    "description": "Human-readable formatted search results including effective date scope and bounded-projection completeness. Each result includes full Session ID, AI ID, and Message ID fields. Message IDs are copy-safe. If read_session_history is bound in this processor/session, pass a Message ID for exact full/paged content."
+  },
+  "metadata": {
+    "category": "ai_builder",
+    "subcategory": "memory_manager",
+    "version": "1.0.0",
+    "author": "KAIT System",
+    "requires_db": true,
+    "data_sovereignty": true
+  }
+}

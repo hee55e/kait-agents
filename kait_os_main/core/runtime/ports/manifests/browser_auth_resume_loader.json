@@ -1,0 +1,8 @@
+{
+  "type_name": "browser_auth_resume_loader",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.browser_auth_wait",
+  "target_symbol": "load_browser_auth_resume",
+  "invoke": true
+}

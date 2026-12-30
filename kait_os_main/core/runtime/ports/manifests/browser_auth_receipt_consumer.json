@@ -1,0 +1,8 @@
+{
+  "type_name": "browser_auth_receipt_consumer",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.browser_auth_wait",
+  "target_symbol": "consume_browser_auth_receipt",
+  "invoke": true
+}

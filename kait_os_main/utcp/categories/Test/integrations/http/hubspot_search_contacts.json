@@ -1,0 +1,94 @@
+{
+  "name": "hubspot_search_contacts",
+  "display_name": "HubSpot Search Contacts",
+  "description": "Search contacts in HubSpot CRM.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "hubspot",
+    "crm",
+    "search",
+    "contacts"
+  ],
+  "icon_url": "https://www.hubspot.com/favicon.ico",
+  "env_keys": [
+    "HUBSPOT_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.HUBSPOT_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "limit": "${inputs.limit}",
+      "after": "${inputs.after}",
+      "properties": "${inputs.properties}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Free-text search query"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Results per page"
+      },
+      "after": {
+        "type": "integer",
+        "description": "Paging offset token"
+      },
+      "properties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Properties to include"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total": {
+        "type": "integer"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "paging": {
+        "type": "object"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Search by company name",
+      "input": {
+        "query": "OpenAI",
+        "limit": 10,
+        "properties": [
+          "email",
+          "firstname",
+          "lastname",
+          "company"
+        ]
+      }
+    }
+  ]
+}

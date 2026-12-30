@@ -1,0 +1,155 @@
+{
+  "name": "kait_docs",
+  "display_name": "KAIT Docs",
+  "description": "Read-only KAIT documentation window. Search, list, fetch, route a code path to its architecture owner, and validate the documentation contract against the current repository files. Every call reads the current files, so documentation edits are reflected immediately.",
+  "version": "0.1.0",
+  "category": "kait_docs",
+  "tags": [
+    "docs",
+    "kait",
+    "architecture",
+    "ssot",
+    "routing"
+  ],
+  "icon_url": "/connector-icons/native/native-kait.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.kait_docs.kait_docs",
+    "function": "kait_docs"
+  },
+  "metadata": {
+    "requires_db": false,
+    "output_type": "json",
+    "risk_level": "safe",
+    "connector_id": "native-kait",
+    "connector_type": "native",
+    "connector_display_name": "KAIT",
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "search": {
+          "fields": ["query", "surface", "limit"],
+          "required": ["query"],
+          "additionalProperties": false
+        },
+        "list": {
+          "fields": ["path", "surface", "limit"],
+          "additionalProperties": false
+        },
+        "fetch": {
+          "fields": ["path", "lines"],
+          "required": ["path"],
+          "additionalProperties": false
+        },
+        "owner": {
+          "fields": ["path"],
+          "required": ["path"],
+          "additionalProperties": false
+        },
+        "contract": {
+          "fields": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["search", "list", "fetch", "owner", "contract"],
+        "description": "Documentation action: search (terms across documents), list (documents under a path prefix), fetch (one document or line range), owner (architecture owner for a code path), contract (validate the documentation manifest contract)."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "search only. Two to six essential terms; every term must appear in the document."
+      },
+      "path": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "list: repository-relative path prefix. fetch: repository-relative document path. owner: repository-relative code path."
+      },
+      "surface": {
+        "type": "string",
+        "enum": ["internal", "public"],
+        "description": "search/list only. internal is the KAIT DOCS owner surface; public is the repository docs surface. Omit to search both."
+      },
+      "lines": {
+        "type": "string",
+        "maxLength": 32,
+        "description": "fetch only. 1-based line range as 'start' or 'start-end'. Omit for the whole document."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "search/list only. Maximum number of results returned."
+      }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["ok", "error"]
+      },
+      "action": {
+        "type": "string",
+        "enum": ["search", "list", "fetch", "owner", "contract"]
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "hits": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object"
+        }
+      },
+      "documents": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object"
+        }
+      },
+      "owners": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object"
+        }
+      },
+      "content": {
+        "type": "string"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": true
+  }
+}

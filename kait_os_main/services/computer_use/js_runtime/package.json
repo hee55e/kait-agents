@@ -1,0 +1,1 @@
+{"name":"kait-desktop-code-runtime","version":"1.0.0","private":true,"dependencies":{"acorn":"8.15.0","acorn-walk":"8.3.4","quickjs-emscripten":"0.31.0"}}

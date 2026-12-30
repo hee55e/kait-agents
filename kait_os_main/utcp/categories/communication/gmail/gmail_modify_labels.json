@@ -1,0 +1,97 @@
+{
+  "name": "gmail_modify_labels",
+  "icon_url": "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico",
+  "display_name": "Gmail - Modify Labels",
+  "description": "Add or remove bounded Gmail label IDs on one message after approval. Empty changes, duplicates, and add/remove overlap are rejected locally.",
+  "category": "communication/gmail",
+  "env_keys": ["GMAIL_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "gmail",
+    "connector_type": "rest",
+    "provider_identity": "gmail",
+    "operation": "message_label_modify",
+    "mutation": "mailbox_modify",
+    "risk_level": "high",
+    "requires_confirmation": true,
+    "rest_api_contract_version": 1,
+    "ambiguous_retry": false
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.gmail",
+    "function": "gmail_modify_labels"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "message_id": {"type": "string", "minLength": 1, "maxLength": 1024},
+      "add_label_ids": {
+        "type": "array",
+        "maxItems": 100,
+        "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1, "maxLength": 255}
+      },
+      "remove_label_ids": {
+        "type": "array",
+        "maxItems": 100,
+        "uniqueItems": true,
+        "items": {"type": "string", "minLength": 1, "maxLength": 255}
+      },
+      "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120}
+    },
+    "required": ["message_id"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

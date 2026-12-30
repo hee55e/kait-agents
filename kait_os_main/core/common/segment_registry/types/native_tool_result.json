@@ -1,0 +1,37 @@
+{
+    "type_name": "native_tool_result",
+    "version": "1.0.0",
+    "category": "tool",
+    "description": "Result of a provider-native tool call (e.g. Google Search)",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "tool_name": {
+                "type": "string"
+            },
+            "output": {
+                "type": "object"
+            },
+            "metadata": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": false
+        },
+        "stream": {
+            "default": true
+        }
+    },
+    "frontend": {
+        "render_mode": "route",
+        "route_to": "native_tool_call",
+        "description": "Live/final native tool results hydrate the canonical native_tool_call presentation block instead of owning a separate Studio manifest."
+    },
+
+    "style": {
+        "preset": "tool_output"
+    }
+}

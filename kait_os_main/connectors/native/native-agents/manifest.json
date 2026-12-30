@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-agents",
+  "display_name": "Subagents",
+  "description": "Disposable typed workers that run a side task in an isolated context and return only their final output.",
+  "icon_url": "/connector-icons/native/native-agents.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "subagent"
+    ],
+    "capabilities": [
+      "subagent.list",
+      "subagent.spawn"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "compressed_action_tool",
+      "summary": "Subagents exposes one action facade subagent(action=list|spawn). A subagent type is an anonymous, single-run worker definition; spawning one runs it under the caller's identity with the definition's body as system prompt and no session, so its context is isolated and only its returned text crosses back.",
+      "actions": [
+        {
+          "id": "subagent",
+          "tool": "subagent",
+          "label": "Subagent",
+          "description": "Single facade for the disposable worker surface: action=list shows the subagent types this processor may spawn, action=spawn runs one on a task and returns only its final output.",
+          "presentation": "primary"
+        }
+      ],
+      "boundaries": {
+        "vs_ai_network": "ai_network owns identity-bearing delegation: a named AIInstance, a ticket that outlives the turn, obligations that gate finalization, resumable and steerable sessions. Subagents owns disposable workers: no identity, no ticket, no obligation, no resume. Work that must stay answerable after this turn belongs to ai_network.",
+        "creates_ai_instance": false,
+        "creates_obligation": false
+      },
+      "owner_controls": {
+        "definition_roots": [
+          "~/.kait/agents",
+          "~/.agents/agents",
+          "~/.claude/agents",
+          "<workspace>/.kait/agents",
+          "<workspace>/.agents/agents",
+          "<workspace>/.claude/agents"
+        ],
+        "approval": "ProcessorAgentProfile at ProcessorUnit.config[\"agents\"]: agents.enabled turns the surface on, agents.allowed_fork_agents approves types. Entries are a bare type name or source-qualified (user:reviewer). An empty list approves nothing; enabling the surface does not implicitly approve every discovered type. The two are independent — Skill bindings do not enable or disable this surface. Owner writes go through /api/v1/user/agents.",
+        "untrusted_sources": "Definitions arriving from MCP are refused outright rather than ranked, because a remote definition could otherwise claim a name the owner approved and supply its own tools and system prompt."
+      }
+    }
+  }
+}

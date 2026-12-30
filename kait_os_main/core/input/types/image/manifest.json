@@ -1,0 +1,7 @@
+{
+  "type_name": "image",
+  "entry_point": "parser.py",
+  "class_name": "ImageParser",
+  "display_name": "Image",
+  "description": "이미지 입력 파서"
+}

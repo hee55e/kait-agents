@@ -1,0 +1,49 @@
+/* ========================================
+   Color Style: Midnight
+   Deep navy product palette for focused spatial work.
+   Navy defines depth; selection/focus owns the brighter blue.
+   ======================================== */
+
+[data-theme="dark"][data-color-style="midnight"] {
+  --color-base: oklch(0.135 0.030 260);
+  --color-mantle: oklch(0.170 0.034 258);
+  --color-crust: oklch(0.205 0.038 256);
+  --color-surface-0: oklch(0.250 0.044 254);
+  --color-surface-1: oklch(0.292 0.048 252);
+  --color-surface-2: oklch(0.338 0.052 250);
+  --color-panel-border: oklch(0.410 0.046 250);
+  --color-overlay-0: oklch(0.570 0.052 248);
+  --color-overlay-1: oklch(0.760 0.050 246);
+  --color-style-gradient-focus-a-x: 16%;
+  --color-style-gradient-focus-a-y: 18%;
+  --color-style-gradient-focus-a-stop: 40%;
+  --color-style-gradient-focus-a-feather-stop: 22%;
+  --color-style-gradient-focus-a-color: rgb(91 165 255 / 0.22);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 14%;
+  --color-style-gradient-focus-b-stop: 30%;
+  --color-style-gradient-focus-b-feather-stop: 18%;
+  --color-style-gradient-focus-b-color: rgb(129 190 255 / 0.11);
+  --color-style-gradient-focus-core-blend: 48%;
+  --color-style-gradient-focus-feather-blend: 20%;
+  --color-style-gradient-ambient-soft-blend: 16%;
+  --color-style-gradient-ambient-blend: 24%;
+  --color-style-gradient-ambient-strong-blend: 16%;
+  --color-style-gradient-canvas-angle: 214deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.135 0.030 260);
+  --color-style-gradient-canvas-mid: oklch(0.190 0.042 256);
+  --color-style-gradient-canvas-end: oklch(0.265 0.052 252);
+  --color-style-gradient-panel-angle: 168deg;
+  --color-style-gradient-panel-mid-stop: 48%;
+  --color-style-gradient-panel-start: rgb(10 19 34 / 0.94);
+  --color-style-gradient-panel-mid: rgb(15 31 52 / 0.96);
+  --color-style-gradient-panel-end: rgb(24 43 70 / 0.97);
+  --color-style-gradient-chrome-angle: 146deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: rgb(10 17 31 / 0.96);
+  --color-style-gradient-chrome-mid: rgb(15 35 56 / 0.98);
+  --color-style-gradient-chrome-end: rgb(26 44 72 / 0.985);
+  --shell-spotlight: oklch(from var(--accent-primary) l calc(c * 0.30) h / 0.030);
+  --panel-ambient-shadow: 0 18px 46px oklch(0 0 0 / 0.24);
+}

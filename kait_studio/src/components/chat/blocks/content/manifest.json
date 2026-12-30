@@ -1,0 +1,20 @@
+{
+  "type": "content",
+  "label": "Content",
+  "category": "cognitive",
+
+  "templates": {
+    "markdown": {
+      "label": "Markdown",
+      "description": "Rich markdown rendering with syntax highlighting",
+      "component": "./Markdown.tsx",
+      "default": true,
+      "features": ["syntax_highlighting", "streaming_cursor"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["isLast", "isStreaming"]
+  }
+}

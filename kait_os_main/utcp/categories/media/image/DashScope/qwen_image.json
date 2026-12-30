@@ -1,0 +1,154 @@
+{
+    "name": "qwen_image",
+    "display_name": "Qwen - Text to Image",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Qwen text-to-image 동기 API를 UTCP HTTP wrapper로 제공합니다. 복잡한 중영문 텍스트 렌더링과 포스터/레이아웃 생성에 적합합니다.",
+    "category": "media/image",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "2.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "생성할 이미지에 대한 상세 묘사"
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "qwen-image-2.0-pro",
+                    "qwen-image-2.0-pro-2026-03-03",
+                    "qwen-image-2.0",
+                    "qwen-image-2.0-2026-03-03",
+                    "qwen-image-max",
+                    "qwen-image-max-2025-12-30",
+                    "qwen-image-plus",
+                    "qwen-image-plus-2026-01-09",
+                    "qwen-image"
+                ],
+                "default": "qwen-image-2.0-pro",
+                "description": "DashScope Singapore region에서 지원되는 Qwen text-to-image 모델"
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "size": {
+                "type": "string",
+                "description": "출력 해상도(width*height). qwen-image-2.0 계열은 custom size를 지원하고, qwen-image-plus/max 계열은 5개 고정 해상도만 지원합니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅 활성화 여부"
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "Qwen-Image 워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            }
+        },
+        "required": [
+            "prompt"
+        ]
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "text": "${inputs.prompt}"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "parameters": {
+                "negative_prompt": "${inputs.negative_prompt}",
+                "size": "${inputs.size}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "parameters.negative_prompt",
+                "parameters.size",
+                "parameters.seed"
+            ]
+        },
+        "async_operation": {
+            "enabled": false
+        }
+    },
+    "metadata": {
+        "output_type": "image",
+        "image_source": "url",
+        "image_path": "output.choices[0].message.content[0].image",
+        "hide_tool_call": true,
+        "preview_hints": {
+            "default_dimensions": {
+                "width": 1024,
+                "height": 1024
+            },
+            "format": "png"
+        },
+        "examples": [
+            {
+                "description": "Qwen 2.0 Pro 포스터 생성",
+                "input": {
+                    "prompt": "Healing-style hand-drawn poster featuring three puppies playing with a ball on lush green grass. Title text: Come Play Ball!",
+                    "model": "qwen-image-2.0-pro",
+                    "size": "1280*960",
+                    "prompt_extend": true
+                }
+            },
+            {
+                "description": "Qwen Image Plus 고정 해상도 생성",
+                "input": {
+                    "prompt": "A bookstore window display with clearly readable signs saying New Arrivals This Week and Best-Selling Novels Here.",
+                    "model": "qwen-image-plus",
+                    "size": "1664*928",
+                    "prompt_extend": true,
+                    "watermark": false
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "이 도구는 Qwen text-to-image 전용입니다. Wan text-to-image는 별도 도구로 분리되었습니다.",
+            "qwen-image-2.0 계열은 custom width*height를 지원하며 총 픽셀 수는 512*512~2048*2048 범위여야 합니다.",
+            "qwen-image-plus/max 계열은 1664*928, 1472*1104, 1328*1328, 1104*1472, 928*1664 의 5개 해상도만 지원합니다.",
+            "2026-03-15 기준 qwen-image-plus 계열 async API 문서는 n=1 고정 제약을 명시하므로, 이 도구는 비용/계약 명확성을 위해 단일 이미지 생성만 노출합니다.",
+            "이미지 URL은 24시간 후 만료될 수 있으므로 즉시 다운로드해 영속 저장소로 옮기는 것이 안전합니다."
+        ],
+        "tags": [
+            "image",
+            "qwen",
+            "dashscope",
+            "text-to-image",
+            "poster",
+            "text-rendering"
+        ]
+    }
+}

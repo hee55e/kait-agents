@@ -1,0 +1,110 @@
+{
+  "name": "anthropic_messages_stream",
+  "display_name": "Anthropic Messages Stream",
+  "description": "Stream Anthropic Messages API output over HTTP chunked response.",
+  "version": "1.0.0",
+  "category": "integrations/realtime",
+  "tags": [
+    "anthropic",
+    "stream",
+    "llm",
+    "http_stream"
+  ],
+  "icon_url": "https://www.anthropic.com/favicon.ico",
+  "env_keys": [
+    "ANTHROPIC_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http_stream",
+    "http_method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+      "auth_type": "api_key",
+      "api_key": "$ANTHROPIC_API_KEY",
+      "var_name": "x-api-key"
+    },
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "Accept": "text/event-stream"
+    },
+    "content_type": "application/json",
+    "payload": {
+      "stream": true
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "default": "claude-3-5-sonnet-latest",
+        "description": "Anthropic model name"
+      },
+      "max_tokens": {
+        "type": "integer",
+        "default": 1024,
+        "minimum": 1,
+        "maximum": 8192,
+        "description": "Maximum generated tokens"
+      },
+      "system": {
+        "type": "string",
+        "description": "Optional system prompt"
+      },
+      "temperature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Sampling temperature"
+      },
+      "messages": {
+        "type": "array",
+        "description": "Anthropic messages array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "user",
+                "assistant"
+              ]
+            },
+            "content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ]
+        }
+      }
+    },
+    "required": [
+      "messages"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "raw_stream": {
+        "type": "string",
+        "description": "Raw streamed response text"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stream a response",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain MCP in one paragraph."
+          }
+        ]
+      }
+    }
+  ]
+}

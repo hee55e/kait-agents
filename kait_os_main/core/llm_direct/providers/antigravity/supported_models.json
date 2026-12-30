@@ -1,0 +1,76 @@
+{
+    "models": [
+        {
+            "id": "gemini-3-pro-preview",
+            "display_name": "Gemini 3 Pro (Preview)",
+            "description": "최상위 성능의 멀티모달 이해 및 에이전틱 모델. 리치 비주얼, 깊은 상호작용, 차세대 추론 능력 지원.",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ],
+            "context_window": 1048576,
+            "max_output_tokens": 65536,
+            "notes": "PDF 포함 멀티모달 입력 지원. 최신 추론 기반 에이전틱 작업 최적화."
+        },
+        {
+            "id": "gemini-3-flash-preview",
+            "display_name": "Gemini 3 Flash (Preview)",
+            "description": "속도와 고성능 지능이 조화된 모델. 뛰어난 검색 및 그라운딩 능력.",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ],
+            "context_window": 1048576,
+            "max_output_tokens": 65536,
+            "notes": "지식 컷오프: 2025.01. 함수 호출, 코드 실행 상시 지원."
+        },
+        {
+            "id": "claude-3-5-sonnet",
+            "display_name": "Claude 3.5 Sonnet",
+            "description": "앤스로픽의 가장 강력한 비전 능력과 지능을 갖춘 모델. 코딩 및 에이전틱 작업 최적화.",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "thinking",
+                "structured_outputs"
+            ],
+            "context_window": 200000,
+            "max_output_tokens": 64000,
+            "notes": "Antigravity 게이트웨이를 통해 제공되는 Anthropic 고성능 모델."
+        },
+        {
+            "id": "claude-4-5-sonnet",
+            "display_name": "Claude 4.5 Sonnet (Specialized)",
+            "description": "Antigravity 전용 차세대 고추론 엔진. 복잡한 다단계 소프트웨어 개발 에이전트 전용.",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "thinking",
+                "structured_outputs"
+            ],
+            "context_window": 200000,
+            "max_output_tokens": 64000,
+            "notes": "Antigravity 아키텍처에 최적화된 최신 자율 주행 추론 모델."
+        }
+    ]
+}

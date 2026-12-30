@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "connector_id": "zoom",
+  "display_name": "Zoom",
+  "description": "Zoom 회의를 조회하고 예약하는 워크플로우를 자동화합니다.",
+  "icon_url": "https://st1.zoom.us/zoom.ico",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "rotating_must_replace",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "not_required_confidential",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "compatibility_only",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://zoom.us/oauth/authorize",
+  "token_url": "https://zoom.us/oauth/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "use_pkce": false
+    },
+    "refresh": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "include_client_id": false,
+      "refresh_token_policy": "rotating_must_replace"
+    }
+  },
+  "scopes": [
+    "meeting:read:list_meetings",
+    "meeting:read:meeting",
+    "meeting:write:meeting",
+    "meeting:update:meeting",
+    "meeting:delete:meeting",
+    "user:read:user",
+    "cloud_recording:read:list_user_recordings"
+  ],
+  "client_id_env": "ZOOM_CLIENT_ID",
+  "client_secret_env": "ZOOM_CLIENT_SECRET",
+  "token_env": "ZOOM_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://zoom.us/oauth/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "ZOOM_ACCESS_TOKEN",
+      "refresh_token": "ZOOM_REFRESH_TOKEN",
+      "expires_at": "ZOOM_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "extra_params": {
+    "response_type": "code"
+  },
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://marketplace.zoom.us/develop/create",
+        "documentation_url": "https://developers.zoom.us/docs/integrations/oauth/"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Register the full public backend URL plus this callback path in the provider app. KAIT stores only env key names and encrypted credential values."
+        ]
+      },
+      "instructions": [
+        "Create or open a Zoom OAuth app in the Zoom App Marketplace.",
+        "Configure the OAuth redirect URL/allow list for the KAIT callback URL.",
+        "Copy the Zoom client ID and client secret into KAIT."
+      ]
+    },
+    "active_oauth_profile": "confidential_general_oauth",
+    "oauth_profiles": [
+      {
+        "id": "confidential_general_oauth",
+        "application_ownership": "deployment_managed",
+        "client_type": "confidential",
+        "client_auth_method": "basic",
+        "pkce": "not_required_confidential",
+        "implementation_status": "enabled",
+        "selectable": true
+      },
+      {
+        "id": "public_pkce",
+        "application_ownership": "deployment_managed",
+        "client_type": "public",
+        "client_auth_method": "none",
+        "pkce": "s256",
+        "implementation_status": "planned",
+        "selectable": false,
+        "reason": "Requires a typed OAuth profile selector across callback state, refresh persistence, API, and Studio before activation."
+      },
+      {
+        "id": "server_to_server",
+        "application_ownership": "workload_identity",
+        "client_type": "confidential",
+        "credential_owner": "workload",
+        "implementation_status": "planned",
+        "selectable": false,
+        "reason": "Non-user-delegated workload authentication is a separate contract and has no current KAIT runtime owner."
+      }
+    ],
+    "research_note": "KAIT DOCS/source/connector_oauth_first_rest_leaf_implementation_handoff_2026-08-03.md"
+  }
+}

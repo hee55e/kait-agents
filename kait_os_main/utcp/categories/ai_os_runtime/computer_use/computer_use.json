@@ -1,0 +1,6715 @@
+{
+  "name": "computer_use",
+  "display_name": "Windows Computer Use",
+  "description": "Prefer action='run' for the shared Windows desktop: short JavaScript, persistent global desktop and top-level await. Physical input can interrupt visible actions. For requested separate/concurrent Linux GUI work, use top-level action='workspace' (Docker-backed, never a host fallback), operation='status' then 'resume' or 'start' when authorized. Discover guest commands with operation='act', command='list_commands', params={}; never call workspace inside desktop.call or substitute host input. Windows SDK: apps(query), requestAccess(apps,reason?), windows(app?), use(window), observe(), zoom({region}), screen(), clickScreen({x,y}), cursorPosition(), move(), moveRelative(), click(), doubleClick(), rightClick(), drag(), scroll(), type(text), setValue(), key(key), hotkey(keys), keyDown(key), keyUp(key), hold(key,ms), mouseDown(), mouseUp(), mouseHold(), release(), wait(options), sequence(steps). Use fresh windows() entries (including untitled popups) after catalog refresh; observe the exact target again. desktop.call({action,...}) is typed compatibility. run bootstraps the native session through the shared gate when needed; do not call start/end/cancel/run/reset inside desktop.call. After code_partial_requires_remaining_commands inspect partial_progress and submit only remaining code. Every host operation passes the ordinary shared gate: code permission never approves request_access or other effects. Images remain media segments; return an expression or console.log for values. reset clears only JS state, not grants/lease/apps. Timeout covers kernel and awaited gated operations; code_result.timeout_diagnostic separates stages without disclosing arguments. Timeout is not rollback: inspect before retry, never replay effects blindly. A denied portable launch may expose an exact proposal in code_result.actions' launch entry apps[0]; requestAccess it in a NEW run before any intended launch, without catalog refresh. Existing typed actions and start/end/status/cancel remain compatibility/recovery. Use launch only when a new instance is intended; inspect fresh feedback across focus/modal transitions. Coordinates, game held keys/mouse and switching between discovered windows remain supported. Account/payment/destructive/credential protections, physical Esc and cleanup remain enforced. moveRelative({dx,dy}) sends bounded signed relative mouse counts through guarded visible input for pointer-lock aiming; verify camera response, not just dispatch. screen({monitor_id?}) returns the real policy-filtered display and media. clickScreen({x,y}) uses its current image-pixel frame automatically; coordinate_space=physical_screen_px in the SDK converts using that same frame origin. Take a fresh screen after a click. No visible app grants is an explicit refusal, not a black-image success.",
+  "version": "1.0.0",
+  "category": "core",
+  "tags": [
+    "windows",
+    "computer-use",
+    "desktop",
+    "accessibility",
+    "native"
+  ],
+  "icon_url": "/tool-icons/computer_use/computer_use.svg",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "native-computer-use",
+    "connector_type": "native",
+    "connector_display_name": "Windows Computer Use",
+    "risk": "high",
+    "risk_level": "high",
+    "output_type": "json",
+    "execution_surface": "kait_utcp",
+    "structured_failure_passthrough": true,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "mutating_actions": [
+      "start",
+      "list_apps",
+      "list_windows",
+      "launch",
+      "activate_window",
+      "observe",
+      "screen",
+      "click_screen",
+      "click",
+      "double_click",
+      "right_click",
+      "type",
+      "keypress",
+      "hotkey",
+      "scroll",
+      "drag",
+      "set_value",
+      "wait",
+      "mouse_move",
+      "mouse_move_relative",
+      "mouse_down",
+      "mouse_hold",
+      "key_down",
+      "hold_key",
+      "cursor_position",
+      "sequence",
+      "zoom",
+      "request_access",
+      "workspace"
+    ],
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "lock_scope": "computer_use_user",
+    "lock_timeout_ms": 10000,
+    "share_db_session": true,
+    "tool_timeout_seconds": 360,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "start": {
+          "fields": [],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "status": {
+          "fields": [],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "list_apps": {
+          "fields": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "list_windows": {
+          "fields": [
+            "app_ref"
+          ],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "launch": {
+          "fields": [
+            "app_ref",
+            "executable_path",
+            "start_minimized"
+          ],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "app_ref"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "executable_path"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "executable_path"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "app_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "activate_window": {
+          "fields": [
+            "window_ref"
+          ],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "observe": {
+          "fields": [
+            "window_ref",
+            "query"
+          ],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "click": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "mouse_button",
+            "click_count",
+            "x",
+            "y",
+            "delivery",
+            "modifiers"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "element_ref"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "double_click": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "x",
+            "y",
+            "delivery",
+            "modifiers",
+            "mouse_button"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "element_ref"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "right_click": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "x",
+            "y",
+            "delivery",
+            "modifiers",
+            "mouse_button"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "element_ref"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "x",
+            "y",
+            "text",
+            "text_mode",
+            "delivery"
+          ],
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "required": [],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "keypress": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "key",
+            "delivery",
+            "repeat"
+          ],
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "hotkey": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "keys",
+            "delivery",
+            "repeat"
+          ],
+          "required": [
+            "keys"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "keys": {
+              "minItems": 2
+            }
+          },
+          "requirements": []
+        },
+        "scroll": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "direction",
+            "amount",
+            "scroll_by",
+            "x",
+            "y",
+            "delivery",
+            "modifiers"
+          ],
+          "required": [
+            "direction"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "required": [],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "element_ref"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "scroll_by"
+                  ],
+                  "properties": {
+                    "scroll_by": {
+                      "const": "page"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "drag": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "from_x",
+            "from_y",
+            "to_x",
+            "to_y",
+            "duration_ms",
+            "delivery",
+            "modifiers",
+            "mouse_button",
+            "path"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "from_x",
+                    "from_y",
+                    "to_x",
+                    "to_y"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "path"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "path"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "from_x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "from_y"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "to_x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "to_y"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "duration_ms"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "duration_ms"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "duration_ms": {
+                      "minimum": 100
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "required": [
+                  "delivery"
+                ],
+                "properties": {
+                  "delivery": {
+                    "const": "background"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "duration_ms": {
+                    "maximum": 10000
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "set_value": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "element_ref",
+            "value",
+            "delivery"
+          ],
+          "required": [
+            "element_ref",
+            "value"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "properties": {
+                "delivery": {
+                  "enum": [
+                    "background"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "wait": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "duration_ms"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "duration_ms"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "duration_ms": {
+                      "minimum": 100
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "cancel": {
+          "fields": [],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "end": {
+          "fields": [],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "mouse_move": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "x",
+            "y",
+            "path",
+            "duration_ms",
+            "modifiers",
+            "delivery"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "path"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "path"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "duration_ms"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "mouse_down": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "x",
+            "y",
+            "mouse_button",
+            "modifiers",
+            "delivery"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "required": [],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mouse_up": {
+          "fields": [
+            "window_ref",
+            "mouse_button",
+            "delivery"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "mouse_hold": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "x",
+            "y",
+            "mouse_button",
+            "duration_ms",
+            "modifiers",
+            "delivery"
+          ],
+          "required": [
+            "mouse_button",
+            "duration_ms"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "required": [],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "y"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "key_down": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "key",
+            "delivery"
+          ],
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "key_up": {
+          "fields": [
+            "window_ref",
+            "key",
+            "delivery"
+          ],
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "hold_key": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "key",
+            "keys",
+            "duration_ms",
+            "delivery"
+          ],
+          "required": [
+            "duration_ms"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "key"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "keys"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "keys"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "key"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "release_inputs": {
+          "fields": [
+            "window_ref",
+            "delivery"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "cursor_position": {
+          "fields": [
+            "window_ref"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "sequence": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "steps",
+            "delivery"
+          ],
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "zoom": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "region"
+          ],
+          "required": [
+            "region"
+          ],
+          "additionalProperties": false,
+          "requirements": []
+        },
+        "request_access": {
+          "fields": [
+            "apps",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "apps"
+          ],
+          "requirements": []
+        },
+        "workspace": {
+          "fields": [
+            "operation",
+            "command",
+            "params",
+            "timeout_seconds",
+            "workspace_steps",
+            "capture",
+            "guest_path",
+            "file_name"
+          ],
+          "required": [
+            "operation"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "status"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "start"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "resume"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "observe"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "act"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "command"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "sequence"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "workspace_steps"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "get"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "guest_path",
+                  "file_name"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "put"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "guest_path",
+                  "file_name"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "suspend"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "const": "stop"
+                  }
+                }
+              },
+              "then": {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "params"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "timeout_seconds"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workspace_steps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "capture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "file_name"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "run": {
+          "fields": [
+            "code",
+            "timeout_ms"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "requirements": []
+        },
+        "reset": {
+          "fields": [],
+          "additionalProperties": false,
+          "required": [],
+          "requirements": []
+        },
+        "mouse_move_relative": {
+          "fields": [
+            "window_ref",
+            "observation_id",
+            "dx",
+            "dy",
+            "delivery"
+          ],
+          "required": [
+            "dx",
+            "dy"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "not": {
+                "properties": {
+                  "dx": {
+                    "const": 0
+                  },
+                  "dy": {
+                    "const": 0
+                  }
+                },
+                "required": [
+                  "dx",
+                  "dy"
+                ]
+              }
+            },
+            {
+              "properties": {
+                "delivery": {
+                  "enum": [
+                    "visible"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "screen": {
+          "fields": [
+            "monitor_id"
+          ],
+          "required": [],
+          "additionalProperties": false
+        },
+        "click_screen": {
+          "fields": [
+            "frame_id",
+            "x",
+            "y",
+            "coordinate_space",
+            "mouse_button",
+            "click_count",
+            "modifiers"
+          ],
+          "required": [
+            "frame_id",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.computer_use.windows_native.manager",
+    "function": "computer_use"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "run",
+          "reset",
+          "start",
+          "status",
+          "list_apps",
+          "list_windows",
+          "launch",
+          "activate_window",
+          "observe",
+          "screen",
+          "click_screen",
+          "click",
+          "double_click",
+          "right_click",
+          "type",
+          "keypress",
+          "hotkey",
+          "scroll",
+          "drag",
+          "set_value",
+          "wait",
+          "cancel",
+          "end",
+          "mouse_move",
+          "mouse_move_relative",
+          "mouse_down",
+          "mouse_up",
+          "mouse_hold",
+          "key_down",
+          "key_up",
+          "hold_key",
+          "release_inputs",
+          "cursor_position",
+          "sequence",
+          "zoom",
+          "request_access",
+          "workspace"
+        ],
+        "description": "Prefer run(code) for persistent JavaScript through desktop.call; reset clears only code state. Typed actions remain available for compatibility/recovery."
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 65536,
+        "pattern": "\\S",
+        "description": "Persistent JavaScript (at most 65536 UTF-8 bytes), top-level await and desktop.call({action,...}); variables survive run calls. No direct host/Node access."
+      },
+      "timeout_ms": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 300000,
+        "description": "Execution deadline in ms. Timeout does not roll back desktop effects or authorize replay."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "run"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "pattern": "\\S",
+            "description": "Persistent JavaScript (at most 65536 UTF-8 bytes), top-level await and desktop.call({action,...}); variables survive run calls. No direct host/Node access."
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "description": "Execution deadline in ms. Timeout does not roll back desktop effects or authorize replay."
+          }
+        },
+        "required": [
+          "action",
+          "code"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "reset"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_apps"
+            ]
+          },
+          "query": {
+            "$ref": "#/$defs/query"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_windows"
+            ]
+          },
+          "app_ref": {
+            "$ref": "#/$defs/app_ref"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "launch"
+            ]
+          },
+          "app_ref": {
+            "$ref": "#/$defs/app_ref"
+          },
+          "executable_path": {
+            "$ref": "#/$defs/executable_path"
+          },
+          "start_minimized": {
+            "$ref": "#/$defs/start_minimized"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "app_ref"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "executable_path"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "executable_path"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "app_ref"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "activate_window"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "observe"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "query": {
+            "$ref": "#/$defs/query"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "click"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "click_count": {
+            "$ref": "#/$defs/click_count"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "element_ref"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "double_click"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "element_ref"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "right_click"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "element_ref"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "type"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "text": {
+            "$ref": "#/$defs/text"
+          },
+          "text_mode": {
+            "type": "string",
+            "enum": [
+              "unicode",
+              "physical"
+            ],
+            "description": "Default unicode. Explicit physical uses target keyboard layout for raw-input apps such as Blender; unsupported characters reject before input. Visible delivery only; never retries."
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "text"
+        ],
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "keypress"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "repeat": {
+            "$ref": "#/$defs/repeat"
+          }
+        },
+        "required": [
+          "action",
+          "key"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "hotkey"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "keys": {
+            "$ref": "#/$defs/keys",
+            "minItems": 2
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "repeat": {
+            "$ref": "#/$defs/repeat"
+          }
+        },
+        "required": [
+          "action",
+          "keys"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "scroll"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "direction": {
+            "$ref": "#/$defs/direction"
+          },
+          "amount": {
+            "$ref": "#/$defs/amount"
+          },
+          "scroll_by": {
+            "$ref": "#/$defs/scroll_by"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          }
+        },
+        "required": [
+          "action",
+          "direction"
+        ],
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "scroll_by"
+                ],
+                "properties": {
+                  "scroll_by": {
+                    "const": "page"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "drag"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "from_x": {
+            "$ref": "#/$defs/from_x"
+          },
+          "from_y": {
+            "$ref": "#/$defs/from_y"
+          },
+          "to_x": {
+            "$ref": "#/$defs/to_x"
+          },
+          "to_y": {
+            "$ref": "#/$defs/to_y"
+          },
+          "duration_ms": {
+            "$ref": "#/$defs/duration_ms"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "from_x",
+                  "from_y",
+                  "to_x",
+                  "to_y"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "path"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "from_x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "from_y"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "to_x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "to_y"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "duration_ms"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "duration_ms"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "duration_ms": {
+                    "minimum": 100
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "if": {
+              "required": [
+                "delivery"
+              ],
+              "properties": {
+                "delivery": {
+                  "const": "background"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "duration_ms": {
+                  "maximum": 10000
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "set_value"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "element_ref": {
+            "$ref": "#/$defs/element_ref"
+          },
+          "value": {
+            "$ref": "#/$defs/value"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "element_ref",
+          "value"
+        ],
+        "allOf": [
+          {
+            "properties": {
+              "delivery": {
+                "enum": [
+                  "background"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "wait"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "duration_ms": {
+            "$ref": "#/$defs/duration_ms"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "duration_ms"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "duration_ms": {
+                    "minimum": 100
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "cancel"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "end"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mouse_move"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          },
+          "duration_ms": {
+            "$ref": "#/$defs/duration_ms"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "path"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "path"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "duration_ms"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mouse_move_relative"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "dx": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "dy": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "dx",
+          "dy"
+        ],
+        "allOf": [
+          {
+            "not": {
+              "properties": {
+                "dx": {
+                  "const": 0
+                },
+                "dy": {
+                  "const": 0
+                }
+              },
+              "required": [
+                "dx",
+                "dy"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "delivery": {
+                "enum": [
+                  "visible"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mouse_down"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mouse_up"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mouse_hold"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "duration_ms": {
+            "$ref": "#/$defs/duration_ms"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "mouse_button",
+          "duration_ms"
+        ],
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "x"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "key_down"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "key"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "key_up"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "key"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "hold_key"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "keys": {
+            "$ref": "#/$defs/keys"
+          },
+          "duration_ms": {
+            "$ref": "#/$defs/duration_ms"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "duration_ms"
+        ],
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "required": [
+                  "key"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "keys"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "keys"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "key"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "release_inputs"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "cursor_position"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "sequence"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "steps": {
+            "$ref": "#/$defs/steps"
+          },
+          "delivery": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "required": [
+          "action",
+          "steps"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "zoom"
+            ]
+          },
+          "window_ref": {
+            "$ref": "#/$defs/window_ref"
+          },
+          "observation_id": {
+            "$ref": "#/$defs/observation_id"
+          },
+          "region": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "required": [
+          "action",
+          "region"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "request_access"
+            ]
+          },
+          "apps": {
+            "$ref": "#/$defs/access_entries"
+          },
+          "reason": {
+            "$ref": "#/$defs/access_reason"
+          }
+        },
+        "required": [
+          "action",
+          "apps"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "workspace"
+            ]
+          },
+          "operation": {
+            "$ref": "#/$defs/operation"
+          },
+          "command": {
+            "$ref": "#/$defs/command"
+          },
+          "params": {
+            "$ref": "#/$defs/params"
+          },
+          "timeout_seconds": {
+            "$ref": "#/$defs/timeout_seconds"
+          },
+          "workspace_steps": {
+            "$ref": "#/$defs/workspace_steps"
+          },
+          "capture": {
+            "$ref": "#/$defs/capture"
+          },
+          "guest_path": {
+            "$ref": "#/$defs/guest_path"
+          },
+          "file_name": {
+            "$ref": "#/$defs/file_name"
+          }
+        },
+        "required": [
+          "action",
+          "operation"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "status"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "start"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "resume"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "observe"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "act"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "command"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "sequence"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "workspace_steps"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "get"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "guest_path",
+                "file_name"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "put"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "guest_path",
+                "file_name"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "suspend"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "operation"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "stop"
+                }
+              }
+            },
+            "then": {
+              "required": [],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "command"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "params"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timeout_seconds"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_steps"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "guest_path"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "file_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "screen"
+            ]
+          },
+          "monitor_id": {
+            "$ref": "#/$defs/monitor_id"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "click_screen"
+            ]
+          },
+          "frame_id": {
+            "$ref": "#/$defs/frame_id"
+          },
+          "x": {
+            "$ref": "#/$defs/x"
+          },
+          "y": {
+            "$ref": "#/$defs/y"
+          },
+          "coordinate_space": {
+            "$ref": "#/$defs/coordinate_space"
+          },
+          "mouse_button": {
+            "$ref": "#/$defs/mouse_button"
+          },
+          "click_count": {
+            "$ref": "#/$defs/click_count"
+          },
+          "modifiers": {
+            "$ref": "#/$defs/modifiers"
+          }
+        },
+        "required": [
+          "action",
+          "frame_id",
+          "x",
+          "y"
+        ]
+      }
+    ],
+    "$defs": {
+      "app_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Opaque app reference returned by the latest list_apps or launch result; catalog refreshes revoke older app refs."
+      },
+      "executable_path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32767,
+        "description": "Launch-only absolute path to an existing Windows .exe when the app catalog has no usable app_ref. It is never interpreted as a command line. In grant mode an ungranted, policy-eligible file is not launched: the denial returns apps[0] as a session-local approval proposal. Copy only its access fields into request_access; after approval use its app_ref. Catalog refresh revokes the proposal."
+      },
+      "window_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Optional target override. Omit to reuse the current or sole window."
+      },
+      "observation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Optional snapshot override. Omit to reuse the latest observation."
+      },
+      "element_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Opaque element reference scoped to the specified observation."
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 10000,
+        "description": "Optional case-insensitive app name or image-path filter for list_apps, or accessibility-tree query for observe. Search a requested program when the full app list is shortened."
+      },
+      "mouse_button": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right",
+          "middle",
+          "x1",
+          "x2"
+        ],
+        "default": "left",
+        "description": "Pointer gesture button; default left, right_click defaults right."
+      },
+      "click_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "default": 1,
+        "description": "Click-only single, double, or triple click count."
+      },
+      "x": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767,
+        "description": "Window-screenshot x coordinate from the specified observation."
+      },
+      "y": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767,
+        "description": "Window-screenshot y coordinate from the specified observation."
+      },
+      "from_x": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767
+      },
+      "from_y": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767
+      },
+      "to_x": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767
+      },
+      "to_y": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 1000000,
+        "description": "Literal text, preserving whitespace and Unicode. Visible type with x/y or an element target dispatches a focus click first; without a target it uses current focus. For asynchronous field transitions, click separately and inspect the fresh observation before typing. Dispatch alone does not verify field focus or text effect."
+      },
+      "value": {
+        "type": "string",
+        "maxLength": 1000000,
+        "description": "Value for an explicitly targeted accessibility element. Credential-like values remain redacted from observations."
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Key name, or a + separated chord for keypress. Supports Control_L, Shift_L, period, comma, slash, KP_0..KP_9 and Numpad_Enter. Shifted punctuation requires explicit Shift. Held-key actions use individual names. meta is the Windows key and primary is Ctrl on Windows. System key combinations need the owner's allow_system_key_combos, which opens only Alt+Tab, Alt+Shift+Tab, Alt+Esc, Alt+F4, Win+D, Win+Tab and Win+arrow keys; the Windows key alone, other Windows-key combinations, Ctrl+Esc, Ctrl+Shift+Esc and Ctrl+Alt+Del are never sent."
+      },
+      "keys": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": "One bounded key chord. System key combinations follow allow_system_key_combos (see key)."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ]
+      },
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 3
+      },
+      "scroll_by": {
+        "type": "string",
+        "enum": [
+          "line",
+          "page"
+        ],
+        "default": "line"
+      },
+      "duration_ms": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300000,
+        "default": 500,
+        "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+      },
+      "start_minimized": {
+        "type": "boolean",
+        "default": false,
+        "description": "Launch-only option; start the selected app minimized when supported."
+      },
+      "delivery": {
+        "type": "string",
+        "enum": [
+          "visible",
+          "background"
+        ]
+      },
+      "modifiers": {
+        "type": "array",
+        "maxItems": 8,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "ctrl",
+            "control",
+            "alt",
+            "shift",
+            "lctrl",
+            "rctrl",
+            "lalt",
+            "ralt",
+            "lshift",
+            "rshift",
+            "meta",
+            "primary"
+          ]
+        }
+      },
+      "repeat": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "path": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 1000,
+        "description": "Window-screenshot pixels. t_ms starts at zero and strictly increases; final t_ms is duration. No simultaneous coordinates/duration_ms.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32767,
+              "description": "Window-screenshot x coordinate from the specified observation."
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32767,
+              "description": "Window-screenshot y coordinate from the specified observation."
+            },
+            "t_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 300000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "t_ms"
+          ]
+        }
+      },
+      "region": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767
+        },
+        "description": "Crop [x0,y0,x1,y1], exclusive upper edges, positive area inside observation; does not reset coordinate frame."
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "Ordered fail-stop batch; all children validated before dispatch, shared target, aggregate requested duration <=300000ms. Children do not wait for application focus or modal settlement. Split field/dialog transitions into separate actions with fresh observations before typing; verify the final app effect.",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "click"
+                  ]
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                },
+                "click_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3,
+                  "default": 1,
+                  "description": "Click-only single, double, or triple click count."
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "double_click"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "drag"
+                  ]
+                },
+                "from_x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                },
+                "from_y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                },
+                "to_x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                },
+                "to_y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300000,
+                  "default": 500,
+                  "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                },
+                "path": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 1000,
+                  "description": "Window-screenshot pixels. t_ms starts at zero and strictly increases; final t_ms is duration. No simultaneous coordinates/duration_ms.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32767,
+                        "description": "Window-screenshot x coordinate from the specified observation."
+                      },
+                      "y": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32767,
+                        "description": "Window-screenshot y coordinate from the specified observation."
+                      },
+                      "t_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "t_ms"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "from_x",
+                        "from_y",
+                        "to_x",
+                        "to_y"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "path"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "path"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "from_x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "from_y"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to_x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to_y"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "duration_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "duration_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "duration_ms": {
+                          "minimum": 100
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "hold_key"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "One bounded key name. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "keys": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "description": "One bounded key chord. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300000,
+                  "default": 500,
+                  "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "duration_ms"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "key"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "keys"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "keys"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "key"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "hotkey"
+                  ]
+                },
+                "keys": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "description": "One bounded key chord. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "repeat": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "action",
+                "keys"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "key_down"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "One bounded key name. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "key"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "key_up"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "One bounded key name. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "key"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "keypress"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "One bounded key name. System key combinations follow allow_system_key_combos (see key)."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "repeat": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "action",
+                "key"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "mouse_down"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "mouse_hold"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300000,
+                  "default": 500,
+                  "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "mouse_button",
+                "duration_ms"
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "mouse_move"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "path": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 1000,
+                  "description": "Window-screenshot pixels. t_ms starts at zero and strictly increases; final t_ms is duration. No simultaneous coordinates/duration_ms.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32767,
+                        "description": "Window-screenshot x coordinate from the specified observation."
+                      },
+                      "y": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32767,
+                        "description": "Window-screenshot y coordinate from the specified observation."
+                      },
+                      "t_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "t_ms"
+                    ]
+                  }
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300000,
+                  "default": 500,
+                  "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "path"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "path"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "duration_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "mouse_move_relative"
+                  ]
+                },
+                "dx": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767
+                },
+                "dy": {
+                  "type": "integer",
+                  "minimum": -32768,
+                  "maximum": 32767
+                },
+                "delivery": {
+                  "$ref": "#/$defs/delivery"
+                }
+              },
+              "required": [
+                "action",
+                "dx",
+                "dy"
+              ],
+              "allOf": [
+                {
+                  "not": {
+                    "properties": {
+                      "dx": {
+                        "const": 0
+                      },
+                      "dy": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "dx",
+                      "dy"
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "delivery": {
+                      "enum": [
+                        "visible"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "mouse_up"
+                  ]
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "release_inputs"
+                  ]
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "right_click"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                },
+                "mouse_button": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "middle",
+                    "x1",
+                    "x2"
+                  ],
+                  "default": "left",
+                  "description": "Pointer gesture button; default left, right_click defaults right."
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "element_ref"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "scroll"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down",
+                    "left",
+                    "right"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50,
+                  "default": 3
+                },
+                "scroll_by": {
+                  "type": "string",
+                  "enum": [
+                    "line",
+                    "page"
+                  ],
+                  "default": "line"
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ctrl",
+                      "control",
+                      "alt",
+                      "shift",
+                      "lctrl",
+                      "rctrl",
+                      "lalt",
+                      "ralt",
+                      "lshift",
+                      "rshift",
+                      "meta",
+                      "primary"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "action",
+                "direction"
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "scroll_by"
+                      ],
+                      "properties": {
+                        "scroll_by": {
+                          "const": "page"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "type"
+                  ]
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot x coordinate from the specified observation."
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Window-screenshot y coordinate from the specified observation."
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 1000000,
+                  "description": "Text to enter into the explicitly targeted control."
+                },
+                "text_mode": {
+                  "type": "string",
+                  "enum": [
+                    "unicode",
+                    "physical"
+                  ],
+                  "description": "Default unicode; physical uses target layout, rejects unmapped characters, visible only."
+                },
+                "delivery": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "background"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "text"
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "element_ref"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "x"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "y"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "wait"
+                  ]
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300000,
+                  "default": 500,
+                  "description": "Hold/move minimum 1ms; legacy wait/endpoint drag minimum 100ms. Timed paths carry their own duration."
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "duration_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "properties": {
+                        "duration_ms": {
+                          "minimum": 100
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "status",
+          "start",
+          "resume",
+          "observe",
+          "screen",
+          "click_screen",
+          "act",
+          "sequence",
+          "get",
+          "put",
+          "suspend",
+          "stop"
+        ]
+      },
+      "command": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "PAC guest command name. First use list_commands (empty params) to read the live guest catalog. Use its names and parameters; native Windows action names do not apply."
+      },
+      "params": {
+        "type": "object",
+        "description": "Parameters from the live guest list_commands catalog; 64 KiB total request bound. Keyboard key names are case-sensitive guest pynput names, for example esc, enter, ctrl and shift. Use type_text for Unicode text."
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60
+      },
+      "workspace_steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "params": {
+              "type": "object",
+              "description": "PAC guest command parameters; 64 KiB total request bound."
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "command"
+          ]
+        },
+        "description": "Ordered PAC guest commands; timeout total at most 240 seconds. Stops on first failure; no replay. Screenshot images follow step order; the optional final capture is last."
+      },
+      "capture": {
+        "type": "boolean"
+      },
+      "guest_path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Absolute path inside the task guest, never a host path."
+      },
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Single filename in this task runtime transfer folder, not an arbitrary host path."
+      },
+      "access_entries": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "description": "request_access only: copy only app_ref, display_name, category, tier, has_launch_args and image_path (only when present) from each selected latest list_apps entry or a portable launch denial's apps[0] proposal, preserving their values. Never copy the whole entry, discovery/status fields (name, running, active, launchable, grantable, granted), or a free-text name. The owner approves this exact list; each app is measured again when the call runs and a changed app is refused as access_proposal_stale.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "app_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "image_path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32767
+            },
+            "category": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "tier": {
+              "type": "string",
+              "enum": [
+                "deny",
+                "read",
+                "click",
+                "full"
+              ]
+            },
+            "has_launch_args": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "app_ref",
+            "display_name",
+            "category",
+            "tier",
+            "has_launch_args"
+          ]
+        }
+      },
+      "access_reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Why these apps are needed; shown to the owner with the approval."
+      },
+      "dx": {
+        "type": "integer",
+        "minimum": -32768,
+        "maximum": 32767
+      },
+      "dy": {
+        "type": "integer",
+        "minimum": -32768,
+        "maximum": 32767
+      },
+      "frame_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "monitor_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "coordinate_space": {
+        "type": "string",
+        "enum": [
+          "image_pixel"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "inactive",
+          "listed",
+          "launched",
+          "launch_timeout",
+          "observed",
+          "dispatched",
+          "verified",
+          "cancelled",
+          "ended",
+          "blocked",
+          "outcome_unknown",
+          "error",
+          "granted",
+          "not_created",
+          "completed"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "summary": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "execution_surface": {
+        "type": "string",
+        "enum": [
+          "kait_utcp"
+        ]
+      },
+      "session": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "indicator_active": {
+            "type": "boolean"
+          },
+          "cleanup_complete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "session_id",
+          "active",
+          "cancelled",
+          "indicator_active"
+        ]
+      },
+      "apps": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "app_ref": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "running": {
+              "type": "boolean"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "launchable": {
+              "type": "boolean"
+            },
+            "display_name": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "image_path": {
+              "type": "string",
+              "maxLength": 32767
+            },
+            "category": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "tier": {
+              "type": "string",
+              "enum": [
+                "deny",
+                "read",
+                "click",
+                "full"
+              ]
+            },
+            "has_launch_args": {
+              "type": "boolean"
+            },
+            "grantable": {
+              "type": "boolean"
+            },
+            "granted": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "app_ref",
+            "name",
+            "running",
+            "active",
+            "launchable"
+          ]
+        }
+      },
+      "windows": {
+        "type": "array",
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "window_ref": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "app_ref": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "app_name": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "bounds": {
+              "$ref": "#/$defs/window_bounds"
+            },
+            "minimized": {
+              "type": "boolean"
+            },
+            "is_on_screen": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "window_ref",
+            "app_name",
+            "title",
+            "bounds",
+            "minimized",
+            "is_on_screen"
+          ]
+        }
+      },
+      "target": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "window_ref": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "app_ref": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "app_name": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "bounds": {
+            "$ref": "#/$defs/window_bounds"
+          },
+          "minimized": {
+            "type": "boolean"
+          },
+          "is_on_screen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "window_ref",
+          "app_name",
+          "title",
+          "bounds",
+          "minimized",
+          "is_on_screen"
+        ]
+      },
+      "observation": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/observation"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "window_ref": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "screenshot": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "capture_path": {
+                    "type": "string",
+                    "maxLength": 32767
+                  },
+                  "asset_ref": {
+                    "type": "string",
+                    "maxLength": 32767
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "coordinate_frame": {
+                    "type": "object"
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 32767
+                  },
+                  "mime_type": {
+                    "type": "string",
+                    "enum": [
+                      "image/png",
+                      "image/jpeg"
+                    ]
+                  },
+                  "source_region": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "source_observation_id": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "source_coordinate_frame": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "width",
+                  "height",
+                  "source_region",
+                  "source_observation_id",
+                  "source_coordinate_frame"
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "window_ref",
+              "screenshot"
+            ]
+          }
+        ]
+      },
+      "driver": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "observation_tool": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "tool",
+          "accepted"
+        ]
+      },
+      "verification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fresh": {
+            "type": "boolean"
+          },
+          "fresh_observation": {
+            "type": "boolean"
+          },
+          "backend_verified": {
+            "type": "boolean"
+          },
+          "foreground_fallback": {
+            "type": "boolean"
+          },
+          "observation_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "before_observation_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "after_observation_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "observation_failure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage",
+              "exception_class",
+              "cause"
+            ],
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "related_before_capture",
+                  "initial_capture",
+                  "related_after_capture",
+                  "related_capture"
+                ]
+              },
+              "exception_class": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "cause": {
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "element_ref": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "original_action": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "process_discovered": {
+            "type": "boolean"
+          },
+          "window_discovered": {
+            "type": "boolean"
+          },
+          "timed_out": {
+            "type": "boolean"
+          },
+          "cleanup_complete": {
+            "type": "boolean"
+          },
+          "foreground_verified": {
+            "type": "boolean"
+          },
+          "launch_association_verified": {
+            "type": "boolean"
+          },
+          "launch_dispatched": {
+            "type": "boolean"
+          },
+          "original_coordinate_authority_unchanged": {
+            "type": "boolean"
+          },
+          "inserted_events": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activation_method": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "activation_stage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "restore_state": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "dispatch_state": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "effect_state": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      },
+      "audit_id": {
+        "type": "string"
+      },
+      "output_segments": {
+        "type": "array",
+        "maxItems": 21,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image"
+                  ]
+                },
+                "image_url": {
+                  "type": "string",
+                  "maxLength": 45000000
+                },
+                "detail": {
+                  "type": "string",
+                  "enum": [
+                    "original"
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "image_url",
+                "detail"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "image_url"
+                },
+                "image_url": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "maxLength": 45000000
+                    },
+                    "detail": {
+                      "enum": [
+                        "auto"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "detail"
+                  ]
+                },
+                "asset_ref": {
+                  "type": "string",
+                  "maxLength": 32767
+                },
+                "capture_path": {
+                  "type": "string",
+                  "maxLength": 32767
+                },
+                "coordinate_frame": {
+                  "type": "object"
+                },
+                "basis_frame_id": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "source_observation_id": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "source_region": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "type",
+                "image_url"
+              ]
+            }
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "dispatch_state": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "input_state": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "observation_state": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "effect_state": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "coordinate_frame": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "uia_status": {
+        "type": [
+          "string",
+          "object"
+        ]
+      },
+      "steps": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object"
+        }
+      },
+      "sequence_results": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object"
+        }
+      },
+      "cursor_position": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      },
+      "capture_path": {
+        "type": "string",
+        "maxLength": 32767
+      },
+      "asset_ref": {
+        "type": "string",
+        "maxLength": 32767
+      },
+      "workspace": {
+        "type": "object",
+        "description": "PAC isolated operation receipt, authenticated computer identity and capture metadata. PNGs are delivered inline in output_segments in step order, with the final capture last; dispatch is not verified app effect."
+      },
+      "access": {
+        "type": "object",
+        "description": "status and request_access: the access mode, the apps granted to this session with their category and tier, who holds this computer and what this host supports.",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "grant",
+              "open",
+              "unknown"
+            ]
+          },
+          "grants": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "display_name": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "image_path": {
+                  "type": "string",
+                  "maxLength": 32767
+                },
+                "category": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "deny",
+                    "read",
+                    "click",
+                    "full"
+                  ]
+                },
+                "has_launch_args": {
+                  "type": "boolean"
+                },
+                "granted_at": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "display_name",
+                "category",
+                "tier",
+                "has_launch_args"
+              ]
+            }
+          },
+          "lease": {
+            "type": "object"
+          },
+          "capabilities": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "mode",
+          "grants"
+        ]
+      },
+      "code_result": {
+        "type": "object",
+        "description": "Script value, bounded console and host-action diagnostics. A denied portable launch retains exact access fields in its actions entry apps; timeout_diagnostic reports only stage, action and completed_actions. Images remain in output_segments."
+      },
+      "screen_frame": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "basis_frame_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ok",
+      "status",
+      "action",
+      "execution_surface",
+      "audit_id"
+    ],
+    "$defs": {
+      "window_bounds": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      },
+      "element_frame": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "window_ref": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "captured_at": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "expires_at": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "screenshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "capture_path": {
+                "type": "string",
+                "maxLength": 32767
+              },
+              "asset_ref": {
+                "type": "string",
+                "maxLength": 32767
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "coordinate_frame": {
+                "type": "object"
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 32767
+              },
+              "mime_type": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg"
+                ]
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ]
+          },
+          "tree_markdown": {
+            "type": "string",
+            "maxLength": 120000
+          },
+          "tree_truncated": {
+            "type": "boolean"
+          },
+          "tree_redacted": {
+            "type": "boolean"
+          },
+          "elements": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "element_ref": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "role": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "frame": {
+                  "$ref": "#/$defs/element_frame"
+                },
+                "protected": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "element_ref",
+                "role",
+                "label",
+                "frame",
+                "protected"
+              ]
+            }
+          },
+          "element_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "total_element_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "coordinate_frame": {
+            "type": [
+              "string",
+              "object"
+            ]
+          },
+          "uia_status": {
+            "type": [
+              "string",
+              "object"
+            ]
+          },
+          "accessibility": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "empty",
+                  "unavailable",
+                  "timeout"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "observation_id",
+          "window_ref",
+          "captured_at",
+          "expires_at",
+          "screenshot",
+          "tree_markdown",
+          "tree_truncated",
+          "tree_redacted",
+          "elements",
+          "element_count"
+        ]
+      }
+    }
+  }
+}

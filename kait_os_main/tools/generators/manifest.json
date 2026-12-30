@@ -1,0 +1,39 @@
+{
+  "name": "utcp_generators",
+  "version": "1.0.0",
+  "description": "Zero-Touch UTCP Tool Generators",
+  "converters": [
+    {
+      "name": "openapi",
+      "class": "OpenAPIConverter",
+      "module": "openapi_to_utcp",
+      "supported_sources": ["openapi", "swagger"],
+      "requires_llm": false
+    },
+    {
+      "name": "universal",
+      "class": "UniversalConverter",
+      "module": "universal_converter",
+      "supported_sources": ["openapi", "swagger", "curl", "natural_language"],
+      "requires_llm": true,
+      "default_llm": {
+        "provider": "openai",
+        "model": "gpt-4o-mini"
+      }
+    }
+  ],
+  "api_templates": {
+    "google": {
+      "openapi_url": "https://www.googleapis.com/discovery/v1/apis",
+      "env_prefix": "GOOGLE_"
+    },
+    "github": {
+      "openapi_url": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+      "env_prefix": "GITHUB_"
+    },
+    "slack": {
+      "openapi_url": "https://api.slack.com/specs/openapi/v2/slack_web.json",
+      "env_prefix": "SLACK_"
+    }
+  }
+}

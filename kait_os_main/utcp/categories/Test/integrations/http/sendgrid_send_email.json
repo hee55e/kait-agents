@@ -1,0 +1,104 @@
+{
+  "name": "sendgrid_send_email",
+  "display_name": "SendGrid Send Email",
+  "description": "Send transactional email via SendGrid Mail Send API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "sendgrid",
+    "email",
+    "notification",
+    "communication"
+  ],
+  "icon_url": "/tool-icons/external/sendgrid.svg",
+  "env_keys": [
+    "SENDGRID_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.sendgrid.com/v3/mail/send",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.SENDGRID_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "personalizations": [
+        {
+          "to": [
+            {
+              "email": "${inputs.to_email}",
+              "name": "${inputs.to_name}"
+            }
+          ],
+          "subject": "${inputs.subject}"
+        }
+      ],
+      "from": {
+        "email": "${inputs.from_email}",
+        "name": "${inputs.from_name}"
+      },
+      "content": [
+        {
+          "type": "text/plain",
+          "value": "${inputs.text_body}"
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "to_email": {
+        "type": "string",
+        "description": "Recipient email address"
+      },
+      "to_name": {
+        "type": "string",
+        "description": "Recipient name"
+      },
+      "from_email": {
+        "type": "string",
+        "description": "Verified sender email"
+      },
+      "from_name": {
+        "type": "string",
+        "description": "Sender display name"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Email subject"
+      },
+      "text_body": {
+        "type": "string",
+        "description": "Plain text body"
+      }
+    },
+    "required": [
+      "to_email",
+      "from_email",
+      "subject",
+      "text_body"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "description": "API response text"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Send plain text email",
+      "input": {
+        "to_email": "user@example.com",
+        "from_email": "no-reply@company.com",
+        "subject": "Build completed",
+        "text_body": "Your deployment has completed successfully."
+      }
+    }
+  ]
+}

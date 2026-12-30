@@ -1,0 +1,80 @@
+{
+  "name": "remove_focus_paths",
+  "display_name": "Remove Focus Paths",
+  "description": "워크스페이스 포커스에서 파일을 제거합니다.\n\n제거된 파일은 다음 LLM 호출 시 컨텍스트에서 제외됩니다.\n\n사용 예:\n- 더 이상 필요없는 파일 정리\n- 컨텍스트 최적화를 위한 불필요 파일 제거",
+  "version": "1.0.0",
+  "category": "ai_builder/workspace_manager",
+  "tags": ["focus", "context", "remove", "file"],
+  "icon_url": "/tool-icons/ai_builder/remove_focus_paths.svg",
+  "tool_provider": {
+    "provider_type": "workspace_manager",
+    "handler": "workspace_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "const": "remove_focus_paths",
+        "description": "액션 타입 (자동 설정됨)"
+      },
+      "processor_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "프로세서 ID. 생략 시 현재 실행 중인 프로세서가 사용됩니다."
+      },
+      "paths": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "제거할 파일 경로 목록 (root_path 기준 상대 경로)"
+      }
+    },
+    "required": ["paths"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "성공 여부"
+      },
+      "removed": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "실제로 제거된 경로"
+      },
+      "not_found": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "포커스에 없어서 제거하지 못한 경로"
+      },
+      "updated_focus": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "업데이트 후 전체 포커스 경로 목록"
+      },
+      "message": {
+        "type": "string",
+        "description": "결과 메시지"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "단일 파일 제거",
+      "description": "더 이상 필요없는 파일 제거",
+      "input": {
+        "action": "remove_focus_paths",
+        "paths": ["old_module.py"]
+      }
+    },
+    {
+      "name": "여러 파일 제거",
+      "description": "정리가 필요한 파일들 한번에 제거",
+      "input": {
+        "action": "remove_focus_paths",
+        "paths": ["deprecated/old.py", "tests/outdated_test.py"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "board",
+  "display_name": "Board",
+  "description": "Manage revisioned Boards through one fail-closed action surface. Board owns workspace state only; derive_plan returns a draft and never invokes Plan or another domain handler.",
+  "version": "1.0.0",
+  "category": "board",
+  "tags": ["board", "workspace", "revision", "checkpoint", "context"],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "json",
+    "hide_tool_call": false,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "mutating_actions": ["create", "patch", "checkpoint", "restore", "link_snapshot", "archive"],
+    "lock_arg_keys": ["board_id"],
+    "lock_include_action": false,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "create": {"fields": ["request"], "required": ["request"], "additionalProperties": false},
+        "list": {"fields": ["query"], "additionalProperties": false},
+        "get": {"fields": ["board_id", "query"], "required": ["board_id"], "additionalProperties": false},
+        "patch": {"fields": ["board_id", "if_revision", "request"], "required": ["board_id", "if_revision", "request"], "additionalProperties": false},
+        "checkpoint": {"fields": ["board_id", "if_revision", "request"], "required": ["board_id", "if_revision", "request"], "additionalProperties": false},
+        "restore": {"fields": ["board_id", "if_revision", "request"], "required": ["board_id", "if_revision", "request"], "additionalProperties": false},
+        "link_snapshot": {"fields": ["board_id", "if_revision", "request"], "required": ["board_id", "if_revision", "request"], "additionalProperties": false},
+        "derive_plan": {"fields": ["board_id", "request"], "required": ["board_id", "request"], "additionalProperties": false},
+        "context": {"fields": ["board_id", "query"], "required": ["board_id"], "additionalProperties": false},
+        "archive": {"fields": ["board_id", "if_revision", "request"], "required": ["board_id", "if_revision", "request"], "additionalProperties": false}
+      }
+    },
+    "usage_policy": "Mutations require if_revision and an idempotency key in request. Reads are not serialized. derive_plan accepts draft mode only; apply is rejected until a separate execution Gate owns that transition."
+  },
+  "icon_url": "/tool-icons/board/board.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.board.handler",
+    "function": "board"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["create", "list", "get", "patch", "checkpoint", "restore", "link_snapshot", "derive_plan", "context", "archive"],
+        "description": "Board action to execute."
+      },
+      "board_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Target Board UUID for board-scoped actions."
+      },
+      "if_revision": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Required compare-and-swap revision for Board mutations."
+      },
+      "request": {
+        "type": "object",
+        "description": "Use only fields for the chosen action. All mutations need idempotency_key; reuse it only for an exact retry. create: {idempotency_key,title,scope?:session|ai|user,description?,initial_frames?:[{frame_id?:UUID,frame_type?:task|execution|context|rule|note|scene,title,summary?,content?:object,status?,order_key?}]}. Default scope=session uses authorized current session. patch: {idempotency_key,operations:[{op,entity,id?,value?,patch?,if_entity_revision?}],message?}; add uses value, update uses id+patch, remove uses id; entity=board|frame|relation|attachment. To select work: {op:set_cursor,entity:board,patch:{active_frame_id:UUID,active_view:execution}}. Relations use value:{source_frame_id,target_frame_id,relation_type}; depends_on means source requires target, precedes means source first. checkpoint: {idempotency_key,message?}. restore: {idempotency_key,checkpoint_revision,message?}. link_snapshot: {idempotency_key,asset_ref,captured_revision,media_type?,metadata?}. archive: {idempotency_key}. derive_plan: {mode?:draft,frame_ids?:UUID[],plan_key?,title?}; default selects task/execution, preserves recorded Plan statuses, orders prerequisites, never applies. Explicit frame_ids permit other types; select unfinished prerequisites too. Mutation actions except create also require root if_revision from the last read. Max operations/selection=200; unknown fields fail closed.",
+        "additionalProperties": true
+      },
+      "query": {
+        "type": "object",
+        "description": "Use only fields for the chosen read. list: {scope?:session|ai|user,session_id?,ai_instance_id?,status?:active|archived,limit?:1..100,cursor?:returned opaque cursor}. get: {projection?:summary|active|full,frame_ids?:UUID[],since_revision?:integer,max_output_chars?:1024..200000}. context: {detail?:brief|active|selected,frame_ids?:UUID[],max_chars?:1024..50000}; selected requires frame_ids, active uses Board cursor plus neighbors. max_chars bounds core_projection_json, including its omission/budget metadata but excluding service identity/trust/descriptor and tool envelope. Inspect truncated/omitted; recover content via get with frame_ids. No query on mutation or derive_plan actions.",
+        "additionalProperties": true
+      }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "description": "Canonical Board result or structured Board error."
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "name": "subtitle_reassembler",
+  "display_name": "Subtitle File Reassembler",
+  "description": "Reassemble translated chunks back into SRT format. Accepts flexible translation input (dict list or string list) and auto-normalizes.",
+  "version": "1.2.0",
+  "category": "media/subtitle",
+  "tags": [
+    "subtitle",
+    "srt",
+    "reassemble"
+  ],
+  "icon_url": "/tool-icons/media/subtitle_reassembler.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "chunks": {
+        "type": [
+          "array",
+          "object",
+          "string"
+        ],
+        "description": "Original subtitle chunks. Preferred: parser output chunks(array). Also accepts parser result object/string for tolerant handling."
+      },
+      "translations": {
+        "type": [
+          "array",
+          "object",
+          "string"
+        ],
+        "description": "Translated chunks. Accepts [{chunk_id, translated}] or plain string list by chunk order."
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "file_content": {
+        "type": "string"
+      },
+      "subtitle_count": {
+        "type": "integer"
+      },
+      "total_chunks": {
+        "type": "integer"
+      },
+      "translated_chunks": {
+        "type": "integer"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.media.subtitle_handlers",
+    "function": "subtitle_reassembler"
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-device-core-title native-device-core-desc">
+  <title id="native-device-core-title">Device Mesh</title>
+  <desc id="native-device-core-desc">Central mesh core paired with device endpoints on a teal app tile.</desc>
+  <defs>
+    <linearGradient id="native-device-core-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35D3BE"/>
+      <stop offset="1" stop-color="#0FA896"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-device-core-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M128 128 62 62M128 128l66-66M128 128l-66 66M128 128l66 66" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 18"/>
+    <rect x="40" y="40" width="44" height="44" rx="12" fill="#FFFFFF" fill-opacity=".15" stroke="#FFFFFF" stroke-width="12"/>
+    <rect x="172" y="40" width="44" height="44" rx="12" fill="#FFFFFF" fill-opacity=".15" stroke="#FFFFFF" stroke-width="12"/>
+    <rect x="40" y="172" width="44" height="44" rx="12" fill="#FFFFFF" fill-opacity=".15" stroke="#FFFFFF" stroke-width="12"/>
+    <rect x="172" y="172" width="44" height="44" rx="12" fill="#FFFFFF" fill-opacity=".15" stroke="#FFFFFF" stroke-width="12"/>
+    <circle cx="128" cy="128" r="30" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="14"/>
+    <circle cx="128" cy="128" r="10" fill="#FFFFFF"/>
+  </g>
+</svg>

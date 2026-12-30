@@ -1,0 +1,70 @@
+{
+  "name": "ffprobe_info",
+  "display_name": "FFprobe Media Info",
+  "description": "Get detailed information about media files using FFprobe.\n\nReturns: duration, resolution, codec, bitrate, frame rate, audio info, etc.\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffprobe",
+    "ffmpeg",
+    "media",
+    "info",
+    "metadata",
+    "video",
+    "audio"
+  ],
+  "metadata": {
+    "requires_binary": "ffprobe",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffprobe",
+    "param_style": "template",
+    "command_template": "-v quiet -print_format json -show_format -show_streams {input}",
+    "output_format": "json"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Media file path to analyze"
+      }
+    },
+    "required": [
+      "input"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "object",
+        "description": "Media information in JSON format",
+        "properties": {
+          "streams": {
+            "type": "array",
+            "description": "Audio/video stream information"
+          },
+          "format": {
+            "type": "object",
+            "description": "Container format information"
+          }
+        }
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get video info",
+      "input": {
+        "input": "C:/Videos/movie.mp4"
+      }
+    }
+  ]
+}

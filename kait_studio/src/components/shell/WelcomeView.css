@@ -1,0 +1,600 @@
+/* Welcome View: compact product entry surface over the existing graph scene. */
+.welcome-view {
+  --welcome-text: var(--text-primary);
+  --welcome-muted: var(--text-secondary);
+  --welcome-dim: var(--text-muted);
+  --welcome-panel: color-mix(in oklab, var(--panel-bg) 94%, transparent);
+  --welcome-panel-strong: color-mix(in oklab, var(--panel-bg-elevated) 96%, transparent);
+  --welcome-control-hover: color-mix(in oklab, var(--bg-hover) 78%, transparent);
+  --welcome-control-active: color-mix(in oklab, var(--accent-primary) 10%, var(--bg-hover));
+  --welcome-hairline: color-mix(in oklab, var(--border-subtle) 82%, transparent);
+  --welcome-focus: var(--accent-primary);
+
+  position: relative;
+  isolation: isolate;
+
+  container-name: welcome-surface;
+  container-type: inline-size;
+  min-height: 100%;
+  background: var(--bg-primary);
+  color: var(--welcome-text);
+  font-family: inherit;
+}
+
+/* Existing canvas remains the only graph-scene owner. */
+.welcome-view__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.welcome-view__background::before,
+.welcome-view__background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.welcome-view__background::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--bg-primary) 98%, transparent) 0%,
+    color-mix(in oklab, var(--bg-primary) 92%, transparent) 28%,
+    color-mix(in oklab, var(--bg-primary) 52%, transparent) 52%,
+    transparent 76%
+  );
+}
+
+.welcome-view__background::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-primary) 14%, transparent) 0%,
+    transparent 38%,
+    color-mix(in oklab, var(--bg-primary) 32%, transparent) 66%,
+    color-mix(in oklab, var(--bg-primary) 88%, transparent) 100%
+  );
+}
+
+.welcome-view__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.68;
+  mix-blend-mode: screen;
+  pointer-events: auto;
+  filter: saturate(1.02) contrast(1.02);
+}
+
+/* The content layer owns reading order; direct children re-enable interaction. */
+.welcome-view__content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 76rem);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(2.75rem, 5vh, 4.5rem) clamp(1.5rem, 3vw, 2.75rem) 3.5rem;
+  pointer-events: none;
+}
+
+.welcome-view__content > * {
+  pointer-events: auto;
+}
+
+/* Asymmetric stage: product identity and actions stay left; canvas owns the field. */
+.welcome-stage {
+  display: grid;
+  grid-template-columns: minmax(18rem, 29rem) minmax(13rem, 1fr);
+  align-content: center;
+  column-gap: clamp(2rem, 5vw, 5rem);
+  min-height: clamp(26rem, 52vh, 34rem);
+}
+
+.welcome-hero,
+.welcome-actions {
+  grid-column: 1;
+}
+
+.welcome-hero {
+  position: relative;
+  max-width: 29rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--welcome-hairline);
+}
+
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  color: var(--welcome-dim);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.welcome-badge__dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--accent-primary);
+}
+
+.welcome-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--welcome-text);
+  font-size: clamp(2.35rem, 4vw, 3.35rem);
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.welcome-title__brand {
+  color: var(--welcome-text);
+}
+
+.welcome-title__suffix {
+  color: var(--welcome-dim);
+  font-size: 0.52em;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+
+.welcome-description {
+  max-width: 27rem;
+  margin: 1rem 0 0;
+  color: var(--welcome-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+/* Quick actions are operational rows, not three competing feature cards. */
+.welcome-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  width: min(100%, 29rem);
+  margin-top: 2rem;
+  border-top: 1px solid var(--welcome-hairline);
+  border-bottom: 1px solid var(--welcome-hairline);
+}
+
+.welcome-action-card {
+  appearance: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.35rem;
+  margin: 0;
+  padding: 0.7rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--welcome-hairline);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.welcome-action-card:last-child {
+  border-bottom: 0;
+}
+
+.welcome-action-card:hover {
+  background: var(--welcome-control-hover);
+}
+
+.welcome-action-card:active {
+  background: var(--welcome-control-active);
+}
+
+.welcome-action-card:focus-visible,
+.welcome-ai-row:focus-visible {
+  z-index: 2;
+  outline: none;
+  background: var(--welcome-control-hover);
+  box-shadow:
+    0 0 0 2px var(--bg-primary),
+    0 0 0 4px var(--welcome-focus);
+}
+
+.welcome-action-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--welcome-hairline);
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--surface-control) 88%, transparent);
+  color: var(--accent-primary);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.welcome-action-card:hover .welcome-action-card__icon {
+  border-color: color-mix(in oklab, var(--accent-primary) 30%, var(--welcome-hairline));
+  background: color-mix(in oklab, var(--accent-primary) 8%, var(--surface-control));
+}
+
+.welcome-action-card__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.welcome-action-card__title {
+  overflow: hidden;
+  color: var(--welcome-text);
+  font-size: 0.875rem;
+  font-weight: 620;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-action-card__description {
+  overflow: hidden;
+  color: var(--welcome-dim);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-action-card__arrow {
+  flex: 0 0 auto;
+  color: var(--welcome-dim);
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.welcome-action-card:hover .welcome-action-card__arrow {
+  color: var(--accent-primary);
+  transform: translate3d(1px, -1px, 0);
+}
+
+/* Recent and Favorites share one operational tray rather than separate cards. */
+.welcome-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--welcome-hairline);
+  border-radius: 0.85rem;
+  background: var(--welcome-panel);
+  box-shadow: 0 18px 46px color-mix(in oklab, var(--bg-primary) 28%, transparent);
+}
+
+.welcome-lower__main,
+.welcome-lower__side {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.welcome-lower__side {
+  border-left: 1px solid var(--welcome-hairline);
+}
+
+.welcome-section {
+  min-width: 0;
+}
+
+.welcome-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.75rem;
+  margin-bottom: 0.4rem;
+  padding: 0 0.35rem;
+}
+
+.welcome-section__title {
+  margin: 0;
+  color: var(--welcome-muted);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.welcome-section__count {
+  color: var(--welcome-dim);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.welcome-ai-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--welcome-hairline);
+}
+
+.welcome-ai-row {
+  appearance: none;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 3.25rem;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.45rem;
+  border: 0;
+  border-bottom: 1px solid var(--welcome-hairline);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.welcome-ai-row:last-child {
+  border-bottom-color: transparent;
+}
+
+.welcome-ai-row:hover {
+  background: var(--welcome-control-hover);
+}
+
+.welcome-ai-row:active {
+  background: var(--welcome-control-active);
+}
+
+.welcome-ai-row__avatar {
+  position: relative;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: 0 0 auto;
+  margin-right: 0.7rem;
+}
+
+.welcome-ai-row__avatar-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--welcome-hairline);
+  border-radius: 0.6rem;
+  background: color-mix(in oklab, var(--surface-control) 84%, transparent);
+}
+
+.welcome-ai-row__avatar-core {
+  position: absolute;
+  inset: 0.22rem;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.42rem;
+  color: var(--accent-primary);
+}
+
+.welcome-ai-row__avatar-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.welcome-ai-row__status {
+  position: absolute;
+  right: -0.06rem;
+  bottom: -0.06rem;
+  width: 0.48rem;
+  height: 0.48rem;
+  border: 1px solid var(--welcome-hairline);
+  border-radius: 999px;
+  background: var(--welcome-dim);
+}
+
+.welcome-ai-row__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.welcome-ai-row__name,
+.welcome-ai-row__meta {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-ai-row__name {
+  margin: 0;
+  color: var(--welcome-text);
+  font-size: 0.8125rem;
+  font-weight: 570;
+  line-height: 1.4;
+}
+
+.welcome-ai-row__meta {
+  margin: 0.06rem 0 0;
+  color: var(--welcome-dim);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.welcome-empty-state {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-height: 13rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--welcome-hairline);
+  text-align: center;
+}
+
+.welcome-empty-watermark {
+  position: absolute;
+  width: 7.5rem;
+  height: 7.5rem;
+  color: var(--accent-primary);
+  opacity: 0.075;
+}
+
+.welcome-empty-watermark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+.welcome-empty-state__text {
+  position: relative;
+  z-index: 1;
+  max-width: 18rem;
+  margin: 0;
+  color: var(--welcome-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+html[data-theme='light'] .welcome-view__canvas {
+  opacity: 0.58;
+  mix-blend-mode: normal;
+  filter: saturate(0.98) contrast(1.01);
+}
+
+html[data-theme='light'] .welcome-view__background::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--bg-primary) 99%, transparent) 0%,
+    color-mix(in oklab, var(--bg-primary) 94%, transparent) 32%,
+    color-mix(in oklab, var(--bg-primary) 60%, transparent) 56%,
+    transparent 80%
+  );
+}
+
+@container welcome-surface (max-width: 56rem) {
+  .welcome-view__content {
+    width: min(100%, 62rem);
+    padding: 3rem 1.5rem;
+  }
+
+  .welcome-stage {
+    grid-template-columns: minmax(18rem, 26rem) minmax(10rem, 1fr);
+    min-height: 27rem;
+  }
+
+  .welcome-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-lower__side {
+    border-top: 1px solid var(--welcome-hairline);
+    border-left: 0;
+  }
+
+  .welcome-empty-state {
+    min-height: 9rem;
+  }
+}
+
+@container welcome-surface (max-width: 45rem) {
+  .welcome-view__background::before {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--bg-primary) 96%, transparent) 0%,
+      color-mix(in oklab, var(--bg-primary) 82%, transparent) 48%,
+      color-mix(in oklab, var(--bg-primary) 92%, transparent) 100%
+    );
+  }
+
+  .welcome-view__canvas,
+  html[data-theme='light'] .welcome-view__canvas {
+    opacity: 0.42;
+  }
+
+  .welcome-view__content {
+    padding: 2.5rem 1rem 2rem;
+  }
+
+  .welcome-stage {
+    display: block;
+    min-height: auto;
+  }
+
+  .welcome-hero {
+    padding-left: 0.85rem;
+  }
+
+  .welcome-title {
+    font-size: clamp(2.2rem, 12vw, 2.75rem);
+  }
+
+  .welcome-description {
+    font-size: 0.875rem;
+  }
+
+  .welcome-actions {
+    width: 100%;
+    margin-top: 1.75rem;
+  }
+
+  .welcome-action-card {
+    min-height: 4rem;
+  }
+
+  .welcome-lower {
+    margin-top: 2.5rem;
+    border-radius: 0.7rem;
+  }
+
+  .welcome-lower__main,
+  .welcome-lower__side {
+    padding: 0.8rem;
+  }
+}
+
+@container welcome-surface (max-width: 28.75rem) {
+  .welcome-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .welcome-title__suffix {
+    font-size: 0.45em;
+  }
+
+  .welcome-action-card__description {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-action-card,
+  .welcome-action-card__icon,
+  .welcome-action-card__arrow,
+  .welcome-ai-row {
+    scroll-behavior: auto;
+    transition: none;
+  }
+
+  .welcome-action-card:hover .welcome-action-card__arrow {
+    transform: none;
+  }
+}

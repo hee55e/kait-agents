@@ -1,0 +1,101 @@
+{
+  "name": "Dynamic Guidance Filter",
+  "author": "KAIT Team",
+  "version": "1.0.0",
+  "description": "에이전틱 작업의 재귀 상황에서 동적인 메타 지침을 주입합니다. 도구 호출 횟수, 에러 발생 여부, 재귀 깊이를 분석하여 '포기하지 마라', '더 파고들어라', '목표를 다시 확인하라' 등 전략적 사고방식을 부여합니다.",
+  "entry_point": "dynamic_guidance_filter.py",
+  "class_name": "DynamicGuidanceFilter",
+  "filter_type": "dynamic_guidance",
+  "output_type": "system_prompt_parts",
+  "icon": "compass",
+  "tags": [
+    "recursion",
+    "agentic",
+    "meta-cognition",
+    "persistence",
+    "strategy"
+  ],
+  "features": [
+    "재귀 깊이 기반 격려 메시지 생성",
+    "도구 실패 감지 시 복구 전략 제시",
+    "남은 시도 횟수 인지",
+    "목표 재확인 프롬프트",
+    "역할별 마인드셋 주입"
+  ],
+  "auto_activation": {
+    "pipeline_state_key": "recursion_depth",
+    "replaces_output_type": null,
+    "mode": "append"
+  },
+  "config": {
+    "enabled": true,
+    "max_iterations_hint": 20,
+    "min_recursion_for_guidance": 1,
+    "role_mindset": "relentless_debugger"
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "pipeline_state_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "동적 지침 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "동적 지침 필터 활성화 여부",
+        "default": true
+      },
+      "max_iterations_hint": {
+        "type": "integer",
+        "label": "최대 재귀 힌트",
+        "description": "AI에게 알려줄 최대 시도 가능 횟수",
+        "default": 20
+      },
+      "min_recursion_for_guidance": {
+        "type": "integer",
+        "label": "지침 시작 깊이",
+        "description": "이 재귀 깊이부터 지침 주입 시작",
+        "default": 1
+      },
+      "role_mindset": {
+        "type": "string",
+        "label": "역할 마인드셋",
+        "description": "AI에게 부여할 전략적 역할",
+        "default": "relentless_debugger",
+        "enum": [
+          "relentless_debugger",
+          "meticulous_researcher",
+          "persistent_builder",
+          "careful_analyst"
+        ]
+      }
+    }
+  },
+  "output_format": {
+    "example": "[Dynamic Guidance] You are on iteration 3/20. The previous tool call failed. Don't give up. Analyze the error, adjust your approach, and try again.",
+    "description": "재귀 상황에 맞는 동적 지침 문자열"
+  },
+  "recommended_tool_categories": []
+}

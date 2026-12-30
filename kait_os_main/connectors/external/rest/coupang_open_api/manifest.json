@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "connector_id": "coupang_open_api",
+  "display_name": "Coupang Open API",
+  "description": "Coupang Wing seller Open API의 공식 주문서·반품/취소·교환 조회를 provider-specific CEA HMAC 경계로 제공하는 read-only 커넥터입니다.",
+  "icon_url": "/connector-icons/coupang-logo-on-light-background.png",
+  "auth_type": "coupang_hmac",
+  "auth_modes": [
+    "coupang_hmac"
+  ],
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/coupang_open_api_connector_research_2026-07-22.md"
+    },
+    "provider_group": {
+      "id": "coupang",
+      "name": "Coupang Open API",
+      "credential_profile": "COUPANG_VENDOR_ID + COUPANG_ACCESS_KEY + COUPANG_SECRET_KEY"
+    },
+    "provider": "coupang",
+    "provider_surface": "wing_seller_open_api",
+    "credential_profile": "vendor_scoped_cea_hmac_sha256_with_source_ip",
+    "credential_fields": [
+      {
+        "key": "vendor_id",
+        "label": "Vendor ID",
+        "env": "COUPANG_VENDOR_ID",
+        "input_type": "text",
+        "required": true,
+        "secret": false,
+        "help_text": "Enter the seller vendor ID issued in Coupang Wing. The runtime derives the vendor path segment from this credential."
+      },
+      {
+        "key": "access_key",
+        "label": "Access Key",
+        "env": "COUPANG_ACCESS_KEY",
+        "input_type": "password",
+        "required": true,
+        "secret": true,
+        "help_text": "Enter the Coupang Open API access key issued for the same seller vendor."
+      },
+      {
+        "key": "secret_key",
+        "label": "Secret Key",
+        "env": "COUPANG_SECRET_KEY",
+        "input_type": "password",
+        "required": true,
+        "secret": true,
+        "help_text": "Enter the matching Coupang Open API secret key. It is used only inside the CEA HMAC signing boundary."
+      }
+    ],
+    "official_url": "https://developers.coupang.com/en/getting-started/coupang-open-api",
+    "documentation_url": "https://developers.coupang.com/en/getting-started/creating-hmac-signature",
+    "api_reference_url": "https://developers.coupang.com/en/api",
+    "api_family": "Coupang Wing Seller Open API",
+    "base_url": "https://api-gateway.coupang.com",
+    "auth_contract": {
+      "scheme": "CEA",
+      "algorithm": "HmacSHA256",
+      "credential_fields": [
+        {
+          "key": "vendor_id",
+          "env": "COUPANG_VENDOR_ID",
+          "secret": false,
+          "tenant_critical": true
+        },
+        {
+          "key": "access_key",
+          "env": "COUPANG_ACCESS_KEY",
+          "secret": true
+        },
+        {
+          "key": "secret_key",
+          "env": "COUPANG_SECRET_KEY",
+          "secret": true
+        }
+      ],
+      "source_ip_registration_required": true,
+      "oauth_scopes": false,
+      "jwt": false
+    },
+    "capability_surface": {
+      "domain": "seller_order_fulfillment",
+      "read_only_release": true,
+      "tools": [
+        "coupang_list_order_sheets",
+        "coupang_get_order_sheet",
+        "coupang_list_return_cancellation_requests",
+        "coupang_get_return_request",
+        "coupang_list_exchange_requests"
+      ],
+      "blocked_write_tools": [
+        "coupang_acknowledge_orders",
+        "coupang_upload_waybills",
+        "coupang_cancel_order",
+        "coupang_approve_return",
+        "coupang_confirm_return_receipt",
+        "coupang_confirm_exchange_receipt",
+        "coupang_reject_exchange",
+        "coupang_stop_shipment"
+      ],
+      "exclusions": [
+        "oauth",
+        "aksk_jwt",
+        "arbitrary_api_executor",
+        "model_controlled_vendor_id",
+        "raw_authorization_header",
+        "wing_scraping",
+        "blind_mutation_retry",
+        "unattended_financial_mutation",
+        "bulk_pii_export"
+      ]
+    },
+    "production_requirements": [
+      "Configure one canonical vendor ID, access key, and secret key credential record through the coupang_hmac direct-credential flow.",
+      "Expose and verify a stable public egress IP registered in Coupang Wing before authenticated provider verification or production polling.",
+      "Add or approve schema-aware PII redaction, bounded polling/watermark behavior, and credential-scoped rate limiting before production order ingestion.",
+      "Keep all writes disabled until mutation journal, explicit human confirmation, timeout reconciliation, item-level partial-success handling, and post-operation readback are implemented."
+    ],
+    "known_limitations": [
+      "The 24-hour, 31-day, and 7-day cross-field interval limits are documented in input descriptions but are not yet compared by an execution-time validator.",
+      "Provider authentication, Wing API permission, registered egress IP, account-specific throttling, and response PII handling remain unverified live.",
+      "C8 and the initial C13 timeFrame adapter intentionally do not expose request pagination parameters that are absent from those official request contracts."
+    ],
+    "status_guidance": {
+      "status": "definition_ready_live_unverified",
+      "summary": "The five official read-only tools are definition-ready. Production/live readiness still requires an authorized seller credential set, Wing permission, registered stable egress IP, PII controls, and credential-scoped rate limiting.",
+      "operator_actions": [
+        "Prepare a stable outbound IP and register it in Coupang Wing.",
+        "Use an authorized seller or approved test account and review the Open API Service Use Terms.",
+        "Configure all three Coupang credential fields through the dedicated direct-credential form, then verify one harmless bounded read before enabling polling."
+      ]
+    },
+    "runtime_verification": {
+      "status": "not_verified_live",
+      "provider_health": "not_checked",
+      "live_auth": "not_verified",
+      "sandbox": "not_available",
+      "transport_contract": "verified_by_targeted_tests"
+    },
+    "notes": "The strict REST template maps exactly five official read-only endpoints (C8/C9/C13/C16/C21). vendorId is derived only from the canonical credential record, and the provider-specific HTTP boundary signs and transmits identical RFC3986 path/query bytes without params reconstruction. Generic Bearer/OAuth, static two-field headers, AK/SK JWT, arbitrary endpoints, and every write operation remain excluded. Actual credentialed provider behavior is not verified live. 쿠팡의 상표는 Coupang, LLC 또는 그 계열사의 라이선스 하에 사용됩니다."
+  }
+}

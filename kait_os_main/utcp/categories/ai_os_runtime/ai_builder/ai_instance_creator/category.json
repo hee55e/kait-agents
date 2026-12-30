@@ -1,0 +1,13 @@
+{
+  "name": "ai_instance_creator",
+  "display_name": "AI Instance Creator",
+  "description": "A tool collection for creating a new AI instance shell (name/category/description) for the current user in the active execution context.",
+  "icon_url": "/tool-icons/profile/category.svg",
+  "tags": [
+    "ai_create",
+    "ai_instance",
+    "builder",
+    "ai_builder",
+    "create"
+  ]
+}

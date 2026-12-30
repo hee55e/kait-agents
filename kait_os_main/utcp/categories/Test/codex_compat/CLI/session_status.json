@@ -1,0 +1,92 @@
+{
+  "name": "session_status",
+  "display_name": "Session Status (Codex Compat)",
+  "description": "Read background command status with Codex-style session_id input. Internally routed to command_status.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "shell",
+    "status",
+    "background",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "session_status"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "Background command session id (mapped to command_id)"
+      },
+      "wait": {
+        "type": "boolean",
+        "default": false
+      },
+      "wait_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 300000
+      },
+      "cursor": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000
+      },
+      "output_character_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200000
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Response detail level forwarded to command_status. Use full to disable compact-view default log chunk compaction."
+      },
+      "log_compaction": {
+        "type": "object",
+        "description": "Output compaction options forwarded to command_status.",
+        "properties": {
+          "strip_shell_prompt": {
+            "type": "boolean",
+            "default": true
+          },
+          "normalize_newline": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_chunk_chars": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 20000,
+            "default": 4000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

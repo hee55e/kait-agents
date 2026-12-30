@@ -1,0 +1,122 @@
+{
+  "name": "External Data Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "UTCP 도구를 호출하여 외부 데이터를 가져오고 포맷팅하여 LLM 컨텍스트에 주입합니다. API, 데이터베이스, 웹 서비스 등 다양한 외부 소스를 지원합니다.",
+  "entry_point": "external_data_filter.py",
+  "class_name": "ExternalDataFilter",
+  "filter_type": "external_data",
+  "output_type": "system_prompt_parts",
+  "icon": "globe",
+  "tags": [
+    "external",
+    "api",
+    "data",
+    "utcp",
+    "integration"
+  ],
+  "features": [
+    "UTCP 도구 기반 데이터 fetching",
+    "커스텀 디스플레이 제목",
+    "커스텀 출력 포맷팅",
+    "에러 핸들링 및 fallback",
+    "캐싱 지원 (TODO)"
+  ],
+  "config": {
+    "enabled": false,
+    "tool_name": "",
+    "tool_args": {},
+    "display_title": "",
+    "display_format": "{content}",
+    "cache_duration_seconds": 0
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "외부 데이터 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "외부 데이터 필터 활성화 여부",
+        "default": false,
+        "helper": "활성화하려면 tool_name을 지정해야 합니다"
+      },
+      "tool_name": {
+        "type": "string",
+        "label": "도구 이름",
+        "description": "호출할 UTCP 도구의 이름",
+        "placeholder": "weather_api",
+        "ui_type": "tool_selector"
+      },
+      "tool_args": {
+        "type": "object",
+        "label": "도구 인자",
+        "description": "도구에 전달할 인자 (JSON 형식)",
+        "default": {},
+        "ui_type": "json_editor"
+      },
+      "display_title": {
+        "type": "string",
+        "label": "표시 제목",
+        "description": "컨텍스트에 표시될 제목 (비워두면 도구 이름 사용)",
+        "placeholder": "날씨 정보"
+      },
+      "display_format": {
+        "type": "string",
+        "label": "출력 포맷",
+        "description": "결과 포맷팅 템플릿 ({content}가 결과로 대체됨)",
+        "default": "{content}",
+        "placeholder": "현재 상태: {content}"
+      },
+      "cache_duration_seconds": {
+        "type": "integer",
+        "label": "캐시 지속 시간 (초)",
+        "description": "결과를 캐싱할 시간 (0 = 캐싱 안함)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 86400,
+        "helper": "자주 변하지 않는 데이터에 유용합니다"
+      }
+    }
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "external_data_filter": {
+        "enabled": true,
+        "tool_name": "weather_api",
+        "tool_args": {
+          "city": "Seoul"
+        },
+        "display_title": "현재 날씨",
+        "display_format": "서울의 현재 날씨:\n{content}",
+        "cache_duration_seconds": 300
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

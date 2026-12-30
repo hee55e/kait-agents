@@ -1,0 +1,100 @@
+{
+  "name": "kling_multi_elements_init_selection",
+  "display_name": "Kling - Multi-Elements Init Selection",
+  "description": "Kling Multi-Elements selection 세션을 초기화합니다. 기존 비디오를 분석해 session_id와 normalized_video를 반환합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "Kling AI generated video id"
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Publicly accessible video URL"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string"
+      },
+      "normalized_video": {
+        "type": "string"
+      },
+      "fps": {
+        "type": "number"
+      },
+      "original_duration": {
+        "type": "integer"
+      },
+      "total_frame": {
+        "type": "integer"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/multi-elements/init-selection",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": [
+      {
+        "code_path": "code",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 400
+      },
+      {
+        "code_path": "data.status",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 422
+      }
+    ],
+    "body_template": {
+      "video_id": "${inputs.video_id}",
+      "video_url": "${inputs.video_url}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "video_id",
+        "video_url"
+      ]
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "notes": [
+      "video_id와 video_url은 동시에 비워둘 수 없고 동시에 채울 수도 없습니다.",
+      "이 endpoint는 selection session_id를 만드는 초기화 단계입니다.",
+      "Kling는 HTTP 200에서도 code 또는 data.status로 실패를 반환할 수 있으므로 다중 json_error_contract를 사용합니다."
+    ],
+    "tags": [
+      "video",
+      "kling",
+      "multi-elements",
+      "selection",
+      "session"
+    ]
+  }
+}

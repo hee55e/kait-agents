@@ -1,0 +1,210 @@
+{
+  "name": "docs_search",
+  "display_name": "Docs Search",
+  "description": "Search Notion pages and databases.",
+  "version": "1.0.0",
+  "category": "work_assistant/docs",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "NOTION_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://api.notion.com/v1/search",
+    "headers": {
+      "Authorization": "Bearer ${env.NOTION_API_KEY}",
+      "Notion-Version": "2022-06-28",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "filter": {
+        "value": "page",
+        "property": "object"
+      },
+      "sort": {
+        "direction": "descending",
+        "timestamp": "last_edited_time"
+      },
+      "page_size": "${inputs.limit}"
+    }
+  },
+  "post_processor": {
+    "type": "structured_envelope",
+    "item_paths": [
+      "data",
+      "results",
+      "items",
+      "docs"
+    ],
+    "item_mapping": {
+      "id": {
+        "paths": [
+          "id"
+        ],
+        "transform": "string",
+        "fallback": "index_id"
+      },
+      "title": {
+        "paths": [
+          "title"
+        ],
+        "transform": "notion_title",
+        "default": ""
+      },
+      "url": {
+        "paths": [
+          "url",
+          "public_url"
+        ],
+        "transform": "string",
+        "default": ""
+      }
+    },
+    "meta": {
+      "include_has_more": true,
+      "next_cursor_paths": [
+        "next_cursor",
+        "data.next_cursor",
+        "meta.next_cursor"
+      ],
+      "has_more_paths": [
+        "has_more",
+        "data.has_more",
+        "meta.has_more"
+      ]
+    },
+    "error_hints": {
+      "missing_env": "Set NOTION_API_KEY in user env and retry.",
+      "http_401": "Check NOTION_API_KEY validity and integration permissions.",
+      "http_403": "Check NOTION integration scope and page sharing permission.",
+      "http_404": "Use docs_search first, then pass returned id.",
+      "object_not_found": "Use docs_search first, then pass returned id.",
+      "execution_error": "Inspect provider response and network connectivity."
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "has_more"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "ok",
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "notion"
+  ]
+}

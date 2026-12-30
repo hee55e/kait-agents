@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "connector_id": "microsoft_outlook",
+  "display_name": "Microsoft Outlook",
+  "description": "Outlook 메일·캘린더·연락처를 읽고 작성합니다. Microsoft Graph API v1.0 기반.",
+  "icon_url": "/connector-icons/microsoft-outlook.svg",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "rotating_must_replace",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "compatibility_only",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+  "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "client_secret_post",
+      "request_encoding": "form",
+      "use_pkce": true
+    },
+    "refresh": {
+      "client_auth_method": "client_secret_post",
+      "request_encoding": "form",
+      "include_client_id": true,
+      "refresh_token_policy": "rotating_must_replace"
+    }
+  },
+  "scopes": [
+    "offline_access",
+    "https://graph.microsoft.com/Mail.ReadWrite",
+    "https://graph.microsoft.com/Mail.Send",
+    "https://graph.microsoft.com/Calendars.ReadWrite"
+  ],
+  "client_id_env": "OUTLOOK_CLIENT_ID",
+  "client_secret_env": "OUTLOOK_CLIENT_SECRET",
+  "token_env": "OUTLOOK_ACCESS_TOKEN",
+  "extra_params": {
+    "response_mode": "query"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "OUTLOOK_ACCESS_TOKEN",
+      "refresh_token": "OUTLOOK_REFRESH_TOKEN",
+      "expires_at": "OUTLOOK_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "official_url": "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook",
+    "documentation_url": "https://learn.microsoft.com/en-us/graph/outlook-mail-concept-overview",
+    "api_reference_url": "https://learn.microsoft.com/en-us/graph/api/overview?view=graph-rest-1.0",
+    "oauth_guide_url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+    "api_family": "Microsoft Graph Outlook workloads",
+    "oauth_provider": "Microsoft identity platform v2.0",
+    "base_url": "https://graph.microsoft.com/v1.0",
+    "capabilities": [
+      "mail",
+      "calendar"
+    ],
+    "capability_docs": {
+      "mail": "https://learn.microsoft.com/en-us/graph/outlook-mail-concept-overview",
+      "calendar": "https://learn.microsoft.com/en-us/graph/outlook-calendar-concept-overview"
+    },
+    "notes": "Microsoft Outlook 커넥터는 Outlook 고유 워크로드를 Microsoft Graph v1.0 엔드포인트로 노출하는 프로필입니다. 메일·캘린더·연락처 범위에 집중하며, 인증은 Microsoft identity platform OAuth 2.0을 사용합니다.",
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+        "documentation_url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Configure a Web platform redirect URI in Microsoft Entra app registrations. Microsoft generally requires HTTPS except documented localhost development redirects."
+        ]
+      },
+      "instructions": [
+        "Register or open an application in Microsoft Entra ID app registrations.",
+        "Add a Web redirect URI using the KAIT callback URL for this backend deployment.",
+        "Copy the application client ID and client secret into KAIT (OUTLOOK_CLIENT_ID / OUTLOOK_CLIENT_SECRET)."
+      ]
+    },
+    "research_note": "KAIT DOCS/source/connector_oauth_first_rest_leaf_implementation_handoff_2026-08-03.md"
+  }
+}

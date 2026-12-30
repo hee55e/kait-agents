@@ -1,0 +1,70 @@
+{
+  "name": "discord_add_reaction",
+  "display_name": "Discord - Add Reaction",
+  "description": "Discord 메시지에 리액션을 추가합니다. **중요**: message_id가 필요합니다. discord_get_messages로 먼저 메시지 목록을 조회하여 실제 message_id를 얻으세요.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "메시지가 있는 채널 ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "리액션을 추가할 메시지 ID"
+      },
+      "emoji": {
+        "type": "string",
+        "description": "이모지 (예: '👍', '❤️', '1️⃣') 또는 커스텀 이모지 이름"
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id",
+      "emoji"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "리액션 추가 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me",
+    "http_method": "PUT",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "메시지에 좋아요 추가",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "emoji": "👍"
+        }
+      },
+      {
+        "description": "투표용 숫자 이모지 추가",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "emoji": "1️⃣"
+        }
+      }
+    ]
+  }
+}

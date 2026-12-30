@@ -1,0 +1,46 @@
+{
+  "slot_type": "git_diff_review",
+  "name": "Git Diff Review",
+  "display_name": "Git Diff Review",
+  "description": "Review Git repository status and diffs inside a viewport session.",
+  "version": "0.1.0",
+  "entry_point": "session.py",
+  "class_name": "GitDiffReviewViewportSession",
+  "singleton": false,
+  "capabilities": {
+    "streaming": true,
+    "actions": true,
+    "owner_scoped": true
+  },
+  "actions": [
+    {
+      "name": "list_repositories",
+      "description": "List Git repositories under allowed filesystem roots."
+    },
+    {
+      "name": "select_repository",
+      "description": "Select a Git repository and optionally refresh its status."
+    },
+    {
+      "name": "refresh",
+      "description": "Refresh status for the selected or requested repository."
+    },
+    {
+      "name": "get_status",
+      "description": "Get Git status for a repository."
+    },
+    {
+      "name": "get_file_diff",
+      "description": "Get a staged or unstaged unified diff for one changed file."
+    },
+    {
+      "name": "stage_file",
+      "description": "Stage one changed file in the selected repository."
+    },
+    {
+      "name": "unstage_file",
+      "description": "Unstage one changed file in the selected repository."
+    }
+  ],
+  "tools": []
+}

@@ -1,0 +1,2443 @@
+@layer components {
+/* ========================================
+   Trigger Panel - Editorial Runtime Surface
+   ======================================== */
+
+.trigger-panel-root {
+  container-type: inline-size;
+  container-name: trigger-panel;
+}
+
+.trigger-panel-shell {
+  @apply flex h-full min-h-0 flex-col overflow-hidden;
+  background: var(--bg-primary);
+}
+
+.trigger-panel-header {
+  @apply flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4;
+  border-bottom: 1px solid color-mix(in oklab, var(--text-primary) 5%, transparent);
+  background: transparent;
+}
+
+.trigger-panel-header-copy {
+  @apply min-w-0 flex-1 space-y-2;
+}
+
+.trigger-panel-title-row {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.trigger-panel-title-pill {
+  @apply inline-flex items-center gap-2 rounded-md px-0 py-0 text-sm font-semibold;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.trigger-panel-context-badge {
+  @apply inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium;
+  max-width: min(14rem, 100%);
+  border: none;
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  color: var(--text-muted);
+}
+
+.trigger-panel-context-name {
+  @apply min-w-0 truncate;
+}
+
+.trigger-panel-context-count {
+  @apply grid h-4 min-w-4 shrink-0 place-items-center rounded-full px-1 text-[10px] font-semibold tabular-nums;
+  background: transparent;
+  color: color-mix(in oklab, var(--text-muted) 80%, transparent);
+}
+
+.trigger-panel-subtitle {
+  @apply max-w-2xl text-xs leading-5;
+  color: var(--text-muted);
+}
+
+.trigger-panel-toolbar {
+  @apply flex shrink-0 items-center gap-2 self-start;
+}
+
+.trigger-panel-add-btn {
+  @apply inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-semibold transition-all;
+  border: none;
+  background: color-mix(in oklab, var(--accent-primary) 13%, transparent);
+  color: color-mix(in oklab, var(--accent-primary) 80%, var(--text-primary));
+}
+
+.trigger-panel-add-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent-primary) 22%, transparent);
+}
+
+.trigger-panel-add-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The AI gate is separate from the per-definition checkboxes and the shared scheduler. */
+.trigger-panel-overview {
+  @apply px-4 py-2.5;
+  border-bottom: 1px solid color-mix(in oklab, var(--text-primary) 5%, transparent);
+  background: transparent;
+}
+
+.trigger-gate,
+.trigger-gate-notice {
+  @apply flex min-w-0 items-center gap-2.5 pb-2.5 text-xs;
+  color: var(--text-primary);
+}
+
+.trigger-gate-copy {
+  @apply min-w-0 flex-1;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.trigger-gate-title {
+  @apply flex flex-wrap items-center gap-x-1.5 font-semibold;
+}
+
+.trigger-gate-ai {
+  @apply hidden min-w-0 max-w-full truncate;
+  color: var(--text-muted);
+}
+
+.trigger-gate-copy p {
+  @apply mt-0.5 leading-4;
+  color: var(--text-muted);
+}
+
+.trigger-gate-state {
+  @apply shrink-0 font-medium;
+  color: var(--text-muted);
+}
+
+.trigger-gate[data-paused="true"] label > span {
+  background-color: color-mix(in oklab, var(--text-primary) 46%, var(--bg-primary));
+}
+
+.trigger-gate[data-paused="true"] .trigger-gate-state,
+.trigger-gate-notice {
+  color: color-mix(in oklab, var(--accent-warning) 64%, var(--text-primary));
+}
+
+.trigger-gate-notice button {
+  @apply shrink-0 font-medium underline underline-offset-2 disabled:opacity-50;
+  color: var(--text-primary);
+}
+
+.trigger-overview-grid {
+  @apply flex flex-wrap items-center;
+  gap: 0.4rem 1.6rem;
+}
+
+.trigger-overview-card {
+  @apply flex min-w-0 items-center gap-2 rounded-none p-0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.trigger-overview-icon {
+  @apply grid h-7 w-7 shrink-0 place-items-center rounded-lg;
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  color: var(--text-muted);
+}
+
+.trigger-overview-card.tone-success .trigger-overview-icon {
+  background: color-mix(in oklab, var(--accent-success) 11%, transparent);
+  color: var(--accent-success);
+}
+
+.trigger-overview-card.tone-warning .trigger-overview-icon {
+  background: color-mix(in oklab, var(--accent-warning) 13%, transparent);
+  color: var(--accent-warning);
+}
+
+.trigger-overview-content {
+  @apply min-w-0;
+}
+
+.trigger-overview-label {
+  @apply text-[10px] font-medium;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: color-mix(in oklab, var(--text-muted) 82%, transparent);
+}
+
+.trigger-overview-value {
+  @apply mt-0 truncate text-[13px] font-semibold leading-tight tabular-nums;
+  color: var(--text-primary);
+}
+
+.trigger-panel-status-stack {
+  @apply space-y-2 px-4 py-3;
+}
+
+.trigger-view-switch-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.625rem 1rem 0;
+}
+
+.trigger-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-view-switch-btn {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart),
+    box-shadow var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-view-switch-btn:hover {
+  color: var(--text-primary);
+}
+
+.trigger-view-switch-btn.is-active {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.1),
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 18%, transparent);
+}
+
+.trigger-view-switch-btn:focus-visible,
+.trigger-calendar-nav-btn:focus-visible,
+.trigger-calendar-today-btn:focus-visible,
+.trigger-calendar-month-control:focus-within,
+.trigger-calendar-day:focus-visible,
+.trigger-calendar-agenda-item:focus-visible {
+  outline: 2px solid var(--edge-focus);
+  outline-offset: 2px;
+}
+
+.trigger-calendar-view {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.trigger-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trigger-calendar-nav-cluster {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.trigger-calendar-nav-btn,
+.trigger-calendar-today-btn {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-calendar-nav-btn {
+  width: 32px;
+  flex: 0 0 32px;
+}
+
+.trigger-calendar-nav-btn:hover,
+.trigger-calendar-today-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+}
+
+.trigger-calendar-today-btn {
+  flex: 0 0 auto;
+  padding: 0.375rem 0.6875rem;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.trigger-calendar-month-control {
+  position: relative;
+  display: inline-flex;
+  min-width: 9.75rem;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trigger-calendar-month-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.trigger-calendar-month-control:focus-within {
+  background: color-mix(in oklab, var(--accent-primary) 7%, transparent);
+}
+
+.trigger-calendar-surface {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 10%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--text-primary) 4%, transparent);
+}
+
+.trigger-calendar-weekdays,
+.trigger-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.trigger-calendar-weekdays {
+  min-height: 30px;
+  align-items: center;
+  padding-inline: 0.375rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-calendar-weekdays span {
+  min-width: 0;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.trigger-calendar-grid {
+  padding: 0.375rem;
+}
+
+.trigger-calendar-day {
+  display: flex;
+  min-width: 0;
+  min-height: 78px;
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding: 0.375rem;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    box-shadow var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-calendar-day:hover {
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-calendar-day.is-outside {
+  opacity: 0.34;
+}
+
+.trigger-calendar-day.is-selected {
+  background: color-mix(in oklab, var(--accent-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-primary) 22%, transparent);
+}
+
+.trigger-calendar-day-number {
+  display: inline-flex;
+  width: 1.375rem;
+  height: 1.375rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.trigger-calendar-day.is-today .trigger-calendar-day-number {
+  color: var(--accent-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-primary) 45%, transparent);
+}
+
+.trigger-calendar-day.is-selected .trigger-calendar-day-number {
+  color: color-mix(in oklab, var(--accent-primary) 85%, var(--text-primary));
+  background: color-mix(in oklab, var(--accent-primary) 13%, transparent);
+}
+
+.trigger-calendar-day-events {
+  display: grid;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+
+.trigger-calendar-event {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.1875rem 0.25rem;
+  border-radius: 6px;
+  color: color-mix(in oklab, var(--color-blue) 76%, var(--text-primary));
+  background: color-mix(in oklab, var(--color-blue) 9%, transparent);
+}
+
+.trigger-calendar-event.is-disabled {
+  opacity: 0.44;
+  filter: saturate(0.45);
+}
+
+.trigger-calendar-event-time,
+.trigger-calendar-event-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger-calendar-event-time {
+  font-size: 8.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trigger-calendar-event-name {
+  margin-top: 1px;
+  font-size: 9px;
+  color: color-mix(in oklab, var(--text-secondary) 90%, transparent);
+}
+
+.trigger-calendar-more {
+  display: block;
+  padding-left: 0.25rem;
+  font-size: 8.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.trigger-calendar-agenda {
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--bg-elevated) 94%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-calendar-agenda-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.trigger-calendar-agenda-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trigger-calendar-agenda-count {
+  margin-top: 0.125rem;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.trigger-calendar-agenda-list {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.trigger-calendar-agenda-item {
+  display: grid;
+  grid-template-columns: minmax(4.25rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.625rem;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.trigger-calendar-agenda-item:hover {
+  color: var(--text-primary);
+  background: var(--surface-quiet-hover);
+}
+
+.trigger-calendar-agenda-item.is-disabled {
+  opacity: 0.48;
+}
+
+.trigger-calendar-agenda-time {
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-blue);
+}
+
+.trigger-calendar-agenda-copy,
+.trigger-calendar-agenda-name,
+.trigger-calendar-agenda-summary {
+  display: block;
+  min-width: 0;
+}
+
+.trigger-calendar-agenda-name,
+.trigger-calendar-agenda-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger-calendar-agenda-name {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.trigger-calendar-agenda-summary {
+  margin-top: 0.125rem;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.trigger-calendar-agenda-empty {
+  padding: 1rem 0.75rem;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.trigger-calendar-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: color-mix(in oklab, var(--accent-warning) 7%, transparent);
+}
+
+.trigger-calendar-note svg {
+  flex: 0 0 auto;
+  margin-top: 0.0625rem;
+  color: var(--accent-warning);
+}
+
+.trigger-list {
+  @apply space-y-1;
+}
+
+.trigger-list-scroll {
+  @apply px-4 py-3;
+}
+
+/* ============================================================
+   Next-run timeline — listeners shelf + time rail (concept A).
+   Depth grammar: recessed rail (inset) vs raised docked cards.
+   ============================================================ */
+.trigger-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 2px 8px;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: color-mix(in oklab, var(--text-muted) 90%, transparent);
+}
+
+.trigger-section-count {
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--text-muted) 65%, transparent);
+}
+
+.trigger-shelf-section {
+  margin-bottom: 18px;
+}
+
+.trigger-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Doubled class selectors keep these raised variants above the flat
+   .trigger-card base rules that appear later in the file. */
+.trigger-card.trigger-card--listener {
+  flex: 1 1 210px;
+  min-width: 0;
+  border-radius: 13px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-elevated) 96%, white 4%),
+    var(--bg-elevated)
+  );
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.08),
+    0 6px 14px -8px oklch(0 0 0 / 0.2),
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    box-shadow var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-card--listener.is-expanded {
+  flex-basis: 100%;
+}
+
+.trigger-card--listener .trigger-card-header {
+  position: relative;
+  min-height: 0;
+  padding: 9px 11px;
+}
+
+/* Armed listener LED pulse. */
+.trigger-card--listener .trigger-status-dot.is-online {
+  box-shadow: 0 0 6px color-mix(in oklab, var(--accent-success) 80%, transparent);
+  animation: triggerLedPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes triggerLedPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Chip actions surface on hover/focus without reflowing the shelf. */
+.trigger-card--listener .trigger-card-actions {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 5px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--bg-elevated) 96%, white 4%);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-card--listener:hover .trigger-card-actions,
+.trigger-card--listener:focus-within .trigger-card-actions,
+.trigger-card--listener.is-expanded .trigger-card-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.trigger-timeline-section {
+  margin-bottom: 4px;
+}
+
+.trigger-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 10px;
+  padding: 14px 12px 12px 10px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--text-primary) 4.5%, transparent),
+    color-mix(in oklab, var(--text-primary) 3%, transparent)
+  );
+  box-shadow:
+    inset 0 2px 6px oklch(0 0 0 / 0.07),
+    inset 0 -1px 0 color-mix(in oklab, white 14%, transparent);
+}
+
+/* The rail: accent at "now", fading into neutral for later fires. */
+.trigger-timeline::before {
+  content: '';
+  position: absolute;
+  left: 90px;
+  top: 18px;
+  bottom: 16px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--accent-primary) 0,
+    color-mix(in oklab, var(--text-muted) 35%, transparent) 96px,
+    color-mix(in oklab, var(--text-muted) 35%, transparent)
+  );
+}
+
+.trigger-tick {
+  align-self: start;
+  position: relative;
+  padding-top: 12px;
+  padding-right: 10px;
+  text-align: right;
+  min-width: 0;
+}
+
+.trigger-tick::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 7px);
+  top: 24px;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--text-muted) 40%, transparent);
+}
+
+.trigger-tick.is-now::after {
+  background: var(--accent-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--accent-primary) 25%, transparent),
+    0 0 10px color-mix(in oklab, var(--accent-primary) 70%, transparent);
+}
+
+.trigger-tick-time {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trigger-tick.is-now .trigger-tick-time {
+  color: var(--accent-primary);
+}
+
+.trigger-tick-day {
+  margin-top: 1px;
+  font-size: 10px;
+  color: color-mix(in oklab, var(--text-muted) 85%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trigger-card.trigger-card--timeline {
+  position: relative;
+  border-radius: 13px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-elevated) 97%, white 3%),
+    var(--bg-elevated)
+  );
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.09),
+    0 10px 22px -12px oklch(0 0 0 / 0.26),
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    box-shadow var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-card--timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+  background: linear-gradient(
+    180deg,
+    var(--color-blue),
+    color-mix(in oklab, var(--color-blue) 70%, var(--accent-primary))
+  );
+}
+
+.trigger-card.trigger-card--timeline {
+  min-width: 0;
+}
+
+.trigger-card--timeline .trigger-card-header {
+  min-height: 3.1rem;
+  padding: 10px 12px 10px 14px;
+}
+
+/* Raised cards rise further on hover: deeper drop shadow, 1px lift, and a
+   whisper of accent hairline — the opposite of the flat-row base hover,
+   which would otherwise sink them (it clears box-shadow). Expanded cards
+   are pinned open and stay put. */
+.trigger-card.trigger-card--listener:not(.is-expanded):hover,
+.trigger-card.trigger-card--timeline:not(.is-expanded):hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg-elevated) 94%, white 6%),
+    var(--bg-elevated)
+  );
+  box-shadow:
+    0 2px 4px oklch(0 0 0 / 0.1),
+    0 16px 30px -14px oklch(0 0 0 / 0.32),
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--accent-primary) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Expanded cards keep their resting elevation under the cursor. */
+.trigger-card.trigger-card--listener.is-expanded:hover,
+.trigger-card.trigger-card--timeline.is-expanded:hover {
+  background: color-mix(in oklab, var(--bg-elevated) 92%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text-primary) 7%, transparent),
+    0 14px 34px -20px oklch(0 0 0 / 0.4);
+  transform: none;
+}
+
+.trigger-eta {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  color: var(--text-muted);
+}
+
+.trigger-eta.is-imminent {
+  background: color-mix(in oklab, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+}
+
+.trigger-panel-empty {
+  @apply flex items-center justify-center px-8 py-12;
+}
+
+.trigger-empty-state {
+  @apply px-6 py-12 text-center;
+  position: relative;
+}
+
+.trigger-empty-icon {
+  @apply relative mb-4 inline-block;
+}
+
+.trigger-empty-icon svg {
+  @apply h-12 w-12;
+  color: oklch(from var(--accent-warning) l c h / 0.45);
+}
+
+.trigger-empty-icon::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, oklch(from var(--accent-warning) l c h / 0.16) 0%, transparent 70%);
+  animation: triggerSparkLoop 3s ease-in-out infinite;
+}
+
+.trigger-empty-icon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px dashed oklch(from var(--accent-warning) l c h / 0.24);
+  animation: triggerSparkSpin 8s linear infinite;
+}
+
+@keyframes triggerSparkLoop {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+}
+
+@keyframes triggerSparkSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.trigger-empty-title {
+  @apply mb-2 text-sm font-medium;
+  color: var(--text-secondary);
+}
+
+.trigger-empty-desc {
+  @apply mb-4 text-xs;
+  color: var(--text-muted);
+}
+
+/* Trigger type icons render as tinted app-badge anchors. */
+.trigger-icon--api,
+.trigger-icon--schedule,
+.trigger-icon--event_bus,
+.trigger-icon--webhook {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.trigger-icon--api {
+  color: var(--color-green);
+  background: color-mix(in oklab, var(--color-green) 11%, transparent);
+}
+
+.trigger-icon--schedule {
+  color: var(--color-blue);
+  background: color-mix(in oklab, var(--color-blue) 11%, transparent);
+}
+
+.trigger-icon--event_bus {
+  color: var(--color-purple);
+  background: color-mix(in oklab, var(--color-purple) 11%, transparent);
+}
+
+.trigger-icon--webhook {
+  color: var(--color-orange);
+  background: color-mix(in oklab, var(--color-orange) 12%, transparent);
+}
+
+/* Collapsed triggers are quiet rows; an expanded trigger elevates into a card. */
+.trigger-card {
+  @apply overflow-hidden rounded-[14px];
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color var(--duration-fast) var(--ease-out-quart), box-shadow var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-card:hover {
+  background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+  box-shadow: none;
+  transform: none;
+}
+
+.trigger-card:has(> .trigger-card-detail) {
+  background: color-mix(in oklab, var(--bg-elevated) 92%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--text-primary) 7%, transparent),
+    0 14px 34px -20px oklch(0 0 0 / 0.4);
+}
+
+.trigger-card.is-focus-highlighted {
+  background: color-mix(in oklab, var(--accent-primary) 7%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-primary) 36%, transparent);
+}
+
+.trigger-card-header {
+  @apply flex min-h-[3.4rem] items-center gap-2.5 px-3 py-2.5;
+  transition: background-color var(--duration-fast);
+}
+
+.trigger-card-header:hover {
+  background: transparent;
+}
+
+.trigger-card-copy {
+  @apply min-w-0 flex-1;
+}
+
+.trigger-card-topline {
+  @apply min-w-0 flex-wrap items-center gap-2;
+  display: flex;
+}
+
+.trigger-card-title {
+  @apply min-w-0 text-sm font-semibold;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.trigger-card-purpose {
+  display: -webkit-box;
+  margin-top: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12px;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--text-secondary) 92%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.trigger-card-meta {
+  @apply mt-1 min-w-0 flex-wrap items-center gap-2;
+  display: flex;
+}
+
+.trigger-card-actions {
+  @apply ml-auto flex shrink-0 flex-nowrap items-center justify-end gap-2;
+}
+
+.trigger-card .trigger-toggle-compact {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--text-primary) 14%, transparent);
+  border: none;
+  box-shadow: none;
+  transition: background-color var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-card .trigger-toggle-compact .settings-toggle-knob {
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+}
+
+.trigger-card .trigger-toggle-compact input:checked + .settings-toggle-knob {
+  transform: translateX(16px);
+}
+
+.trigger-card .trigger-toggle-compact:has(input:checked) {
+  background: var(--color-green);
+  border: none;
+}
+
+.trigger-fire-btn {
+  @apply inline-flex h-[30px] w-[30px] items-center justify-center rounded-[9px] p-0 transition-all;
+  background: transparent;
+  color: var(--color-green);
+  border: none;
+}
+
+.trigger-fire-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-green) 14%, transparent);
+  box-shadow: none;
+}
+
+.trigger-fire-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.trigger-delete-btn {
+  opacity: 0.38;
+}
+
+.trigger-card:hover .trigger-delete-btn,
+.trigger-card:focus-within .trigger-delete-btn {
+  opacity: 0.78;
+}
+
+@media (hover: none) {
+  .trigger-delete-btn {
+    opacity: 0.78;
+  }
+}
+
+.trigger-status-dot {
+  @apply inline-flex h-1.5 w-1.5 shrink-0 rounded-full;
+  box-shadow: none;
+}
+
+.trigger-status-dot.is-online {
+  background: var(--accent-success);
+  box-shadow: none;
+}
+
+.trigger-status-dot.is-standby {
+  background: var(--accent-warning);
+  box-shadow: none;
+}
+
+.trigger-status-dot.is-offline {
+  background: color-mix(in oklab, var(--text-muted) 55%, transparent);
+  box-shadow: none;
+}
+
+/* Meta chips: quiet sentence-case labels, no borders, no letterspacing. */
+.trigger-type-badge,
+.trigger-role-badge,
+.trigger-registration-badge {
+  @apply rounded-md px-1.5 py-0.5 text-[10.5px] font-medium;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  border: none;
+}
+
+.trigger-type-badge {
+  background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  color: var(--text-muted);
+}
+
+.trigger-role-badge {
+  background: color-mix(in oklab, var(--accent-primary) 10%, transparent);
+  color: color-mix(in oklab, var(--accent-primary) 80%, var(--text-primary));
+}
+
+.trigger-registration-badge.is-online {
+  color: var(--accent-success);
+  background: color-mix(in oklab, var(--accent-success) 10%, transparent);
+}
+
+.trigger-registration-badge.is-offline {
+  color: var(--accent-warning);
+  background: color-mix(in oklab, var(--accent-warning) 12%, transparent);
+}
+
+.trigger-card-detail {
+  @apply border-t px-3.5 pb-3 pt-3;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border-color: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  background: transparent;
+}
+
+.trigger-content-section {
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--accent-primary) 13%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--accent-primary) 5%, var(--bg-elevated));
+}
+
+.trigger-content-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.625rem;
+  align-items: start;
+}
+
+.trigger-content-icon {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--accent-primary);
+  background: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+}
+
+.trigger-content-heading-copy,
+.trigger-raw-payload-copy {
+  min-width: 0;
+}
+
+.trigger-content-title,
+.trigger-settings-title,
+.trigger-raw-payload-title {
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.trigger-content-description,
+.trigger-raw-payload-description {
+  margin-top: 0.125rem;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.trigger-content-format {
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: color-mix(in oklab, var(--accent-primary) 78%, var(--text-primary));
+  background: color-mix(in oklab, var(--accent-primary) 9%, transparent);
+}
+
+.trigger-content-markdown {
+  min-width: 0;
+  margin-top: 0.875rem;
+  color: var(--text-primary);
+}
+
+.trigger-content-markdown .markdown-content {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.62;
+}
+
+.trigger-content-markdown .markdown-content > :first-child {
+  margin-top: 0;
+}
+
+.trigger-content-markdown .markdown-content > :last-child {
+  margin-bottom: 0;
+}
+
+.trigger-content-markdown .markdown-table-container,
+.trigger-content-markdown .markdown-code-block-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.trigger-content-markdown .markdown-table-scroll,
+.trigger-content-markdown .markdown-code-block-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.trigger-content-empty {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+}
+
+.trigger-content-empty.is-invalid {
+  color: color-mix(in oklab, var(--accent-error) 82%, var(--text-primary));
+  background: color-mix(in oklab, var(--accent-error) 7%, transparent);
+}
+
+.trigger-content-support {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+.trigger-content-support-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 7px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.trigger-settings-section {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent);
+}
+
+.trigger-settings-title {
+  margin-bottom: 0.25rem;
+  color: var(--text-secondary);
+}
+
+.trigger-raw-payload {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent);
+}
+
+.trigger-raw-payload-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.625rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.trigger-raw-payload-summary::-webkit-details-marker {
+  display: none;
+}
+
+.trigger-raw-payload-icon {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--text-muted);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-raw-payload-chevron {
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.trigger-raw-payload[open] .trigger-raw-payload-chevron {
+  transform: rotate(180deg);
+}
+
+.trigger-raw-payload-body {
+  min-width: 0;
+  margin-top: 0.5rem;
+}
+
+.trigger-raw-payload-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.375rem;
+}
+
+.trigger-raw-payload-copy-btn {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.3125rem 0.5625rem;
+  border-radius: 8px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+.trigger-raw-payload-copy-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+}
+
+.trigger-raw-payload-pre {
+  max-width: 100%;
+  max-height: min(24rem, 50dvh);
+  overflow: auto;
+  white-space: pre;
+}
+
+.trigger-schedule-readout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.625rem 0;
+}
+
+.trigger-schedule-icon {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-blue);
+  background: color-mix(in srgb, var(--color-blue) 11%, transparent);
+}
+
+.trigger-schedule-copy {
+  min-width: 0;
+}
+
+.trigger-schedule-eyebrow {
+  margin-bottom: 0.125rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: color-mix(in oklab, var(--text-muted) 85%, transparent);
+}
+
+.trigger-schedule-primary {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.trigger-schedule-next {
+  margin-top: 0.125rem;
+  font-size: 12px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--accent-primary) 82%, var(--text-primary));
+}
+
+.trigger-schedule-secondary {
+  margin-top: 0.1875rem;
+  font-size: 11px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text-muted) 90%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.trigger-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 0.875rem;
+  row-gap: 0.375rem;
+  padding-top: 0.25rem;
+}
+
+.trigger-detail-item {
+  display: grid;
+  grid-template-columns: minmax(5.75rem, 0.42fr) minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: baseline;
+  min-width: 0;
+  padding: 0.25rem 0;
+}
+
+.trigger-detail-label {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: color-mix(in oklab, var(--text-muted) 85%, transparent);
+}
+
+.trigger-detail-value-wrap {
+  @apply flex min-w-0 items-start justify-between gap-2;
+}
+
+.trigger-detail-value {
+  @apply min-w-0 text-xs leading-5;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.trigger-card-detail-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.trigger-card-edit-btn,
+.trigger-card-content-edit-btn {
+  min-height: 32px;
+  padding: 0.375rem 0.75rem;
+}
+
+.trigger-payload-pre {
+  @apply overflow-x-auto rounded-xl p-2.5 text-xs;
+  border: none;
+  background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+  color: var(--text-primary);
+}
+
+.trigger-editor-modal {
+  @apply flex w-full max-w-[880px] min-h-0 flex-col overflow-hidden;
+  max-height: calc(100dvh - var(--kait-modal-safe-top) - var(--kait-modal-safe-bottom));
+  border-radius: 24px 24px 18px 18px;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 88%, transparent);
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--accent-primary) 9%, transparent) 0%, transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-primary) 98%, black 2%) 0%, color-mix(in srgb, var(--bg-secondary) 20%, var(--bg-primary)) 100%);
+  box-shadow: 0 24px 56px oklch(0 0 0 / 0.2);
+}
+
+.trigger-editor-header {
+  @apply flex items-start justify-between gap-3 border-b px-4 pb-3 pt-4 sm:px-5;
+  border-color: color-mix(in srgb, var(--panel-border) 88%, transparent);
+  background: color-mix(in srgb, var(--bg-secondary) 78%, var(--bg-primary));
+  box-shadow: inset 0 -1px 0 oklch(1 0 0 / 0.03);
+}
+
+.trigger-editor-header-copy {
+  @apply min-w-0 flex-1;
+}
+
+.trigger-editor-description {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 12px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--text-muted) 92%, transparent);
+}
+
+.trigger-editor-close-btn {
+  @apply shrink-0 self-start;
+}
+
+.trigger-editor-body {
+  @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4 sm:gap-5 sm:p-5;
+  min-width: 0;
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-primary) 68%, transparent) 0%, transparent 100%);
+}
+
+.trigger-editor-body > .error-box,
+.trigger-editor-body > .info-box,
+.trigger-editor-body > .success-box,
+.trigger-editor-section > .error-box,
+.trigger-editor-section > .info-box,
+.trigger-editor-section > .success-box {
+  margin: 0;
+  border-radius: 16px;
+}
+
+.trigger-editor-section {
+  @apply p-4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 78%, transparent);
+  background: color-mix(in srgb, var(--bg-elevated) 72%, var(--bg-secondary));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.05),
+    0 10px 28px oklch(0 0 0 / 0.05);
+}
+
+.trigger-editor-section-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-secondary) 92%, transparent);
+}
+
+.trigger-editor-section .field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4375rem;
+}
+
+.trigger-editor-section .field-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--text-secondary) 94%, transparent);
+}
+
+.trigger-editor-grid {
+  @apply grid grid-cols-1 gap-3;
+}
+
+.trigger-editor-grid > * {
+  min-width: 0;
+}
+
+.trigger-editor-grid .field {
+  min-width: 0;
+}
+
+.trigger-editor-grid .input-sm,
+.trigger-editor-grid .select-sm,
+.trigger-editor-grid .textarea {
+  min-width: 0;
+}
+
+.trigger-editor-section .input-sm,
+.trigger-editor-section .select-sm,
+.trigger-editor-section .textarea,
+.trigger-editor-expanded-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--panel-border) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 78%, var(--bg-elevated));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.trigger-editor-section .input-sm:focus,
+.trigger-editor-section .select-sm:focus,
+.trigger-editor-section .textarea:focus,
+.trigger-editor-expanded-textarea:focus {
+  border-color: color-mix(in srgb, var(--accent-primary) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 0 0 2px color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.trigger-editor-section input[readonly] {
+  color: color-mix(in srgb, var(--text-primary) 92%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 88%, var(--bg-elevated));
+}
+
+.trigger-editor-message-input,
+.trigger-editor-code-textarea {
+  min-height: 132px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.trigger-editor-code-textarea,
+.trigger-editor-expanded-textarea,
+.trigger-editor-code-block,
+.trigger-editor-section .font-mono {
+  letter-spacing: 0.01em;
+}
+
+.trigger-editor-expanded-textarea {
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--panel-border) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 84%, var(--bg-elevated));
+}
+
+.trigger-editor-field-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trigger-editor-field-header > :last-child {
+  flex-shrink: 0;
+}
+
+.trigger-editor-field-helper {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text-muted) 92%, transparent);
+}
+
+.trigger-editor-helper-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.trigger-editor-note-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--panel-border) 80%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 56%, var(--bg-elevated));
+}
+
+.trigger-editor-empty-note {
+  padding: 0.75rem;
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--panel-border) 80%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 60%, var(--bg-elevated));
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.trigger-editor-code-block {
+  margin: 0;
+  max-height: 240px;
+  border-color: color-mix(in srgb, var(--panel-border) 74%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+}
+
+.trigger-editor-preview-readout {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  white-space: normal;
+}
+
+.trigger-editor-mode-switch {
+  @apply flex flex-wrap gap-2;
+}
+
+.trigger-editor-mode-switch > * {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+}
+
+.trigger-editor-segmented {
+  padding: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 84%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-primary) 78%, var(--bg-elevated));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.trigger-editor-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.trigger-editor-segmented > .btn-secondary {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.trigger-editor-segmented > .btn-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
+}
+
+.trigger-editor-segmented > .btn-primary {
+  border-color: color-mix(in srgb, var(--accent-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-elevated));
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.05),
+    0 8px 20px oklch(from var(--accent-primary) l c h / 0.12);
+}
+
+.trigger-editor-preset-field {
+  gap: 0.625rem;
+}
+
+.trigger-editor-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.trigger-editor-preset-row > .trigger-editor-chip-btn {
+  min-height: 36px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--panel-border) 80%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 74%, var(--bg-elevated));
+  padding-inline: 0.9rem;
+  box-shadow: none;
+}
+
+.trigger-editor-preset-row > .trigger-editor-chip-btn:hover:not(:disabled) {
+  border-color: var(--panel-border);
+  background: var(--surface-quiet-hover);
+}
+
+.trigger-editor-inline-action-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.trigger-editor-action-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.trigger-editor-action-btn,
+.trigger-editor-inline-split-action,
+.trigger-editor-attachment-trigger {
+  min-height: 44px;
+  border-radius: 14px;
+  padding-inline: 0.95rem;
+  white-space: nowrap;
+}
+
+.trigger-editor-inline-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.trigger-editor-inline-split-input {
+  min-width: 0;
+}
+
+.trigger-editor-inline-split-action {
+  min-width: 104px;
+}
+
+.trigger-editor-composer-grid {
+  align-items: start;
+}
+
+.trigger-editor-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.trigger-editor-attachment-chip {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 72%, var(--bg-elevated));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.trigger-editor-attachment-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.trigger-editor-attachment-name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.trigger-editor-attachment-meta {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.trigger-editor-attachment-remove {
+  display: inline-flex;
+  height: 24px;
+  width: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-default), color var(--duration-fast) var(--easing-default);
+}
+
+.trigger-editor-attachment-remove:hover {
+  background: oklch(from var(--color-red) l c h / 0.10);
+  color: var(--color-red);
+}
+
+.trigger-editor-toggle-row,
+.trigger-editor-toggle-row:not(:last-child) {
+  border-bottom: none;
+}
+
+.trigger-editor-toggle-row {
+  min-height: auto;
+  padding: 0.875rem 1rem;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 80%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-primary) 64%, var(--bg-elevated));
+}
+
+.trigger-editor-toggle-row:hover {
+  background: var(--surface-quiet-hover);
+}
+
+.trigger-editor-toggle-row .settings-row-content {
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.trigger-editor-toggle-row .settings-row-label {
+  min-width: 0;
+}
+
+.trigger-editor-toggle-row .settings-row-title {
+  font-size: 13px;
+}
+
+.trigger-editor-toggle-row .settings-row-subtitle {
+  max-width: 36rem;
+  line-height: 1.45;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.trigger-editor-toggle-row .settings-row-control {
+  display: flex;
+  align-items: flex-start;
+  margin-left: 0.75rem;
+}
+
+.trigger-editor-toggle-row .settings-toggle {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.trigger-role-hint {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  font-size: 11px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--accent-primary) 74%, var(--text-primary));
+}
+
+.trigger-editor-footer {
+  @apply flex flex-col-reverse gap-3 border-t px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end sm:px-5;
+  border-color: color-mix(in srgb, var(--panel-border) 88%, transparent);
+  background: color-mix(in srgb, var(--bg-secondary) 84%, var(--bg-primary));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.trigger-editor-footer-btn {
+  @apply w-full justify-center sm:w-auto;
+  min-height: 46px;
+  border-radius: 14px;
+  padding-inline: 1rem;
+}
+
+.trigger-editor-footer-btn--primary {
+  min-width: 132px;
+  box-shadow: 0 10px 24px oklch(from var(--accent-primary) l c h / 0.14);
+}
+
+@media (max-width: 639px) {
+  .trigger-editor-overlay {
+    --kait-modal-safe-top: max(8px, env(safe-area-inset-top));
+    --kait-modal-safe-right: max(8px, env(safe-area-inset-right));
+    --kait-modal-safe-bottom: max(8px, env(safe-area-inset-bottom));
+    --kait-modal-safe-left: max(8px, env(safe-area-inset-left));
+  }
+
+  .trigger-editor-modal {
+    border-radius: 22px 22px 18px 18px;
+  }
+
+  .trigger-editor-header {
+    gap: 0.625rem;
+    padding: 0.875rem 0.875rem 0.75rem;
+  }
+
+  .trigger-editor-description {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .trigger-editor-body {
+    gap: 0.75rem;
+    padding: 0.875rem;
+    padding-bottom: calc(0.875rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+
+  .trigger-editor-section {
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border-radius: 20px;
+  }
+
+  .trigger-editor-grid {
+    gap: 0.875rem;
+  }
+
+  .trigger-editor-mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .trigger-editor-segmented {
+    border-radius: 14px;
+  }
+
+  .trigger-editor-segmented > button {
+    min-height: 38px;
+  }
+
+  .trigger-editor-inline-action-group,
+  .trigger-editor-inline-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trigger-editor-action-row {
+    justify-content: flex-start;
+  }
+
+  .trigger-editor-action-btn,
+  .trigger-editor-inline-split-action,
+  .trigger-editor-attachment-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .trigger-editor-attachment-list {
+    flex-direction: column;
+  }
+
+  .trigger-editor-attachment-chip {
+    width: 100%;
+  }
+
+  .trigger-editor-attachment-name,
+  .trigger-editor-attachment-meta {
+    max-width: none;
+  }
+
+  .trigger-editor-toggle-row {
+    gap: 0.75rem;
+    padding: 12px 14px;
+  }
+
+  .trigger-editor-toggle-row .settings-row-content {
+    align-items: flex-start;
+  }
+
+  .trigger-editor-toggle-row .settings-row-control {
+    margin-left: 0.5rem;
+  }
+
+  .trigger-editor-toggle-row .settings-row-subtitle {
+    font-size: 11px;
+  }
+
+  .trigger-editor-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .trigger-editor-footer-btn {
+    min-height: 42px;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .trigger-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trigger-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trigger-detail-item {
+    grid-template-columns: minmax(5rem, 0.38fr) minmax(0, 1fr);
+  }
+}
+
+@container trigger-panel (min-width: 840px) {
+  .trigger-timeline {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .trigger-timeline::before {
+    left: 108px;
+  }
+}
+
+@container trigger-panel (max-width: 640px) {
+  .trigger-panel-header {
+    @apply flex-nowrap items-center gap-2 px-3 pb-2.5 pt-2.5;
+  }
+
+  .trigger-panel-header-copy {
+    @apply space-y-0;
+  }
+
+  .trigger-panel-title-row {
+    @apply flex-nowrap;
+  }
+
+  .trigger-panel-subtitle {
+    display: none;
+  }
+
+  .trigger-panel-context-badge {
+    max-width: min(11rem, 42vw);
+    padding-block: 0.1875rem;
+  }
+
+  .trigger-panel-add-btn {
+    min-height: 30px;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .trigger-panel-overview,
+  .trigger-panel-status-stack,
+  .trigger-list-scroll {
+    @apply px-3;
+  }
+
+.trigger-view-switch-row {
+    padding-inline: 0.75rem;
+  }
+
+  .trigger-calendar-toolbar {
+    align-items: stretch;
+  }
+
+  .trigger-calendar-nav-cluster {
+    flex: 1 1 auto;
+  }
+
+  .trigger-calendar-month-control {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .trigger-calendar-day {
+    min-height: 58px;
+    padding: 0.25rem;
+  }
+
+  .trigger-calendar-event {
+    min-height: 0.3125rem;
+    padding: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-blue) 48%, transparent);
+  }
+
+  .trigger-calendar-event-time,
+  .trigger-calendar-event-name {
+    display: none;
+  }
+
+  .trigger-calendar-more {
+    padding-left: 0;
+    font-size: 8px;
+  }
+
+  .trigger-panel-overview {
+    @apply py-2;
+  }
+
+  .trigger-overview-grid {
+    @apply gap-0 overflow-hidden rounded-xl;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: none;
+    background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+  }
+
+  .trigger-overview-card {
+    @apply min-h-[36px] items-center justify-center rounded-none px-1 py-1.5 text-center;
+    border: 0;
+    background: transparent;
+  }
+
+  /* An unlabelled “active” reads as the AI gate, not the shared scheduler. */
+  .trigger-overview-icon {
+    display: none;
+  }
+
+  .trigger-overview-card + .trigger-overview-card {
+    border-left: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .trigger-overview-label {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .trigger-overview-value {
+    @apply mt-0 text-[11px] leading-4;
+  }
+
+  .trigger-list-scroll {
+    @apply py-2;
+  }
+
+  .trigger-list {
+    @apply space-y-2;
+  }
+
+  .trigger-timeline {
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 12px 8px 10px 8px;
+  }
+
+  .trigger-timeline::before {
+    left: 71px;
+  }
+
+  .trigger-tick {
+    padding-right: 6px;
+  }
+
+  .trigger-tick-time {
+    font-size: 11px;
+  }
+
+  .trigger-card--listener {
+    flex-basis: 100%;
+  }
+
+  .trigger-card {
+    @apply rounded-xl;
+  }
+
+  .trigger-card-header {
+    @apply min-h-[3.25rem] flex-nowrap items-center gap-2 px-3 py-2.5;
+  }
+
+  /* Narrow timeline cards cannot keep identity, ETA, and three fixed-width
+     actions on one flex row. Give each responsibility a stable row instead
+     of collapsing the title/meta column to a few pixels. */
+  .trigger-card--timeline .trigger-card-header {
+    display: grid;
+    grid-template-columns: 14px 28px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "expand icon copy copy"
+      ". eta eta actions";
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.375rem;
+  }
+
+  .trigger-card--timeline .trigger-card-header > button:first-child {
+    grid-area: expand;
+  }
+
+  .trigger-card--timeline .trigger-card-header > svg {
+    grid-area: icon;
+  }
+
+  .trigger-card--timeline .trigger-card-copy {
+    grid-area: copy;
+    width: 100%;
+  }
+
+  .trigger-card--timeline .trigger-eta {
+    grid-area: eta;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .trigger-card--timeline .trigger-card-actions {
+    grid-area: actions;
+    width: auto;
+    margin-left: 0;
+    justify-self: end;
+  }
+
+  .trigger-card-copy {
+    min-width: 0;
+  }
+
+  .trigger-card-topline {
+    @apply flex-nowrap gap-1.5;
+  }
+
+  .trigger-role-badge {
+    display: none;
+  }
+
+  .trigger-card-meta {
+    @apply mt-0.5 gap-1.5;
+  }
+
+  .trigger-card-purpose {
+    margin-top: 0.1875rem;
+    font-size: 11.5px;
+  }
+
+  .trigger-content-section {
+    padding: 0.75rem;
+  }
+
+  .trigger-content-markdown .markdown-content {
+    font-size: 12.5px;
+  }
+
+  .trigger-content-heading,
+  .trigger-raw-payload-summary {
+    gap: 0.5rem;
+  }
+
+  .trigger-content-markdown .markdown-table-container,
+  .trigger-content-markdown .markdown-code-block-container,
+  .trigger-raw-payload-pre {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .trigger-registration-badge {
+    display: none;
+  }
+
+  .trigger-card-actions {
+    width: auto;
+    margin-left: auto;
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+
+  .trigger-card .trigger-toggle-compact {
+    width: 34px;
+    height: 20px;
+  }
+
+  .trigger-card .trigger-toggle-compact .settings-toggle-knob {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trigger-card .trigger-toggle-compact input:checked + .settings-toggle-knob {
+    transform: translateX(14px);
+  }
+
+  .trigger-fire-btn {
+    min-height: 28px;
+    width: 30px;
+    padding: 0;
+  }
+
+  .trigger-delete-btn {
+    min-height: 28px;
+    width: 28px;
+    padding: 0 !important;
+    opacity: 0.16;
+  }
+
+  .trigger-schedule-readout {
+    gap: 0.625rem;
+    padding-block: 0.5rem;
+  }
+
+  .trigger-schedule-icon {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .trigger-detail-grid {
+    row-gap: 0.25rem;
+  }
+
+  .trigger-detail-item {
+    grid-template-columns: minmax(4.75rem, 0.42fr) minmax(0, 1fr);
+    padding-block: 0.1875rem;
+  }
+
+  .trigger-card:hover .trigger-delete-btn,
+  .trigger-card:focus-within .trigger-delete-btn {
+    opacity: 0.78;
+  }
+
+  .trigger-editor-modal {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  }
+}
+
+@container trigger-panel (max-width: 420px) {
+  .trigger-panel-context-name,
+  .trigger-panel-add-label {
+    display: none;
+  }
+
+  .trigger-gate-ai {
+    display: block;
+    max-width: max(4rem, 100% - 5rem);
+  }
+
+  .trigger-panel-context-badge {
+    gap: 0;
+    padding-inline: 0.375rem;
+  }
+
+  .trigger-panel-toolbar {
+    gap: 0.375rem;
+  }
+
+.trigger-view-switch-btn span {
+    display: none;
+  }
+
+  .trigger-view-switch-btn {
+    width: 30px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .trigger-calendar-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .trigger-calendar-nav-cluster {
+    width: 100%;
+  }
+
+  .trigger-calendar-today-btn {
+    margin-left: auto;
+  }
+
+  .trigger-calendar-day {
+    min-height: 48px;
+  }
+
+  .trigger-calendar-agenda-item {
+    grid-template-columns: minmax(3.75rem, auto) minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .trigger-overview-grid {
+    overflow-x: auto;
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+    scrollbar-width: none;
+  }
+
+  .trigger-overview-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trigger-card-meta {
+    display: none;
+  }
+
+  .trigger-card-detail {
+    padding-inline: 0.75rem;
+  }
+
+  .trigger-content-format {
+    display: none;
+  }
+
+  .trigger-card-detail-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trigger-card-edit-btn,
+  .trigger-card-content-edit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+}

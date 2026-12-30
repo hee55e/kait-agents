@@ -1,0 +1,252 @@
+{
+  "name": "nanobanana",
+  "display_name": "Nano Banana (Gemini Image)",
+  "description": "Google의 Gemini 모델을 사용하여 텍스트 프롬프트로부터 이미지를 생성합니다. Gemini 3 Pro Image는 최고 품질의 이미지를, Gemini 3.1 Flash Image는 고효율/저지연 생성 및 편집을, Gemini 2.5 Flash Image는 빠른 생성을 제공합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON",
+    "GOOGLE_VERTEX_PROJECT_ID",
+    "GOOGLE_VERTEX_LOCATION"
+  ],
+  "version": "1.2.0",
+  "icon_url": "/tool-icons/external/google-gemini.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 생성을 위한 상세한 텍스트 프롬프트"
+      },
+      "model": {
+        "type": "string",
+        "description": "사용할 Gemini 모델 (gemini-2.5-flash-image=빠른 생성, gemini-3.1-flash-image-preview=고효율/저지연, gemini-3-pro-image-preview=고품질)",
+        "enum": [
+          "gemini-2.5-flash-image",
+          "gemini-3.1-flash-image-preview",
+          "gemini-3-pro-image-preview"
+        ],
+        "default": "gemini-2.5-flash-image"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "description": "이미지 비율",
+        "enum": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "1:4",
+          "4:1",
+          "1:8",
+          "8:1",
+          "4:3",
+          "3:4",
+          "2:3",
+          "3:2",
+          "4:5",
+          "5:4",
+          "21:9"
+        ],
+        "default": "1:1"
+      },
+      "resolution": {
+        "type": "string",
+        "description": "이미지 해상도 (0.5K/1K/2K/4K)",
+        "enum": [
+          "0.5K",
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "default": "1K"
+      },
+      "auth_mode": {
+        "type": "string",
+        "description": "인증/엔드포인트 모드. auto=가능한 환경변수를 보고 자동 선택, api_key=Gemini API key, vertex_service_account_json=Google Vertex AI service account JSON connector variables.",
+        "enum": [
+          "auto",
+          "api_key",
+          "vertex_service_account_json"
+        ],
+        "default": "auto"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "description": "생성된 이미지 정보 배열",
+        "items": {
+          "type": "object",
+          "properties": {
+            "base64": {
+              "type": "string",
+              "description": "Base64 인코딩된 이미지 데이터"
+            },
+            "mime_type": {
+              "type": "string",
+              "description": "이미지 MIME 타입 (image/png, image/jpeg 등)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+    "http_method": "POST",
+    "headers": {
+      "x-goog-api-key": "${env.GEMINI_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "${inputs.prompt}"
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "responseModalities": [
+          "TEXT",
+          "IMAGE"
+        ],
+        "imageConfig": {
+          "aspectRatio": "${inputs.aspect_ratio}",
+          "imageSize": "${inputs.resolution}"
+        }
+      }
+    },
+    "model_specific_overrides": {
+      "gemini-2.5-flash-image": {
+        "remove_fields": [
+          "generationConfig.imageConfig.imageSize"
+        ]
+      }
+    },
+    "default_auth_mode": "auto",
+    "auth_mode_overrides": {
+      "vertex_service_account_json": {
+        "url_template": "https://${env.GOOGLE_VERTEX_LOCATION}-aiplatform.googleapis.com/v1/projects/${env.GOOGLE_VERTEX_PROJECT_ID}/locations/${env.GOOGLE_VERTEX_LOCATION}/publishers/google/models/{model}:generateContent",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "auth": {
+          "type": "google_service_account",
+          "service_account_json": "${env.GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON}",
+          "scopes": [
+            "https://www.googleapis.com/auth/cloud-platform"
+          ]
+        }
+      }
+    },
+    "auto_auth_mode_priority": [
+      "vertex_service_account_json",
+      "api_key"
+    ],
+    "auth_mode_requirements": {
+      "vertex_service_account_json": {
+        "all_env_keys": [
+          "GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON",
+          "GOOGLE_VERTEX_PROJECT_ID",
+          "GOOGLE_VERTEX_LOCATION"
+        ]
+      },
+      "api_key": {
+        "any_env_keys": [
+          "GEMINI_API_KEY"
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "image_source": "base64",
+    "image_path": "images[*].base64",
+    "mime_type_path": "images[*].mime_type",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "dimensions_from_input": "aspect_ratio",
+      "default_dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "format": "png"
+    },
+    "timing_hints": {
+      "estimated_seconds": 15,
+      "show_progress_bar": true
+    },
+    "examples": [
+      {
+        "description": "귀여운 고양이 일러스트",
+        "input": {
+          "prompt": "A cute fluffy orange tabby cat wearing a tiny chef hat, sitting next to a bowl of cat food, digital art, warm colors",
+          "model": "gemini-2.5-flash-image",
+          "aspect_ratio": "1:1"
+        }
+      },
+      {
+        "description": "고품질 풍경 사진",
+        "input": {
+          "prompt": "A breathtaking sunset over Mount Fuji with cherry blossoms in the foreground, photorealistic, golden hour lighting, professional photography",
+          "model": "gemini-3-pro-image-preview",
+          "aspect_ratio": "16:9",
+          "resolution": "2K"
+        }
+      },
+      {
+        "description": "초광폭 시네마 배너 (Nano Banana 2)",
+        "input": {
+          "prompt": "Futuristic city skyline at dawn, cinematic light rays, ultra-detailed concept art banner",
+          "model": "gemini-3.1-flash-image-preview",
+          "aspect_ratio": "8:1",
+          "resolution": "0.5K"
+        }
+      },
+      {
+        "description": "세로 포스터",
+        "input": {
+          "prompt": "Cyberpunk city at night, neon lights reflecting on wet streets, flying cars, holographic advertisements, cinematic composition",
+          "model": "gemini-2.5-flash-image",
+          "aspect_ratio": "9:16"
+        }
+      }
+    ],
+    "notes": [
+      "Gemini 2.5 Flash Image는 빠른 이미지 생성에 최적화",
+      "Gemini 3.1 Flash Image는 고효율/저지연 대량 생성 및 대화형 편집에 적합",
+      "Gemini 3 Pro Image는 최고 품질 이미지 생성",
+      "0.5K/1K/2K/4K 해상도 지원 (모델별 지원 범위는 API 정책에 따름)",
+      "Base64로 인코딩된 이미지를 반환하며, 자동으로 저장됨",
+      "안전 정책 위반 프롬프트는 거부될 수 있음",
+      "Vertex connector mode: set auth_mode=vertex_service_account_json to use GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON / GOOGLE_VERTEX_PROJECT_ID / GOOGLE_VERTEX_LOCATION from the Google Vertex AI connector."
+    ],
+    "tags": [
+      "image",
+      "generation",
+      "ai",
+      "gemini",
+      "google",
+      "creative"
+    ],
+    "cost_info": {
+      "note": "Usage-based pricing, see Google AI pricing"
+    },
+    "auth_modes": [
+      "api_key",
+      "vertex_service_account_json"
+    ],
+    "vertex_connector_id": "google_vertex_ai"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type_name": "ai_active_work_index_projector",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.ai.active_work_index",
+  "target_symbol": "project_ai_active_work_index",
+  "invoke": true
+}

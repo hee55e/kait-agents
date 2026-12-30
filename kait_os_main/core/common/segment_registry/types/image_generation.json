@@ -1,0 +1,36 @@
+{
+    "type_name": "image_generation",
+    "version": "1.0.0",
+    "category": "media",
+    "description": "Output of an image generation process",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "image_url": {
+                "type": "string"
+            },
+            "b64_json": {
+                "type": "string"
+            },
+            "revised_prompt": {
+                "type": "string"
+            },
+            "metadata": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": true,
+            "configurable": true,
+            "description": "Generated images should be persisted by default"
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "media_card"
+    }
+}

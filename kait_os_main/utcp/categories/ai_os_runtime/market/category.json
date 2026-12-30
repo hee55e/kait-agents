@@ -1,0 +1,13 @@
+{
+  "name": "market",
+  "display_name": "Market",
+  "description": "Read-only market catalog tools for AI browsing, filtering, detail lookup, compare, and facet discovery. These tools reuse the backend market query service and expose public catalog truth only.",
+  "icon": "🛍️",
+  "order": 75,
+  "tools": [
+    "market_list_products",
+    "market_get_product",
+    "market_compare_products",
+    "market_get_facets"
+  ]
+}

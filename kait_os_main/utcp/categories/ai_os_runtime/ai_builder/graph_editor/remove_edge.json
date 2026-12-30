@@ -1,0 +1,65 @@
+{
+  "name": "remove_edge",
+  "display_name": "Remove Graph Edge",
+  "description": "그래프에서 엣지를 제거합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": ["graph", "edge", "delete", "remove", "builder"],
+  "icon_url": "/tool-icons/ai_builder/remove_edge.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_remove_edge",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_remove_edge"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "edge_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "제거할 엣지 ID"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "edge_id 대신 source + target으로 지정 가능"
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "edge_id 대신 source + target으로 지정 가능"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "edge_id": {"type": "string"},
+      "message": {"type": "string"}
+    }
+  },
+  "examples": [
+    {
+      "name": "ID로 엣지 제거",
+      "input": {
+        "edge_id": "edge_analyzer_to_summarizer"
+      }
+    },
+    {
+      "name": "source/target으로 엣지 제거",
+      "input": {
+        "source": "analyzer",
+        "target": "summarizer"
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": ["ai_instance"],
+    "emits_sse_event": "graph_edge_removed"
+  }
+}

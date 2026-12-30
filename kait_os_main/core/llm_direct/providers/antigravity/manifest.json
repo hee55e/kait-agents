@@ -1,0 +1,297 @@
+{
+    "provider": "antigravity",
+    "display_name": "Google Antigravity",
+    "formatter": "google",
+    "description": "Legacy compatibility adapter for Google's internal Antigravity gateway. Hidden from new provider selection; this is not a supported third-party login integration.",
+    "hidden": true,
+    "deprecated": true,
+    "deprecated_reason": "The official Antigravity FAQ does not permit third-party software to use Antigravity login and warns of account suspension or termination. Use Vertex or AI Studio API keys for supported third-party Gemini access. Existing configs remain loadable; no verified public third-party contract is claimed for this internal gateway adapter.",
+    "icon_url": "https://www.gstatic.com/lamda/images/favicon_v1_15011e944d32095f190e.png",
+    "category": "Connected Gateways",
+    "version": "1.2.0",
+    "color": "#4285F4",
+    "auth_type": "oauth2",
+    "auth_methods": [
+        {
+            "id": "oauth",
+            "label": "OAuth",
+            "kind": "oauth"
+        },
+        {
+            "id": "api_key",
+            "label": "API Key",
+            "kind": "api_key",
+            "env_key": "ANTIGRAVITY_TOKEN"
+        }
+    ],
+    "auth_default": "oauth",
+    "oauth_config": {
+        "flow": "authorization_code",
+        "auth_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+            "https://www.googleapis.com/auth/cloud-platform",
+            "https://www.googleapis.com/auth/userinfo.email",
+            "https://www.googleapis.com/auth/userinfo.profile",
+            "https://www.googleapis.com/auth/cclog",
+            "https://www.googleapis.com/auth/experimentsandconfigs"
+        ],
+        "client_id": "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com",
+        "client_id_env": "ANTIGRAVITY_CLIENT_ID",
+        "client_secret_env": "ANTIGRAVITY_CLIENT_SECRET",
+        "redirect_uri": "http://localhost:51121/oauth-callback",
+        "redirect_uri_env": "GOOGLE_ANTIGRAVITY_REDIRECT_URI",
+        "pkce": true,
+        "auth_params": {
+            "access_type": "offline",
+            "prompt": "consent"
+        },
+        "token_fields": {
+            "access_token": "access_token",
+            "refresh_token": "refresh_token",
+            "expires_in": "expires_in",
+            "token_type": "token_type"
+        },
+        "post_exchange": {
+            "type": "google_antigravity"
+        }
+    },
+    "oauth_token_as_api_key": true,
+    "allow_api_key_fallback": true,
+    "allow_custom_model": false,
+    "entry_point": "provider",
+    "class_name": "AntigravityProvider",
+    "supported_models": [
+        {
+            "id": "gemini-3-pro-low",
+            "display_name": "Gemini 3 Pro (Low)",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ]
+        },
+        {
+            "id": "gemini-3-pro-high",
+            "display_name": "Gemini 3 Pro",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ]
+        },
+        {
+            "id": "gemini-3.1-pro-low",
+            "display_name": "Gemini 3.1 Pro (Low)",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ]
+        },
+        {
+            "id": "gemini-3.1-pro-high",
+            "display_name": "Gemini 3.1 Pro (High)",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ]
+        },
+        {
+            "id": "gemini-3-flash",
+            "display_name": "Gemini 3 Flash",
+            "supports": [
+                "text",
+                "vision",
+                "audio",
+                "video",
+                "tools",
+                "thinking",
+                "structured_outputs",
+                "caching",
+                "url_context",
+                "grounding",
+                "code_execution"
+            ]
+        },
+        {
+            "id": "claude-sonnet-4-5",
+            "display_name": "Claude 4.5 Sonnet",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "structured_outputs"
+            ]
+        },
+        {
+            "id": "claude-sonnet-4-5-thinking",
+            "display_name": "Claude 4.5 Sonnet Thinking",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "thinking",
+                "structured_outputs"
+            ]
+        },
+        {
+            "id": "claude-opus-4-5-thinking",
+            "display_name": "Claude 4.5 Opus Thinking",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "thinking",
+                "structured_outputs"
+            ]
+        },
+        {
+            "id": "claude-opus-4-6-thinking",
+            "display_name": "Claude 4.6 Opus Thinking",
+            "supports": [
+                "text",
+                "vision",
+                "tools",
+                "thinking",
+                "structured_outputs"
+            ]
+        }
+    ],
+    "config_options": [
+        {
+            "key": "api_key_env",
+            "placeholder": "ANTIGRAVITY_TOKEN"
+        },
+        {
+            "key": "oauth_info",
+            "type": "info",
+            "label": "인증 방식",
+            "description": "Legacy compatibility only: third-party Antigravity login is not supported by the official FAQ. Use Vertex or AI Studio API keys; stored credentials are not migrated or deleted."
+        },
+        {
+            "key": "project_id",
+            "type": "text",
+            "label": "Quota Project ID",
+            "description": "cloudcode-pa quota billing에 사용할 GCP Project ID",
+            "placeholder": "ANTIGRAVITY_PROJECT_ID"
+        },
+        {
+            "key": "gateway_mode",
+            "type": "select",
+            "label": "Gateway Mode",
+            "description": "Antigravity(Gateway) vs Gemini Cloud API(cloudaicompanion) 선택",
+            "default": "auto",
+            "options": [
+                {
+                    "value": "auto",
+                    "label": "자동 (기본)"
+                },
+                {
+                    "value": "cloudcode",
+                    "label": "Antigravity (cloudcode-pa)"
+                },
+                {
+                    "value": "cloudaicompanion",
+                    "label": "Gemini Cloud API (cloudaicompanion)"
+                }
+            ]
+        },
+        {
+            "key": "allow_public_fallback",
+            "type": "boolean",
+            "label": "Public API Fallback",
+            "description": "auto 모드에서 generativelanguage/cloudaicompanion으로 폴백을 허용합니다",
+            "default": false
+        },
+        {
+            "key": "allow_env_fallback",
+            "type": "boolean",
+            "label": "Env Token Fallback",
+            "description": "OAuth 토큰이 없을 때 환경변수/유저 Env 토큰으로 폴백 허용",
+            "default": false
+        },
+        {
+            "key": "reasoning_effort",
+            "type": "select",
+            "label": "추론 강도 (Reasoning Effort)",
+            "description": "AI의 사고 과정을 제어합니다 (Flash/Pro 모델)",
+            "applies_to_capabilities": [
+                "thinking"
+            ],
+            "default": "auto",
+            "options": [
+                {
+                    "value": "none",
+                    "label": "없음"
+                },
+                {
+                    "value": "auto",
+                    "label": "자동"
+                },
+                {
+                    "value": "minimal",
+                    "label": "최소"
+                },
+                {
+                    "value": "low",
+                    "label": "낮음"
+                },
+                {
+                    "value": "medium",
+                    "label": "보통"
+                },
+                {
+                    "value": "high",
+                    "label": "높음"
+                },
+                {
+                    "value": "xhigh",
+                    "label": "최고"
+                }
+            ]
+        },
+        {
+            "key": "show_reasoning",
+            "type": "boolean",
+            "label": "생각 과정 실시간 표시",
+            "default": true,
+            "description": "기본 ON. OFF이면 thinking_budget=0(비용 OFF)으로 강제합니다"
+        }
+    ],
+    "api_endpoint": "https://cloudcode-pa.googleapis.com",
+    "documentation_url": "https://www.antigravity.google/docs/faq/"
+}

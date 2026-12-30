@@ -1,0 +1,111 @@
+{
+  "name": "pinecone_upsert_vectors",
+  "display_name": "Pinecone Upsert Vectors",
+  "description": "Upsert vectors into a Pinecone index host.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "pinecone",
+    "vector-db",
+    "upsert",
+    "embeddings"
+  ],
+  "icon_url": "https://www.pinecone.io/favicon.ico",
+  "env_keys": [
+    "PINECONE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://{index_host}/vectors/upsert",
+    "method": "POST",
+    "headers": {
+      "Api-Key": "${env.PINECONE_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "namespace": "${inputs.namespace}",
+      "vectors": "${inputs.vectors}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "index_host": {
+        "type": "string",
+        "description": "Index host (e.g., my-index-xxxx.svc.us-east1-gcp.pinecone.io)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "Namespace to upsert into"
+      },
+      "vectors": {
+        "type": "array",
+        "description": "Vector records",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "id",
+            "values"
+          ]
+        }
+      }
+    },
+    "required": [
+      "index_host",
+      "vectors"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "upsertedCount": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Upsert two vectors",
+      "input": {
+        "index_host": "my-index-xxxx.svc.us-east1-gcp.pinecone.io",
+        "vectors": [
+          {
+            "id": "doc-1",
+            "values": [
+              0.1,
+              0.2,
+              0.3
+            ],
+            "metadata": {
+              "source": "kb",
+              "text": "reset password steps"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "name": "serpapi_google_lens",
+  "display_name": "SerpAPI Google Lens",
+  "description": "Reverse image search using Google Lens via SerpAPI. Find similar images, identify objects, and get visual matches.\n\n🔎 REVERSE IMAGE SEARCH:\n- Find visually similar images\n- Identify objects, products, landmarks\n- Find image sources\n- Visual product search\n- Text extraction from images (OCR)\n\nWHEN TO USE:\n- Identify unknown objects in images\n- Find higher quality versions of images\n- Locate product purchase links\n- Verify image authenticity\n- Find original source of an image\n\nINPUT METHODS:\n- url: Direct image URL\n- Works with any publicly accessible image URL",
+  "version": "1.0.0",
+  "category": "web_search/serpapi",
+  "tags": [
+    "image",
+    "reverse-search",
+    "google-lens",
+    "visual",
+    "identification",
+    "ocr"
+  ],
+  "icon_url": "/tool-icons/search/serpapi.svg",
+  "env_keys": [
+    "SERPAPI_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://serpapi.com/search.json",
+    "method": "GET",
+    "query_params": {
+      "api_key": "${env.SERPAPI_API_KEY}",
+      "engine": "google_lens",
+      "url": "${inputs.image_url}",
+      "hl": "${inputs.language}",
+      "country": "${inputs.country}"
+    },
+    "response_transform": {
+      "type": "jmespath",
+      "expression": "{visual_matches: visual_matches[*].{title: title, link: link, source: source, thumbnail: thumbnail, price: price}, knowledge_graph: knowledge_graph, text_results: text_results, reverse_image_search: reverse_image_search}",
+      "fallback": "raw"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "image_url": {
+        "type": "string",
+        "description": "URL of the image to analyze. Must be publicly accessible."
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Two-letter language code for results"
+      },
+      "country": {
+        "type": "string",
+        "default": "us",
+        "description": "Two-letter country code for localized results"
+      }
+    },
+    "required": [
+      "image_url"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "visual_matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Match title"
+            },
+            "link": {
+              "type": "string",
+              "description": "Source page URL"
+            },
+            "source": {
+              "type": "string",
+              "description": "Source website"
+            },
+            "thumbnail": {
+              "type": "string",
+              "description": "Thumbnail URL"
+            },
+            "price": {
+              "type": "object",
+              "description": "Price info if product"
+            }
+          }
+        },
+        "description": "Visually similar images and their sources"
+      },
+      "knowledge_graph": {
+        "type": "object",
+        "description": "Identified object/entity information"
+      },
+      "text_results": {
+        "type": "array",
+        "description": "Text detected in the image (OCR)"
+      },
+      "reverse_image_search": {
+        "type": "object",
+        "description": "Link for full reverse image search"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Product identification",
+      "description": "Find product details from image",
+      "input": {
+        "image_url": "https://example.com/product-image.jpg"
+      }
+    },
+    {
+      "name": "Find image source",
+      "description": "Locate original source of an image",
+      "input": {
+        "image_url": "https://example.com/unknown-image.png",
+        "language": "en"
+      }
+    },
+    {
+      "name": "Landmark identification",
+      "description": "Identify a landmark or place",
+      "input": {
+        "image_url": "https://example.com/building.jpg",
+        "country": "kr",
+        "language": "ko"
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key from SERPAPI_API_KEY environment variable",
+    "Image URL must be publicly accessible",
+    "Returns product prices when applicable",
+    "Can extract text from images (OCR)",
+    "Useful for product search and price comparison",
+    "Knowledge graph provides identified entity info"
+  ]
+}

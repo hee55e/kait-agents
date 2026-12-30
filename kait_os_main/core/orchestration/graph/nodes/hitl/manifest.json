@@ -1,0 +1,151 @@
+{
+  "node_type": "hitl_node",
+  "entry_point": "hitl_node.py",
+  "class_name": "HITLNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "hitl",
+    "name_keys": ["name", "label"],
+    "config_keys": ["config"],
+    "name_fallback_prefix": "HITL"
+  },
+  "display_name": "Human-in-the-Loop",
+  "description": "파이프라인 실행을 일시 중단하고 사용자 승인이나 입력을 요청하는 노드",
+  "icon": "hand-stop",
+  "color": "#EF4444",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력. 프롬프트에서 ${input}으로 참조됩니다."
+    },
+    "output": {
+      "type": "object",
+      "description": "사용자 응답 결과",
+      "fields": {
+        "approved": {
+          "type": "boolean",
+          "required": true,
+          "description": "승인 여부"
+        },
+        "user_input": {
+          "type": "any",
+          "description": "사용자 입력값 (input_type에 따라 string 또는 선택값)"
+        },
+        "original_input": {
+          "type": "any",
+          "description": "HITL 노드에 전달된 원본 입력"
+        }
+      }
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "top"},
+        {"id": "left", "position": "left"}
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "approve", "position": "bottom", "label": "승인"},
+        {"id": "reject", "position": "right", "label": "거부"}
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "prompt",
+      "type": "textarea",
+      "label": "프롬프트 메시지",
+      "description": "사용자에게 표시할 메시지. Expression 사용 가능.",
+      "placeholder": "계속 진행하시겠습니까?",
+      "default": "계속 진행하시겠습니까?",
+      "rows": 3
+    },
+    {
+      "key": "input_type",
+      "type": "select",
+      "label": "입력 타입",
+      "description": "사용자로부터 받을 입력의 종류",
+      "default": "approval",
+      "options": [
+        {
+          "value": "approval",
+          "label": "승인/거부",
+          "helper": "단순 Yes/No 결정"
+        },
+        {
+          "value": "text",
+          "label": "텍스트 입력",
+          "helper": "자유로운 텍스트 입력"
+        },
+        {
+          "value": "choice",
+          "label": "선택지",
+          "helper": "미리 정의된 옵션 중 선택"
+        }
+      ]
+    },
+    {
+      "key": "choices",
+      "type": "string_array",
+      "label": "선택지 목록",
+      "description": "입력 타입이 '선택지'일 때 표시할 옵션들",
+      "placeholder": "옵션 추가...",
+      "helper": "입력 타입이 'choice'일 때만 적용됩니다",
+      "visible_when": {
+        "field": "input_type",
+        "value": "choice"
+      }
+    },
+    {
+      "key": "timeout_seconds",
+      "type": "number",
+      "label": "타임아웃 (초)",
+      "description": "사용자 응답 대기 시간. 초과 시 기본 동작 실행.",
+      "default": 300,
+      "min": 30,
+      "max": 3600,
+      "step": 30
+    },
+    {
+      "key": "continue_node_id",
+      "type": "node_selector",
+      "label": "승인 시 다음 노드",
+      "description": "사용자가 승인하면 이동할 노드",
+      "helper": "비워두면 기본 다음 노드로 이동"
+    },
+    {
+      "key": "reject_node_id",
+      "type": "node_selector",
+      "label": "거부 시 다음 노드",
+      "description": "사용자가 거부하면 이동할 노드",
+      "helper": "비워두면 실행 종료"
+    }
+  ],
+  "expression_guide": {
+    "title": "Expression System",
+    "description": "프롬프트에서 동적 값을 사용할 수 있습니다",
+    "expressions": [
+      {
+        "pattern": "${input}",
+        "description": "이전 노드의 전체 출력"
+      },
+      {
+        "pattern": "${nodes.node_id}",
+        "description": "특정 노드의 출력"
+      }
+    ]
+  },
+  "behavior_info": {
+    "title": "동작 방식",
+    "description": "HITL 노드가 실행되면 파이프라인이 일시 중단됩니다",
+    "steps": [
+      "1. awaiting_input 이벤트가 클라이언트로 전송됩니다",
+      "2. 체크포인트가 저장되어 상태가 보존됩니다",
+      "3. 사용자가 응답하면 resume_execution API가 호출됩니다",
+      "4. 응답에 따라 continue_node 또는 reject_node로 이동합니다"
+    ]
+  }
+}

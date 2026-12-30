@@ -1,0 +1,266 @@
+{
+  "name": "kling_omni_image",
+  "display_name": "Kling - Omni Image",
+  "description": "Kling Omni-Image API(/v1/images/omni-image)를 UTCP HTTP LRO로 래핑합니다. 텍스트, reference image, element, series image 생성을 함께 지원합니다.",
+  "category": "media/image",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "model_name": {
+        "type": "string",
+        "enum": [
+          "kling-image-o1",
+          "kling-v3-omni"
+        ],
+        "default": "kling-image-o1",
+        "description": "Kling omni image model version"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Prompt text. Use <<<image_1>>> / <<<object_1>>> style references when needed."
+      },
+      "image_list": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "image"
+          ]
+        },
+        "description": "Reference image list"
+      },
+      "element_list": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "description": "Reference element list"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "1k",
+          "2k",
+          "4k"
+        ],
+        "default": "1k",
+        "description": "Output resolution"
+      },
+      "result_type": {
+        "type": "string",
+        "enum": [
+          "single",
+          "series"
+        ],
+        "default": "single",
+        "description": "Single image or series image generation"
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9,
+        "default": 1,
+        "description": "Number of generated images for single result_type"
+      },
+      "series_amount": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 9,
+        "default": 4,
+        "description": "Number of generated images for series result_type"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "21:9",
+          "auto"
+        ],
+        "default": "auto",
+        "description": "Output aspect ratio"
+      },
+      "watermark_enabled": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to request watermarked results"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "reference_filenames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 10,
+        "description": "첨부 우선순위 파일명 목록"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/images/omni-image",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "model_name": "${inputs.model_name}",
+      "prompt": "${inputs.prompt}",
+      "image_list": "${inputs.image_list}",
+      "element_list": "${inputs.element_list}",
+      "resolution": "${inputs.resolution}",
+      "result_type": "${inputs.result_type}",
+      "n": "${inputs.n}",
+      "series_amount": "${inputs.series_amount}",
+      "aspect_ratio": "${inputs.aspect_ratio}",
+      "watermark_info": {
+        "enabled": "${inputs.watermark_enabled}"
+      },
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "image_list": [
+          {
+            "image": "${attachments.images[0].base64}"
+          },
+          {
+            "image": "${attachments.images[1].base64}"
+          },
+          {
+            "image": "${attachments.images[2].base64}"
+          },
+          {
+            "image": "${attachments.images[3].base64}"
+          },
+          {
+            "image": "${attachments.images[4].base64}"
+          },
+          {
+            "image": "${attachments.images[5].base64}"
+          },
+          {
+            "image": "${attachments.images[6].base64}"
+          },
+          {
+            "image": "${attachments.images[7].base64}"
+          },
+          {
+            "image": "${attachments.images[8].base64}"
+          },
+          {
+            "image": "${attachments.images[9].base64}"
+          }
+        ]
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "image_list[*].image",
+        "element_list",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/images/omni-image/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 600
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "connector_id": "kling",
+    "connector_type": "rest",
+    "connector_display_name": "Kling",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 45,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "image_list는 첨부 이미지 최대 10장을 자동 주입할 수 있습니다.",
+      "result_type=series일 때도 전체 poll payload를 반환하고, media/image 후처리가 images/series_images URL을 재귀적으로 수집합니다.",
+      "JSON code/message 기반 실패를 함께 검사합니다."
+    ],
+    "tags": [
+      "image",
+      "generation",
+      "kling",
+      "omni",
+      "async"
+    ]
+  }
+}

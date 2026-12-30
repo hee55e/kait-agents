@@ -1,0 +1,130 @@
+{
+  "name": "twilio_send_sms",
+  "display_name": "Twilio Send SMS",
+  "description": "Send an SMS with Twilio Programmable Messaging API using form-encoded body.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "twilio",
+    "sms",
+    "notification",
+    "communication"
+  ],
+  "icon_url": "https://www.twilio.com/favicon.ico",
+  "env_keys": [
+    "TWILIO_BASIC_AUTH_B64"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
+    "method": "POST",
+    "content_type": "application/x-www-form-urlencoded",
+    "headers": {
+      "Authorization": "Basic ${env.TWILIO_BASIC_AUTH_B64}"
+    },
+    "body_template": {
+      "From": "${inputs.from}",
+      "To": "${inputs.to}",
+      "Body": "${inputs.body}",
+      "StatusCallback": "${inputs.status_callback}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "account_sid": {
+        "type": "string",
+        "description": "Twilio Account SID"
+      },
+      "from": {
+        "type": "string",
+        "description": "Twilio phone number in E.164 format"
+      },
+      "to": {
+        "type": "string",
+        "description": "Recipient phone number in E.164 format"
+      },
+      "body": {
+        "type": "string",
+        "description": "SMS message body"
+      },
+      "status_callback": {
+        "type": "string",
+        "description": "Optional webhook URL for delivery status"
+      }
+    },
+    "required": [
+      "account_sid",
+      "from",
+      "to",
+      "body"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "sid": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Send order update SMS",
+      "input": {
+        "account_sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "from": "+12065550100",
+        "to": "+821012345678",
+        "body": "Your order has been shipped."
+      }
+    }
+  ]
+}

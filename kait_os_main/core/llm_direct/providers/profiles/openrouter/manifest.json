@@ -1,0 +1,173 @@
+{
+  "provider": "openrouter",
+  "formatter": "openai",
+  "display_name": "OpenRouter",
+  "version": "1.0.0",
+  "description": "OpenRouter aggregator over the OpenAI-compatible /chat/completions wire. The free-model catalog in supported_models is generated from GET /api/v1/models by kait_os_main/tools/refresh_openrouter_free_models.py; do not hand-edit it.",
+  "icon": "server",
+  "color": "#6467F2",
+  "default_base_url": "https://openrouter.ai/api/v1",
+  "auth_methods": [
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "OPENROUTER_API_KEY"
+    }
+  ],
+  "auth_default": "api_key",
+  "allow_api_key_fallback": true,
+  "supported_models": [
+    {
+      "id": "meta/muse-ember-1.1:free",
+      "display_name": "Meta: Muse Ember 1.1 (free)",
+      "supports": [
+        "text",
+        "vision",
+        "video",
+        "audio",
+        "tools",
+        "reasoning",
+        "structured_outputs"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 524288,
+      "reasoning_mandatory": true
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "display_name": "NVIDIA: Nemotron 3 Ultra (free)",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 65536
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "display_name": "NVIDIA: Nemotron 3.5 Lightning (free)",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 65536
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "display_name": "NVIDIA: Nemotron 3.5 Super VL (free)",
+      "supports": [
+        "text",
+        "vision",
+        "video",
+        "tools",
+        "reasoning",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 131072
+    },
+    {
+      "id": "scaledown/toolcall:free",
+      "display_name": "ScaleDown: Toolcall (free)",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 900000
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "display_name": "Google: Gemma 4 26B A4B  (free)",
+      "supports": [
+        "text",
+        "vision",
+        "video",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 262144,
+      "max_output_tokens": 32768
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "display_name": "Google: Gemma 4 31B (free)",
+      "supports": [
+        "text",
+        "vision",
+        "video",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 262144,
+      "max_output_tokens": 32768
+    },
+    {
+      "id": "liquid/lfm-3-1.7b:free",
+      "display_name": "LiquidAI: LFM3-1.7B (free)",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning",
+        "structured_outputs"
+      ],
+      "context_window": 262144,
+      "max_output_tokens": 8192,
+      "reasoning_mandatory": true
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "display_name": "Recursive: Flint 1.1 (free)",
+      "supports": [
+        "text",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 262144,
+      "max_output_tokens": 235929,
+      "reasoning_mandatory": true
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "display_name": "NVIDIA: Nemotron 3 Nano Omni (free)",
+      "supports": [
+        "text",
+        "vision",
+        "video",
+        "audio",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": 256000,
+      "max_output_tokens": 65536
+    }
+  ],
+  "config_options": [
+    {
+      "key": "extra_body",
+      "type": "object",
+      "label": "OpenRouter 라우팅 (extra_body)",
+      "description": "OpenRouter 전용 요청 필드. `models` 배열은 서버측 폴백 체인이고, `provider` 객체는 제공사 라우팅·데이터 정책을 제어합니다.",
+      "helper": "무료 풀만 돌리려면: {\"models\": [\"...:free\", \"...:free\"], \"provider\": {\"data_collection\": \"deny\"}}. :free가 아닌 모델을 섞으면 폴백된 요청은 그 모델 정가로 과금됩니다.",
+      "expanded_by_default": false
+    }
+  ],
+  "native_tools": [],
+  "api_endpoint": "https://openrouter.ai/api/v1",
+  "auth_type": "bearer_token",
+  "documentation_url": "https://openrouter.ai/docs",
+  "base_provider": "custom",
+  "extra_body_defaults": {
+    "extra_body": {
+      "models": [
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+      ]
+    }
+  }
+}

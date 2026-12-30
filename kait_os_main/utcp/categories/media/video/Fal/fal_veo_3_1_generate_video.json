@@ -1,0 +1,181 @@
+{
+  "name": "fal_veo_3_1_generate_video",
+  "display_name": "fal Veo 3.1 - Generate Video",
+  "description": "fal Model APIs의 Veo 3.1 queue endpoint를 통해 텍스트 기반 비디오를 생성합니다.",
+  "category": "media/video",
+  "icon_url": "https://fal.ai/favicon.ico",
+  "env_keys": [
+    "FAL_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "비디오 생성 프롬프트"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16"
+        ],
+        "default": "16:9",
+        "description": "출력 비디오 종횡비"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "4s",
+          "6s",
+          "8s"
+        ],
+        "default": "4s",
+        "description": "출력 비디오 길이. 안전 기본값은 4s이며, 6s/8s는 사용자가 명시적으로 요청할 때만 사용합니다."
+      },
+      "negative_prompt": {
+        "type": "string",
+        "description": "피하고 싶은 요소"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p",
+        "description": "출력 해상도"
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "default": true,
+        "description": "비디오와 함께 오디오를 생성할지 여부"
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 위한 시드"
+      },
+      "auto_fix": {
+        "type": "boolean",
+        "default": true,
+        "description": "검열/검증 실패 프롬프트를 자동 수정할지 여부"
+      },
+      "safety_tolerance": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "default": "4",
+        "description": "콘텐츠 moderation 허용치. 1이 가장 엄격합니다."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "low"
+        ],
+        "default": "normal",
+        "description": "fal queue 우선순위"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "video": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://queue.fal.run/fal-ai/veo3.1",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Key ${env.FAL_KEY}",
+      "Content-Type": "application/json",
+      "X-Fal-Queue-Priority": "${inputs.priority}"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "aspect_ratio": "${inputs.aspect_ratio}",
+      "duration": "${inputs.duration}",
+      "negative_prompt": "${inputs.negative_prompt}",
+      "resolution": "${inputs.resolution}",
+      "generate_audio": "${inputs.generate_audio}",
+      "seed": "${inputs.seed}",
+      "auto_fix": "${inputs.auto_fix}",
+      "safety_tolerance": "${inputs.safety_tolerance}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "negative_prompt",
+        "seed"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://queue.fal.run/fal-ai/veo3.1/requests/${operation_name}/status",
+      "result_url_template": "https://queue.fal.run/fal-ai/veo3.1/requests/${operation_name}/response",
+      "operation_path": "request_id",
+      "completion_field": "status",
+      "completion_value": "COMPLETED",
+      "failure_path": "error",
+      "poll_interval_seconds": 5,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "video_path": "video.url",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "default_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "default_duration": 4,
+      "format": "mp4"
+    },
+    "timing_hints": {
+      "estimated_seconds": 180,
+      "progress_poll_interval": 5,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "2026-03-20 기준 fal Veo 3.1 API 문서의 queue status/result 분리 계약을 사용합니다.",
+      "duration은 안전 기본 4s입니다. 6s/8s는 사용자가 명시적으로 요청할 때만 사용합니다.",
+      "generate_audio=true면 비디오와 함께 오디오를 생성합니다.",
+      "fal queue status는 COMPLETED여도 error 필드를 포함할 수 있으므로 failure_path=error를 사용합니다."
+    ],
+    "tags": [
+      "video",
+      "fal",
+      "veo",
+      "queue",
+      "text-to-video"
+    ]
+  }
+}

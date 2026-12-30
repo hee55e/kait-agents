@@ -1,0 +1,9 @@
+{
+  "base_url": "https://{GOOGLE_VERTEX_LOCATION}-aiplatform.googleapis.com",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": []
+}

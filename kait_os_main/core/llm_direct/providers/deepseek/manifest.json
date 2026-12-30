@@ -1,0 +1,232 @@
+{
+  "provider": "deepseek",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "DeepSeekProvider",
+  "display_name": "DeepSeek",
+  "version": "2.0.0",
+  "description": "DeepSeek V4 Flash/Pro Direct provider with thinking, tools, JSON output, cache usage, Flash/Pro Responses, beta prefix/strict tools, and Pro FIM",
+  "icon": "deepseek",
+  "color": "#4A90D9",
+  "auth_methods": [
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "DEEPSEEK_API_KEY"
+    }
+  ],
+  "auth_default": "api_key",
+  "supported_models": [
+    {
+      "id": "deepseek-v4-flash",
+      "display_name": "DeepSeek V4 Flash",
+      "description": "DeepSeek V4 low-latency model with Chat Completions and stateless Responses support",
+      "supports": [
+        "text",
+        "reasoning",
+        "tools",
+        "structured_outputs",
+        "responses_api",
+        "prompt_cache"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 393216,
+      "notes": "Thinking defaults to enabled; thinking.type supports enabled/disabled; reasoning_effort supports low/high/max. Structured outputs require Responses text.format; Chat supports text/json_object only. Responses is explicit opt-in and always sends full history without previous_response_id."
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "display_name": "DeepSeek V4 Pro",
+      "description": "DeepSeek V4 quality model with Chat Completions, stateless Responses and beta FIM completion",
+      "supports": [
+        "text",
+        "reasoning",
+        "tools",
+        "structured_outputs",
+        "responses_api",
+        "prompt_cache",
+        "fim"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 393216,
+      "notes": "Thinking defaults to enabled; thinking.type supports enabled/disabled; reasoning_effort supports low/high/max. Structured outputs require Responses text.format; Chat supports text/json_object only. FIM uses the beta /completions surface through afim_complete()."
+    }
+  ],
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "placeholder": "DEEPSEEK_API_KEY"
+    },
+    {
+      "key": "thinking",
+      "type": "nested_config",
+      "label": "Thinking",
+      "expanded_by_default": false,
+      "description": "DeepSeek V4 thinking mode. 기본값은 enabled입니다.",
+      "nested_options": [
+        {
+          "key": "type",
+          "type": "select",
+          "label": "Thinking 모드",
+          "default": "enabled",
+          "options": [
+            {
+              "value": "enabled",
+              "label": "활성화"
+            },
+            {
+              "value": "disabled",
+              "label": "비활성화"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reasoning_effort",
+      "type": "select",
+      "label": "Reasoning Effort",
+      "description": "Thinking 활성화 시 low, high 또는 max를 선택합니다.",
+      "options": [
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "max",
+          "label": "Max"
+        }
+      ]
+    },
+    {
+      "key": "deepseek_transport",
+      "type": "select",
+      "label": "Transport",
+      "default": "chat",
+      "options": [
+        {
+          "value": "chat",
+          "label": "Chat Completions",
+          "helper": "Flash/Pro 공통 기본 경로"
+        },
+        {
+          "value": "responses",
+          "label": "Responses",
+          "helper": "Flash/Pro 공통, stateless full-history"
+        }
+      ]
+    },
+    {
+      "key": "deepseek_beta",
+      "type": "boolean",
+      "label": "DeepSeek Beta API",
+      "default": false,
+      "description": "공식 /beta endpoint를 사용합니다. strict tools, assistant prefix, FIM에 필요합니다."
+    },
+    {
+      "key": "tools_strict_mode",
+      "type": "boolean",
+      "label": "Strict Tools",
+      "default": false,
+      "description": "deepseek_beta=true일 때 function strict=true와 object required/additionalProperties:false를 적용합니다."
+    },
+    {
+      "key": "response_format",
+      "type": "json",
+      "label": "JSON Output",
+      "description": "Chat은 type=text 또는 json_object만 지원하며 JSON Object는 schema 준수를 보장하지 않습니다. JSON Schema는 Responses를 선택하고 set_response_schema()로 설정합니다."
+    },
+    {
+      "key": "max_output_tokens",
+      "type": "number",
+      "label": "Max Output Tokens",
+      "description": "최대 393216(384K). Chat에서는 max_tokens, Responses에서는 max_output_tokens로 전송됩니다."
+    }
+  ],
+  "capabilities": {
+    "chat_completions": true,
+    "responses_api": {
+      "models": [
+        "deepseek-v4-flash",
+        "deepseek-v4-pro"
+      ],
+      "stateful_previous_response_id": false
+    },
+    "thinking": {
+      "default": "enabled",
+      "types": [
+        "enabled",
+        "disabled"
+      ],
+      "reasoning_effort": [
+        "low",
+        "high",
+        "max"
+      ],
+      "reasoning_content": true
+    },
+    "tool_calling": true,
+    "strict_tools": {
+      "beta_only": true
+    },
+    "assistant_prefix": {
+      "beta_only": true,
+      "message_metadata_key": "deepseek_prefix"
+    },
+    "fim": {
+      "beta_only": true,
+      "models": [
+        "deepseek-v4-pro"
+      ],
+      "method": "afim_complete",
+      "max_tokens": 4096
+    },
+    "cache_usage": {
+      "cache_hit_field": "prompt_cache_hit_tokens",
+      "cache_miss_field": "prompt_cache_miss_tokens"
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "unit": "per_million_tokens",
+    "models": {
+      "deepseek-v4-flash": {
+        "input_cache_hit": 0.0028,
+        "input_cache_miss": 0.14,
+        "output": 0.28
+      },
+      "deepseek-v4-pro": {
+        "input_cache_hit": 0.003625,
+        "input_cache_miss": 0.435,
+        "output": 0.87
+      }
+    }
+  },
+  "special_notes": [
+    {
+      "type": "warning",
+      "title": "Active tool-subturn reasoning replay",
+      "content": "Thinking tool continuation에서 마지막 user 이후 tool call을 가진 assistant 메시지의 reasoning_content만 재전달합니다. 과거 모든 reasoning trace를 재생하지 않습니다."
+    },
+    {
+      "type": "info",
+      "title": "Sampling in thinking mode",
+      "content": "Thinking 활성화 시 temperature, top_p, frequency_penalty, presence_penalty는 요청에서 생략됩니다."
+    },
+    {
+      "type": "info",
+      "title": "Stateless Responses",
+      "content": "DeepSeek Responses는 Flash/Pro에서 명시적으로 선택할 수 있으며, KAIT는 previous_response_id/store/conversation 없이 매 요청 전체 history를 보냅니다."
+    }
+  ],
+  "api_endpoint": "https://api.deepseek.com",
+  "beta_api_endpoint": "https://api.deepseek.com/beta",
+  "auth_type": "bearer_token",
+  "documentation_url": "https://api-docs.deepseek.com"
+}

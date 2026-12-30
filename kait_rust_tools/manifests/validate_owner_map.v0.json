@@ -1,0 +1,391 @@
+{
+  "schema_version": "validate.owner_map.v0",
+  "declared_owner_rules": [
+    {
+      "rule_id": "routers_entry_transport",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/routers/",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "binding_owner_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/binding/",
+      "owner": "binding_viewport"
+    },
+    {
+      "rule_id": "viewport_owner_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/viewport/",
+      "owner": "binding_viewport"
+    },
+    {
+      "rule_id": "binding_owner_router",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/routers/binding/",
+      "owner": "binding_viewport"
+    },
+    {
+      "rule_id": "viewport_owner_router",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/routers/viewport/",
+      "owner": "binding_viewport"
+    },
+    {
+      "rule_id": "orchestration_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/orchestration/",
+      "owner": "orchestration"
+    },
+    {
+      "rule_id": "orchestration_services",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/services/execution/",
+      "owner": "orchestration"
+    },
+    {
+      "rule_id": "execution_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/execution/",
+      "owner": "execution_unit"
+    },
+    {
+      "rule_id": "execution_context",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/context/",
+      "owner": "execution_unit"
+    },
+    {
+      "rule_id": "session_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/sessions/",
+      "owner": "session"
+    },
+    {
+      "rule_id": "persistence_db_models",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/db_models/",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_message_repository",
+      "match_kind": "path_contains",
+      "pattern": "message_repository",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_journal_writer",
+      "match_kind": "path_contains",
+      "pattern": "journal_writer",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "direct_llm",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/llm_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_embedding",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/embedding_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_stt",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/stt_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_tts",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/tts_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_realtime",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/realtime_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_music",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/music_generation_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_ocr",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/ocr_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_rag",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/rag_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_image_editing",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/image_editing_direct/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_core",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/core/directs/",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "tool_runtime",
+      "match_kind": "path_contains",
+      "pattern": "kait_os_main/tools/",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "studio_chat",
+      "match_kind": "path_contains",
+      "pattern": "kait_studio/src/components/chat/",
+      "owner": "studio_chat"
+    }
+  ],
+  "call_root_rules": [
+    {
+      "rule_id": "serialization_json",
+      "match_kind": "prefix",
+      "pattern": "json",
+      "owner": "serialization"
+    },
+    {
+      "rule_id": "serialization_orjson",
+      "match_kind": "prefix",
+      "pattern": "orjson",
+      "owner": "serialization"
+    },
+    {
+      "rule_id": "serialization_yaml",
+      "match_kind": "prefix",
+      "pattern": "yaml",
+      "owner": "serialization"
+    },
+    {
+      "rule_id": "entry_transport_apirouter",
+      "match_kind": "exact",
+      "pattern": "apirouter",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "entry_transport_request",
+      "match_kind": "prefix",
+      "pattern": "request",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "entry_transport_response",
+      "match_kind": "prefix",
+      "pattern": "response",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "entry_transport_jsonresponse",
+      "match_kind": "prefix",
+      "pattern": "jsonresponse",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "entry_transport_streamingresponse",
+      "match_kind": "prefix",
+      "pattern": "streamingresponse",
+      "owner": "entry_transport"
+    },
+    {
+      "rule_id": "orchestration_graph",
+      "match_kind": "prefix",
+      "pattern": "graph",
+      "owner": "orchestration"
+    },
+    {
+      "rule_id": "orchestration_cognitive_service",
+      "match_kind": "prefix",
+      "pattern": "cognitiveorchestratorservice",
+      "owner": "orchestration"
+    },
+    {
+      "rule_id": "orchestration_orchestrator",
+      "match_kind": "prefix",
+      "pattern": "orchestrator",
+      "owner": "orchestration"
+    },
+    {
+      "rule_id": "execution_contextbuilder",
+      "match_kind": "prefix",
+      "pattern": "contextbuilder",
+      "owner": "execution_unit"
+    },
+    {
+      "rule_id": "execution_llmprocessortype",
+      "match_kind": "prefix",
+      "pattern": "llmprocessortype",
+      "owner": "execution_unit"
+    },
+    {
+      "rule_id": "execution_toolhandlerbatch",
+      "match_kind": "prefix",
+      "pattern": "toolhandlerbatch",
+      "owner": "execution_unit"
+    },
+    {
+      "rule_id": "session_personal",
+      "match_kind": "prefix",
+      "pattern": "personalsession",
+      "owner": "session"
+    },
+    {
+      "rule_id": "session_world",
+      "match_kind": "prefix",
+      "pattern": "worldsession",
+      "owner": "session"
+    },
+    {
+      "rule_id": "session_registry",
+      "match_kind": "prefix",
+      "pattern": "sessionregistry",
+      "owner": "session"
+    },
+    {
+      "rule_id": "persistence_db",
+      "match_kind": "prefix",
+      "pattern": "db",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_session_execute",
+      "match_kind": "prefix",
+      "pattern": "session.execute",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_repository",
+      "match_kind": "prefix",
+      "pattern": "repository",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_message_repository",
+      "match_kind": "prefix",
+      "pattern": "messagerepository",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_journal_writer",
+      "match_kind": "prefix",
+      "pattern": "executionjournalwriter",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "persistence_query",
+      "match_kind": "exact",
+      "pattern": "query",
+      "owner": "persistence"
+    },
+    {
+      "rule_id": "direct_ainvoke",
+      "match_kind": "prefix",
+      "pattern": "ainvoke",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_astream",
+      "match_kind": "prefix",
+      "pattern": "astream",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_llmfactory",
+      "match_kind": "prefix",
+      "pattern": "llmfactory",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "direct_provider_prefix",
+      "match_kind": "prefix",
+      "pattern": "provider",
+      "owner": "direct_provider"
+    },
+    {
+      "rule_id": "tool_runtime_executor",
+      "match_kind": "prefix",
+      "pattern": "toolexecutorservice",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "tool_runtime_execute_tool",
+      "match_kind": "prefix",
+      "pattern": "execute_tool_by_name",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "tool_runtime_cli",
+      "match_kind": "prefix",
+      "pattern": "clihandler",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "tool_runtime_mcp",
+      "match_kind": "prefix",
+      "pattern": "usermcphandler",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "tool_runtime_subprocess",
+      "match_kind": "prefix",
+      "pattern": "create_subprocess_exec",
+      "owner": "tool_runtime"
+    },
+    {
+      "rule_id": "studio_chat_usechatcore",
+      "match_kind": "prefix",
+      "pattern": "usechatcore",
+      "owner": "studio_chat"
+    },
+    {
+      "rule_id": "studio_chat_dispatcher",
+      "match_kind": "prefix",
+      "pattern": "streameventdispatcher",
+      "owner": "studio_chat"
+    },
+    {
+      "rule_id": "studio_chat_historybuilder",
+      "match_kind": "prefix",
+      "pattern": "historybuilder",
+      "owner": "studio_chat"
+    },
+    {
+      "rule_id": "studio_chat_sessionhistoryloader",
+      "match_kind": "prefix",
+      "pattern": "sessionhistoryloader",
+      "owner": "studio_chat"
+    }
+  ],
+  "forbidden_owner_pairs": [
+    [
+      "entry_transport",
+      "persistence"
+    ],
+    [
+      "binding_viewport",
+      "persistence"
+    ],
+    [
+      "studio_chat",
+      "persistence"
+    ],
+    [
+      "entry_transport",
+      "direct_provider"
+    ]
+  ]
+}

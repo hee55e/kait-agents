@@ -1,0 +1,33 @@
+{
+  "handler_name": "terminal",
+  "provider_types": [
+    "terminal"
+  ],
+  "entry_point": "terminal_handler.py",
+  "class_name": "TerminalHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "Terminal Handler",
+  "description": "Persistent terminal session management with PTY support",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true,
+    "async_operations": true,
+    "interactive": true
+  },
+  "dependencies": {
+    "packages": []
+  },
+  "additional_handlers": [
+    {
+      "handler_name": "command_runner",
+      "provider_types": [
+        "shell"
+      ],
+      "entry_point": "command_runner.py",
+      "class_name": "CommandRunnerHandler",
+      "category": "simple"
+    }
+  ]
+}

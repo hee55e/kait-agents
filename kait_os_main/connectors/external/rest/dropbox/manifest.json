@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "connector_id": "dropbox",
+  "display_name": "Dropbox",
+  "description": "Dropbox 파일과 폴더를 조회·생성·이동·공유합니다.",
+  "icon_url": "https://cfl.dropboxstatic.com/static/images/logo_catalog/dropbox_logo_glyph_m1.svg",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "not_required_confidential",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "compatibility_only",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://www.dropbox.com/oauth2/authorize",
+  "token_url": "https://api.dropboxapi.com/oauth2/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "use_pkce": false
+    },
+    "refresh": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "include_client_id": false,
+      "refresh_token_policy": "preserve_if_omitted"
+    }
+  },
+  "scopes": [
+    "files.metadata.read",
+    "files.content.write",
+    "sharing.write"
+  ],
+  "client_id_env": "DROPBOX_CLIENT_ID",
+  "client_secret_env": "DROPBOX_CLIENT_SECRET",
+  "token_env": "DROPBOX_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://api.dropboxapi.com/oauth2/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "DROPBOX_ACCESS_TOKEN",
+      "refresh_token": "DROPBOX_REFRESH_TOKEN",
+      "expires_at": "DROPBOX_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "official_url": "https://developers.dropbox.com/oauth-guide",
+    "documentation_url": "https://www.dropbox.com/developers/documentation/http/documentation",
+    "oauth_guide_url": "https://developers.dropbox.com/oauth-guide",
+    "api_family": "Dropbox API v2",
+    "base_url": "https://api.dropboxapi.com/2",
+    "capabilities": [
+      "files",
+      "folders",
+      "sharing"
+    ],
+    "notes": "토큰 모드는 Dropbox App Console 또는 OAuth flow로 획득한 access token을 직접 저장할 때 사용합니다. OAuth2 연결 시 refresh token이 있으면 동일 런타임 env 키로 동기화됩니다.",
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://www.dropbox.com/developers/apps",
+        "documentation_url": "https://developers.dropbox.com/oauth-guide"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Register the full public backend URL plus this callback path in the provider app. KAIT stores only env key names and encrypted credential values."
+        ]
+      },
+      "instructions": [
+        "Create or open a Dropbox app in the App Console.",
+        "Register the exact KAIT callback URL as a redirect URI for the app.",
+        "Copy the app key as client ID and app secret as client secret into KAIT."
+      ]
+    },
+    "research_note": "KAIT DOCS/source/connector_oauth_first_rest_leaf_implementation_handoff_2026-08-03.md"
+  },
+  "extra_params": {
+    "token_access_type": "offline"
+  }
+}

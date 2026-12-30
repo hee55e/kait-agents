@@ -1,0 +1,85 @@
+{
+  "name": "discord_get_member",
+  "display_name": "Discord - Get Member Info",
+  "description": "Discord 서버 멤버의 정보를 조회합니다. 닉네임, 역할, 가입일 등의 정보를 반환합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "조회할 사용자 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "discriminator": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          }
+        }
+      },
+      "nick": {
+        "type": "string",
+        "description": "서버 내 닉네임"
+      },
+      "roles": {
+        "type": "array",
+        "description": "보유 역할 ID 목록"
+      },
+      "joined_at": {
+        "type": "string",
+        "description": "서버 가입 시간"
+      },
+      "premium_since": {
+        "type": "string",
+        "description": "부스터 시작 시간"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 정보 조회",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210"
+        }
+      }
+    ]
+  }
+}

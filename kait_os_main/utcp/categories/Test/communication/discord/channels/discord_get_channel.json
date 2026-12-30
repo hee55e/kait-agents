@@ -1,0 +1,70 @@
+{
+  "name": "discord_get_channel",
+  "display_name": "Discord - Get Channel Info",
+  "description": "Discord 채널의 정보를 조회합니다. 채널 이름, 타입, 주제 등의 메타데이터를 반환합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "조회할 채널 ID"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "채널 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "채널 이름"
+      },
+      "type": {
+        "type": "integer",
+        "description": "채널 타입 (0=텍스트, 2=음성)"
+      },
+      "guild_id": {
+        "type": "string",
+        "description": "서버 ID"
+      },
+      "position": {
+        "type": "integer",
+        "description": "채널 순서"
+      },
+      "topic": {
+        "type": "string",
+        "description": "채널 주제"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "채널 정보 조회",
+        "input": {
+          "channel_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type_name": "recursion_hitl_resume_side_effect_fencer",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.recursion_hitl_resume_admission",
+  "target_symbol": "fence_structured_recursion_hitl_resume_side_effect",
+  "invoke": true
+}

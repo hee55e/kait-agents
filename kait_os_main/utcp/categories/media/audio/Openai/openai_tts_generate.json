@@ -1,0 +1,99 @@
+{
+  "name": "openai_tts_generate",
+  "display_name": "OpenAI · Realtime TTS",
+  "description": "Read a supplied script aloud as an AI-generated WAV. The script goes to OpenAI; disclose synthetic speech to listeners. Use generate TEXT->TTS.",
+  "category": "media/audio",
+  "env_keys": ["OPENAI_API_KEY"],
+  "version": "0.1.0",
+  "icon_url": "/tool-icons/external/openai.svg",
+  "metadata": {
+    "connector_id": "openai", "connector_type": "rest", "connector_display_name": "OpenAI",
+    "provider_identity": "openai", "output_type": "audio", "audio_path": "data.audio_url",
+    "schema_validation_mode": "strict", "credential_validation": "native_handler",
+    "auth_modes": ["api_key"], "api_surface": "realtime", "official_endpoint": "wss://api.openai.com/v1/realtime"
+  },
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.openai_speech", "function": "openai_tts_generate"},
+  "inputs": {
+    "type": "object", "additionalProperties": false, "required": ["prompt"],
+    "properties": {
+      "prompt": {"type": "string", "minLength": 1, "maxLength": 8000, "description": "Script only, in the language to speak."},
+      "model": {"type": "string", "enum": ["gpt-realtime-2.1-mini"], "default": "gpt-realtime-2.1-mini"},
+      "voice": {"type": "string", "enum": ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar"], "default": "marin"},
+      "instructions": {"type": "string", "maxLength": 1000, "description": "Optional delivery direction: tone, pacing, pronunciation."}
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "audio_url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "audio_id": {
+            "type": "string"
+          }
+        }
+      },
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

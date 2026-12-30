@@ -1,0 +1,106 @@
+{
+  "name": "kling_multi_elements_delete_selection",
+  "display_name": "Kling - Multi-Elements Delete Selection",
+  "description": "Kling Multi-Elements 세션에서 기존 선택 영역을 제거합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string"
+      },
+      "frame_index": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ]
+        }
+      }
+    },
+    "required": [
+      "session_id",
+      "frame_index",
+      "points"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string"
+      },
+      "res": {
+        "type": "object"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/multi-elements/delete-selection",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": [
+      {
+        "code_path": "code",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 400
+      },
+      {
+        "code_path": "data.status",
+        "success_values": [
+          0,
+          "0"
+        ],
+        "message_path": "message",
+        "default_status": 422
+      }
+    ],
+    "body_template": {
+      "session_id": "${inputs.session_id}",
+      "frame_index": "${inputs.frame_index}",
+      "points": "${inputs.points}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "tags": [
+      "video",
+      "kling",
+      "multi-elements",
+      "selection"
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" role="img" aria-labelledby="title desc" shape-rendering="geometricPrecision">
+  <title id="title">Aria Logo (Dark Theme)</title>
+  <desc id="desc">Aria agent visual identity logo combining the letter A, a treble clef, and a glowing music note, on a dark runtime tile.</desc>
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1423" />
+      <stop offset="50%" stop-color="#080b12" />
+      <stop offset="100%" stop-color="#030407" />
+    </linearGradient>
+    
+    <!-- Circle Gradient (Border) -->
+    <linearGradient id="circleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#61e5ae" /> <!-- Mint -->
+      <stop offset="50%" stop-color="#bade35" /> <!-- Lime -->
+      <stop offset="100%" stop-color="#eaa27b" /> <!-- Coral/Glow -->
+    </linearGradient>
+
+    <!-- Cyan-Blue Gradient for Clef & Note -->
+    <linearGradient id="cyanBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="100%" stop-color="#4facfe" />
+    </linearGradient>
+
+    <!-- Lime-Mint Gradient (Official Aria theme) -->
+    <linearGradient id="limeMint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bade35" />
+      <stop offset="100%" stop-color="#61e5ae" />
+    </linearGradient>
+
+    <!-- Gold Gradient for staff and stars -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd700" />
+      <stop offset="100%" stop-color="#eaa27b" />
+    </linearGradient>
+
+    <!-- Silver/Hair Gradient -->
+    <linearGradient id="silverHair" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#d0e1fd" />
+      <stop offset="100%" stop-color="#8ba9c9" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    
+    <!-- Soft Glow Filter -->
+    <filter id="softGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Layer 1: Rounded Tile Background -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4" />
+  <rect x="28" y="28" width="456" height="456" rx="100" fill="none" stroke="url(#circleGrad)" stroke-opacity="0.15" stroke-width="2" />
+
+  <!-- Layer 2: Cyber Circuit Lines (Background Left) -->
+  <g opacity="0.25">
+    <path d="M 80,180 L 130,130 L 190,130" stroke="#61e5ae" stroke-width="1.5" fill="none" />
+    <path d="M 130,130 L 130,90 L 160,60" stroke="#61e5ae" stroke-width="1.5" fill="none" />
+    <path d="M 90,260 L 130,220 L 170,220" stroke="#00f2fe" stroke-width="1.5" fill="none" />
+    <circle cx="190" cy="130" r="3" fill="#61e5ae" />
+    <circle cx="160" cy="60" r="3" fill="#61e5ae" />
+    <circle cx="170" cy="220" r="3" fill="#00f2fe" />
+  </g>
+
+  <!-- Layer 3: Musical Staff & Stars (Background Right) -->
+  <g opacity="0.3">
+    <!-- Curved Staff Lines -->
+    <path d="M 270,410 C 340,410 410,380 430,300 C 440,260 420,200 380,180" stroke="url(#goldGrad)" stroke-width="1" fill="none" />
+    <path d="M 285,422 C 355,422 425,392 445,312 C 455,272 435,212 395,192" stroke="url(#goldGrad)" stroke-width="1" fill="none" />
+    <path d="M 300,434 C 370,434 440,404 460,324 C 470,284 450,224 410,204" stroke="url(#goldGrad)" stroke-width="1" fill="none" />
+    
+    <!-- Sparkles/Stars -->
+    <path d="M 380,140 L 383,147 L 390,150 L 383,153 L 380,160 L 377,153 L 370,150 L 377,147 Z" fill="#ffd700" />
+    <path d="M 430,200 L 432,204 L 436,206 L 432,208 L 430,212 L 428,208 L 424,206 L 428,204 Z" fill="#ffffff" />
+    <path d="M 410,360 L 413,365 L 418,367 L 413,369 L 410,374 L 407,369 L 402,367 L 407,365 Z" fill="#61e5ae" />
+  </g>
+
+  <!-- Layer 4: Aria Portrait Line Art (Silhouette & Hair) -->
+  <g id="aria-silhouette">
+    <!-- Back Hair Flow -->
+    <path d="M 220,130 C 180,145 155,185 145,225 C 135,275 160,315 190,345 C 210,365 235,375 260,385" stroke="url(#silverHair)" stroke-width="2" fill="none" opacity="0.6" />
+    <path d="M 205,145 C 175,165 155,205 150,245 C 145,285 170,325 195,355" stroke="url(#cyanBlue)" stroke-width="1" fill="none" opacity="0.4" />
+
+    <!-- Main Hair & Profile Contour -->
+    <!-- Front Face Profile -->
+    <path d="M 235,135 C 243,155 253,175 263,190 C 268,198 277,205 283,208 C 281,211 277,212 273,213 C 269,214 272,220 275,222 C 277,223 275,226 271,227 C 267,228 270,233 272,235 C 274,236 272,239 268,240 C 264,241 267,246 269,248 C 271,251 266,254 260,257 C 251,261 245,272 247,295" stroke="url(#silverHair)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+    
+    <!-- Flowing Hair strands over face/neck -->
+    <path d="M 225,130 C 240,160 248,195 242,225 C 236,255 215,280 185,305 C 160,325 135,355 140,390" stroke="url(#silverHair)" stroke-width="2.5" fill="none" opacity="0.85" />
+    <path d="M 210,135 C 225,170 230,210 220,245 C 210,280 185,305 160,335 C 145,355 138,375 145,395" stroke="url(#limeMint)" stroke-width="1.5" fill="none" opacity="0.6" />
+
+    <!-- Diamond Earring -->
+    <polygon points="248,235 252,242 248,249 244,242" fill="url(#cyanBlue)" filter="url(#softGlow)" />
+    <polygon points="248,237 251,242 248,247 245,242" fill="#ffffff" />
+    <line x1="248" y1="228" x2="248" y2="235" stroke="#ffd700" stroke-width="1" />
+  </g>
+
+  <!-- Layer 5: Stylized 'A' + Treble Clef Ribbon -->
+  <g id="clef-ribbon" filter="url(#glow)">
+    <!-- Glow Underlay -->
+    <path d="M 180,380 C 190,320 220,210 256,120 C 285,220 320,320 320,360 C 320,400 295,420 265,420 C 220,420 195,380 195,330 C 195,270 240,230 285,230 C 315,230 330,250 330,280 C 330,310 305,330 280,330 C 255,330 245,310 250,295" stroke="url(#limeMint)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.4" />
+    
+    <!-- Main Ribbon Color -->
+    <path d="M 180,380 C 190,320 220,210 256,120 C 285,220 320,320 320,360 C 320,400 295,420 265,420 C 220,420 195,380 195,330 C 195,270 240,230 285,230 C 315,230 330,250 330,280 C 330,310 305,330 280,330 C 255,330 245,310 250,295" stroke="url(#cyanBlue)" stroke-width="8" stroke-linecap="round" fill="none" />
+    
+    <!-- High-light Core (White glass edge) -->
+    <path d="M 180,380 C 190,320 220,210 256,120 C 285,220 320,320 320,360 C 320,400 295,420 265,420 C 220,420 195,380 195,330 C 195,270 240,230 285,230 C 315,230 330,250 330,280 C 330,310 305,330 280,330 C 255,330 245,310 250,295" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.9" />
+
+    <!-- A-Crossbar Wave -->
+    <path d="M 205,285 C 225,275 275,275 295,285" stroke="url(#limeMint)" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.4" />
+    <path d="M 205,285 C 225,275 275,275 295,285" stroke="url(#cyanBlue)" stroke-width="6" stroke-linecap="round" fill="none" />
+    <path d="M 205,285 C 225,275 275,275 295,285" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.9" />
+  </g>
+
+  <!-- Layer 6: Floating Cyan/Blue Music Note inside Spiral -->
+  <g id="music-note" filter="url(#softGlow)">
+    <!-- Eighth Note -->
+    <ellipse cx="272" cy="318" rx="10" ry="7" transform="rotate(-25 272 318)" fill="url(#cyanBlue)" />
+    <path d="M 281,316 L 281,280" stroke="url(#cyanBlue)" stroke-width="3.5" stroke-linecap="round" />
+    <!-- Flag -->
+    <path d="M 281,280 C 293,280 302,288 302,300 C 302,292 293,288 281,288" fill="url(#cyanBlue)" />
+    <!-- Note Core Inner Highlight -->
+    <ellipse cx="270" cy="317" rx="5" ry="3" transform="rotate(-25 270 317)" fill="#ffffff" opacity="0.6" />
+  </g>
+</svg>

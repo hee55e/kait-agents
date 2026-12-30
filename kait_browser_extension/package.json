@@ -1,0 +1,11 @@
+{
+  "name": "kait-browser-connector",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KAIT Browser Connector Chrome extension (MV3). No runtime or build dependencies.",
+  "type": "module",
+  "scripts": {},
+  "engines": {
+    "node": ">=20"
+  }
+}

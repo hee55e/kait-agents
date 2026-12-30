@@ -1,0 +1,423 @@
+@layer components {
+  .popup-surface,
+.popup-surface-solid,
+.dropdown {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border: 1px solid var(--glass-border-color);
+    box-shadow: var(--kait-shadow-popup);
+  }
+
+  .modal-surface {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border: 1px solid var(--glass-border-color);
+    box-shadow: var(--kait-shadow-modal, var(--kait-shadow-panel));
+  }
+
+  .modal-surface-solid {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border: 1px solid var(--glass-border-color);
+    box-shadow: var(--kait-shadow-modal, var(--kait-shadow-panel));
+  }
+
+  .tooltip-surface {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border: 1px solid var(--kait-border-edge);
+    box-shadow: var(--kait-shadow-tooltip);
+    color: var(--kait-text-primary);
+  }
+
+  .popup-surface::before,
+.popup-surface-solid::before,
+.dropdown::before,
+.modal-surface::before,
+.modal-surface-solid::before,
+.tooltip-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .popup-surface::before,
+.dropdown::before {
+    background: var(--glass-bg-floating);
+    backdrop-filter: var(--kait-surface-blur-heavy);
+    -webkit-backdrop-filter: var(--kait-surface-blur-heavy);
+  }
+
+  .popup-surface-solid::before {
+    background: var(--glass-bg-floating-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal-surface::before {
+    background: var(--glass-bg-floating);
+    backdrop-filter: var(--kait-surface-blur-heavy);
+    -webkit-backdrop-filter: var(--kait-surface-blur-heavy);
+  }
+
+  .modal-surface-solid::before {
+    background: var(--glass-bg-floating-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-texture="glass"] .modal-surface-solid::before {
+    backdrop-filter: var(--kait-surface-blur-heavy);
+    -webkit-backdrop-filter: var(--kait-surface-blur-heavy);
+  }
+
+  .tooltip-surface::before {
+    background: var(--kait-surface-tooltip);
+    backdrop-filter: var(--kait-surface-blur);
+    -webkit-backdrop-filter: var(--kait-surface-blur);
+  }
+
+  .popup-surface > *,
+.popup-surface-solid > *,
+.dropdown > *,
+.modal-surface > *,
+.modal-surface-solid > *,
+.tooltip-surface > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .label-surface {
+    background: var(--kait-label-surface);
+    box-shadow: none;
+  }
+
+  .surface-chrome-header {
+    background: var(--kait-label-surface);
+    box-shadow: none;
+  }
+
+  .popup-surface-fill-solid {
+    background: var(--glass-bg-floating-strong);
+  }
+
+  .modal-surface-fill-solid {
+    background: var(--glass-bg-floating-strong);
+  }
+
+  .interactive-row-surface,
+  .header-more-item {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid color-mix(in srgb, var(--kait-border-subtle) 32%, transparent);
+    background: var(--kait-surface-popup-solid);
+    box-shadow: none;
+    transition:
+      color var(--kait-motion-duration) var(--kait-motion-ease),
+      background-color var(--kait-motion-duration) var(--kait-motion-ease),
+      border-color var(--kait-motion-duration) var(--kait-motion-ease),
+      box-shadow var(--kait-motion-duration) var(--kait-motion-ease),
+      filter var(--kait-motion-duration) var(--kait-motion-ease);
+  }
+
+  .interactive-row-surface:hover,
+  .header-more-item:hover {
+    background: color-mix(in srgb, var(--bg-elevated) 96%, var(--accent-primary) 4%);
+    border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    box-shadow: 0 6px 14px color-mix(in srgb, black 8%, transparent);
+  }
+
+  .interactive-row-surface.is-active,
+  .header-more-item-active {
+    background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-elevated) 84%);
+    border-color: color-mix(in srgb, var(--accent-primary) 24%, transparent);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  }
+
+  /* Dividers are tapered gradients, not full-bleed flat rules. */
+  .surface-divider-top {
+    border-top: 1px solid transparent;
+    border-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--glass-divider) 16%,
+      var(--glass-divider) 84%,
+      transparent
+    ) 1;
+  }
+
+  .surface-divider-bottom {
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--glass-divider) 16%,
+      var(--glass-divider) 84%,
+      transparent
+    ) 1;
+  }
+
+  .surface-outline {
+    border: 1px solid var(--glass-divider);
+  }
+
+  .modal-backdrop {
+    @apply absolute inset-0;
+    background-color: var(--kait-overlay-dimmer);
+    backdrop-filter: var(--kait-overlay-blur);
+    -webkit-backdrop-filter: var(--kait-overlay-blur);
+  }
+
+  .modal-backdrop-heavy {
+    @apply absolute inset-0;
+    background-color: var(--kait-overlay-dimmer-heavy);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-texture="glass"] .modal-backdrop-heavy {
+    backdrop-filter: var(--kait-overlay-blur);
+    -webkit-backdrop-filter: var(--kait-overlay-blur);
+  }
+
+  /* ========================================
+     Dropdown & Modal - Glass Style
+     ======================================== */
+  .dropdown {
+    @apply absolute overflow-hidden;
+    z-index: var(--z-dropdown);
+    border-radius: var(--radius-card);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: scaleIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dropdown-item {
+    @apply w-full flex items-center gap-3 px-4 py-3 text-sm cursor-pointer transition-all duration-200;
+    color: var(--text-primary);
+  }
+
+  .dropdown-item:hover {
+    background-color: var(--bg-hover);
+    padding-left: 1.125rem;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 flex items-center justify-center;
+    z-index: var(--z-backdrop);
+    overscroll-behavior: contain;
+    animation: fadeIn 200ms ease-out;
+  }
+
+  .modal-overlay-blur {
+    @apply modal-overlay;
+    background-color: var(--kait-overlay-dimmer);
+    backdrop-filter: var(--kait-overlay-blur);
+    -webkit-backdrop-filter: var(--kait-overlay-blur);
+  }
+
+  .modal-overlay-heavy {
+    @apply fixed inset-0 flex items-center justify-center;
+    z-index: var(--z-backdrop);
+    background-color: var(--kait-overlay-dimmer-heavy);
+    overscroll-behavior: contain;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: fadeIn 160ms ease-out;
+  }
+
+  .modal {
+    @apply modal-surface max-w-md w-full mx-4;
+    position: relative;
+    z-index: var(--z-modal);
+    border-radius: 22px;
+    box-shadow: var(--kait-shadow-modal, var(--kait-shadow-panel));
+    animation: modalSurfaceIn 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal::before,
+  .modal.modal-surface-solid::before {
+    background: var(--glass-bg-floating-strong);
+  }
+
+  .modal-header-shell {
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 68%, transparent);
+    background: color-mix(in srgb, var(--kait-surface-modal-solid) 78%, var(--bg-elevated) 22%);
+  }
+
+  .modal-body-shell {
+    background: color-mix(in srgb, var(--panel-bg) 90%, var(--bg-elevated) 10%);
+  }
+
+  .modal-footer-shell {
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 64%, transparent);
+    background: color-mix(in srgb, var(--kait-surface-modal-solid) 84%, var(--bg-elevated) 16%);
+  }
+
+  .modal-header-icon {
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--border-default) 72%, transparent);
+    background: color-mix(in srgb, var(--bg-elevated) 72%, var(--panel-bg) 28%);
+  }
+
+  .modal-header-title {
+    letter-spacing: -0.018em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .modal-header-subtitle {
+    max-width: 64ch;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .modal-close-button button {
+    border-radius: 12px;
+    color: color-mix(in srgb, var(--text-secondary) 82%, transparent);
+  }
+
+  .modal-close-button button:hover {
+    background: color-mix(in srgb, var(--bg-hover) 82%, var(--accent-primary) 6%);
+    color: var(--text-primary);
+  }
+
+  /* Solid modal variant for non-transparent surfaces */
+  .modal-solid {
+    @apply modal-surface-solid;
+  }
+
+  .modal-overlay-responsive {
+    --kait-modal-safe-top: max(12px, env(safe-area-inset-top));
+    --kait-modal-safe-right: max(12px, env(safe-area-inset-right));
+    --kait-modal-safe-bottom: max(12px, env(safe-area-inset-bottom));
+    --kait-modal-safe-left: max(12px, env(safe-area-inset-left));
+    padding-top: var(--kait-modal-safe-top);
+    padding-right: var(--kait-modal-safe-right);
+    padding-bottom: var(--kait-modal-safe-bottom);
+    padding-left: var(--kait-modal-safe-left);
+  }
+
+  .modal-overlay-dialog {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay-sheet {
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay-fullscreen {
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .modal-shell-responsive {
+    width: min(100%, calc(100vw - var(--kait-modal-safe-left) - var(--kait-modal-safe-right)));
+    max-height: calc(100dvh - var(--kait-modal-safe-top) - var(--kait-modal-safe-bottom));
+    min-height: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .modal-shell-sheet {
+    border-radius: 28px 28px 22px 22px;
+  }
+
+  .modal-shell-fullscreen {
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - var(--kait-modal-safe-top) - var(--kait-modal-safe-bottom));
+    max-height: calc(100dvh - var(--kait-modal-safe-top) - var(--kait-modal-safe-bottom));
+    border-radius: 30px 30px 24px 24px;
+  }
+
+  .modal-mobile-native-overlay {
+    @apply modal-overlay-heavy modal-overlay-responsive;
+  }
+
+  .modal-mobile-native-shell {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, calc(100vw - var(--kait-modal-safe-left) - var(--kait-modal-safe-right)));
+    max-height: calc(100dvh - var(--kait-modal-safe-top) - var(--kait-modal-safe-bottom));
+    min-height: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .modal-mobile-native-handle {
+    display: none;
+    margin: 0 auto 0.75rem;
+    width: 3rem;
+    height: 0.325rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-muted) 34%, transparent 66%);
+  }
+
+  .modal-mobile-native-header {
+    position: relative;
+  }
+
+  @media (max-width: 767px) {
+    .modal-mobile-native-overlay {
+      --kait-modal-safe-top: 0px;
+      --kait-modal-safe-right: 0px;
+      --kait-modal-safe-bottom: 0px;
+      --kait-modal-safe-left: 0px;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .modal-mobile-native-shell {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: 100dvh;
+      box-shadow: none;
+    }
+
+    .modal-mobile-native-handle {
+      display: block;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .modal-overlay-responsive {
+      --kait-modal-safe-top: max(20px, env(safe-area-inset-top));
+      --kait-modal-safe-right: max(20px, env(safe-area-inset-right));
+      --kait-modal-safe-bottom: max(20px, env(safe-area-inset-bottom));
+      --kait-modal-safe-left: max(20px, env(safe-area-inset-left));
+    }
+
+    .modal-overlay-sheet {
+      align-items: center;
+    }
+
+    .modal-shell-sheet,
+    .modal-shell-fullscreen {
+      border-radius: 24px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .modal-footer-stack {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .modal-footer-stack > * {
+      width: 100%;
+    }
+  }
+
+}

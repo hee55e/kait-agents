@@ -1,0 +1,12 @@
+{
+  "handler_name": "kait_contextops_handler",
+  "display_name": "KAIT ContextOps Handler",
+  "description": "Deterministic plugin handler for contextops provider calls.",
+  "version": "1.0.0",
+  "provider_types": [
+    "kait_contextops_provider"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "KaitContextopsHandler",
+  "category": "simple"
+}

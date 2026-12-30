@@ -1,0 +1,7 @@
+{
+  "connector_type": "oauth1",
+  "entry_point": "kait_os_main.services.connector_handlers.oauth1_handler",
+  "class_name": "OAuth1ConnectorHandler",
+  "display_name": "OAuth1 Connector",
+  "description": "OAuth1 기반 커넥터 핸들러"
+}

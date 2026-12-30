@@ -1,0 +1,216 @@
+@layer components {
+  .skill-browser-modal {
+    --skill-browser-divider: color-mix(in oklab, var(--border-default) 30%, transparent);
+    --skill-browser-shadow: 0 30px 90px -52px color-mix(in oklab, var(--text-primary) 34%, transparent);
+    border: 0 !important;
+    box-shadow: var(--skill-browser-shadow) !important;
+  }
+
+  .skill-browser-modal::before {
+    background:
+      radial-gradient(circle at 18% 0%, color-mix(in oklab, var(--accent-primary) 9%, transparent) 0, transparent 34%),
+      radial-gradient(circle at 92% 12%, color-mix(in oklab, var(--text-primary) 5%, transparent) 0, transparent 30%),
+      linear-gradient(135deg,
+        color-mix(in oklab, var(--kait-surface-modal-solid) 92%, var(--bg-elevated) 8%) 0%,
+        var(--kait-surface-modal-solid) 46%,
+        color-mix(in oklab, var(--kait-surface-modal-solid) 88%, var(--panel-bg-elevated) 12%) 100%);
+  }
+
+  .skill-browser-modal::after {
+    content: none;
+  }
+
+  .skill-browser-modal__header {
+    background: color-mix(in oklab, var(--panel-bg-elevated) 88%, var(--bg-primary) 12%);
+    box-shadow: inset 0 -1px 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-modal__body {
+    background: var(--bg-primary);
+  }
+
+  .skill-browser-modal__sidebar {
+    background: color-mix(in oklab, var(--panel-bg) 76%, var(--bg-primary) 24%);
+    box-shadow: inset -1px 0 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-modal__detail {
+    background: color-mix(in oklab, var(--panel-bg) 66%, var(--bg-primary) 34%);
+    box-shadow: inset 1px 0 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-modal__main {
+    background: var(--bg-primary);
+  }
+
+  .skill-browser-list-toolbar,
+  .skill-browser-detail-header,
+  .skill-browser-detail-tabs,
+  .skill-browser-file-header,
+  .skill-browser-detail-footer {
+    box-shadow: inset 0 -1px 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-detail-footer {
+    box-shadow: inset 0 1px 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-filter {
+    box-shadow: none !important;
+  }
+
+  .skill-browser-row {
+    position: relative;
+  }
+
+  .skill-browser-row:hover {
+    background: var(--hover-bg);
+  }
+
+  .skill-browser-row--selected::before {
+    content: '';
+    position: absolute;
+    inset-block: 18px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 999px 999px 0;
+    background: var(--accent-primary);
+  }
+
+  .skill-browser-detail-tab {
+    position: relative;
+  }
+
+  .skill-browser-detail-tab.is-active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px 999px 0 0;
+    background: var(--accent-primary);
+  }
+
+  .skill-browser-file-tree {
+    background: color-mix(in oklab, var(--panel-bg) 82%, var(--bg-primary) 18%);
+    box-shadow: inset -1px 0 0 var(--skill-browser-divider);
+  }
+
+  .skill-browser-file-item.is-active {
+    background: var(--bg-active);
+  }
+
+  /* Keep controls reachable at narrow widths and text/browser zoom. */
+  .skill-browser-modal__header {
+    max-height: 45dvh;
+    overflow-y: auto;
+  }
+
+
+  /* ============================================================
+     Category hue system — 카테고리 루트 해시 → 고정 8색 팔레트.
+     (skillPresentation.getSkillCategoryHueClass · SKILL_HUE_SLOTS와 동기)
+     시드 색을 text-primary와 섞어 라이트에선 가라앉고 다크에선 밝아지게
+     테마에 자동 적응시킨다. 믹싱은 항상 oklab.
+     ============================================================ */
+  .skill-browser-modal { --sk-hue: var(--accent-primary); }
+
+  .sk-hue-0 { --sk-hue: color-mix(in oklab, oklch(0.58 0.19 285) 82%, var(--text-primary) 18%); }
+  .sk-hue-1 { --sk-hue: color-mix(in oklab, oklch(0.60 0.12 210) 82%, var(--text-primary) 18%); }
+  .sk-hue-2 { --sk-hue: color-mix(in oklab, oklch(0.66 0.14 70) 82%, var(--text-primary) 18%); }
+  .sk-hue-3 { --sk-hue: color-mix(in oklab, oklch(0.60 0.14 155) 82%, var(--text-primary) 18%); }
+  .sk-hue-4 { --sk-hue: color-mix(in oklab, oklch(0.60 0.16 10) 82%, var(--text-primary) 18%); }
+  .sk-hue-5 { --sk-hue: color-mix(in oklab, oklch(0.58 0.16 250) 82%, var(--text-primary) 18%); }
+  .sk-hue-6 { --sk-hue: color-mix(in oklab, oklch(0.64 0.13 120) 82%, var(--text-primary) 18%); }
+  .sk-hue-7 { --sk-hue: color-mix(in oklab, oklch(0.58 0.16 330) 82%, var(--text-primary) 18%); }
+
+  /* ---- 아이덴티티 타일 ---- */
+  .sk-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    border-radius: 12px;
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, var(--sk-hue), color-mix(in oklab, var(--sk-hue) 72%, var(--text-primary) 18%));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 35%, transparent),
+      0 4px 10px -4px color-mix(in oklab, var(--sk-hue) 45%, transparent);
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  /* 비활성 스킬: 회색 침강 대신 뮤트 틴트 — 카테고리 지형은 유지 */
+  .sk-tile--quiet {
+    color: color-mix(in oklab, var(--sk-hue) 62%, var(--text-primary) 22%);
+    background: color-mix(in oklab, var(--sk-hue) 9%, var(--panel-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sk-hue) 22%, transparent);
+  }
+
+  /* ---- 칩: 카테고리(휴) vs 메타(조용한 소문) ---- */
+  .sk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 2.5px 8px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--sk-hue) 72%, var(--text-primary));
+    background: color-mix(in oklab, var(--sk-hue) 10%, var(--panel-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sk-hue) 24%, transparent);
+  }
+
+  /* ---- 카테고리 도트 / 카운트 ---- */
+  .sk-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--sk-hue);
+    box-shadow: 0 0 0 2.5px color-mix(in oklab, var(--sk-hue) 16%, transparent);
+  }
+  .sk-dot--sm {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--sk-hue) 16%, transparent);
+  }
+}
+
+/* Narrow rows intentionally override the desktop utility layout, without a global reset. */
+@media (max-width: 639px) {
+  .skill-browser-modal .skill-browser-modal__header { padding: 10px 14px; }
+  .skill-browser-modal .skill-browser-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 36px 68px;
+    grid-template-rows: minmax(0, 1fr) 32px;
+    gap: 4px 8px;
+    padding: 8px 12px;
+  }
+  .skill-browser-row .sk-tile,
+  .skill-browser-row .sk-chip,
+  .skill-browser-row .skill-browser-row__identity,
+  .skill-browser-row .skill-browser-row__arguments { display: none; }
+  .skill-browser-row .skill-browser-row__open {
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: stretch;
+    align-items: center;
+  }
+  .skill-browser-row > button:first-child { grid-area: 2 / 1; }
+  .skill-browser-row > .skill-favorite-button { grid-area: 2 / 3; height: 32px; }
+  .skill-browser-row > [role="switch"] { grid-area: 2 / 4; }
+  .skill-browser-modal .skill-browser-package-view {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(80px, 30%) minmax(0, 1fr);
+  }
+  .skill-browser-row .skill-browser-row__title {
+    font-size: 13px;
+    line-height: 18px;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}

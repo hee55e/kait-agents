@@ -1,0 +1,8 @@
+{
+  "type_name": "provider_oauth_runtime_api",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.oauth.runtime.port_adapter",
+  "target_symbol": "get_provider_oauth_runtime_api",
+  "invoke": true
+}

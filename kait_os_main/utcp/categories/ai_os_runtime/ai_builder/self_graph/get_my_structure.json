@@ -1,0 +1,102 @@
+{
+  "name": "get_my_structure",
+  "display_name": "Get My Structure",
+  "description": "현재 AI Instance의 그래프 구조를 조회합니다. 자기 인식(Self-Awareness)을 위한 도구입니다.\n\n반환 정보:\n- 모든 노드 목록 및 설정\n- 엣지 연결 정보\n- entry_node_id\n- 최근 수정 이력",
+  "version": "1.0.0",
+  "category": "self_graph",
+  "tags": [
+    "self-modify",
+    "introspection",
+    "structure",
+    "graph"
+  ],
+  "icon_url": "/tool-icons/self_graph/get_my_structure.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "self_modify"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "include_config": {
+        "type": "boolean",
+        "default": true,
+        "description": "노드 설정 포함 여부"
+      },
+      "include_history": {
+        "type": "boolean",
+        "default": false,
+        "description": "최근 수정 이력 포함 여부"
+      },
+      "history_limit": {
+        "type": "integer",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "포함할 이력 수"
+      }
+    },
+    "additionalProperties": false,
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ai_instance_id": {
+        "type": "string",
+        "description": "AI Instance ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "AI 이름"
+      },
+      "nodes": {
+        "type": "object",
+        "description": "노드 맵 {node_id: node_data}"
+      },
+      "edges": {
+        "type": "array",
+        "description": "엣지 목록"
+      },
+      "entry_node_id": {
+        "type": "string",
+        "description": "시작 노드 ID"
+      },
+      "node_count": {
+        "type": "integer",
+        "description": "전체 노드 수"
+      },
+      "edge_count": {
+        "type": "integer",
+        "description": "전체 엣지 수"
+      },
+      "modification_history": {
+        "type": "array",
+        "description": "최근 수정 이력 (include_history=true 시)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "기본 구조 조회",
+      "input": {}
+    },
+    {
+      "name": "이력 포함 조회",
+      "input": {
+        "include_history": true,
+        "history_limit": 10
+      }
+    },
+    {
+      "name": "설정 제외 조회",
+      "input": {
+        "include_config": false
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "notes": "AI는 자신의 구조만 조회할 수 있습니다."
+  }
+}

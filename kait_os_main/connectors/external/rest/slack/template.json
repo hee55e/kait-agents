@@ -1,0 +1,175 @@
+{
+  "connector_id": "slack",
+  "display_name": "Slack",
+  "description": "Slack 워크스페이스에 메시지를 전송하고 채널/사용자 정보를 조회합니다.",
+  "base_url": "https://slack.com/api",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8"
+  },
+  "tools": [
+    {
+      "name": "slack_send_message",
+      "display_name": "Slack · 메시지 전송",
+      "description": "Slack 채널에 메시지를 전송합니다.",
+      "endpoint": "/chat.postMessage",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "채널 ID (예: C01234567) 또는 채널 이름 (#general)"
+          },
+          "text": {
+            "type": "string",
+            "description": "메시지 내용"
+          },
+          "thread_ts": {
+            "type": "string",
+            "description": "스레드 타임스탬프 (스레드에 답글 시)"
+          },
+          "unfurl_links": {
+            "type": "boolean",
+            "description": "링크 미리보기 표시 여부",
+            "default": true
+          }
+        },
+        "required": ["channel", "text"]
+      },
+      "body_template": {
+        "channel": "${channel}",
+        "text": "${text}",
+        "thread_ts": "${thread_ts}",
+        "unfurl_links": "${unfurl_links}"
+      },
+      "response_path": "$.message"
+    },
+    {
+      "name": "slack_list_channels",
+      "display_name": "Slack · 채널 목록",
+      "description": "워크스페이스의 공개 채널 목록을 조회합니다.",
+      "endpoint": "/conversations.list",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "반환할 최대 채널 수",
+            "default": 100
+          },
+          "types": {
+            "type": "string",
+            "description": "채널 타입 (public_channel, private_channel, mpim, im)",
+            "default": "public_channel"
+          },
+          "exclude_archived": {
+            "type": "boolean",
+            "description": "보관된 채널 제외 여부",
+            "default": true
+          }
+        }
+      },
+      "response_path": "$.channels"
+    },
+    {
+      "name": "slack_get_user_info",
+      "display_name": "Slack · 사용자 정보",
+      "description": "특정 사용자의 프로필 정보를 조회합니다.",
+      "endpoint": "/users.info",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "사용자 ID (예: U01234567)"
+          }
+        },
+        "required": ["user"]
+      },
+      "response_path": "$.user"
+    },
+    {
+      "name": "slack_list_users",
+      "display_name": "Slack · 사용자 목록",
+      "description": "워크스페이스의 사용자 목록을 조회합니다.",
+      "endpoint": "/users.list",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "반환할 최대 사용자 수",
+            "default": 100
+          }
+        }
+      },
+      "response_path": "$.members"
+    },
+    {
+      "name": "slack_get_channel_history",
+      "display_name": "Slack · 채널 히스토리",
+      "description": "채널의 최근 메시지 기록을 조회합니다.",
+      "endpoint": "/conversations.history",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "채널 ID"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "반환할 최대 메시지 수",
+            "default": 20
+          },
+          "oldest": {
+            "type": "string",
+            "description": "이 시간 이후의 메시지만 조회 (Unix timestamp)"
+          },
+          "latest": {
+            "type": "string",
+            "description": "이 시간 이전의 메시지만 조회 (Unix timestamp)"
+          }
+        },
+        "required": ["channel"]
+      },
+      "response_path": "$.messages"
+    },
+    {
+      "name": "slack_add_reaction",
+      "display_name": "Slack · 리액션 추가",
+      "description": "메시지에 이모지 리액션을 추가합니다.",
+      "endpoint": "/reactions.add",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "채널 ID"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "메시지 타임스탬프"
+          },
+          "name": {
+            "type": "string",
+            "description": "이모지 이름 (콜론 제외, 예: thumbsup)"
+          }
+        },
+        "required": ["channel", "timestamp", "name"]
+      },
+      "body_template": {
+        "channel": "${channel}",
+        "timestamp": "${timestamp}",
+        "name": "${name}"
+      }
+    }
+  ]
+}

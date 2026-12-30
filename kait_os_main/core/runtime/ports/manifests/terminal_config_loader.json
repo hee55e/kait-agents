@@ -1,0 +1,8 @@
+{
+  "type_name": "terminal_config_loader",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.system.config_provider",
+  "target_symbol": "load_terminal_config",
+  "invoke": true
+}

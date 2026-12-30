@@ -1,0 +1,77 @@
+{
+  "name": "discord_api_get_channel_messages",
+  "display_name": "Discord API Get Messages",
+  "description": "Get messages from a Discord channel via REST API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "discord",
+    "messages",
+    "history",
+    "channel"
+  ],
+  "icon_url": "/tool-icons/external/discord.svg",
+  "env_keys": [
+    "DISCORD_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages",
+    "method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_BOT_TOKEN}"
+    },
+    "query_params": {
+      "limit": "${inputs.limit}",
+      "before": "${inputs.before}",
+      "after": "${inputs.after}",
+      "around": "${inputs.around}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "Discord channel ID"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 50,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Max messages to return"
+      },
+      "before": {
+        "type": "string",
+        "description": "Get messages before this message ID"
+      },
+      "after": {
+        "type": "string",
+        "description": "Get messages after this message ID"
+      },
+      "around": {
+        "type": "string",
+        "description": "Get messages around this message ID"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "name": "Get latest 30 messages",
+      "input": {
+        "channel_id": "123456789012345678",
+        "limit": 30
+      }
+    }
+  ]
+}

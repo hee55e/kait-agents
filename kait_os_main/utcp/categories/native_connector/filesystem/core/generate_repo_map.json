@@ -1,0 +1,196 @@
+{
+  "name": "generate_repo_map",
+  "display_name": "Generate Repository Map",
+  "description": "Generate a symbol-level repository map of classes and functions without full code bodies. Use for fast architecture orientation on unfamiliar codebases.",
+  "version": "2.0.0",
+  "category": "filesystem",
+  "tags": [
+    "analysis",
+    "structure",
+    "ast",
+    "overview",
+    "map",
+    "symbols"
+  ],
+  "metadata": {
+    "output_type": "analysis",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "icon_url": "/tool-icons/filesystem/map.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem.repomap",
+    "function": "generate_repomap_tool"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Directory to analyze. Must be an absolute path from allowed directories."
+      },
+      "extensions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "File extensions to include (e.g., ['.py', '.js'])",
+        "default": [
+          ".py"
+        ]
+      },
+      "max_depth": {
+        "type": "integer",
+        "description": "Maximum directory depth to scan",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 20
+      },
+      "include_docstrings": {
+        "type": "boolean",
+        "description": "Include first-line docstrings in output",
+        "default": true
+      },
+      "include_methods": {
+        "type": "boolean",
+        "description": "Include class methods (set false for large projects)",
+        "default": true
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Directory names to exclude (default: __pycache__, .git, venv, node_modules, etc.)"
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction. Default 200000.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": [
+      "path"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Analyze terminal service",
+      "input": {
+        "path": "kait_os_main/services/terminal",
+        "include_methods": false
+      }
+    },
+    {
+      "name": "Quick overview of large project",
+      "input": {
+        "path": "kait_os_main",
+        "max_depth": 2,
+        "include_methods": false,
+        "include_docstrings": false
+      }
+    }
+  ]
+}

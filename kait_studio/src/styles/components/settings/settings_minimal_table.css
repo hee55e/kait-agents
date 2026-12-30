@@ -1,0 +1,781 @@
+@layer components {
+
+  /* ─────────────────────────────────────────────────────────────
+     Settings — modal frame
+
+     Measured from the second reference set (dark captures):
+       top bar      full width, 44px, plain title, no brand mark,
+                    1px hairline underneath
+       sidebar      211px, one step DARKER than the content surface
+       nav item     30px tall, plain icon (no chip box), no chevron
+       content row  53px (label + control), 69px when it carries help text
+
+     These rules sit outside the data-settings-page scope on purpose:
+     the top bar and sidebar are shared by every page, including profile,
+     which keeps its own character only inside its content area.
+     ───────────────────────────────────────────────────────────── */
+
+  .user-settings-modal--desktop {
+    --settings-sidebar-width: 13.2rem; /* 211px */
+    --settings-frame-hairline: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  }
+
+  .user-settings-modal__topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 2.75rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--settings-frame-hairline);
+    background: var(--color-base);
+    padding: 0 0.5rem 0 1rem;
+  }
+
+  .user-settings-modal__topbar-title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Top bar and content share one surface; the sidebar is the recessed
+     rail. Mixing toward black reads as recessed in light and dark alike,
+     which a tint toward the palette accent would not. */
+  .user-settings-modal--desktop > .user-settings-modal__body {
+    background: var(--color-base) !important;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar {
+    border-right: 1px solid var(--settings-frame-hairline);
+    background: color-mix(in srgb, black 4%, var(--color-base)) !important;
+    box-shadow: none;
+  }
+
+  /* The accent wash behind the old identity block has nothing to sit on now. */
+  .user-settings-modal--desktop .user-settings-sidebar::before {
+    display: none;
+  }
+
+  .user-settings-modal--desktop .user-settings-modal__topbar .user-settings-modal__close {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: color-mix(in oklab, var(--text-secondary) 90%, transparent) !important;
+  }
+
+  .user-settings-modal--desktop .user-settings-modal__topbar .user-settings-modal__close:hover {
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent) !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* ── Theme tab: mode row ──────────────────────────────────────
+     The reference puts the three theme choices on the SAME row as the
+     label, as plain icons on the right — no cards, no status pill.
+     Row pitch there is 53px with a hairline underneath. */
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-header {
+    display: flex;
+    min-height: 3.3125rem; /* 53px */
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--settings-hairline);
+    padding: 0.5rem 0;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-header__copy h3 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.25rem;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-header__copy p {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-mode-group {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-mode-btn {
+    display: inline-grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--text-secondary) 78%, transparent);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-mode-btn:hover {
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    color: var(--text-primary);
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-mode-btn--active {
+    background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+    color: var(--text-primary);
+  }
+
+  /* The live preview is a real affordance (it shows the result), so it
+     stays — but as a flat block with one hairline, not a floating card. */
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-preview,
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-theme-control-panel {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* The materials preview is the same kind of live affordance as the theme
+     preview, so it gets the same treatment: flat block, no floating card. */
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-materials-preview {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* ── Appearance tab: the same table language as every other tab ──
+     This tab was never converted. Measured live across its six sections:
+     47 uppercase labels, label sizes down to 9.28px, heading weights
+     640-760, and 13 bordered cards. The reference has none of that:
+     sentence case, one weight, and labels at least as large as their
+     subtitles. */
+
+  /* 1. No uppercase, no tracking. The reference never shouts a label. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(div, span, strong, h3, h4, p, label) {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* 2. Label size floor. 9.28px read as a caption, not a label, and the
+     modal root is 13px so text-xs is already only 9.75px. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(
+    .settings-materials-preview__eyebrow,
+    .settings-theme-preview__eyebrow,
+    .settings-background-sample__label,
+    .settings-background-adjustments__title,
+    .settings-diff-mode-chip,
+    .settings-diff-value-chip
+  ) {
+    font-size: 0.75rem !important;
+    line-height: 1.125rem !important;
+    font-weight: 500 !important;
+    color: color-mix(in oklab, var(--text-secondary) 88%, transparent) !important;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-materials-preview__chips strong {
+    font-size: 0.6875rem !important;
+    font-weight: 500 !important;
+  }
+
+  /* 3. Heading weight. 640/680/700/720/760 all collapse to the one weight
+     the reference uses. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(
+    .settings-materials-preview__title,
+    .settings-theme-preview__title,
+    .settings-theme-accent-row__copy div,
+    .settings-diff-preview__title,
+    .settings-diff-control-title
+  ) {
+    font-weight: 500 !important;
+  }
+
+  /* 4. Control panels and preview shells become flat blocks. The inner
+     editor mockup keeps its own chrome: it is the thing being previewed,
+     the same exception the segments preview strip got. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(
+    .settings-diff-preview,
+    .settings-diff-controls,
+    .settings-slot-group,
+    .settings-background-inspector
+  ) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 5. Status and value chips are text, not pills. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(
+    .settings-diff-mode-chip,
+    .settings-diff-value-chip,
+    .settings-theme-active-chip,
+    .settings-inline-chip
+  ) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    color: color-mix(in oklab, var(--text-secondary) 88%, transparent) !important;
+  }
+
+  /* 6. The remaining heavy weights live in CSS, not in Tailwind classes:
+     640 on the diff headers, 650 on the mode cards and the meta list,
+     700 on the adjustments title. One weight for the whole page. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(
+    .settings-diff-header__copy h3,
+    .settings-diff-mode-card span,
+    .settings-background-meta-list dt
+  ) {
+    font-weight: 500 !important;
+  }
+
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-background-adjustments__title {
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    line-height: 1.125rem !important;
+  }
+
+  /* 7. Tailwind's font-semibold/bold utilities still resolve to 600/700 in
+     the custom-background and texture panels. Same floor as the rest. */
+  .user-settings-modal__content[data-settings-page="appearance"] :is(.font-semibold, .font-bold) {
+    font-weight: 500 !important;
+  }
+
+  /* 8. Meta list labels sat at 0.68rem (10.88px), below the label floor. */
+  .user-settings-modal__content[data-settings-page="appearance"] .settings-background-meta-list :is(dt, dd) {
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    line-height: 1.125rem !important;
+  }
+
+  /* ── Voice tab ────────────────────────────────────────────────
+     Help text inside a field was confined to the label column, which is
+     only ~178px wide in this modal, so a single sentence wrapped to four
+     lines and the row grew to 151px against the reference's 69px. Let the
+     help text own a full-width second line instead: the label stays left,
+     the control stays right, and the row keeps its height. */
+
+  .user-settings-modal__content[data-settings-page="voice"] .field > p {
+    grid-column: 1 / -1;
+    margin-top: 0.125rem;
+    max-width: none;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    color: color-mix(in oklab, var(--text-secondary) 82%, transparent);
+  }
+
+  /* Section labels in the reference are plain headings with air beneath
+     them — the hairline belongs between rows, not under a heading. */
+
+  .user-settings-modal--desktop .user-settings-sidebar__nav {
+    padding: 0.65rem 1rem 1rem;
+    /* Grows into the leftover height so the footer sits on the bottom edge.
+       With `flex: 0 0 auto` the nav hugged its content and the footer floated
+       up right under the last row (measured y=611 instead of the rail bottom
+       at y=862). */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* One scroll container for the whole rail.
+
+     The nav used to be the scroller with `scrollbar-gutter: stable`, which
+     reserved ~6px only inside the nav — so the search field came out 178px
+     wide while every nav row was 172px, a 6px stagger between elements that
+     share one left edge. In the reference the field and the selected row are
+     both x=32..210, exactly equal.
+
+     Moving the scroll to the sidebar itself gives the search block, the rows
+     and the footer one gutter and therefore one content width. Search and
+     footer are sticky so they keep their pinned positions. */
+  .user-settings-modal--desktop .user-settings-sidebar {
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* `stable` reserved the gutter even when nothing overflows, which pushed
+       every row's right edge in by 6px: the search field measured 127..299
+       inside a rail whose content box ends at 320, i.e. 16px left but 21px
+       right. The reference is symmetric (16/16). Auto reserves nothing while
+       the rail fits, and when it does overflow the scrollbar narrows search,
+       rows and footer together because they share this one container. */
+    scrollbar-gutter: auto;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search,
+  .user-settings-modal--desktop .user-settings-sidebar__footer {
+    position: sticky;
+    z-index: 2;
+    /* Opaque, because content now scrolls underneath the pinned blocks. */
+    background: color-mix(in srgb, black 4%, var(--color-base));
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search {
+    top: 0;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer {
+    bottom: 0;
+  }
+
+  /* The reference has NO divider between groups. A full-width uniform-row
+     scan of the sidebar (x=34..208, y=240..780) found no divider row at all;
+     the only horizontal lines in the whole frame are the topbar hairline
+     (y=60) and the sidebar's own right edge (x=227). The "1px group boundary
+     (48,48,48)" recorded earlier was that right edge, misread. Groups are
+     separated by space alone. */
+  .user-settings-modal--desktop .user-settings-sidebar__group + .user-settings-sidebar__group {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  /* Sentence-case small label. The old 10px uppercase + 0.135em tracking
+     read as a caption rather than a group heading. */
+  .user-settings-modal--desktop .user-settings-sidebar__group-label {
+    margin: 0 0 0.25rem;
+    padding: 0 0.5rem;
+    color: color-mix(in oklab, var(--text-secondary) 78%, transparent);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+    text-transform: none;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__group-items {
+    gap: 0.0625rem;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item {
+    min-height: 1.875rem;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.4375rem;
+    padding: 0.25rem 0.5rem;
+    color: color-mix(in oklab, var(--text-secondary) 92%, transparent);
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item::before {
+    display: none;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item:hover {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    color: var(--text-primary);
+    transform: none;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item--active {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    color: var(--text-primary);
+    box-shadow: none;
+  }
+
+  /* Plain icon. The 2rem chip with its own fill was a box inside a row. */
+  .user-settings-modal--desktop .user-settings-sidebar__item-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item:hover .user-settings-sidebar__item-icon,
+  .user-settings-modal--desktop .user-settings-sidebar__item--active .user-settings-sidebar__item-icon {
+    background: transparent;
+    color: inherit;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__item-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  /* ── Sidebar frame: search field and pinned footer ──────────────
+     Both were missing against the reference. Measured from 02-general.png
+     (1066x835, sidebar spans x=16..227):
+       search field  x=32..210 (179px), y=77..104 (28px) — the same 16px
+                     inset as the nav rows, so field and rows line up
+       field fill    (37,37,37) on the (25,25,25) rail = a 5% white lift
+       field radius  ~6px (corner probe: 4,3,2,1,0 px staircase)
+       footer row    label ink at x=37 (left edge), external-link glyph ink
+                     at x≈195..203 (right edge), no leading icon
+       footer rule   none above it — the row sits on the rail background
+
+     The nav's horizontal padding moves to 1rem so the rows and the search
+     field share one left edge. At the old 0.5rem the field would have sat
+     8px right of every row — a visible stagger introduced by adding it. */
+
+  .user-settings-modal--desktop .user-settings-sidebar__search {
+    padding: 1rem 1rem 0.25rem;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search-field {
+    display: flex;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search-icon {
+    flex: 0 0 auto;
+    color: color-mix(in oklab, var(--text-secondary) 72%, transparent);
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    outline: none;
+    padding: 0;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__search-input::placeholder {
+    color: color-mix(in oklab, var(--text-secondary) 72%, transparent);
+  }
+
+  /* The UA draws its own clear button and spinner on type=search; neither
+     belongs in a flat field. */
+  .user-settings-modal--desktop .user-settings-sidebar__search-input::-webkit-search-cancel-button,
+  .user-settings-modal--desktop .user-settings-sidebar__search-input::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__empty {
+    margin: 0;
+    padding: 0.5rem;
+    color: color-mix(in oklab, var(--text-secondary) 78%, transparent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer {
+    flex: 0 0 auto;
+    padding: 0.25rem 1rem 0.5rem;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer-item {
+    display: flex;
+    width: 100%;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.4375rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--text-secondary) 92%, transparent);
+    padding: 0 0.375rem;
+    text-align: left;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer-item:hover {
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    color: var(--text-primary);
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer-label {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-settings-modal--desktop .user-settings-sidebar__footer-icon {
+    flex: 0 0 auto;
+    color: color-mix(in oklab, var(--text-secondary) 72%, transparent);
+  }
+
+  .user-settings-modal--desktop .user-settings-modal__content {
+    padding-top: 1.25rem;
+  }
+  /* ─────────────────────────────────────────────────────────────
+     Settings — minimal table render (one visual language)
+
+     Measured from the ChatGPT settings captures the Owner supplied:
+       surface   #ffffff  (no tint, no card)
+       hairline  1px #ececec, full width
+       row       69px
+       fields    none — the control sits on the right, the label on the left
+
+     Owner scope: every settings page adopts this; the profile page keeps
+     its own character and is excluded by data-settings-page="profile".
+
+     The hairline is derived from --text-primary at 9% so it lands on
+     ≈#ececec in light and stays a subtle lift in dark. No hardcoded hex,
+     so the same rule serves both themes.
+     ───────────────────────────────────────────────────────────── */
+
+  /* The profile page is excluded from the minimal-table LAYOUT rules, but it still
+     uses the hairline token for its own row grammar. Without a definition here the
+     var() is invalid at computed-value time and falls back to currentColor — which
+     in the dark theme is nearly white. Every separator then painted as a bright
+     opaque 1px line instead of a 9% hairline, which reads as "the lines are too
+     thick" even though the width was always 1px. Define the token for all pages;
+     only the layout rules stay scoped away from profile. */
+  .user-settings-modal__content[data-settings-page] {
+    --settings-hairline: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) {
+    --settings-hairline: color-mix(in srgb, var(--text-primary) 9%, transparent);
+    --settings-row-min: 4.3125rem; /* 69px */
+    --settings-control-max: 16rem;
+
+    /* The selected row was reading faintly blue. Two tokens define it:
+       semantic.css mixes only neutral substrate + text-primary (achromatic),
+       but material_ontology.css mixes in --accent-primary at 12%, and that
+       one wins. Measured on the light page it came out
+       oklab(0.851, -0.0073, -0.0400) — chroma present.
+       The reference selected row is plain grey (59,59,59 on dark).
+       Scoped to the settings body on purpose: --surface-selected is used in
+       57 places including the sidebar and the panel chrome, and those are
+       not this page's to restyle. Deriving from --text-primary keeps it
+       achromatic and correct in both themes. */
+    --surface-selected: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    --surface-selected-hover: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  }
+
+  /* ── 1. Cards become rows ─────────────────────────────────────
+     The reference has no card at all. Removing border/radius/background
+     here is what turns "floating cards" into a table.
+     Covers the section shells and the bordered tile divs deeper in the
+     page (summary tiles, security tiles) in one pass — both carry a
+     Tailwind border + rounded-[..] pair. Buttons and form controls are
+     excluded so they keep their own affordance. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(section, .settings-glass-card, .settings-option-card, .settings-metric-card, .settings-toggle-card, .settings-note-surface, .settings-surface),
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(div, section)[class*="border-ide-border"][class*="rounded-["]:not(.sticky),
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="cursor-pointer"][class*="rounded-"],
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="rounded-lg"][class*="border"]:not(.settings-toggle-icon):not(.settings-segmented):not([class*="w-fit"]):not(:has(> button + button)),
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="rounded-xl"][class*="border"]:not(.settings-toggle-icon):not(.settings-segmented):not([class*="w-fit"]):not(:has(> button + button)),
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="rounded-2xl"][class*="border"]:not(.settings-toggle-icon):not(.settings-segmented):not([class*="w-fit"]):not(:has(> button + button)) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Kept on purpose — these are controls and live previews, not cards.
+     Flattening them would remove the shape a person reads as "this is
+     clickable" or as "this is what your theme will look like":
+       .settings-segmented       segmented switch cluster
+       .settings-toggle-icon     small icon chip inside a toggle row
+       [class*="w-fit"]          button-group shells
+       :has(> button + button)   any row that is actually a control strip
+       .settings-theme-preview*  live theme mockup
+     The executor warning box is also left as a box: it carries a real
+     safety notice, and a notice that looks like a row stops reading as
+     a warning. */
+
+  /* Clickable rows (the env-var list) lost their box, so the row itself
+     has to carry the affordance. Hover marks the whole row, which is a
+     wider and clearer target than the old 1px outline was. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="cursor-pointer"][class*="rounded-"] {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    border-bottom: 1px solid var(--settings-hairline) !important;
+    border-radius: 0.375rem !important;
+    transition: background-color 120ms ease;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) div[class*="cursor-pointer"][class*="rounded-"]:hover {
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent) !important;
+  }
+
+  /* ── 2. Section header ────────────────────────────────────────
+     A section heading is a plain label with air around it. It carries NO
+     hairline: measured on the dark reference (02-general.png), hairlines
+     fall only BETWEEN rows — y=165/218/271 at a 53px pitch and
+     y=468/537/606/715 at 69px — while the headings "일반" (y≈88) and
+     "접근성" (y≈377) have none under them. The last row of a group is also
+     left open, so the heading reads as a new group rather than a table cell.
+     Some sections wrap everything in a single child; there the header
+     and the body are the same element, so the body rule must not fire. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(section, .settings-glass-card) > :first-child {
+    border-bottom: 0 !important;
+    padding: 0.5rem 0 0.75rem !important;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(section, .settings-glass-card) > :first-child:not(:last-child) + * {
+    padding: 0 !important;
+  }
+
+  /* Icon chips lose their bordered box — the reference has no boxes.
+     Size is preserved: collapsing it to auto broke the glyph alignment. */
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(section, .settings-glass-card) > :first-child :is(.rounded-\[16px\], .rounded-\[18px\]) {
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+
+  /* ── 3. Field → table row ─────────────────────────────────────
+     Label left, control right, one hairline per row. This is the
+     structural change: .field is currently a stacked block inside a
+     card, which is why settings read as cards rather than a table. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .field {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--settings-control-max));
+    align-items: center;
+    column-gap: 1.5rem;
+    min-height: var(--settings-row-min);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--settings-hairline);
+  }
+
+  /* Wrappers that laid fields out as a 2-column grid collapse to one
+     column so each field owns a full-width row. */
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(div, section):has(> .field) {
+    display: block !important;
+    margin-top: 0 !important;
+    gap: 0 !important;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(div, section):has(> .field) > * + * {
+    margin-top: 0 !important;
+  }
+
+  /* ── 4. Labels ────────────────────────────────────────────────
+     The reference uses ordinary sentence-case labels at body size.
+     Ours were 10px uppercase muted — that reads as a caption, not a row. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .field-label {
+    margin: 0 !important;
+    font-size: 0.875rem !important;
+    line-height: 1.25rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* ── 5. Controls ──────────────────────────────────────────────
+     The filled grey field was the visible defect the Owner flagged.
+     White surface + one hairline, sized to the right column. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .field > :is(input, select, textarea) {
+    justify-self: end;
+    width: 100%;
+    max-width: var(--settings-control-max);
+    background-color: var(--color-base) !important;
+    border: 1px solid var(--settings-hairline) !important;
+    border-radius: 0.625rem !important;
+    box-shadow: none !important;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .field > textarea {
+    min-height: 4.5rem;
+  }
+
+  /* Not every page wraps its controls in .field. The display tab puts
+     `input`/`select` straight inside a <label>, so the rule above never
+     reached them and they kept the filled grey surface. Same appearance,
+     applied to the control itself. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) :is(input, select, textarea):is(.input, [class*="input"]) {
+    background-color: var(--color-base) !important;
+    border: 1px solid var(--settings-hairline) !important;
+    border-radius: 0.625rem !important;
+    box-shadow: none !important;
+  }
+
+  /* ── 6. Rows that already use the settings-row primitive ──────
+     Their divider was white at 5% alpha, which computes to a (0,0,0)
+     difference on the light surface — the row separators were invisible. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .settings-row:not(:last-child) {
+    border-bottom: 1px solid var(--settings-hairline) !important;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .settings-row {
+    min-height: var(--settings-row-min);
+    padding: 0.5rem 0;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .settings-group-label {
+    padding: 1rem 0 0.5rem !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* ── 7. Save bar ──────────────────────────────────────────────
+     Flattened to the same language. The buttons keep their own shape
+     because they are actions, not rows — but they must not be squeezed:
+     the reset button was shrinking to 68px and wrapping its label into a
+     vertical stack, which is the squashed text the Owner saw.
+
+     This bar is sticky over the scrolling rows, so it must stay opaque.
+     It is excluded from the tile-flattening rule above for exactly that
+     reason: a transparent bar lets the rows show through and the labels
+     collide with the buttons. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .sticky.bottom-0 {
+    border: 0 !important;
+    border-top: 1px solid var(--settings-hairline) !important;
+    border-radius: 0 !important;
+    background: var(--color-base) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* A sticky footer must reach the bottom edge. The content column carries
+     28px of bottom padding for breathing room at the end of the scroll, and
+     a sticky bar pinned to bottom:0 inherits that inset — it floated 28px
+     above the edge with bare surface underneath, which reads as a detached
+     panel rather than the page footer. Drop the inset only on pages that
+     actually own a footer. */
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]):has(.sticky.bottom-0) {
+    padding-bottom: 0 !important;
+  }
+
+  .user-settings-modal__content[data-settings-page]:not([data-settings-page="profile"]) .sticky.bottom-0 button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    align-self: center;
+  }
+
+  /* ── 8. List pages (providers) ────────────────────────────────
+     The provider list is rows of "logo + name + status", and the reference
+     (01-plugins.png) separates them with a hairline at a 61px pitch. Our
+     rows carried py-3 and no divider at all, so eight providers ran together
+     as one block of text. The divider belongs between rows only — the last
+     row in a group stays open so the next section label reads as a new
+     group. */
+
+  .user-settings-modal__content[data-settings-page="providers"] section > div > div:not(:last-child) {
+    border-bottom: 1px solid var(--settings-hairline);
+  }
+
+  .user-settings-modal__content[data-settings-page="providers"] section > div > div {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}

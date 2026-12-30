@@ -1,0 +1,299 @@
+@layer components {
+  /* ========================================
+   Debug Badges - Semantic Status Tags
+   ======================================== */
+
+  .debug-badge {
+    @apply px-1.5 py-0.5 text-3xs font-medium rounded;
+  }
+
+  .debug-badge--error {
+    background: oklch(from var(--color-red) l c h / 0.2);
+    color: var(--color-red);
+  }
+
+  .debug-badge--warning {
+    background: oklch(from var(--color-yellow) l c h / 0.2);
+    color: var(--color-yellow);
+  }
+
+  .debug-badge--info {
+    background: oklch(from var(--color-blue) l c h / 0.2);
+    color: var(--color-blue);
+  }
+
+  .debug-badge--action {
+    background: color-mix(in srgb, var(--accent-primary) 14%, transparent 86%);
+    color: color-mix(in srgb, var(--accent-primary) 86%, var(--text-primary) 14%);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, transparent 72%);
+  }
+
+  /* Provider Badge */
+  .debug-provider-badge {
+    @apply px-1.5 py-0.5 text-3xs rounded;
+    background: oklch(from var(--color-blue) l c h / 0.2);
+    color: var(--color-blue);
+  }
+
+  /* ========================================
+   Debug Bottleneck Analysis
+   ======================================== */
+
+  /* ========================================
+   Debug Node Inspector
+   ======================================== */
+
+  .debug-inspector {
+    @apply p-3 space-y-3;
+  }
+
+  /* Inspector Node Header */
+  .debug-inspector-header {
+    @apply flex items-center justify-between;
+  }
+
+  .debug-inspector-title {
+    @apply text-sm font-medium;
+    color: var(--text-primary);
+  }
+
+  .debug-inspector-subtitle {
+    @apply text-3xs mt-0.5;
+    color: var(--text-muted);
+  }
+
+  .debug-inspector-component {
+    color: var(--color-purple);
+  }
+
+  .debug-inspector-action {
+    color: color-mix(in srgb, var(--accent-primary) 82%, var(--text-primary) 18%);
+  }
+
+  .debug-inspector-clear {
+    @apply text-xs;
+    color: var(--text-muted);
+    transition: color var(--duration-fast);
+  }
+
+  .debug-inspector-clear:hover {
+    color: var(--text-primary);
+  }
+
+  /* Inspector Sections */
+  .debug-section {
+    @apply border rounded-xl overflow-hidden transition-all duration-200;
+    border-color: var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .debug-section:hover {
+    border-color: var(--border-default);
+    box-shadow: var(--shadow-md);
+  }
+
+  .debug-section-header {
+    @apply w-full flex items-center justify-between px-3 py-2 transition-colors;
+    background: var(--bg-tertiary);
+  }
+
+  .debug-section-header:hover {
+    background: var(--bg-hover);
+  }
+
+  .debug-section-title {
+    @apply flex items-center gap-2;
+  }
+
+  .debug-section-title svg {
+    color: var(--text-muted);
+  }
+
+  .debug-section-title span {
+    @apply text-xs font-medium;
+    color: var(--text-primary);
+  }
+
+  /* Section icon colors - semantic */
+  .debug-section-icon--input {
+    color: var(--color-blue);
+  }
+
+  .debug-section-icon--output {
+    color: var(--color-green);
+  }
+
+  .debug-section-icon--thinking {
+    color: var(--color-purple);
+  }
+
+  .debug-section-icon--cognitive {
+    color: var(--color-purple);
+  }
+
+  .debug-section-icon--error {
+    color: var(--color-red);
+  }
+
+  .debug-section-content {
+    @apply p-3;
+    background: var(--bg-tertiary);
+  }
+
+  /* Inspector Data Viewer */
+  .debug-data-viewer {
+    @apply relative;
+  }
+
+  .debug-data-viewer-copy {
+    @apply absolute top-0 right-0 p-1;
+    color: var(--text-muted);
+    transition: color var(--duration-fast);
+  }
+
+  .debug-data-viewer-copy:hover {
+    color: var(--text-primary);
+  }
+
+  .debug-data-viewer-copy--success {
+    color: var(--color-green);
+  }
+
+  .debug-data-viewer-pre {
+    @apply text-3xs whitespace-pre-wrap font-mono pr-6;
+    color: var(--text-primary);
+  }
+
+  .debug-data-viewer-pre--scrollable {
+    @apply max-h-52 overflow-y-auto;
+  }
+
+  .debug-data-empty {
+    @apply text-xs italic;
+    color: var(--text-muted);
+  }
+
+  /* ========================================
+   Debug Cognitive State Display
+   ======================================== */
+
+  .debug-cognitive {
+    @apply space-y-2 text-xs;
+  }
+
+  .debug-cognitive-row {
+    @apply flex items-center justify-between;
+  }
+
+  .debug-cognitive-label {
+    color: var(--text-muted);
+  }
+
+  .debug-cognitive-value {
+    color: var(--color-purple);
+  }
+
+  .debug-cognitive-value--blue {
+    color: var(--color-blue);
+  }
+
+  .debug-cognitive-tags {
+    @apply flex flex-wrap gap-1 mt-1;
+  }
+
+  .debug-cognitive-tag {
+    @apply px-1.5 py-0.5 rounded-md text-3xs font-medium;
+    background: oklch(from var(--color-green) l c h / 0.2);
+    color: var(--color-green);
+  }
+
+  .debug-cognitive-tag--blue {
+    background: oklch(from var(--color-blue) l c h / 0.2);
+    color: var(--color-blue);
+  }
+
+  /* ========================================
+   Debug HITL Awaiting Input
+   ======================================== */
+
+  .debug-hitl-box {
+    @apply p-3 rounded-xl border;
+    background: oklch(from var(--color-yellow) l c h / 0.1);
+    border-color: oklch(from var(--color-yellow) l c h / 0.3);
+  }
+
+  .debug-hitl-title {
+    @apply text-xs font-medium mb-2 flex items-center gap-2;
+    color: var(--color-yellow);
+  }
+
+  .debug-hitl-content {
+    @apply space-y-2 text-xs;
+  }
+
+  .debug-hitl-label {
+    color: var(--text-muted);
+  }
+
+  .debug-hitl-value {
+    color: var(--color-yellow);
+  }
+
+  .debug-hitl-choice {
+    @apply px-2 py-1 rounded;
+    background: oklch(from var(--color-yellow) l c h / 0.1);
+    color: var(--color-yellow);
+  }
+
+  /* ========================================
+   Debug Node List (when no selection)
+   ======================================== */
+
+  .debug-node-list {
+    @apply space-y-1;
+  }
+
+  .debug-node-list-item {
+    @apply w-full text-left px-3 py-2 text-xs rounded-lg border transition-all duration-200 flex items-center gap-2;
+    background: var(--bg-tertiary);
+    border-color: var(--border-subtle);
+  }
+
+  .debug-node-list-item:hover {
+    border-color: var(--accent-primary);
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .debug-node-list-item:active {
+    transform: translateY(0);
+  }
+
+  .debug-node-list-item-index {
+    @apply shrink-0;
+    color: var(--text-muted);
+  }
+
+  .debug-node-list-item-main {
+    @apply min-w-0 flex-1 inline-flex items-center gap-1.5;
+  }
+
+  .debug-node-list-item-name {
+    @apply truncate;
+    color: var(--text-primary);
+  }
+
+  .debug-node-list-item-action {
+    @apply shrink-0 px-1.5 py-0.5 rounded text-3xs font-medium;
+    color: color-mix(in srgb, var(--accent-primary) 86%, var(--text-primary) 14%);
+    background: color-mix(in srgb, var(--accent-primary) 11%, transparent 89%);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 24%, transparent 76%);
+  }
+
+  .debug-node-list-item-type {
+    @apply ml-auto shrink-0 text-3xs;
+    color: var(--text-muted);
+  }
+
+}

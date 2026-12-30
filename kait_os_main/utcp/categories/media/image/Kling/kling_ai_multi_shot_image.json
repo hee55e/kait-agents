@@ -1,0 +1,122 @@
+{
+  "name": "kling_ai_multi_shot_image",
+  "display_name": "Kling - AI Multi-Shot",
+  "description": "Kling AI Multi-Shot API(/v1/general/ai-multi-shot)를 UTCP HTTP LRO로 래핑합니다. 정면 element 이미지를 바탕으로 다중 샷 이미지를 생성합니다.",
+  "category": "media/image",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "element_frontal_image": {
+        "type": "string",
+        "description": "Frontal element image URL or raw base64 string. If omitted, the first attached image is used."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "filename": {
+        "type": "string",
+        "description": "우선 참조할 첨부 파일명/URL"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/ai-multi-shot",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "element_frontal_image": "${inputs.element_frontal_image}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "element_frontal_image": "${attachments.images[0].base64}"
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "element_frontal_image",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/general/ai-multi-shot/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 600
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "connector_id": "kling",
+    "connector_type": "rest",
+    "connector_display_name": "Kling",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 45,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "첫 번째 첨부 이미지는 element_frontal_image 입력으로 자동 주입할 수 있습니다.",
+      "완료 시 task_result.images[].url_1/url_2/url_3 패턴을 media/image 후처리가 재귀적으로 수집합니다.",
+      "JSON code/message 기반 실패를 함께 검사합니다."
+    ],
+    "tags": [
+      "image",
+      "generation",
+      "kling",
+      "multi-shot",
+      "async"
+    ]
+  }
+}

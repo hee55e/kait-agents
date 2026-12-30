@@ -1,0 +1,171 @@
+{
+  "name": "export_attachment_to_workspace",
+  "display_name": "Export Attachment To Workspace",
+  "description": "Compatibility wrapper over assets(action='materialize'). Export a runtime attachment URL (/files/attachments/...) into an allowed workspace path. Use when a chat attachment must become a real local file for downstream tools.",
+  "version": "1.0.0",
+  "category": "filesystem",
+  "tags": [
+    "attachment",
+    "image",
+    "export",
+    "workspace",
+    "copy",
+    "compatibility",
+    "deprecated"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "deprecated": true,
+    "replacement_tool": "assets",
+    "replacement_action": "materialize",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "policy": {
+    "filesystem_action": "copy"
+  },
+  "icon_url": "/tool-icons/filesystem/copy.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "export_attachment_to_workspace"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "source_url": {
+        "type": "string",
+        "description": "Attachment URL from runtime context. Must start with /files/attachments/ (or absolute URL with same path)."
+      },
+      "destination": {
+        "type": "string",
+        "description": "Destination file path in allowed workspace directories. If it points to an existing directory, original filename is preserved."
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "Overwrite destination file if it exists",
+        "default": false
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": [
+      "source_url",
+      "destination"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Export runtime image attachment into project assets",
+      "input": {
+        "source_url": "/files/attachments/user-1/photo.png",
+        "destination": "assets/imported/photo.png",
+        "overwrite": true
+      }
+    }
+  ]
+}

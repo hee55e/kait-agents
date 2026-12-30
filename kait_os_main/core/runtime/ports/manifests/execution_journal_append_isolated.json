@@ -1,0 +1,7 @@
+{
+  "type_name": "execution_journal_append_isolated",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.journal_writer",
+  "target_symbol": "append_execution_event_isolated"
+}

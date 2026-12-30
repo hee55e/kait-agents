@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "connector_id": "byteplus_modelark",
+  "display_name": "BytePlus ModelArk",
+  "description": "BytePlus ModelArk REST media generation provider for Seedream image generation and Seedance video generation tasks. Uses long-term API Key bearer authentication and KAIT-owned typed REST/native tools for image generation plus video task create/get/cancel/wait.",
+  "icon_url": "/connector-icons/byteplus.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "BYTEPLUS_MODELARK_API_KEY",
+  "access_token_env": "BYTEPLUS_MODELARK_API_KEY",
+  "connector_type": "rest",
+  "base_url": "https://ark.ap-southeast.bytepluses.com",
+  "is_ready": true,
+  "metadata": {
+    "provider_identity": "byteplus_modelark",
+    "preferred_surface": "rest",
+    "integration_surfaces": [
+      {
+        "surface": "rest",
+        "role": "preferred_runtime",
+        "base_url": "https://ark.ap-southeast.bytepluses.com",
+        "owner": "typed BytePlus ModelArk native handler + UTCP manuals"
+      },
+      {
+        "surface": "api_explorer",
+        "role": "manual_debugging_only",
+        "url": "https://api.byteplus.com/api-explorer/?action=CreateContentsGenerationsTasks&groupName=Video%20Generation%20API&serviceCode=ark&version=2024-01-01",
+        "owner": "operator/debug surface; not runtime authority"
+      }
+    ],
+    "capability_surface": {
+      "domain": "media_generation",
+      "actions": [
+        "generate_image",
+        "create_video_generation_task",
+        "get_video_generation_task",
+        "cancel_queued_video_generation_task",
+        "wait_video_generation_task"
+      ],
+      "gold_path": [
+        "text_to_image",
+        "image_to_image",
+        "text_to_video",
+        "first_frame_image_to_video"
+      ],
+      "supported_extensions": [
+        "first_and_last_frame_image_to_video",
+        "multimodal_reference_image_video_audio_generation"
+      ],
+      "future_extensions": [
+        "draft_task_id_official_video_flow",
+        "callback_webhook_verification"
+      ]
+    },
+    "api": {
+      "generate_image": "POST /api/v3/images/generations",
+      "create_task": "POST /api/v3/contents/generations/tasks",
+      "get_task": "GET /api/v3/contents/generations/tasks/{task_id}",
+      "cancel_queued_task": "DELETE /api/v3/contents/generations/tasks/{task_id}",
+      "auth": "Authorization: Bearer ${BYTEPLUS_MODELARK_API_KEY}",
+      "default_model": "dreamina-seedance-2-0-260128"
+    },
+    "safety_notes": [
+      "Seedance 2.0 models have special restrictions for direct reference images/videos containing real human faces; keep this warning visible in tool descriptions and user-facing UX.",
+      "Large media references should be passed as provider-accessible URLs rather than base64 whenever possible."
+,
+      "Task DELETE is cancellation only for queued tasks. Running tasks cannot be cancelled, and DELETE on terminal tasks removes the provider record."
+    ]
+  }
+}

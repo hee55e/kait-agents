@@ -1,0 +1,224 @@
+{
+  "name": "write_file",
+  "display_name": "Write File",
+  "description": "Create or fully overwrite a file. Use for new files or complete rewrites; use edit_file for targeted patches. Supports optional post-write validation and formatter auto-fix reporting.",
+  "version": "2.0.1",
+  "category": "filesystem",
+  "tags": [
+    "file",
+    "write",
+    "create",
+    "save",
+    "auto-fix"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "policy": {
+    "policy_domain": "filesystem",
+    "filesystem_action": "overwrite"
+  },
+  "icon_url": "/tool-icons/filesystem/write_file.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "write_file"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Path where file will be created"
+      },
+      "content": {
+        "type": "string",
+        "description": "File content to write"
+      },
+      "encoding": {
+        "type": "string",
+        "description": "File encoding",
+        "default": "utf-8"
+      },
+      "create_dirs": {
+        "type": "boolean",
+        "description": "Create parent directories if they don't exist",
+        "default": false
+      },
+      "expected_file_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{64}$",
+        "description": "Optional conflict guard: the file_sha256 returned by the read this change is based on. The change commits only if the file still has exactly those bytes; otherwise it fails with FS_FILE_CHANGED and nothing is written. Omit to write without a prior read."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Preview the write without creating parent directories or mutating file content",
+        "default": false
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "When false, fail if the target file already exists instead of replacing it",
+        "default": true
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "pattern": "\\S",
+        "description": "Why this write mutation is being made; forwarded to successful non-dry-run file-update events without echoing it in the result."
+      },
+      "show_preview": {
+        "type": "boolean",
+        "description": "Include a snippet preview of the written content",
+        "default": true
+      },
+      "skip_validation": {
+        "type": "boolean",
+        "description": "Skip syntax validation and auto-fix. Set to true only if validation is blocking valid code.",
+        "default": false
+      },
+      "view": {
+        "type": "string",
+        "description": "Response verbosity view. compact returns minimal payload, full returns detailed metadata fields.",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "default": "compact"
+      },
+      "include_normalized_size": {
+        "type": "boolean",
+        "description": "When view=compact, include size_bytes_normalized_utf8 in addition to size_bytes.",
+        "default": false
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": [
+      "path",
+      "content"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Create Python file with auto-fix",
+      "input": {
+        "path": "utils/helper.py",
+        "content": "def   add(a,b):\n    return a+b"
+      }
+    },
+    {
+      "name": "Create file with syntax error",
+      "input": {
+        "path": "broken.py",
+        "content": "def test(\n    pass"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-ai-manager-title native-ai-manager-desc">
+  <title id="native-ai-manager-title">AI Manager</title>
+  <desc id="native-ai-manager-desc">AI profile card with lifecycle stages and a creation spark on a purple app tile.</desc>
+  <defs>
+    <linearGradient id="native-ai-manager-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E79F7"/>
+      <stop offset="1" stop-color="#6A4EE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-ai-manager-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="36" y="60" width="184" height="140" rx="24" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-width="14"/>
+    <circle cx="88" cy="112" r="24" fill="#FFFFFF" fill-opacity=".3" stroke="#FFFFFF" stroke-width="12"/>
+    <path d="M132 96h56" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>
+    <path d="M132 124h38" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="132" cy="164" r="8" fill="#FFFFFF"/>
+    <circle cx="158" cy="164" r="8" fill="#FFFFFF" fill-opacity=".45"/>
+    <circle cx="184" cy="164" r="8" fill="#FFFFFF" fill-opacity=".45"/>
+    <path d="M198 22l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#FFFFFF"/>
+  </g>
+</svg>

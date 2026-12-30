@@ -1,0 +1,162 @@
+{
+  "name": "agent_create",
+  "display_name": "Agent Create",
+  "description": "Create a persistent, reusable, runnable AI by cloning the caller's AI metadata, active processor, provider/model, and tools. Connector Profile revisions, AI assignment, Connection bindings (including connector_instance_id), and Processor/node use-site overrides are separate assets and are intentionally not cloned. This is not a tool for creating a one-off agent or delegating a bounded task; use ai_network for delegation. Normally provide only name; description, purpose, and category are optional AI metadata overrides. Custom provider/model/preset discovery is intentionally not part of this public surface for now.",
+  "version": "2.0.2",
+  "category": "ai_builder/agent_creator",
+  "tags": [
+    "agent_create",
+    "agent",
+    "processor",
+    "graph",
+    "clone"
+  ],
+  "icon_url": "/tool-icons/profile/edit.svg",
+  "tool_provider": {
+    "provider_type": "agent_creator",
+    "handler": "agent_creator"
+  },
+  "metadata": {
+    "requires_db": true,
+    "serial_execution": true,
+    "serial_execution_mode": "all"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "Name for the new AI. Its runnable processor and remaining AI metadata fields are cloned from the caller by default."
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 20000,
+        "minLength": 1,
+        "description": "Optional description override; omit to inherit the caller AI metadata."
+      },
+      "purpose": {
+        "type": ["string", "null"],
+        "maxLength": 8000,
+        "minLength": 1,
+        "description": "Optional purpose override; omit to inherit the caller AI metadata."
+      },
+      "category": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1,
+        "description": "Optional category override; omit to inherit the caller AI metadata."
+      }
+    },
+    "required": ["name"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "agent": {
+        "type": "object",
+        "properties": {
+          "ai_instance_id": {
+            "type": "string"
+          },
+          "processor_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "purpose": {"type": "string"}
+        },
+        "required": ["ai_instance_id", "processor_id", "name"],
+        "additionalProperties": false
+      },
+      "connector_profile_portability": {
+        "type": "object",
+        "description": "Machine-readable receipt that Connector Profile revisions, local identity, AI assignment, Connection bindings, and use-site overrides were excluded as separately portable assets.",
+        "properties": {
+          "state": {"const": "excluded_separate_asset"},
+          "portable_via": {"const": "connector_profile_export_import"},
+          "includes_profile_entries": {"const": false},
+          "includes_local_profile_or_revision_identity": {"const": false},
+          "includes_ai_assignment": {"const": false},
+          "includes_connection_bindings": {"const": false},
+          "includes_use_site_overrides": {"const": false}
+        },
+        "required": [
+          "state",
+          "portable_via",
+          "includes_profile_entries",
+          "includes_local_profile_or_revision_identity",
+          "includes_ai_assignment",
+          "includes_connection_bindings",
+          "includes_use_site_overrides"
+        ],
+        "additionalProperties": false
+      },
+      "warnings": {
+        "type": "array",
+        "maxItems": 8,
+        "description": "Retryable post-commit projection warnings. Agent creation itself remains successful.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {"type": "string"},
+            "message": {"type": "string"},
+            "retryable": {"type": "boolean"}
+          },
+          "required": ["code", "message", "retryable"],
+          "additionalProperties": false
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "hint": {"type": "string"},
+          "type": {"type": "string"},
+          "retryable": {"type": "boolean"},
+          "retry_after_ms": {"type": "integer", "minimum": 0},
+          "details": {"type": ["object", "array", "string", "number", "boolean"]}
+        },
+        "required": ["message"],
+        "additionalProperties": true
+      }
+    },
+    "required": ["success"],
+    "additionalProperties": false
+  },
+  "examples": [
+    {
+      "name": "Clone Caller into a Runnable AI",
+      "input": {
+        "name": "Research Worker"
+      }
+    },
+    {
+      "name": "Clone Caller with AI Metadata Overrides",
+      "input": {
+        "name": "Research Worker",
+        "purpose": "Evidence-backed research and synthesis agent.",
+        "category": "agent.research"
+      }
+    }
+  ],
+  "context_fields": [
+    "user_id",
+    "ai_instance_id",
+    "processor_id"
+  ]
+}

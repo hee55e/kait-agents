@@ -1,0 +1,512 @@
+{
+  "name": "discovery",
+  "display_name": "Discovery",
+  "description": "Discover allowed files before precise reads/edits; find the responsibility owner/SSOT—the code, contract, tests, and live surface owning behavior—not merely a place where a patch could fit.",
+  "version": "1.0.0",
+  "category": "filesystem",
+  "tags": [
+    "filesystem",
+    "discovery",
+    "search",
+    "orchestration"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem",
+    "background_task": {
+      "compatible": true,
+      "contract_version": "tool_background_task.v1",
+      "adapter": "discovery_scan_task",
+      "task_handle": "job_id",
+      "immediate_ack_result_kind": "background_start",
+      "terminal_journal_event": "tool_background_task",
+      "terminal_actor_kind": "tool_result",
+      "terminal_result_delivery": "execution_journal_tool_result_actor_wake",
+      "polling_role": "manual_inspection_live_tail_recovery_control",
+      "semantic_cache_boundary": "background_mode_excluded"
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "roots": {
+          "fields": [
+            "options"
+          ],
+          "additionalProperties": false,
+          "field_descriptions": {
+            "action": "Canonical discovery action. roots takes no path; it returns allowed base paths with browsable/searchable admission metadata.",
+            "options": "For roots, only options.output applies (compact/full view or output budget); omit options.search and options.guardrails because roots performs no search."
+          }
+        },
+        "list": {
+          "fields": [
+            "path",
+            "recursive",
+            "include_hidden",
+            "include_all",
+            "cursor",
+            "max_depth",
+            "options"
+          ],
+          "additionalProperties": false,
+          "field_descriptions": {
+            "cursor": "Pagination cursor from a previous list response; equivalent to the next item offset.",
+            "max_depth": "Maximum descendant depth when recursive=true; root children are depth 1."
+          }
+        },
+        "names": {
+          "fields": [
+            "path",
+            "recursive",
+            "name_pattern",
+            "cursor",
+            "max_depth",
+            "options",
+            "include_hidden",
+            "include_all"
+          ],
+          "additionalProperties": false
+        },
+        "content": {
+          "fields": [
+            "path",
+            "name_pattern",
+            "content_pattern",
+            "case_sensitive",
+            "multiline",
+            "file_types",
+            "output_mode",
+            "cursor",
+            "max_depth",
+            "background",
+            "options",
+            "include_hidden",
+            "include_all"
+          ],
+          "required": [
+            "content_pattern"
+          ],
+
+          "field_descriptions": {
+            "name_pattern": "Optional glob filename prefilter before literal content matching."
+          },
+          "additionalProperties": false
+        },
+        "regex": {
+          "fields": [
+            "path",
+            "name_pattern",
+            "pattern",
+            "case_sensitive",
+            "multiline",
+            "file_types",
+            "output_mode",
+            "cursor",
+            "max_depth",
+            "background",
+            "options",
+            "include_hidden",
+            "include_all"
+          ],
+          "required": [
+            "pattern"
+          ],
+          "field_descriptions": {
+            "name_pattern": "Optional glob filename prefilter before regex content matching."
+          },
+          "additionalProperties": false
+        },
+        "tree": {
+          "fields": [
+            "path",
+            "max_depth",
+            "include_hidden",
+            "include_all",
+            "background",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        "index": {
+          "fields": ["path", "operation", "options"],
+          "required": ["path", "operation"],
+          "additionalProperties": false
+        },
+        "relations": {
+          "fields": ["path", "symbol", "options"],
+          "required": ["path", "symbol"],
+          "additionalProperties": false
+        },
+        "job_status": {
+          "fields": [
+            "job_id",
+            "options"
+          ],
+          "required": [
+            "job_id"
+          ],
+          "additionalProperties": false,
+          "field_descriptions": {
+            "job_id": "Discovery async job id returned by an explicit background=true call or retained for recovery."
+          }
+        }
+      }
+    }
+  },
+  "policy": {
+    "policy_domain": "filesystem",
+    "filesystem_action": "read"
+  },
+  "icon_url": "/tool-icons/filesystem/search.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "discovery"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "roots",
+          "list",
+          "names",
+          "content",
+          "regex",
+          "tree",
+          "index",
+          "relations",
+          "job_status"
+        ],
+        "description": "Discovery action for broad exploration before precise owner/path is known."
+      },
+      "options": {
+        "type": "object",
+        "description": "Discovery controls: search posture, guardrails, output. For roots, only options.output applies; omit search and guardrails.",
+        "properties": {
+          "search": {
+            "type": "object",
+            "properties": {
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "quick",
+                  "balanced",
+                  "deep"
+                ],
+                "default": "balanced",
+                "description": "Discovery posture: quick=latency, balanced=default, deep=recall. Posture never selects background mode; use background=true explicitly when detachment is intended."
+              }
+            },
+            "additionalProperties": false
+          },
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_results": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "default": 100
+              },
+              "time_budget_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300000
+              }
+            },
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "view": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "full"
+                ],
+                "default": "compact"
+              },
+              "max_output_chars": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 2000000,
+                "default": 200000
+              },
+              "context_lines": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "default": 0,
+                "description": "Surrounding lines for match previews; use file_ops.read for larger authoritative windows."
+              },
+              "before_context": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Lines before each match; overrides context_lines for that side."
+              },
+              "after_context": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Lines after each match; overrides context_lines for that side."
+              },
+              "only_matching": {
+                "type": "boolean",
+                "default": false,
+                "description": "With output_mode=matches, return one row per matched substring instead of the whole line (rg -o)."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "path": {
+        "type": "string",
+        "description": "Base path; roots takes no path. An allowed root can be browsable but not directly searchable unless the action supplies the documented bounded root-search shape. Use file_ops.read for authoritative content."
+      },
+      "operation": {
+        "type": "string",
+        "enum": ["build", "refresh", "status"],
+        "description": "index only. Explicit build/refresh starts bounded background I/O for the configured single project; status inspects publication. Queries never build."
+      },
+      "symbol": {
+        "type": "string",
+        "description": "relations only. Python name or qualified module.symbol; returns definitions, import/name references and related test locations. Prefer qualified names to disambiguate. Requires an explicitly built project snapshot. options.guardrails.max_results caps each group (default 12, max 100); time_budget_ms bounds the query."
+      },
+      "recursive": {
+        "type": "boolean",
+        "description": "Recursively include subdirectories when broad structure browsing is needed."
+      },
+      "include_hidden": {
+        "type": "boolean",
+        "description": "Include hidden files and directories for this discovery action."
+      },
+      "include_all": {
+        "type": "boolean",
+        "description": "Include broad generated/dependency internals in scans."
+      },
+      "name_pattern": {
+        "type": "string",
+        "description": "Glob filename pattern for names or optional content/regex prefiltering; bare *.py searches as **/*.py unless recursive=false. At a drive/filesystem root, names search is admitted only with recursive=true plus finite max_depth, max_results, and time_budget_ms. A list call containing this field is normalized to names."
+      },
+      "cursor": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "content_pattern": {
+        "type": "string",
+        "description": "Literal text search, not regex/glob; find existing owners/helpers/contracts before adding surfaces."
+      },
+      "output_mode": {
+        "type": "string",
+        "enum": [
+          "matches",
+          "files",
+          "count"
+        ],
+        "description": "matches=evidence, files=unique files, count=totals; prefer compact responsibility owner/SSOT scans."
+      },
+      "pattern": {
+        "type": "string",
+        "description": "Regular expression content pattern; use content_pattern for literal text."
+      },
+      "case_sensitive": {
+        "type": "boolean",
+        "description": "Case-sensitive content search for regex and content. Defaults to true."
+      },
+      "multiline": {
+        "type": "boolean",
+        "description": "Let one match span lines: '.' also matches newlines and anchors stay line-scoped (rg -U --multiline-dotall). A multi-line match reports line_number and end_line_number. For content, the literal text may contain newlines."
+      },
+      "file_types": {
+        "type": "string"
+      },
+      "max_depth": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "Maximum descendant depth for list, names, content, regex, and tree; root children are depth 1."
+      },
+      "background": {
+        "type": "boolean",
+        "default": false,
+        "description": "Explicitly detach supported long scans (content, regex, tree). Omitted/false always runs in foreground; posture, time budget, timeout, and zero-result states never auto-enable background mode."
+      },
+      "job_id": {
+        "type": "string",
+        "description": "Discovery async job id returned by an explicit background=true call or retained for recovery. Inspect it with action=job_status. Foreground calls never auto-create jobs."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the discovery action succeeded."
+      },
+      "action": {
+        "type": "string",
+        "description": "Resolved discovery action."
+      },
+      "summary": {
+        "type": "string",
+        "description": "Short action-oriented outcome summary."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "data": {
+        "type": "object",
+        "description": "Action-specific discovery payload.",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Find allowed root paths",
+      "input": {
+        "action": "roots"
+      }
+    },
+    {
+      "name": "Browse one directory",
+      "input": {
+        "action": "list",
+        "path": "."
+      }
+    },
+    {
+      "name": "Find candidate file names",
+      "input": {
+        "action": "names",
+        "path": ".",
+        "name_pattern": "*.py"
+      }
+    },
+    {
+      "name": "Find literal text evidence",
+      "input": {
+        "action": "content",
+        "path": ".",
+        "content_pattern": "TODO",
+        "output_mode": "matches"
+      }
+    },
+    {
+      "name": "Find regex content evidence",
+      "input": {
+        "action": "regex",
+        "path": ".",
+        "pattern": "import\\s+(os|sys|json)",
+        "file_types": "py",
+        "output_mode": "matches"
+      }
+    },
+    {
+      "name": "Run a long content scan explicitly in background",
+      "input": {
+        "action": "content",
+        "path": ".",
+        "content_pattern": "TODO",
+        "background": true
+      }
+    },
+    {
+      "name": "Map a project subtree",
+      "input": {
+        "action": "tree",
+        "path": ".",
+        "max_depth": 2
+      }
+    }
+  ]
+}

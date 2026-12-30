@@ -1,0 +1,94 @@
+{
+  "name": "discord_api_create_thread",
+  "display_name": "Discord API Create Thread",
+  "description": "Create a thread from an existing Discord message.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "discord",
+    "thread",
+    "channel",
+    "discussion"
+  ],
+  "icon_url": "/tool-icons/external/discord.svg",
+  "env_keys": [
+    "DISCORD_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}/threads",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_BOT_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "name": "${inputs.name}",
+      "auto_archive_duration": "${inputs.auto_archive_duration}",
+      "rate_limit_per_user": "${inputs.rate_limit_per_user}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "Parent channel ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "Source message ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "Thread name"
+      },
+      "auto_archive_duration": {
+        "type": "integer",
+        "default": 1440,
+        "enum": [
+          60,
+          1440,
+          4320,
+          10080
+        ],
+        "description": "Auto archive duration in minutes"
+      },
+      "rate_limit_per_user": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 21600,
+        "description": "Slowmode in seconds"
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id",
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create support thread",
+      "input": {
+        "channel_id": "123456789012345678",
+        "message_id": "234567890123456789",
+        "name": "support-ticket-1042"
+      }
+    }
+  ]
+}

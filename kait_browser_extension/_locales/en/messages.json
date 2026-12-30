@@ -1,0 +1,162 @@
+{
+  "extDescription": {
+    "message": "Lets KAIT work in its own tab group in your browser, signed in as you. Approve once; stop or disconnect any time.",
+    "description": "Store summary and manifest description (at most 132 characters)."
+  },
+  "groupTitleResting": {
+    "message": "KAIT (resting)",
+    "description": "Title of the KAIT tab group between tasks. Keep the form 'KAIT (...)'."
+  },
+  "groupTitleDisconnected": {
+    "message": "KAIT (disconnected)",
+    "description": "Title of a KAIT tab group the browser restored after a restart. Keep the form 'KAIT (...)'."
+  },
+  "badgeNotPaired": {
+    "message": "KAIT Browser Connector: not connected to KAIT yet",
+    "description": "Toolbar tooltip."
+  },
+  "badgeWaiting": {
+    "message": "KAIT Browser Connector: waiting for KAIT",
+    "description": "Toolbar tooltip while paired but KAIT is not reachable."
+  },
+  "badgeConnected": {
+    "message": "KAIT Browser Connector: connected to KAIT",
+    "description": "Toolbar tooltip."
+  },
+  "badgeWorking": {
+    "message": "KAIT is working in its tab group ($COUNT$ tabs)",
+    "description": "Toolbar tooltip while a session runs.",
+    "placeholders": { "count": { "content": "$1", "example": "2" } }
+  },
+  "badgePaused": {
+    "message": "KAIT is stopped in this browser. Open the connector to allow it again.",
+    "description": "Toolbar tooltip."
+  },
+  "badgeReload": {
+    "message": "KAIT Browser Connector was updated: reload it on the extensions page.",
+    "description": "Toolbar tooltip."
+  },
+  "connectTitle": {
+    "message": "Connect KAIT to $BROWSER$",
+    "description": "Connect page heading.",
+    "placeholders": { "browser": { "content": "$1", "example": "Edge" } }
+  },
+  "connectAsks": {
+    "message": "$CLIENT$ on this computer asks to use your browser.",
+    "description": "Connect page.",
+    "placeholders": { "client": { "content": "$1", "example": "KAIT" } }
+  },
+  "connectCompare": {
+    "message": "Check that KAIT shows the same code:",
+    "description": "Connect page, above the pairing code."
+  },
+  "connectWhatHappens": {
+    "message": "What happens when you allow it",
+    "description": "Connect page heading."
+  },
+  "connectPointGroup": {
+    "message": "KAIT works only in its own window, in a tab group named “KAIT”, and in the tabs and windows opened from the group's tabs and whatever those open in turn (such as a sign-in pop-up).",
+    "description": "Connect page bullet."
+  },
+  "connectPointInvisible": {
+    "message": "Your other tabs and windows stay invisible to KAIT, except tabs and windows opened from the KAIT group's tabs and whatever those open in turn, such as a sign-in pop-up.",
+    "description": "Connect page bullet."
+  },
+  "connectPointNewTabs": {
+    "message": "KAIT may open new tabs inside its group, signed in with your accounts.",
+    "description": "Connect page bullet."
+  },
+  "connectPointShare": {
+    "message": "To let KAIT use one of your tabs, drag it into the KAIT group or use the toolbar button. Drag it out to take it back.",
+    "description": "Connect page bullet."
+  },
+  "connectPointStop": {
+    "message": "Stop KAIT any time with the toolbar button, or with Cancel on the browser's debugging bar.",
+    "description": "Connect page bullet."
+  },
+  "connectPointOnce": {
+    "message": "You approve once; KAIT will not ask again in this browser. With KAIT's reconnect helper installed, the browser also reconnects to KAIT on its own.",
+    "description": "Connect page bullet."
+  },
+  "connectHelperMissing": {
+    "message": "The reconnect helper is not installed, so after KAIT restarts you will need to press Reconnect in KAIT.",
+    "description": "Connect page hint."
+  },
+  "connectPinHint": {
+    "message": "Tip: pin KAIT Browser Connector to the toolbar so Stop is always one click away.",
+    "description": "Connect page hint."
+  },
+  "connectFileAccessHint": {
+    "message": "File uploads are off. To let KAIT upload files from this computer, open $PAGE$, choose Details on KAIT Browser Connector and switch on “Allow access to file URLs”.",
+    "description": "Connect page hint.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "connectAllow": { "message": "Allow", "description": "Button." },
+  "connectDeny": { "message": "Deny", "description": "Button." },
+  "connectInvalid": { "message": "This connection request cannot be used.", "description": "Connect page error heading." },
+  "connectReloadNeeded": {
+    "message": "The extension was updated but the browser still runs the old version. Open $PAGE$ and press Reload on KAIT Browser Connector, then start the connection again from KAIT.",
+    "description": "Connect page, old service worker still running.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "connectConnected": { "message": "Connected. KAIT will not ask for your approval again in this browser.", "description": "Result." },
+  "connectConnectedDetail": { "message": "You can close this page; it closes by itself in a moment.", "description": "Result." },
+  "connectFailed": { "message": "Connection failed", "description": "Result heading." },
+  "connectDeclined": { "message": "Request declined", "description": "Result heading." },
+  "connectDeclinedDetail": { "message": "KAIT was told you declined. Nothing is connected.", "description": "Result." },
+  "connectResuming": { "message": "Reconnecting to KAIT…", "description": "Resume page." },
+  "connectResumed": { "message": "Reconnected to KAIT.", "description": "Resume page." },
+  "connectResumeFailed": { "message": "Could not reconnect", "description": "Resume page heading." },
+  "popupTitle": { "message": "KAIT Browser Connector", "description": "Popup heading." },
+  "statusNotPaired": { "message": "Not connected to KAIT yet", "description": "Popup status." },
+  "statusConnected": { "message": "Connected to KAIT", "description": "Popup status." },
+  "statusWaiting": { "message": "Waiting for KAIT", "description": "Popup status." },
+  "statusPaused": { "message": "Stopped by you", "description": "Popup status." },
+  "statusReload": { "message": "Reload required", "description": "Popup status." },
+  "popupNotPaired": {
+    "message": "Start “use my browser” in KAIT, or press Connect in KAIT's browser settings. You approve once.",
+    "description": "Popup, no pairing yet."
+  },
+  "popupReload": {
+    "message": "This extension was updated. Open $PAGE$ and press Reload on KAIT Browser Connector.",
+    "description": "Popup banner.",
+    "placeholders": { "page": { "content": "$1", "example": "edge://extensions" } }
+  },
+  "popupPaused": { "message": "KAIT is stopped in this browser. Only you can allow it again.", "description": "Popup banner." },
+  "popupAllowAgain": { "message": "Allow again", "description": "Button." },
+  "popupStop": { "message": "Stop KAIT", "description": "Button." },
+  "popupThisTab": { "message": "This tab", "description": "Popup section." },
+  "popupTabShared": { "message": "Shared with KAIT ($ORIGIN$)", "description": "Popup.", "placeholders": { "origin": { "content": "$1", "example": "you shared it" } } },
+  "popupTabNotShared": { "message": "Not shared with KAIT.", "description": "Popup." },
+  "popupTabProtected": { "message": "Browser, extension and web store pages cannot be shared.", "description": "Popup." },
+  "popupSendTab": { "message": "Send this tab to the KAIT window", "description": "Button." },
+  "popupSendTabNote": { "message": "The tab moves into the KAIT window and joins the KAIT group.", "description": "Popup note under the button." },
+  "popupRemoveTab": { "message": "Remove from KAIT", "description": "Button." },
+  "popupNoWorkspace": { "message": "No KAIT window is open.", "description": "Popup." },
+  "originAgent": { "message": "opened by KAIT", "description": "Tab origin." },
+  "originUser": { "message": "you shared it", "description": "Tab origin." },
+  "originOpener": { "message": "opened from a tab you shared", "description": "Tab origin." },
+  "popupWorkspaces": { "message": "KAIT windows", "description": "Popup section." },
+  "workspaceActive": { "message": "working · $COUNT$ tabs", "description": "Popup.", "placeholders": { "count": { "content": "$1", "example": "2" } } },
+  "workspaceResting": { "message": "resting · $COUNT$ tabs", "description": "Popup.", "placeholders": { "count": { "content": "$1", "example": "2" } } },
+  "workspaceWindowless": { "message": "working · no window open", "description": "Popup." },
+  "popupDisconnectedGroups": { "message": "KAIT groups from before the browser restarted", "description": "Popup section." },
+  "popupAdoptGroup": { "message": "Use as a KAIT window again", "description": "Button." },
+  "popupPairings": { "message": "Connected KAIT", "description": "Popup section." },
+  "pairingConnected": { "message": "connected", "description": "Popup." },
+  "pairingWaiting": { "message": "waiting for KAIT", "description": "Popup." },
+  "pairingStale": { "message": "KAIT no longer knows this browser — connect it again from KAIT", "description": "Popup." },
+  "pairingRevokePending": { "message": "disconnected here; KAIT is told when it runs", "description": "Popup." },
+  "pairingDisabled": { "message": "switched off in KAIT", "description": "Popup." },
+  "popupDisconnect": { "message": "Disconnect this browser", "description": "Button." },
+  "popupDisconnectConfirm": {
+    "message": "Disconnect this browser from KAIT? KAIT will need your approval again to use it.",
+    "description": "Confirmation."
+  },
+  "popupForget": { "message": "Forget", "description": "Button." },
+  "popupAllowClose": { "message": "Let KAIT close tabs I shared with it (tabs KAIT opened can always be closed)", "description": "Option." },
+  "popupHelperOk": { "message": "Automatic reconnect: on", "description": "Popup footer." },
+  "popupHelperMissing": { "message": "Automatic reconnect: helper not installed (use Reconnect in KAIT)", "description": "Popup footer." },
+  "popupHelperNotAnswering": { "message": "Automatic reconnect: the helper is not answering (use Reconnect in KAIT)", "description": "Popup footer." },
+  "popupHelperChecking": { "message": "Automatic reconnect: checking the helper", "description": "Popup footer." }
+}

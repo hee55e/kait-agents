@@ -1,0 +1,127 @@
+{
+  "name": "Corpus Retrieval Filter",
+  "author": "KAIT System",
+  "version": "1.0.1",
+  "description": "Retrieves query-relevant embedded self-corpus entries that are not already loaded as stable content and projects them beside the current user input.",
+  "entry_point": "corpus_retrieval_filter.py",
+  "class_name": "CorpusRetrievalFilter",
+  "filter_type": "corpus_retrieval",
+  "recommended": true,
+
+  "selection_policy": "selectable",
+  "output_type": "late_context_parts",
+  "icon": "search",
+  "tags": [
+    "memory",
+    "corpus",
+    "retrieval",
+    "semantic-search",
+    "late-context"
+  ],
+  "features": [
+    "query-sensitive semantic retrieval",
+    "embedded index/none projection candidates only",
+    "stable content duplication prevention",
+    "input-adjacent late-context projection",
+    "unexpected provider and database failures propagate to ContextBuilder policy"
+  ],
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.corpus_retrieval_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "strict",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": false
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "user_id",
+      "session_id",
+      "current_input",
+      "original_user_input",
+      "user_message",
+      "processor_config_fingerprint"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Settings for the explicitly selected self-corpus retrieval lane. Selection is owned by ProcessorUnit.perception_pipeline, not by stable Corpus settings.",
+    "properties": {
+      "rag_preset": {
+        "type": "string",
+        "ui_type": "button_group",
+        "label": "RAG 강도",
+        "enum": [
+          "off",
+          "low",
+          "medium",
+          "high",
+          "unlimited"
+        ],
+        "default": "medium",
+        "helper": "Controls search strength after this LATE CONTEXT filter is selected. Off makes the selected filter a no-op; it does not control selection."
+      },
+      "top_k": {
+        "type": "integer",
+        "label": "검색 결과 수",
+        "description": "Preset 기본값을 덮어쓸 최대 결과 수 (0 = preset 기본값)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "max_tokens": {
+        "type": "integer",
+        "label": "최대 토큰",
+        "description": "Preset 기본값을 덮어쓸 출력 예산 (0 = preset 기본값, -1 = 제한 없음)",
+        "default": 0,
+        "minimum": -1
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "[Retrieved Knowledge (Semantic Search)]"
+    ],
+    "description": "One ordered late-context section containing relevant embedded index/none corpus matches."
+  },
+  "note": "This filter can run without the stable corpus filter. context_projection=content bodies remain excluded to prevent duplication; index and none retain their cognitive placement while remaining eligible for deliberate query retrieval. Legacy processor.config.corpus_filter.rag_preset is read only as a selected-filter compatibility fallback and never activates this filter.",
+  "materialized_projection": {
+    "enabled": true,
+    "revision_dependencies": [
+      "corpus_content_revision",
+      "corpus_embedding_index_revision"
+    ],
+    "identity_dependencies": [
+      "processor_id",
+      "user_id"
+    ],
+    "query_dependencies": [
+      "current_input",
+      "original_user_input",
+      "user_message"
+    ],
+    "projection_dependencies": [
+      "processor_config_fingerprint"
+    ],
+    "materializer_version": "corpus-retrieval-filter-v1",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "truncate_middle",
+      "chars_per_token": 4
+    }
+  }
+}

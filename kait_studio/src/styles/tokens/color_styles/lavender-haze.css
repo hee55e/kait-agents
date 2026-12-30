@@ -1,0 +1,43 @@
+/* Color Style: Lavender Haze (light)
+   Cool white where lavender (top-left) and periwinkle (top-right) softly bloom.
+   The first purple light palette — near-neutral ~295 substrate; colour lives in the focus blobs.
+   Ontology: FOCUS-A lavender, FOCUS-B periwinkle. */
+[data-theme="light"][data-color-style="lavenderHaze"] {
+  --color-base: oklch(0.992 0.006 295);
+  --color-mantle: oklch(0.972 0.012 295);
+  --color-crust: oklch(0.948 0.018 295);
+  --color-surface-0: oklch(0.915 0.024 295);
+  --color-surface-1: oklch(0.878 0.030 295);
+  --color-surface-2: oklch(0.834 0.036 295);
+  --color-panel-border: oklch(0.770 0.040 295);
+  --color-overlay-0: oklch(0.560 0.040 295);
+  --color-overlay-1: oklch(0.432 0.036 295);
+  --color-text: oklch(0.248 0.020 295);
+  --color-subtext-0: oklch(0.528 0.038 295);
+  --color-subtext-1: oklch(0.420 0.034 295);
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 16%;
+  --color-style-gradient-focus-a-stop: 40%;
+  --color-style-gradient-focus-a-color: rgb(226 214 255 / 0.62);
+  --color-style-gradient-focus-b-x: 82%;
+  --color-style-gradient-focus-b-y: 14%;
+  --color-style-gradient-focus-b-stop: 32%;
+  --color-style-gradient-focus-b-color: rgb(217 227 255 / 0.54);
+  --color-style-gradient-canvas-angle: 164deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.996 0.004 295);
+  --color-style-gradient-canvas-mid: oklch(0.974 0.014 295);
+  --color-style-gradient-canvas-end: oklch(0.912 0.028 293);
+  --color-style-gradient-panel-angle: 146deg;
+  --color-style-gradient-panel-mid-stop: 48%;
+  --color-style-gradient-panel-start: rgb(255 255 255 / 0.84);
+  --color-style-gradient-panel-mid: rgb(247 245 255 / 0.86);
+  --color-style-gradient-panel-end: rgb(228 224 246 / 0.86);
+  --color-style-gradient-chrome-angle: 124deg;
+  --color-style-gradient-chrome-mid-stop: 42%;
+  --color-style-gradient-chrome-start: rgb(255 255 255 / 0.88);
+  --color-style-gradient-chrome-mid: rgb(248 246 255 / 0.88);
+  --color-style-gradient-chrome-end: rgb(230 226 247 / 0.88);
+  --shell-spotlight: oklch(0.960 0.028 296 / 0.058);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.34 0.026 295 / 0.076);
+}

@@ -1,0 +1,131 @@
+{
+  "name": "kling_create_custom_voice",
+  "display_name": "Kling - Create Custom Voice",
+  "description": "Wraps the Kling custom voice API (/v1/general/custom-voices) as a UTCP HTTP LRO. Creates a reusable custom voice from an audio or video reference.",
+  "category": "media/voice",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "voice_name": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Voice name"
+      },
+      "voice_url": {
+        "type": "string",
+        "description": "Publicly accessible audio or video URL used for voice customization"
+      },
+      "video_id": {
+        "type": "string",
+        "description": "Existing Kling video id that can be used as voice material"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      }
+    },
+    "required": [
+      "voice_name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "voices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "voice_id": {
+              "type": "string"
+            },
+            "voice_name": {
+              "type": "string"
+            },
+            "trial_url": {
+              "type": "string"
+            },
+            "owned_by": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/general/custom-voices",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "voice_name": "${inputs.voice_name}",
+      "voice_url": "${inputs.voice_url}",
+      "video_id": "${inputs.video_id}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "voice_url",
+        "video_id",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/general/custom-voices/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 600
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 60,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "You must provide either voice_url or video_id, but the documented create contract cannot enforce mutual exclusivity, so this remains a manual usage note.",
+      "voice_url must be a publicly accessible URL, so local attached audio/video is not auto-injected."
+    ],
+    "tags": [
+      "voice",
+      "kling",
+      "resource",
+      "async"
+    ]
+  }
+}

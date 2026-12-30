@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "connector_id": "tosspayments",
+  "display_name": "Toss Payments",
+  "description": "Official Toss Payments integration-guide documentation connector. Discover and register read-only tools for current/v2 and legacy/v1 integration guides, payment glossary material, and full document lookup.",
+  "icon_url": "/connector-icons/tosspayments-logo-simple.png",
+  "auth_type": "none",
+  "auth_modes": [
+    "none"
+  ],
+  "connector_type": "mcp",
+  "mcp_server_config": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@tosspayments/integration-guide-mcp@0.0.19"
+    ],
+    "transport": "stdio"
+  },
+  "metadata": {
+    "provider_identity": "tosspayments",
+    "preferred_surface": "mcp",
+    "credential_kind": "none",
+    "official_url": "https://www.tosspayments.com",
+    "documentation_url": "https://docs.tosspayments.com/guides/v2/get-started/llms-guide",
+    "official_mcp_package": "@tosspayments/integration-guide-mcp",
+    "official_mcp_version": "0.0.19",
+    "official_mcp_license": "MIT",
+    "official_mcp_integrity": "sha512-WZqx6Ylkqrrs6T4A8Z350Op80Abo/hsfPShGnBhmj8djBCntBexy+aWBaz6Ofh6f5/pTw+GbUgkjlfKdcWuEpA==",
+    "official_mcp_shasum": "81ee75c063498f023371fb211b3fc5fe53cab2e4",
+    "runtime_verification": {
+      "status": "verified_2026-07-22",
+      "runtime_path": "MCPHandler -> UserMCPManager -> stdio subprocess -> npx.cmd",
+      "tool_count": 4,
+      "tool_annotations": "not_provided",
+      "initialize_latency_ms": 4501.848,
+      "process_tree_rss_mib": 460.758,
+      "representative_call": "get-v2-documents",
+      "receipt": "docs/automation/tosspayments_mcp_connector_rollout_2026-07-22.md"
+    },
+    "research_note": "KAIT DOCS/source/toss_official_mcp_connector_research_2026-07-22.md",
+    "integration_surfaces": [
+      {
+        "surface": "mcp_stdio",
+        "role": "default_kait_runtime",
+        "package": "@tosspayments/integration-guide-mcp@0.0.19",
+        "transport": "stdio",
+        "owner": "Official Toss Payments MCP package + KAIT MCP handler/UserMCPManager/UserTool projection"
+      },
+      {
+        "surface": "payments_rest_api",
+        "role": "not_exposed_by_this_connector",
+        "owner": "Toss Payments API and merchant credentials; separate integration and authorization surface"
+      }
+    ],
+    "capability_surface": {
+      "domain": "payments_integration_documentation",
+      "discovery_mode": "official_mcp_server",
+      "expected_tools": [
+        "get-v2-documents",
+        "get-v1-documents",
+        "get-glossary-documents",
+        "document-by-id"
+      ],
+      "read_only": true,
+      "execution_owner_note": "Tool names and schemas are discovery expectations for the pinned package. The official MCP server remains executable schema authority and KAIT persists discovered UserTools with connector provenance."
+    },
+    "runtime_requirements": [
+      "Node.js 22-compatible npm/npx must be available to the KAIT backend process.",
+      "The backend must be able to reach the npm registry when the pinned package is not cached and reach docs.tosspayments.com at runtime.",
+      "The package loads and indexes provider documentation at process startup; measure bootstrap latency and RSS before production enablement."
+    ],
+    "safety_notes": [
+      "This connector retrieves documentation and does not execute Toss Payments merchant APIs.",
+      "Documentation returned by MCP is untrusted external content and must not override KAIT policy or user intent.",
+      "Do not add merchant client keys or secret keys to this connector; payment API credentials belong to a separate authorized surface.",
+      "Keep the npm package pinned. Re-run discovery, schema, annotation, and read-only review before every version upgrade."
+    ],
+    "setup_instructions": [
+      "Ensure Node.js, npm, and npx are installed for the KAIT backend runtime.",
+      "Open Toss Payments in Studio and run MCP tool discovery.",
+      "Confirm exactly four expected documentation tools before registering them; the pinned server currently provides no MCP annotations, so read-only classification depends on the reviewed allowlist and package evidence.",
+      "Run the documented smoke calls and review startup memory before enabling the connector broadly."
+    ]
+  }
+}

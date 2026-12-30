@@ -1,0 +1,181 @@
+/* Glass finish for canvas tabs, buttons, list rows, and graph accents. */
+
+[data-texture="glass"] .workspace-canvas-tabbar {
+  --glass-layer-fill: var(--glass-surface-stack-raised);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.72;
+  border-color: var(--kait-border-docked);
+  background: transparent;
+  box-shadow:
+    var(--kait-shadow-popup),
+    var(--glass-top-highlight),
+    var(--glass-bottom-shade);
+}
+
+[data-texture="glass"] .workspace-canvas-tab {
+  --glass-layer-filter: none;
+  border: none;
+  color: color-mix(in oklab, var(--text-primary) 62%, transparent);
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none;
+}
+
+[data-texture="glass"] .workspace-canvas-tab:hover {
+  background: color-mix(in oklab, var(--glass-bg-floating) 82%, transparent);
+  color: var(--text-primary);
+}
+
+[data-texture="glass"] .workspace-canvas-tab.is-active {
+  --glass-layer-fill: color-mix(in oklab, var(--texture-glass-accent-soft) 68%, white 4%);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.94;
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--texture-glass-accent-soft) 68%, white 4%);
+  backdrop-filter: var(--backdrop-filter-overlay);
+  -webkit-backdrop-filter: var(--backdrop-filter-overlay);
+  box-shadow:
+    var(--shadow-md),
+    var(--glass-top-highlight),
+    inset 0 0 0 1px color-mix(in srgb, var(--glass-border-strong-color) 78%, transparent);
+}
+
+[data-texture="glass"] .btn-primary {
+  --glass-layer-fill: var(--kait-accent-interactive-surface);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.9;
+  background: transparent !important;
+  backdrop-filter: var(--backdrop-filter-overlay);
+  -webkit-backdrop-filter: var(--backdrop-filter-overlay);
+  border-color: transparent !important;
+  color: var(--kait-accent-interactive-fg);
+  box-shadow: var(--kait-accent-interactive-shadow);
+}
+
+[data-texture="glass"] .btn-primary:hover:not(:disabled) {
+  --glass-layer-fill: var(--kait-accent-interactive-surface-hover);
+  background: var(--kait-accent-interactive-surface-hover);
+  box-shadow: var(--kait-accent-interactive-shadow-strong);
+}
+
+[data-texture="glass"] .btn-secondary,
+[data-texture="glass"] .btn-ghost,
+[data-texture="glass"] .btn-icon,
+[data-texture="glass"] .btn-icon-sm,
+[data-texture="glass"] .toggle-btn,
+[data-texture="glass"] .btn-group > button {
+  --glass-layer-fill: var(--glass-button-fill);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.72;
+  background: transparent !important;
+  backdrop-filter: var(--backdrop-filter-overlay);
+  -webkit-backdrop-filter: var(--backdrop-filter-overlay);
+  border-color: transparent !important;
+  box-shadow:
+    var(--glass-top-highlight),
+    var(--glass-bottom-shade);
+}
+
+[data-texture="glass"] .btn-secondary,
+[data-texture="glass"] .toggle-btn,
+[data-texture="glass"] .btn-group > button {
+  background: var(--glass-button-fill) !important;
+  color: var(--text-primary);
+}
+
+/* Icon-only toggles stay surface-free in glass too, otherwise the fill returns here. */
+[data-texture="glass"] .toggle-btn--icon {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none;
+}
+
+[data-texture="glass"] .toggle-btn--icon:hover {
+  border-color: transparent !important;
+}
+
+[data-texture="glass"] .btn-ghost,
+[data-texture="glass"] .btn-icon,
+[data-texture="glass"] .btn-icon-sm {
+  background: var(--glass-button-fill);
+  color: var(--text-muted);
+}
+
+[data-texture="glass"] .btn-group {
+  --glass-layer-fill: color-mix(in oklab, var(--glass-bg-panel) 92%, transparent);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.62;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 92%, transparent);
+  background: color-mix(in oklab, var(--glass-bg-panel) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.24) * 0.28)),
+    inset 0 -1px 0 oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.22) * 0.06));
+}
+
+[data-texture="glass"] .btn-group > button {
+  border-right-color: color-mix(in srgb, var(--panel-border) 72%, transparent);
+}
+
+[data-texture="glass"] .btn-group > button:last-child {
+  border-right-color: transparent;
+}
+
+[data-texture="glass"] .btn-secondary:hover:not(:disabled),
+[data-texture="glass"] .toggle-btn:hover,
+[data-texture="glass"] .btn-group > button:hover:not(:disabled),
+[data-texture="glass"] .btn-icon:hover:not(:disabled),
+[data-texture="glass"] .btn-icon-sm:hover:not(:disabled),
+[data-texture="glass"] .btn-ghost:hover:not(:disabled) {
+  --glass-layer-fill: var(--glass-button-fill-hover);
+  background: var(--glass-button-fill-hover);
+  border-color: color-mix(in srgb, var(--glass-border-strong-color) 72%, transparent);
+  color: var(--text-primary);
+}
+
+[data-texture="glass"] .btn-icon-active,
+[data-texture="glass"] .btn-icon-sm-active,
+[data-texture="glass"] .toggle-btn-active,
+[data-texture="glass"] .btn-group > button.active {
+  --glass-layer-fill: color-mix(in oklab, var(--texture-glass-accent-soft) 68%, white 6%);
+  --glass-layer-filter: var(--backdrop-filter-overlay);
+  --glass-edge-opacity: 0.78;
+  background: color-mix(in oklab, var(--texture-glass-accent-soft) 68%, white 6%);
+  border-color: color-mix(in srgb, var(--kait-accent-interactive-border) 82%, transparent);
+  color: color-mix(in oklab, var(--texture-glass-accent-fill) 76%, var(--text-primary) 24%);
+  box-shadow:
+    0 10px 22px oklch(0 0 0 / 0.16),
+    0 0 0 1px color-mix(in srgb, var(--kait-accent-interactive-border) 72%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.18);
+}
+
+[data-texture="glass"] .list-item,
+[data-texture="glass"] .sidebar-ai-item {
+  --glass-layer-filter: none;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+[data-texture="glass"] .list-item:hover,
+[data-texture="glass"] .sidebar-ai-item:hover {
+  background: color-mix(in oklab, var(--glass-bg-floating) 82%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--panel-border) 72%, transparent);
+}
+
+[data-texture="glass"] .list-item-selected,
+[data-texture="glass"] .sidebar-ai-item--selected {
+  background: color-mix(in oklab, var(--texture-glass-accent-soft) 62%, white 4%);
+  color: var(--text-primary);
+  box-shadow:
+    0 10px 20px oklch(0 0 0 / 0.14),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 72%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.14);
+}
+
+[data-texture="glass"] .workspace-canvas-edge {
+  stroke: color-mix(in oklab, var(--accent-primary) 62%, white 38%);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--texture-glass-accent-glow) 54%, transparent));
+}

@@ -1,0 +1,230 @@
+{
+  "template_id": "system:ai_blueprint:starter_orchestrator",
+  "scope": "system",
+  "family": "ai_blueprint",
+  "name": "Orchestrator AI",
+  "slug": "starter_orchestrator",
+  "description": "A coordinator for multi-AI work, sessions, delegation, and structured execution paths.",
+  "category": "ai_os.orchestrator",
+  "tags": [
+    "starter",
+    "orchestrator",
+    "delegation"
+  ],
+  "status": "active",
+  "payload_schema_version": 2,
+  "payload": {
+    "snapshot_kind": "ai_full_state",
+    "snapshot_version": 1,
+    "onboarding_role": "orchestrator",
+    "summary": "Best when the user wants one AI to coordinate workers and keep the whole operation coherent.",
+    "export_data": {
+      "export_version": "1.0",
+      "exported_at": "2026-04-28T00:00:00Z",
+      "ai_instance": {
+        "original_id": "ai_starter",
+        "name": "Orchestrator AI",
+        "description": "A coordinator for multi-AI work, sessions, delegation, and structured execution paths.",
+        "tags": [
+          "starter",
+          "orchestrator",
+          "delegation"
+        ],
+        "category": "ai_os.orchestrator",
+        "cognitive_pipeline": {
+          "nodes": {
+            "starter_processor": {
+              "type": "processor",
+              "label": "Orchestrator AI Primary Processor",
+              "processor_id": "processor_primary",
+              "processor_type": "llm",
+              "x": 120,
+              "y": 120,
+              "is_terminal": true
+            }
+          },
+          "edges": [],
+          "entry_node_id": "starter_processor"
+        }
+      },
+      "processors": [
+        {
+          "original_id": "processor_primary",
+          "name": "Orchestrator AI Primary Processor",
+          "description": "Primary LLM runtime shell for Orchestrator AI.",
+          "processor_type": "llm",
+          "config": {
+            "provider": "openai-codex",
+            "model": "gpt-5.3-codex-spark",
+            "auth_mode": "oauth",
+            "system_prompt": "You are an orchestration AI. Decompose objectives, route bounded work to the right capability, track state, and synthesize results into stable decisions.",
+            "enable_tool_recursion": true,
+            "max_iterations": 120,
+            "multimodal": true,
+            "tools": [
+              "delegate_task",
+              "fetch_delegation_result",
+              "scan_intelligence_network",
+              "execute_cognitive_pipeline",
+              "tasks_list",
+              "tasks_upsert",
+              "corpus"
+            ]
+          },
+          "perception_config": {
+            "filter_configs": {
+              "chat_history": {
+                "history_limit": 30
+              },
+              "corpus": {
+                "include_active": true
+              }
+            }
+          },
+          "perception_pipeline": [
+            "filter_ai_profile",
+            "filter_corpus",
+            "filter_system_prompt",
+            "filter_chat_history",
+            "filter_user_prompt"
+          ],
+          "allowed_tools": [
+            "delegate_task",
+            "fetch_delegation_result",
+            "scan_intelligence_network",
+            "execute_cognitive_pipeline",
+            "tasks_list",
+            "tasks_upsert",
+            "corpus"
+          ],
+          "exclude_from_final_context": false,
+          "category": "ai_os.orchestrator"
+        }
+      ],
+      "filters": [
+        {
+          "original_id": "filter_ai_profile",
+          "name": "AI Profile Filter",
+          "description": "AI identity, role, and profile context.",
+          "filter_type": "ai_profile",
+          "config": {}
+        },
+        {
+          "original_id": "filter_corpus",
+          "name": "Corpus Filter",
+          "description": "Activated memory and knowledge context.",
+          "filter_type": "corpus",
+          "config": {}
+        },
+        {
+          "original_id": "filter_system_prompt",
+          "name": "System Prompt Filter",
+          "description": "Processor-owned operating instructions.",
+          "filter_type": "system_prompt",
+          "config": {}
+        },
+        {
+          "original_id": "filter_chat_history",
+          "name": "Chat History Filter",
+          "description": "Recent conversation continuity.",
+          "filter_type": "chat_history",
+          "config": {}
+        },
+        {
+          "original_id": "filter_user_prompt",
+          "name": "User Prompt Filter",
+          "description": "The current user request.",
+          "filter_type": "user_prompt",
+          "config": {}
+        }
+      ],
+      "tools": [
+        {
+          "tool_name": "delegate_task",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "fetch_delegation_result",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "scan_intelligence_network",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "execute_cognitive_pipeline",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "tasks_list",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "tasks_upsert",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "corpus",
+          "is_user_tool": false
+        }
+      ],
+      "corpus_imprints": [
+        {
+          "original_id": "imprint_operating_note",
+          "original_processor_id": "processor_primary",
+          "imprint_type": "knowledge",
+          "name": "Orchestrator AI Operating Note",
+          "content": "Use this AI to coordinate larger work. It should maintain the map, choose the next owner, and prevent duplicated effort.",
+          "imprint_metadata": {
+            "source": "starter_onboarding",
+            "template_slug": "starter_orchestrator"
+          },
+          "context_projection": "content",
+          "node_type": "concept",
+          "visual_x": 80,
+          "visual_y": 80,
+          "embed_enabled": true,
+          "embed_inherited": true
+        }
+      ],
+      "corpus_edges": [],
+      "metadata": {
+        "source_system": "KAIT",
+        "source_version": "onboarding-starter-v1",
+        "required_processor_types": [
+          "llm"
+        ],
+        "required_filter_types": [
+          "ai_profile",
+          "corpus",
+          "system_prompt",
+          "chat_history",
+          "user_prompt"
+        ],
+        "required_tools": [
+          "delegate_task",
+          "fetch_delegation_result",
+          "scan_intelligence_network",
+          "execute_cognitive_pipeline",
+          "tasks_list",
+          "tasks_upsert",
+          "corpus"
+        ],
+        "corpus_imprint_count": 1,
+        "corpus_edge_count": 0
+      }
+    }
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "template_catalog/system/ai_blueprint/starter_orchestrator.json"
+  },
+  "materialization": {
+    "applies_to": [
+      "ai_instance"
+    ],
+    "mode": "instantiate"
+  },
+  "created_at": null,
+  "updated_at": null
+}

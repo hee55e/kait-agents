@@ -1,0 +1,285 @@
+/**
+ * Timeline Visualization Styles (Gantt Chart)
+ */
+
+/* Timeline Canvas Area */
+.timeline-canvas {
+    width: 100%;
+    height: 100%;
+    background-color: var(--workspace-canvas-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.timeline-grid-horizontal {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 100% 80px;
+    /* ROW_HEIGHT */
+    background-image: linear-gradient(to bottom, var(--color-panel-border) 1px, transparent 1px);
+    opacity: 0.1;
+}
+
+.gantt-area {
+    background-image:
+        linear-gradient(to right, var(--border-subtle) 1px, transparent 1px);
+    background-size: 100px 100%;
+    /* Default grid size, overlaid by ReactFlow Background */
+}
+
+/* =============================================================================
+   Time Header (Dynamic Ruler)
+   ============================================================================= */
+
+.time-header-container {
+    height: 48px;
+    background-color: var(--color-mantle);
+    border-bottom: 1px solid var(--color-panel-border);
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
+    flex-shrink: 0;
+    /* Subtle shadow using semantic color mixing */
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--color-base) 50%, transparent);
+}
+
+.time-header-ticks {
+    position: relative;
+    height: 100%;
+}
+
+.time-tick-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--color-panel-border);
+    padding-left: 8px;
+    padding-top: 24px;
+    pointer-events: none;
+}
+
+.time-tick-label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* =============================================================================
+   Timeline Node (Gantt Bar)
+   ============================================================================= */
+
+.time-bar-node {
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    border-radius: 999px;
+    /* Pill shape */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+
+    /* Default Styling (Fallback) */
+    background-color: var(--color-slate);
+    border: 1px solid color-mix(in srgb, white 20%, transparent);
+    color: white;
+    /* Always white text on saturated semantic backgrounds */
+
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Light Theme Adjustment for Borders */
+[data-theme="light"] .time-bar-node {
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.time-bar-node:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 20;
+    filter: brightness(1.1);
+}
+
+.time-bar-node.selected {
+    box-shadow: 0 0 0 2px var(--color-base), 0 0 0 4px var(--color-blue);
+}
+
+/* =============================================================================
+   Node Type Colors (Using Palette Tokens)
+   ============================================================================= */
+
+/* LLM - Purple */
+.time-bar-node.type-llm,
+.time-bar-node.type-l_l_m,
+.time-bar-node.type-llmnode {
+    background-color: var(--color-purple);
+}
+
+/* Tool - Teal/Cyan (Custom Tools are Teal, System are Blue/Cyan) */
+.time-bar-node.type-tool,
+.time-bar-node.type-toolnode {
+    background-color: var(--color-teal);
+}
+
+/* Script - Green */
+.time-bar-node.type-script,
+.time-bar-node.type-scriptnode {
+    background-color: var(--color-green);
+}
+
+/* API - Blue (Network) */
+.time-bar-node.type-api,
+.time-bar-node.type-apinode {
+    background-color: var(--color-blue);
+}
+
+/* HITL - Amber/Orange */
+.time-bar-node.type-hitl,
+.time-bar-node.type-human {
+    background-color: var(--color-orange);
+}
+
+/* SubGraph - Gold/Orange mix */
+.time-bar-node.type-subgraph,
+.time-bar-node.type-sub_graph {
+    background-color: var(--color-amber);
+}
+
+/* Input/Output - Slate */
+.time-bar-node.type-input,
+.time-bar-node.type-output {
+    background-color: var(--color-slate-600);
+    /* Darker slate for IO */
+}
+
+/* Processor/Default */
+.time-bar-node.type-processor {
+    background-color: var(--color-slate);
+}
+
+/* Error Override */
+.time-bar-node.status-error {
+    background-color: var(--color-red) !important;
+}
+
+/* =============================================================================
+   Inner Content Styling
+   ============================================================================= */
+
+/* Icon Box (Avatar) */
+.time-bar-icon-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    /* Semi-transparent white to interact with background color */
+    background: rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-right: 8px;
+}
+
+.time-bar-icon {
+    color: inherit;
+    /* Inherit white */
+    opacity: 0.9;
+}
+
+/* Label Styling */
+.time-bar-label {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* Text Shadow for legibility on any background */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.time-bar-subtext {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* gap-2 */
+    opacity: 0.8;
+}
+
+.time-bar-meta {
+    font-size: 9px;
+    opacity: 0.9;
+    font-weight: 500;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* =============================================================================
+   Status Badge & Animation
+   ============================================================================= */
+
+.status-overlay-badge {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    /* Always white background for badge icon */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.status-overlay-badge.complete {
+    color: var(--color-green);
+}
+
+.status-overlay-badge.error {
+    color: var(--color-red);
+}
+
+.status-overlay-badge.paused {
+    color: var(--color-yellow);
+}
+
+.status-overlay-badge.running {
+    color: var(--color-blue);
+}
+
+/* Scanline Animation for Running Nodes */
+.running-scanline {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.4) 50%,
+            transparent 100%);
+    transform: skewX(-20deg) translateX(-150%);
+    animation: shine 1.5s infinite;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+@keyframes shine {
+    100% {
+        transform: skewX(-20deg) translateX(200%);
+    }
+}
+
+/* =============================================================================
+   Grid & Canvas Overrides
+   ============================================================================= */
+
+/* Vertical Grid Lines */
+.timeline-grid-vertical path {
+    stroke: var(--color-panel-border);
+    stroke-width: 1px;
+    opacity: 0.3;
+}

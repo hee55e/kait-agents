@@ -1,0 +1,650 @@
+@layer components {
+/* ================================================
+   Neural Dossier - Soft Leap + Staggered Animation
+   ================================================ */
+.neural-dossier {
+  @apply relative overflow-hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: 900px;
+  max-height: min(920px, calc(100vh - 40px));
+  background: transparent;
+  border-radius: 24px;
+  box-shadow: none;
+  animation: softLeapIn 110ms var(--ease-out-expo) forwards;
+}
+
+/* Soft Leap Animation - 부드러운 도약 */
+@keyframes softLeapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Structural surfaces stay visually quiet; avoid staggered layer churn. */
+.neural-dossier .dossier-header,
+.neural-dossier .dossier-identity,
+.neural-dossier .dossier-blueprint,
+.neural-dossier .dossier-footer {
+  animation: none;
+  opacity: 1;
+}
+
+/* Neural Network Background Texture
+   Keep the modal fill owned by .modal-surface-solid::before.
+   This decorative wash lives on ::after so it cannot lower the shell opacity. */
+.neural-dossier::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.014;
+  background-image:
+    radial-gradient(circle at 20% 30%, oklch(from var(--accent-primary) l c h / 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 80% 70%, oklch(from var(--color-purple) l c h / 0.1) 0%, transparent 44%);
+  z-index: 0;
+}
+
+/* Dossier Header */
+.dossier-header {
+  @apply relative flex items-center justify-between;
+  padding: 20px 24px;
+  border-bottom: none;
+  background: color-mix(in oklab, var(--kait-label-surface) 82%, transparent);
+  box-shadow: inset 0 -1px 0 var(--glass-divider);
+  z-index: 1;
+}
+
+/* Dossier Body - 2 Column Spread */
+.dossier-body {
+  @apply relative grid gap-6;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  align-items: stretch;
+  grid-template-columns: 1.22fr 0.78fr;
+  padding: 24px;
+  z-index: 1;
+}
+
+.dossier-body > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 980px), (hover: none) and (pointer: coarse) {
+  .dossier-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left Column - Identity */
+/* ================================================
+   Section Grouping - Glass Layering
+   ================================================ */
+.dossier-identity {
+  @apply flex flex-col gap-5;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 24px;
+  background: color-mix(in oklab, var(--panel-bg) 92%, transparent);
+  border: 1px solid color-mix(in oklab, var(--panel-border) 88%, transparent);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.035);
+}
+
+.dossier-blueprint {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* ================================================
+   Dossier Footer - 8px Grid Aligned
+   ================================================ */
+.dossier-footer {
+  @apply relative flex items-center justify-end;
+  padding: 16px 24px;
+  gap: 12px;
+  /* 8px * 1.5 */
+  border-top: none;
+  background: color-mix(in oklab, var(--kait-label-surface) 84%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-divider);
+  z-index: 1;
+}
+
+.dossier-footer--split {
+  justify-content: space-between;
+}
+
+.dossier-actions {
+  @apply flex items-center;
+  gap: 8px;
+  /* 8px grid */
+}
+
+/* Tactile Button - 책장 넘기는 느낌 */
+.btn-tactile {
+  @apply flex items-center gap-2 text-sm font-medium;
+  padding: 10px 20px;
+  background: color-mix(in oklab, var(--panel-bg-elevated) 94%, transparent);
+  border: 1px solid color-mix(in oklab, var(--panel-border) 88%, transparent);
+  border-radius: 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease-out-expo),
+    box-shadow 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.btn-tactile:hover {
+  transform: translateY(-1px);
+  background: color-mix(in oklab, var(--panel-bg-elevated) 98%, var(--accent-primary) 2%);
+  border-color: color-mix(in oklab, var(--panel-border) 74%, var(--accent-primary) 26%);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-tactile:active {
+  transform: translateY(0);
+}
+
+.btn-tactile--primary {
+  background: var(--accent-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 8px oklch(from var(--accent-primary) l c h / 0.28);
+}
+
+.btn-tactile--primary:hover {
+  background: oklch(from var(--accent-primary) calc(l + 0.03) c h);
+  box-shadow: 0 4px 12px oklch(from var(--accent-primary) l c h / 0.32);
+}
+
+.btn-tactile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ai-instance-editor-shell {
+  --ai-instance-editor-footer-reserve: 0px;
+  container-type: inline-size;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The editor is a large full-window transition and can expose Electron GPU/
+   DComp instability when glass blur and a transforming isolated surface are
+   restored together. Keep the solid modal material, but avoid those two
+   compositor-heavy operations on this one surface. */
+[data-texture='glass'] .ai-instance-editor-shell.modal-surface-solid::before {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ai-instance-editor-shell.neural-dossier {
+  animation: none;
+  transform: none;
+}
+
+.ai-instance-editor-overlay[data-layout='compact'] {
+  align-items: stretch;
+  justify-content: stretch;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-right: 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  padding-left: 0;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] {
+  --ai-instance-editor-footer-reserve: calc(148px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)) - 8px);
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)) - 8px);
+  border-radius: 26px;
+  box-shadow:
+    0 -12px 28px oklch(0 0 0 / 0.14),
+    0 0 1px oklch(1 0 0 / 0.06),
+    inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-header {
+  padding: 14px 14px 12px;
+  gap: 10px;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-body {
+  grid-template-columns: 1fr;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  padding-bottom: var(--ai-instance-editor-footer-reserve);
+  gap: 12px;
+  scroll-padding-bottom: var(--ai-instance-editor-footer-reserve);
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-identity,
+.ai-instance-editor-shell[data-layout='compact'] .dossier-blueprint {
+  overflow: visible;
+  padding: 14px;
+  gap: 12px;
+  border-radius: 16px;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  gap: 8px;
+  background: color-mix(in srgb, var(--modal-bg-inset) 98%, var(--panel-bg) 2%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-actions {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .dossier-actions:last-child {
+  justify-content: flex-end;
+}
+
+.ai-instance-editor-shell[data-layout='compact'] .btn-tactile {
+  min-height: 42px;
+  padding: 9px 13px;
+}
+
+@media (max-width: 980px), (hover: none) and (pointer: coarse) {
+  .ai-instance-editor-overlay {
+    align-items: stretch;
+    justify-content: stretch;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-right: 0;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding-left: 0;
+  }
+
+  .ai-instance-editor-shell {
+    --ai-instance-editor-footer-reserve: calc(148px + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)) - 8px);
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)) - 8px);
+    border-radius: 26px;
+    box-shadow:
+      0 -12px 28px oklch(0 0 0 / 0.14),
+      0 0 1px oklch(1 0 0 / 0.06),
+      inset 0 1px 0 oklch(1 0 0 / 0.04);
+  }
+
+  .ai-instance-editor-shell .dossier-header {
+    padding: 14px 14px 12px;
+    gap: 10px;
+  }
+
+  .ai-instance-editor-shell .dossier-body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px;
+    padding-bottom: var(--ai-instance-editor-footer-reserve);
+    gap: 12px;
+    scroll-padding-bottom: var(--ai-instance-editor-footer-reserve);
+  }
+
+  .ai-instance-editor-shell .dossier-identity,
+  .ai-instance-editor-shell .dossier-blueprint {
+    overflow: visible;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+
+  .ai-instance-editor-shell .dossier-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    gap: 8px;
+    background: color-mix(in srgb, var(--modal-bg-inset) 98%, var(--panel-bg) 2%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ai-instance-editor-shell .dossier-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .ai-instance-editor-shell .dossier-actions:last-child {
+    justify-content: flex-end;
+  }
+
+  .ai-instance-editor-shell .btn-tactile {
+    min-height: 42px;
+    padding: 9px 13px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 1180px) {
+  .ai-instance-editor-shell {
+    --ai-instance-editor-footer-reserve: calc(148px + env(safe-area-inset-bottom));
+  }
+
+  .ai-instance-editor-shell .dossier-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px;
+    padding-bottom: var(--ai-instance-editor-footer-reserve);
+    gap: 14px;
+    scroll-padding-bottom: var(--ai-instance-editor-footer-reserve);
+  }
+
+  .ai-instance-editor-shell .dossier-identity,
+  .ai-instance-editor-shell .dossier-blueprint {
+    overflow: visible;
+    padding: 16px;
+    gap: 14px;
+  }
+}
+
+/* Light Theme */
+[data-theme="light"] .neural-dossier {
+  background: oklch(0.98 0.002 270);
+  box-shadow:
+    0 32px 100px oklch(0 0 0 / 0.15),
+    0 0 1px oklch(0 0 0 / 0.1);
+}
+
+[data-theme="light"] .neural-dossier::after {
+  opacity: 0.015;
+}
+
+[data-theme="light"] .blueprint-card {
+  background: oklch(1 0 0 / 0.6);
+}
+
+[data-theme="light"] .markdown-studio-editor {
+  background: oklch(1 0 0 / 0.84);
+}
+
+[data-theme="light"] .markdown-studio-editor > div:first-child {
+  background: oklch(0 0 0 / 0.03);
+}
+
+[data-theme="light"] .ai-description-inline-textarea {
+  background: oklch(0 0 0 / 0.03);
+}
+
+[data-theme="light"] .neural-stat {
+  background: oklch(0 0 0 / 0.03);
+}
+
+/* Connector feedback */
+.connector-feedback-stack {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 767px) {
+
+.connector-modal .settings-section {
+    margin-bottom: 16px;
+  }
+
+  .connector-modal .settings-section-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 0;
+  }
+
+  .connector-modal .settings-section-header > .flex-1 {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+
+  .connector-modal .settings-section-header > :last-child {
+    margin-left: auto;
+  }
+
+  .connector-modal .settings-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .connector-modal .settings-row-icon {
+    margin-right: 0;
+  }
+
+  .connector-modal .settings-row-content {
+    flex: 1 1 180px;
+    min-width: min(100%, 180px);
+  }
+
+  .connector-modal .settings-row-title,
+  .connector-modal .settings-row-subtitle,
+  .connector-modal .settings-path-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .connector-modal .settings-row > .settings-select,
+  .connector-modal .settings-row > .settings-row-control,
+  .connector-modal .settings-row > .settings-row-actions,
+  .connector-modal .settings-row > .settings-toggle {
+    margin-left: auto;
+    max-width: 100%;
+  }
+
+  .connector-modal .settings-row > .settings-select,
+  .connector-modal .settings-row > .settings-row-control {
+    width: min(100%, 13rem);
+  }
+
+  .connector-modal .settings-row > .settings-row-control,
+  .connector-modal .settings-row > .settings-row-actions {
+    justify-content: flex-end;
+  }
+
+  .connector-modal .settings-row > .settings-row-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .connector-modal .settings-mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ========================================
+   Tactile Feedback System
+   책장 넘기는 느낌 + 지능 각성 효과
+   ======================================== */
+
+/* Reduced Motion Support */
+
+/* ========================================
+   Artifact Card - Theme-Aware Preview Cards
+   Chat에서 아티팩트 미리보기 카드 표시
+   ======================================== */
+
+/* Base Card */
+.artifact-card {
+  background: var(--modal-bg-inset);
+  border: 1px solid var(--modal-glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--modal-glass-border),
+    var(--shadow-md);
+}
+
+.artifact-card:hover {
+  border-color: oklch(from var(--accent-primary) l c h / 0.3);
+  box-shadow:
+    inset 0 1px 0 var(--modal-glass-border),
+    var(--shadow-lg);
+}
+
+/* Error variant */
+.artifact-card--error {
+  border-color: oklch(from var(--accent-error) l c h / 0.2);
+}
+
+.artifact-card--error:hover {
+  border-color: oklch(from var(--accent-error) l c h / 0.4);
+}
+
+/* Preview area - 미리보기 영역 */
+.artifact-preview {
+  background: var(--color-base);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.artifact-preview--error {
+  background: oklch(from var(--accent-error) l c h / 0.03);
+}
+
+/* Code preview area */
+.artifact-code {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+/* Footer */
+.artifact-footer {
+  border-top: 1px solid var(--modal-glass-border);
+}
+
+/* Badge - 타입 표시 */
+.artifact-badge {
+  background: oklch(from var(--accent-primary) l c h / 0.1);
+  color: var(--accent-primary);
+}
+
+.artifact-badge--error {
+  background: oklch(from var(--accent-error) l c h / 0.1);
+  color: var(--accent-error);
+}
+
+/* Light theme overrides */
+[data-theme="light"] .artifact-card {
+  background: var(--modal-bg-glass);
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.06),
+    0 4px 12px oklch(0 0 0 / 0.04);
+}
+
+[data-theme="light"] .artifact-preview {
+  background: #ffffff;
+}
+
+[data-theme="light"] .artifact-code {
+  background: var(--color-surface-0);
+}
+
+[data-theme="light"] .artifact-card:hover {
+  box-shadow:
+    0 2px 8px oklch(0 0 0 / 0.08),
+    0 8px 24px oklch(0 0 0 / 0.06);
+
+}
+
+/* UI App action receipts stay quiet; only manage actions with a real visual source use artifact chrome. */
+.ui-app-action-receipt,
+.ui-app-action-receipt * {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ui-app-action-receipt .ui-app-action-row {
+  border: 0;
+  box-shadow: none;
+}
+
+.ui-app-action-receipt .ui-app-action-row:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ui-app-artifact-preview .artifact-card {
+  border: 0;
+  box-shadow: none;
+}
+
+.ui-app-artifact-preview .artifact-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ui-app-artifact-preview .artifact-footer {
+  border-top-color: transparent;
+}
+
+}
+
+/* Profile editor: one scroll owner; reading and management live on separate tabs. */
+.ai-instance-editor-shell .ai-editor-profile-content {
+  overscroll-behavior: contain;
+  padding: 22px clamp(14px, 4vw, 32px) 26px;
+}
+.ai-editor-profile-section {
+  width: min(100%, 700px);
+  margin-inline: auto;
+}
+.ai-editor-profile-fields {
+  border-top: 1px solid var(--panel-border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.ai-editor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.ai-editor-form-grid > .field:nth-child(n + 3) { grid-column: 1 / -1; }
+.ai-editor-profile-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin-top: 4px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--panel-border);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+.ai-editor-profile-input.pl-9 { padding-left: 2.25rem; }
+.ai-editor-profile-input:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+@media (max-width: 580px) {
+  .ai-editor-form-grid, .ai-instance-editor-shell[data-layout='compact'] .ai-editor-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .ai-instance-editor-shell .ai-editor-profile-content { padding-top: 16px; }
+}

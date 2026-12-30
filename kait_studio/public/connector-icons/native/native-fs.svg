@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-fs-title native-fs-desc">
+  <title id="native-fs-title">FileSystem</title>
+  <desc id="native-fs-desc">Folder guarded by an access-policy lock on an amber app tile.</desc>
+  <defs>
+    <linearGradient id="native-fs-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBC64B"/>
+      <stop offset="1" stop-color="#EFA00B"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-fs-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M36 78c0-12 10-22 22-22h44l22 22h74c12 0 22 10 22 22v98c0 12-10 22-22 22H58c-12 0-22-10-22-22z" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M114 130v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    <rect x="106" y="130" width="44" height="36" rx="9" fill="#FFFFFF"/>
+    <circle cx="128" cy="148" r="6" fill="#EFA00B"/>
+  </g>
+</svg>

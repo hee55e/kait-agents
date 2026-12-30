@@ -1,0 +1,25 @@
+{
+  "handler_name": "websocket",
+  "provider_types": [
+    "websocket",
+    "ws",
+    "wss"
+  ],
+  "entry_point": "websocket_handler.py",
+  "class_name": "WebSocketHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "WebSocket Handler",
+  "description": "WebSocket bidirectional communication",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true,
+    "bidirectional": true
+  },
+  "dependencies": {
+    "packages": [
+      "websockets"
+    ]
+  }
+}

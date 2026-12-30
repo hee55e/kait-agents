@@ -1,0 +1,120 @@
+{
+  "name": "list_tool_categories",
+  "display_name": "List Tool Categories",
+  "description": "사용 가능한 모든 도구 카테고리 목록을 조회합니다. 카테고리를 먼저 확인한 후 list_tools(scope='system', category=...)로 조회하세요.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/toolsmith/list_tool_categories.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "include_tool_count": {
+        "type": "boolean",
+        "description": "각 카테고리의 도구 수 포함 여부",
+        "default": true
+      },
+      "limit": {
+        "type": "integer",
+        "description": "최대 카테고리 수. 기본값은 20입니다.",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 20
+      },
+      "cursor": {
+        "type": "integer",
+        "description": "카테고리 페이지 시작 오프셋 (0-based).",
+        "minimum": 0,
+        "maximum": 1000000,
+        "default": 0
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object"
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.discovery",
+    "function": "list_tool_categories"
+  }
+}

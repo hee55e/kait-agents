@@ -1,0 +1,8 @@
+{
+  "type_name": "finalized_owner_input_boundary_builder",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.owner_input_attestation",
+  "target_symbol": "build_finalized_owner_input_boundary",
+  "invoke": true
+}

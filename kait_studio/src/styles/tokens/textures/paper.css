@@ -1,0 +1,58 @@
+/* ========================================
+   Texture: Paper (Organic/Lo-Fi)
+   2026 Trend: "Wabi-Sabi", "Analog", "Tactile"
+   ======================================== */
+
+[data-texture="paper"] {
+   /* ========================================
+       § 1. BACKGROUNDS (Grainy)
+       ======================================== */
+   /* Heavy noise usage */
+   --noise-opacity-subtle: var(--texture-paper-noise-subtle, 0.05);
+   --noise-opacity-light: var(--texture-paper-noise-light, 0.08);
+   --backdrop-filter-panel: none;
+
+   /* Ideally we'd set a paper-like texture image here if we had assets */
+   /* For now, we use noise + warm tints */
+
+   /* ========================================
+       § 2. BORDERS (Hand-drawn feel)
+       ======================================== */
+   /* Can't do true squiggly lines in CSS vars easily without SVG borders,
+       but we can use slightly thicker, softer borders */
+   --border-width-default: var(--texture-paper-border-width, 1.5px);
+   --border-default: color-mix(in oklab, var(--text-secondary) var(--texture-paper-border-ink, 100%), transparent);
+
+   /* ========================================
+       § 3. SHADOWS (Soft Graphite)
+       ======================================== */
+   /* Smudged pencil look */
+   --shadow-sm: 2px 2px 4px 0 oklch(from var(--text-primary) l c h / var(--texture-paper-shadow-sm-opacity, 0.15));
+   --shadow-md: 4px 4px 8px 0 oklch(from var(--text-primary) l c h / var(--texture-paper-shadow-md-opacity, 0.2));
+
+   --shadow-glow: none;
+
+   /* ========================================
+       § 4. TYPOGRAPHY (Serif preferred)
+       ======================================== */
+   /* If available, a serif font adds to the paper feel */
+   --font-sans: "Times New Roman", Times, serif;
+   /* Fallback to serif for effect */
+   --font-heading: "Georgia", serif;
+
+   /* Note: In a real app we'd load a nice webfont like 'Merriweather' */
+
+   /* ========================================
+       § 5. GEOMETRY (Imperfect)
+       ======================================== */
+   --radius-sm: var(--texture-paper-radius-sm, 2px);
+   --radius-md: var(--texture-paper-radius-md, 3px);
+   --radius-lg: var(--texture-paper-radius-lg, 4px);
+   /* Very slight rounding like cut paper */
+
+   /* ========================================
+       § 6. COLORS (Warm/Ink)
+       ======================================== */
+   /* We can attempt to shift the base hue variables if we were using HSL,
+       but with OKLCH vars, we might rely on the noise filter to add warmth */
+}

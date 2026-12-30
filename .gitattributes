@@ -1,0 +1,3 @@
+# Reproduce the reviewed source bytes on Windows and Unix.
+* -text whitespace=cr-at-eol
+kait_desktop/assets/vendor/twp/** -whitespace

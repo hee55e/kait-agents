@@ -1,0 +1,94 @@
+{
+  "provider": "qwen-portal",
+  "formatter": "openai",
+  "display_name": "Qwen Portal (OAuth)",
+  "version": "1.0.0",
+  "description": "Deprecated Qwen Portal OAuth (device code). Upstream removed qwen-portal-auth; use Qwen Model Studio/API key paths for new setups.",
+  "icon": "qwen",
+  "color": "#4F46E5",
+  "hidden": true,
+  "deprecated": true,
+  "deprecated_reason": "OpenClaw removed qwen-portal-auth for portal.qwen.ai; migrate new setups to Qwen Model Studio/API key auth.",
+  "default_base_url": "https://portal.qwen.ai/v1",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (Device Code)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "QWEN_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "device_code",
+    "device_code_url": "https://chat.qwen.ai/api/v1/oauth2/device/code",
+    "token_url": "https://chat.qwen.ai/api/v1/oauth2/token",
+    "client_id": "f0304373b74a44d2b584a3fb70ca9e56",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "model.completion"
+    ],
+    "pkce": true,
+    "device_code_grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "resource_url": "resource_url"
+    },
+    "device_code_fields": {
+      "device_code": "device_code",
+      "user_code": "user_code",
+      "verification_uri": "verification_uri",
+      "verification_uri_complete": "verification_uri_complete",
+      "expires_in": "expires_in",
+      "interval": "interval"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "supported_models": [
+    {
+      "id": "coder-model",
+      "display_name": "Qwen Coder (OAuth)",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192
+    },
+    {
+      "id": "vision-model",
+      "display_name": "Qwen Vision (OAuth)",
+      "supports": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192
+    }
+  ],
+  "config_options": [
+    {
+      "key": "base_url",
+      "type": "text",
+      "label": "Base URL",
+      "description": "Qwen Portal API endpoint",
+      "placeholder": "https://portal.qwen.ai/v1",
+      "default": "https://portal.qwen.ai/v1",
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    }
+  ],
+  "base_provider": "custom"
+}

@@ -1,0 +1,8 @@
+{
+  "type_name": "connector_registry",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.connector_handlers.registry",
+  "target_symbol": "connector_registry",
+  "invoke": false
+}

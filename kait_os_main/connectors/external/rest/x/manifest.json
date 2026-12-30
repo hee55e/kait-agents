@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "connector_id": "x",
+  "display_name": "X",
+  "description": "Read users and Posts, search recent Posts, inspect your timeline and mentions, and create or delete your own text Posts through a bounded X API user grant.",
+  "icon_url": "/connector-icons/x-logo-black.png",
+  "connector_type": "rest",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "replace_if_present",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256_required",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://x.com/i/oauth2/authorize",
+  "token_url": "https://api.x.com/2/oauth2/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "use_pkce": true
+    },
+    "refresh": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "include_client_id": false,
+      "refresh_token_policy": "replace_if_present"
+    }
+  },
+  "force_include_redirect_uri": true,
+  "scopes": [
+    "tweet.read",
+    "users.read",
+    "tweet.write",
+    "offline.access"
+  ],
+  "required_granted_scopes": [
+    "tweet.read",
+    "users.read",
+    "tweet.write",
+    "offline.access"
+  ],
+  "client_id_env": "X_CLIENT_ID",
+  "client_secret_env": "X_CLIENT_SECRET",
+  "token_env": "X_ACCESS_TOKEN",
+  "access_token_env": "X_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://api.x.com/2/oauth2/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "X_ACCESS_TOKEN",
+      "refresh_token": "X_REFRESH_TOKEN",
+      "expires_at": "X_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "base_url": "https://api.x.com/2",
+  "is_ready": true,
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official X OAuth, OpenAPI, pricing, rate-limit, error, pagination, and brand contracts are locally implemented, but no Owner-configured X developer app or provider-live account validation is available."
+  },
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/x_connector_research_2026-08-10.md"
+    },
+    "provider_group": {
+      "id": "x",
+      "name": "X",
+      "credential_profile": "X_CLIENT_ID / X_CLIENT_SECRET"
+    },
+    "credential_profile": "x_confidential_web_app",
+    "provider_identity": "x",
+    "official_url": "https://x.com/",
+    "documentation_url": "https://docs.x.com/x-api",
+    "api_reference_url": "https://docs.x.com/x-api",
+    "pricing_url": "https://docs.x.com/x-api/getting-started/pricing",
+    "api_family": "X API v2",
+    "base_url": "https://api.x.com/2",
+    "service_capabilities": [
+      "authenticated_user",
+      "user_lookup",
+      "post_lookup",
+      "recent_search",
+      "own_timeline",
+      "own_mentions",
+      "text_post_create",
+      "own_post_delete"
+    ],
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://developer.x.com/en/portal/dashboard",
+        "documentation_url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Create a confidential Web App and register the full KAIT callback URL exactly.",
+          "KAIT requires PKCE S256 and the tweet.read users.read tweet.write offline.access scopes.",
+          "The official authentication guide and official OpenAPI currently disagree on the authorization URL; KAIT follows https://x.com/i/oauth2/authorize and requires provider-live verification before production promotion."
+        ]
+      },
+      "instructions": [
+        "Create or open an X developer project and confidential Web App.",
+        "Register the exact KAIT universal callback URL and enable OAuth 2.0 Authorization Code with PKCE.",
+        "Grant tweet.read, users.read, tweet.write, and offline.access, then save the X client ID and client secret in KAIT."
+      ]
+    },
+    "runtime_verification": {
+      "status": "not_verified_live",
+      "provider_health": "not_checked",
+      "requires_owner_credentials": true
+    },
+    "cost_safety": {
+      "pricing_snapshot_date": "2026-08-10",
+      "read_billing": "per_returned_resource",
+      "write_billing": "per_request",
+      "default_page_size": 10,
+      "automatic_pagination": false,
+      "automatic_billable_retry": false,
+      "notes": "Rate limits are not cost limits. Runtime estimates are dated conservative guidance, not billing receipts."
+    },
+    "capability_surface": {
+      "contract_version": 1,
+      "domain": "social_communication",
+      "operating_pattern": "typed_native_tools_registered_by_rest_connector",
+      "summary": "Use bounded typed X actions while OAuth, connector state, registration/provenance, exact-action approval, and runtime policy remain owned by existing KAIT systems.",
+      "actions": [
+        {
+          "id": "get_authenticated_user",
+          "tool": "x_get_authenticated_user",
+          "label": "Get my X account",
+          "description": "Read the authenticated X account with fixed bounded fields.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_user",
+          "tool": "x_get_user",
+          "label": "Get user",
+          "description": "Read one X user by validated ID or username.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_post",
+          "tool": "x_get_post",
+          "label": "Get Post",
+          "description": "Read one X Post by validated ID.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "search_recent_posts",
+          "tool": "x_search_recent_posts",
+          "label": "Search recent Posts",
+          "description": "Search one bounded page from the recent seven-day X index.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_own_posts",
+          "tool": "x_get_own_posts",
+          "label": "Get my Posts",
+          "description": "Resolve the authenticated account internally and read one bounded timeline page.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "get_own_mentions",
+          "tool": "x_get_own_mentions",
+          "label": "Get my mentions",
+          "description": "Resolve the authenticated account internally and read one bounded mentions page.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "create_post",
+          "tool": "x_create_post",
+          "label": "Create text Post",
+          "description": "Create one text-only Post after exact-action approval, with no blind retry after an ambiguous outcome.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "delete_own_post",
+          "tool": "x_delete_own_post",
+          "label": "Delete my Post",
+          "description": "Delete one caller-owned Post after exact-action approval, relying on provider ownership enforcement and no blind retry.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ]
+    },
+    "notes": "The initial connector requires the complete read/write/offline grant. Media, polls, edit, quote, reply, community, geo, cards, arbitrary expansions, app-only auth, and automatic pagination are intentionally excluded. Generic disconnect is local cleanup and does not claim provider revoke."
+  }
+}

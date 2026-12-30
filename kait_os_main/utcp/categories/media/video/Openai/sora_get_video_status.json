@@ -1,0 +1,88 @@
+{
+  "name": "sora_get_video_status",
+  "display_name": "Sora - Get Video Status",
+  "description": "OpenAI Sora 비디오 생성 작업의 현재 상태와 진행률을 조회합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/sora-color.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "조회할 OpenAI 비디오 작업 ID"
+      }
+    },
+    "required": [
+      "video_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "비디오 작업 ID"
+      },
+      "object": {
+        "type": "string",
+        "description": "객체 타입"
+      },
+      "status": {
+        "type": "string",
+        "description": "작업 상태 (queued, in_progress, completed, failed)"
+      },
+      "model": {
+        "type": "string",
+        "description": "사용된 Sora 모델"
+      },
+      "progress": {
+        "type": "number",
+        "description": "진행률(%)"
+      },
+      "seconds": {
+        "type": "string",
+        "description": "요청한 비디오 길이"
+      },
+      "size": {
+        "type": "string",
+        "description": "요청한 비디오 해상도"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.openai.com/v1/videos/{video_id}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.OPENAI_API_KEY}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "examples": [
+      {
+        "description": "비디오 작업 상태 확인",
+        "input": {
+          "video_id": "video_68d7512d07848190b3e45da0ecbebcde004da08e1e0678d5"
+        }
+      }
+    ],
+    "notes": [
+      "상태 조회는 queued, in_progress, completed, failed 전이를 확인할 때 사용합니다",
+      "완료 후 MP4 다운로드는 sora_generate_video 또는 sora_remix_video의 LRO 다운로드 경로를 사용하는 편이 안정적입니다"
+    ],
+    "tags": [
+      "video",
+      "sora",
+      "openai",
+      "status",
+      "polling"
+    ]
+  }
+}

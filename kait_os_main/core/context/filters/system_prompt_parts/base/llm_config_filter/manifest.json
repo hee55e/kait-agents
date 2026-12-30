@@ -1,0 +1,141 @@
+{
+  "name": "LLM Config Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "현재 프로세서가 실제로 provider에 보내는 LLM 요청 설정(프로바이더, 모델, 환경변수, 추론, Overflow Recovery, 파라미터, 런타임)을 유효값 기준으로 주입합니다. UI 저장값이 아니라 정규화·프로파일 해석을 거친 뒤 실제로 요청에 실리는 값을 보여줍니다.",
+  "entry_point": "llm_config_filter.py",
+  "class_name": "LlmConfigFilter",
+  "filter_type": "llm_config",
+  "output_type": "system_prompt_parts",
+  "icon": "sliders-horizontal",
+  "tags": [
+    "llm",
+    "config",
+    "reasoning",
+    "provider",
+    "model",
+    "audit",
+    "core"
+  ],
+  "features": [
+    "provider/base_url/auth_mode 유효값 주입",
+    "model id 및 multimodal 지원 여부 주입",
+    "api_key_env 이름과 런타임 존재 여부(값 미노출) 주입",
+    "reasoning 저장값·정규화값·토글·해석된 profile·실제 주입 파라미터를 함께 주입",
+    "reasoning.effort가 요청에 실리지 않는 경우 그 사유를 note로 명시",
+    "overflow_recovery_mode/input_token_limit/hybrid_threshold/prompt_trim_target_ratio 주입",
+    "temperature/max_tokens/streaming/explicit_caching/tool_choice 주입",
+    "max_iterations/도구 재귀/도구 수/skills/agents 주입",
+    "섹션별 온오프(기본 전부 ON)"
+  ],
+  "config": {
+    "enabled": true,
+    "show_provider": true,
+    "show_model": true,
+    "show_env": true,
+    "show_reasoning": true,
+    "show_overflow": true,
+    "show_params": true,
+    "show_runtime": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id"
+    ],
+    "cache_scope": "processor_static"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "LLM 유효 설정 필터 구성. 모든 섹션은 기본 활성이며 필요한 항목만 끌 수 있습니다.",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "LLM 설정 정보 주입 여부",
+        "default": true,
+        "helper": "비활성화하면 AI가 자신의 실제 요청 설정을 인지하지 못합니다"
+      },
+      "show_provider": {
+        "type": "boolean",
+        "label": "프로바이더 정보",
+        "description": "provider, base_url, auth_mode, auth_type",
+        "default": true
+      },
+      "show_model": {
+        "type": "boolean",
+        "label": "모델 정보",
+        "description": "model id, multimodal 지원 여부",
+        "default": true
+      },
+      "show_env": {
+        "type": "boolean",
+        "label": "환경변수 정보",
+        "description": "api_key_env 이름과 런타임 존재 여부(키 값은 노출하지 않음), oauth_profile",
+        "default": true,
+        "helper": "키 값 자체는 절대 주입하지 않고 존재 여부만 보고합니다"
+      },
+      "show_reasoning": {
+        "type": "boolean",
+        "label": "추론 설정",
+        "description": "저장값, 정규화값, 토글 상태, 해석된 profile, 실제 요청에 실리는 파라미터",
+        "default": true,
+        "helper": "저장된 effort가 실제로 요청에 실리는지 여부까지 함께 보고합니다"
+      },
+      "show_overflow": {
+        "type": "boolean",
+        "label": "Overflow Recovery 설정",
+        "description": "overflow_recovery_mode, input_token_limit, hybrid_threshold_tokens, prompt_trim_target_ratio",
+        "default": true
+      },
+      "show_params": {
+        "type": "boolean",
+        "label": "요청 파라미터",
+        "description": "temperature, max_tokens, streaming_enabled, use_explicit_caching, tool_choice",
+        "default": true
+      },
+      "show_runtime": {
+        "type": "boolean",
+        "label": "런타임 설정",
+        "description": "max_iterations, enable_tool_recursion, 도구 수, skills/agents 활성 여부",
+        "default": true
+      }
+    }
+  },
+  "output_format": {
+    "description": "LLM 유효 설정을 XML 블록으로 제공. reasoning은 저장값과 실제 요청값을 함께 노출합니다.",
+    "example": "<llm_config_effective scope=\"this processor, this turn\"><provider name=\"custom\" base_url=\"https://...\"/><model id=\"...\" multimodal=\"true\"/><reasoning stored=\"{\\\"effort\\\":\\\"xhigh\\\"}\" toggle=\"on\" profile=\"none\" request=\"{}\" note=\"toggle ON but profile 'none' injects no params; effort is not sent\"/></llm_config_effective>"
+  },
+  "note": "이 필터는 '실제로 무엇이 요청되는가'를 정의합니다. '이 모듈이 누구이고 무엇을 해도 되는가'는 processor_unit_filter가 담당하며 서로 직교합니다. 시스템 프롬프트 버킷에서 ai_profile 뒤쪽 고정 영역에 두면 캐시에 유리합니다.",
+  "usage_example": {
+    "config": {
+      "llm_config_filter": {
+        "enabled": true,
+        "show_provider": true,
+        "show_model": true,
+        "show_env": true,
+        "show_reasoning": true,
+        "show_overflow": true,
+        "show_params": true,
+        "show_runtime": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

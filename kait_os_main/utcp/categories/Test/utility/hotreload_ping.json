@@ -1,0 +1,76 @@
+{
+  "name": "hotreload_ping",
+  "display_name": "Hotreload Ping Test",
+  "description": "Echo tool for hot-reload verification. Sends message and timestamp as query parameters to httpbin.org/get and returns the echoed response from the server. This tool is dedicated to confirming that the JSON tool hot-reload path is functioning correctly.",
+  "version": "1.0.0",
+  "category": "test/utility",
+  "tags": ["test", "hotreload", "qa", "echo", "ping"],
+  "icon_url": "/tool-icons/test/hotreload_ping.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url_template": "https://httpbin.org/get",
+    "query": {
+      "message": "",
+      "tool": "hotreload_ping",
+      "ts": ""
+    },
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "description": "Message used to verify the echoed response",
+        "default": "hello_hotreload",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "ts": {
+        "type": "string",
+        "description": "Timestamp string to send (optional). If omitted, an empty string is used.",
+        "default": ""
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "args": {
+        "type": "object",
+        "description": "Query parameters echoed back by the server (including message, tool, and ts)"
+      },
+      "url": {
+        "type": "string",
+        "description": "Actual URL that was called"
+      },
+      "origin": {
+        "type": "string",
+        "description": "Origin IP of the request"
+      }
+    },
+    "required": ["args", "url"]
+  },
+  "metadata": {
+    "output_type": "default",
+    "examples": [
+      {
+        "description": "Basic ping test",
+        "input": {
+          "message": "hello_hotreload"
+        }
+      },
+      {
+        "description": "Test with timestamp included",
+        "input": {
+          "message": "reload_check",
+          "ts": "2026-03-18T19:36:00"
+        }
+      }
+    ]
+  }
+}

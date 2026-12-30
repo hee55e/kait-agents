@@ -1,0 +1,22 @@
+{
+  "handler_name": "ai_manager",
+  "provider_types": [
+    "ai_manager"
+  ],
+  "entry_point": "__init__.py",
+  "class_name": "AiManagerHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "AI Manager Handler",
+  "description": "Owner-scoped catalog, inspect, validated plan/apply-once, runtime handshake, idempotent provision, and bounded composite verification.",
+  "version": "0.7.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+.claude/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+logs/
+
+# Local env
+.env*
+
+
+# Local credentials, user data, and runtime state
+mcp_state/
+user_data/
+recordings/
+chroma_data/
+.kait-runtime/
+*.sqlite3
+*.sqlite3-*
+
+*.db
+*.db-*
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Misc
+*.md
+*.txt
+!requirements*.txt
+!skills/**/*.md
+!skills/**/*.txt

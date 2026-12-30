@@ -1,0 +1,782 @@
+--- a/libs/cua-driver/rust/crates/platform-windows/Cargo.toml
++++ b/libs/cua-driver/rust/crates/platform-windows/Cargo.toml
+@@ -29,6 +29,7 @@
+     "Win32_UI_Accessibility",
+     "Win32_UI_WindowsAndMessaging",
+     "Win32_System_Threading",
++    "Win32_System_JobObjects",
+     "Win32_System_SystemInformation",
+     "Win32_System_Diagnostics_ToolHelp",
+     "Win32_Graphics_Gdi",
+--- a/libs/cua-driver/rust/crates/platform-windows/src/lib.rs
++++ b/libs/cua-driver/rust/crates/platform-windows/src/lib.rs
+@@ -72,6 +72,9 @@
+ #[cfg(target_os = "windows")]
+ pub mod launch_uwp;
+ 
++#[cfg(target_os = "windows")]
++pub mod launch_desktop;
++
+ pub fn register_tools() -> ToolRegistry {
+     tools::build_registry(false)
+ }
+--- a/libs/cua-driver/rust/crates/platform-windows/src/tools/impl_.rs
++++ b/libs/cua-driver/rust/crates/platform-windows/src/tools/impl_.rs
+@@ -676,6 +676,7 @@
+                 Inputs: pid (optional pid filter), on_screen_only (bool, default false).".into(),
+             input_schema: json!({"type":"object","properties":{
+                 "pid":{"type":"integer","description":"Optional pid filter. When set, only this pid's windows are returned."},
++                "window_id":{"type":"integer","minimum":1,"description":"Optional exact HWND lookup; requires pid. Full enumeration remains unchanged when omitted."},
+                 "on_screen_only":{"type":"boolean","description":"When true, drop windows that aren't currently on-screen. Default false."}
+             },"additionalProperties":false}),
+             read_only: true, destructive: false, idempotent: true, open_world: false,
+@@ -686,8 +687,15 @@
+         use cua_driver_core::tool_args::ArgsExt;
+         let filter_pid = args.opt_u64("pid").map(|v| v as u32);
+         let on_screen_only = args.bool_or("on_screen_only", false);
++        let exact_hwnd = args.opt_u64("window_id");
++        if exact_hwnd.is_some() && filter_pid.is_none() {
++            return ToolResult::error("Exact window_id lookup requires pid.");
++        }
+         let (mut windows, pid_to_name) = tokio::task::spawn_blocking(move || {
+-            let wins = crate::win32::list_windows(filter_pid);
++            let wins = match (filter_pid, exact_hwnd) {
++                (Some(pid), Some(hwnd)) => crate::win32::windows::list_target_windows(pid, hwnd),
++                _ => crate::win32::list_windows(filter_pid),
++            };
+             let procs = crate::win32::list_processes();
+             let map: std::collections::HashMap<u32, String> =
+                 procs.into_iter().map(|p| (p.pid, p.name)).collect();
+@@ -906,7 +914,7 @@
+             };
+         // Validate window belongs to pid — Swift's hard error.
+         let windows_for_pid =
+-            tokio::task::spawn_blocking(move || crate::win32::list_windows(Some(pid)))
++            tokio::task::spawn_blocking(move || crate::win32::windows::list_target_windows(pid, hwnd))
+                 .await
+                 .unwrap_or_default();
+         if !windows_for_pid.iter().any(|w| w.hwnd == hwnd) {
+@@ -1570,6 +1578,62 @@
+     lower.contains("--remote-debugging-port") || lower.contains("--remote-debugging-pipe")
+ }
+ 
++// Only read-only discovery may outlive the caller's discovery budget.
++async fn launch_discovery_probe<T, F>(deadline: tokio::time::Instant, probe: F) -> Option<T>
++where
++    T: Send + 'static,
++    F: FnOnce() -> T + Send + 'static,
++{
++    if tokio::time::Instant::now() >= deadline { return None; }
++    let result = tokio::time::timeout_at(deadline, tokio::task::spawn_blocking(probe)).await;
++    if tokio::time::Instant::now() >= deadline { return None; }
++    result.ok()?.ok()
++}
++
++#[cfg(test)]
++mod kait_launch_discovery_tests {
++    use super::launch_discovery_probe;
++    use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
++    use std::time::Duration;
++
++    #[tokio::test]
++    async fn kait_discovery_expired_budget_starts_no_probe() {
++        let calls = Arc::new(AtomicUsize::new(0));
++        let observed = calls.clone();
++        let result = launch_discovery_probe(tokio::time::Instant::now(), move || observed.fetch_add(1, Ordering::SeqCst)).await;
++        assert!(result.is_none());
++        assert_eq!(calls.load(Ordering::SeqCst), 0);
++    }
++
++    #[tokio::test]
++    async fn kait_discovery_read_only_probe_is_bounded() {
++        let started = tokio::time::Instant::now();
++        let result = launch_discovery_probe(started + Duration::from_millis(25), || {
++            std::thread::sleep(Duration::from_millis(200));
++            42
++        }).await;
++        assert!(result.is_none());
++        assert!(started.elapsed() < Duration::from_millis(175));
++    }
++
++    #[tokio::test]
++    async fn kait_discovery_main_and_minimized_fanout_share_budget() {
++        let deadline = tokio::time::Instant::now() + Duration::from_millis(50);
++        let mut completed = 0;
++        for _stage in 0..2 {
++            for _candidate in 0..100 {
++                if launch_discovery_probe(deadline, || {
++                    std::thread::sleep(Duration::from_millis(10));
++                    true
++                }).await.is_none() { break; }
++                completed += 1;
++            }
++        }
++        assert!(completed > 0);
++        assert!(completed < 20, "fan-out must not reset the shared deadline");
++    }
++}
++
+ #[async_trait]
+ impl Tool for LaunchAppTool {
+     fn def(&self) -> &ToolDef {
+@@ -1620,7 +1684,7 @@
+                 "additional_arguments":{"type":"array","items":{"type":"string"},"description":"Extra command-line arguments passed to the launched process (or activation arguments for packaged apps)."},
+                 "webkit_inspector_port":{"type":"integer","description":"Accepted for cross-platform parity; no-op on Windows."},
+                 "creates_new_application_instance":{"type":"boolean","description":"Accepted for parity; no-op on Windows (ShellExecuteEx always creates a new process)."},
+-                "start_minimized":{"type":"boolean","description":"When true, launch the app's window minimized to the taskbar instead of restored-but-not-activated. Use this when the agent wants to drive the app entirely in the background — the user's previously-frontmost window (e.g. terminal) stays visually on top. Desktop launches hold the foreground lock through startup and use SW_SHOWMINNOACTIVE; packaged-app activation remains broker-controlled and receives a best-effort SW_SHOWMINNOACTIVE post-pass. UIA / background dispatch still work on a minimized window; only `screenshot` and `delivery_mode:\"foreground\"` need it restored."}
++                "start_minimized":{"type":"boolean","description":"Request SW_SHOWMINNOACTIVE. Windows and applications may ignore this advisory show mode; minimization and foreground preservation are not guaranteed. Observe the exact returned window before relying on its state."}
+             },"additionalProperties":false}),
+             read_only: false, destructive: false, idempotent: true, open_world: true,
+         })
+@@ -1907,158 +1971,46 @@
+                 Err(e) => return ToolResult::error(format!("Task error: {e}")),
+             }
+         } else {
+-            // Legacy ShellExecuteExW path — unchanged behavior for plain
+-            // Win32 apps and for callers passing an explicit `path` /
+-            // `launch_path`.
+-            let urls_clone = urls.clone();
++            // User apps must outlive this runtime's kill-on-close Job.
++            // Only the actual desktop Explorer may dispatch a Win32 launch.
+             let target_for_shell = target_file_opt.clone();
+             let extra_for_shell = extra_joined.clone();
+             let n_show_for_shell = n_show;
+-            let direct_minimized_exe = start_minimized
+-                && target_for_shell.as_deref().is_some_and(|target| {
+-                    std::path::Path::new(target).is_file()
+-                        && std::path::Path::new(target)
+-                            .extension()
+-                            .is_some_and(|extension| extension.eq_ignore_ascii_case("exe"))
+-                });
+-            // Bound the shell launch with a timeout. An unregistered protocol
+-            // or file association makes `ShellExecuteExW` block on a modal shell
+-            // dialog ("you'll need a new app to open this …") on the *session*
+-            // desktop — which a Session-0/headless daemon can neither see nor
+-            // dismiss — wedging the launch (and that request) indefinitely.
+-            // `SEE_MASK_FLAG_NO_UI` (below) suppresses the no-association error
+-            // UI so that case fails fast with an error code; the timeout is the
+-            // backstop for any *other* blocking broker dialog (SmartScreen, an
+-            // elevation/consent surface) so a bad target can't hang the daemon.
+             let launch = tokio::task::spawn_blocking(move || -> anyhow::Result<u32> {
+-                use windows::core::{PCWSTR, PWSTR};
+-                use windows::Win32::Foundation::CloseHandle;
+-                use windows::Win32::System::Threading::{
+-                    CreateProcessW, GetProcessId, PROCESS_CREATION_FLAGS, PROCESS_INFORMATION,
+-                    STARTF_USESHOWWINDOW, STARTUPINFOW,
+-                };
+-                use windows::Win32::UI::Shell::{
+-                    ShellExecuteExW, SEE_MASK_FLAG_NO_UI, SEE_MASK_NOCLOSEPROCESS,
+-                    SHELLEXECUTEINFOW,
+-                };
+-
+-                fn to_wide(s: &str) -> Vec<u16> {
+-                    s.encode_utf16().chain(std::iter::once(0)).collect()
+-                }
+-                let op_w = to_wide("open");
+-                let file_w = to_wide(if let Some(t) = target_for_shell.as_deref() {
+-                    t
+-                } else {
+-                    urls_clone.first().map(|s| s.as_str()).unwrap_or("")
+-                });
+-                let args_w = to_wide(&extra_for_shell);
+-
+-                let pid = if direct_minimized_exe {
+-                    let target = target_for_shell
+-                        .as_deref()
+-                        .expect("checked executable path");
+-                    let mut command_line = to_wide(&if extra_for_shell.is_empty() {
+-                        format!(r#""{target}""#)
+-                    } else {
+-                        format!(r#""{target}" {extra_for_shell}"#)
+-                    });
+-                    let startup = STARTUPINFOW {
+-                        cb: std::mem::size_of::<STARTUPINFOW>() as u32,
+-                        dwFlags: STARTF_USESHOWWINDOW,
+-                        wShowWindow: n_show_for_shell as u16,
+-                        ..Default::default()
+-                    };
+-                    let mut process = PROCESS_INFORMATION::default();
+-                    unsafe {
+-                        CreateProcessW(
+-                            PCWSTR(file_w.as_ptr()),
+-                            PWSTR(command_line.as_mut_ptr()),
+-                            None,
+-                            None,
+-                            false,
+-                            PROCESS_CREATION_FLAGS(0),
+-                            None,
+-                            PCWSTR::null(),
+-                            &startup,
+-                            &mut process,
+-                        )?;
+-                        let _ = CloseHandle(process.hThread);
+-                        let _ = CloseHandle(process.hProcess);
+-                    }
+-                    process.dwProcessId
+-                } else {
+-                    let mut info = SHELLEXECUTEINFOW {
+-                        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+-                        fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI,
+-                        lpVerb: PCWSTR(op_w.as_ptr()),
+-                        lpFile: PCWSTR(file_w.as_ptr()),
+-                        lpParameters: if extra_for_shell.is_empty() {
+-                            PCWSTR::null()
+-                        } else {
+-                            PCWSTR(args_w.as_ptr())
+-                        },
+-                        nShow: n_show_for_shell,
+-                        ..Default::default()
+-                    };
+-                    unsafe {
+-                        ShellExecuteExW(&mut info)?;
+-                    }
+-                    if !info.hProcess.is_invalid() {
+-                        let p = unsafe { GetProcessId(info.hProcess) };
+-                        unsafe {
+-                            let _ = CloseHandle(info.hProcess);
+-                        }
+-                        p
+-                    } else {
+-                        0
+-                    }
+-                };
+-
+-                // Open any additional URLs in the default browser (no focus
+-                // steal, no pid capture for these — Swift's NSWorkspace flow
+-                // behaves the same way for secondary URLs).
+-                for url in &urls_clone[urls_clone.len().min(1)..] {
+-                    let file = to_wide(url);
+-                    let mut url_info = SHELLEXECUTEINFOW {
+-                        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+-                        fMask: SEE_MASK_FLAG_NO_UI,
+-                        lpVerb: PCWSTR(op_w.as_ptr()),
+-                        lpFile: PCWSTR(file.as_ptr()),
+-                        nShow: n_show_for_shell,
+-                        ..Default::default()
+-                    };
+-                    unsafe {
+-                        let _ = ShellExecuteExW(&mut url_info);
+-                    }
+-                }
+-
+-                Ok(pid)
++                let target = target_for_shell.as_deref()
++                    .ok_or_else(|| anyhow::anyhow!("An explicit reviewed desktop executable is required"))?;
++                crate::launch_desktop::launch(target, &extra_for_shell, n_show_for_shell)?;
++                // Explorer ShellExecute has no authoritative PID result.
++                Ok(0)
+             });
+-            // 15s is generous: ShellExecuteExW returns once activation starts
+-            // (process created), not when the window appears, so a healthy
+-            // launch resolves in well under a second. On timeout we abandon the
+-            // blocking task (a spawn_blocking thread can't be cancelled — it
+-            // unblocks if/when the modal is dismissed) and return an error so
+-            // the daemon stays responsive instead of wedging on the request.
++            // A timed-out blocking COM call cannot be cancelled. It may
++            // dispatch later; neither timeout nor HRESULT permits launch replay.
+             let result = tokio::time::timeout(std::time::Duration::from_secs(15), launch).await;
+-
+             match result {
+                 Ok(Ok(Ok(p))) => p,
+-                Ok(Ok(Err(e))) => return ToolResult::error(format!("Failed to launch: {e}")),
+-                Ok(Err(e)) => return ToolResult::error(format!("Task error: {e}")),
+-                Err(_elapsed) => {
+-                    return ToolResult::error(format!(
+-                        "Launch of {:?} timed out after 15s — the target likely has no \
+-                     registered handler and a blocking shell dialog appeared on the \
+-                     session desktop; aborted to keep the daemon responsive.",
+-                        target_file_opt
+-                            .as_deref()
+-                            .or_else(|| urls.first().map(|s| s.as_str()))
+-                            .unwrap_or("")
+-                    ))
+-                }
+-            }
+-        };
++                Ok(Ok(Err(e))) => return ToolResult::error(format!("Desktop launch was not confirmed: {e:#}").chars().take(1600).collect::<String>())
++                    .with_structured(json!({"code":"launch_not_confirmed", "retryable":false})),
++                Ok(Err(e)) => return ToolResult::error(format!("Desktop launch task failed; dispatch may have occurred: {e}. Do not replay."))
++                    .with_structured(json!({"code":"outcome_unknown","dispatch_state":"unknown","cause":"broker_task_failed"})),
++                Err(_) => return ToolResult::error("Desktop launch timed out after 15s. The broker call may still dispatch; do not replay. Reconcile app/window discovery.")
++                    .with_structured(json!({"code":"outcome_unknown","dispatch_state":"unknown","cause":"broker_timeout"})),
++            }
++        };
++
++        if pid == 0 && aumid_for_uwp.is_none() {
++            // Explorer has no PID result. Never enumerate descendants of PID 0
++            // or manufacture association through name-prefix matching.
++            return ToolResult::text("Desktop Explorer accepted the launch request; verify the application independently. The requested minimized show mode is advisory; foreground and minimization are not verified.")
++                .with_structured(json!({"pid": null, "windows": [],
++                    "launch_dispatched": true, "launch_broker": "desktop_explorer",
++                    "launch_association_verified": false, "minimization_verified": false,
++                    "foreground_preserved_verified": false}));
++        }
++
++        // Shared monotonic budget for read-only discovery, including minimization discovery.
++        // Side effects remain awaited; this is not a hard deadline for ShowWindow.
++        let discovery_deadline = tokio::time::Instant::now()
++            + std::time::Duration::from_secs(12);
+ 
+         // Best-effort foreground-restore for the legacy ShellExecuteExW
+         // path. The UWP/AUMID branch already restores foreground
+@@ -2129,6 +2081,7 @@
+         let mut windows_json: Vec<serde_json::Value> = Vec::new();
+         let mut resolved_pid: u32 = pid;
+ 
++        'discovery: {
+         // UWP / packaged-app host-window resolution. `launch_uwp` returns the
+         // real packaged-app pid (e.g. CalculatorApp.exe), but a UWP app's
+         // top-level window — the HWND a caller must actually drive — is owned
+@@ -2143,10 +2096,10 @@
+         // frame can lag the activation by a few hundred ms.
+         if aumid_for_uwp.is_some() {
+             for _ in 0..10 {
+-                let host =
+-                    tokio::task::spawn_blocking(move || crate::win32::resolve_uwp_host_window(pid))
+-                        .await
+-                        .unwrap_or(None);
++                let host = match launch_discovery_probe(discovery_deadline, move || crate::win32::resolve_uwp_host_window(pid)).await {
++                    Some(value) => value,
++                    None => break 'discovery,
++                };
+                 if let Some(w) = host {
+                     windows_json = vec![json!({
+                         "window_id": w.hwnd, "title": w.title,
+@@ -2161,7 +2114,7 @@
+                     resolved_pid = w.pid;
+                     break;
+                 }
+-                tokio::time::sleep(std::time::Duration::from_millis(200)).await;
++                tokio::time::sleep_until((tokio::time::Instant::now() + std::time::Duration::from_millis(200)).min(discovery_deadline)).await;
+             }
+         }
+ 
+@@ -2169,9 +2122,13 @@
+             if !windows_json.is_empty() {
+                 break;
+             }
+-            let wins = tokio::task::spawn_blocking(move || crate::win32::list_windows(Some(pid)))
+-                .await
+-                .unwrap_or_default();
++            // Window discovery must not enter the global UIA tree per retry.
++            let wins = match launch_discovery_probe(discovery_deadline, move || {
++                crate::win32::list_windows_via_win32(Some(pid))
++            }).await {
++                Some(value) => value,
++                None => break 'discovery,
++            };
+             if !wins.is_empty() {
+                 windows_json = wins.iter().map(|w| json!({
+                     "window_id": w.hwnd, "title": w.title,
+@@ -2182,7 +2139,7 @@
+                 })).collect();
+                 break;
+             }
+-            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
++            tokio::time::sleep_until((tokio::time::Instant::now() + std::time::Duration::from_millis(200)).min(discovery_deadline)).await;
+         }
+         if windows_json.is_empty() {
+             // Launcher-stub fallback. Compute the exe basename from the
+@@ -2207,11 +2164,12 @@
+             let max_candidate_attempts: usize = if is_slow_launcher { 30 } else { 3 };
+ 
+             let basename_clone = basename_for_match.clone();
+-            let candidates_initial = tokio::task::spawn_blocking(move || {
++            let candidates_initial = match launch_discovery_probe(discovery_deadline, move || {
+                 crate::win32::related_processes(pid, &basename_clone)
+-            })
+-            .await
+-            .unwrap_or_default();
++            }).await {
++                Some(value) => value,
++                None => break 'discovery,
++            };
+ 
+             // For slow launchers we may also need to RE-SCAN candidates over
+             // time, because the wrapper may not have spawned its child yet
+@@ -2224,14 +2182,17 @@
+                 .collect();
+             let mut total_attempts: usize = 0;
+             'outer: loop {
++                if tokio::time::Instant::now() >= discovery_deadline { break 'discovery; }
+                 while let Some(candidate_pid) = candidate_queue.pop() {
+                     for _ in 0..max_candidate_attempts {
++                        if tokio::time::Instant::now() >= discovery_deadline { break 'discovery; }
+                         total_attempts += 1;
+-                        let wins = tokio::task::spawn_blocking(move || {
+-                            crate::win32::list_windows(Some(candidate_pid))
+-                        })
+-                        .await
+-                        .unwrap_or_default();
++                        let wins = match launch_discovery_probe(discovery_deadline, move || {
++                crate::win32::list_windows_via_win32(Some(candidate_pid))
++            }).await {
++                Some(value) => value,
++                None => break 'discovery,
++            };
+                         if !wins.is_empty() {
+                             windows_json = wins.iter().map(|w| json!({
+                                 "window_id": w.hwnd, "title": w.title,
+@@ -2243,7 +2204,7 @@
+                             resolved_pid = candidate_pid;
+                             break 'outer;
+                         }
+-                        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
++                        tokio::time::sleep_until((tokio::time::Instant::now() + std::time::Duration::from_millis(200)).min(discovery_deadline)).await;
+                     }
+                 }
+                 // For slow launchers, keep re-scanning descendants — the
+@@ -2253,14 +2214,15 @@
+                     break;
+                 }
+                 // Give the wrapper a moment to spawn before re-scanning.
+-                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
++                tokio::time::sleep_until((tokio::time::Instant::now() + std::time::Duration::from_millis(500)).min(discovery_deadline)).await;
+                 total_attempts += 3; // count the 500ms wait as 3 attempts
+                 let basename_rescan = basename_for_match.clone();
+-                let fresh = tokio::task::spawn_blocking(move || {
+-                    crate::win32::related_processes(pid, &basename_rescan)
+-                })
+-                .await
+-                .unwrap_or_default();
++                let fresh = match launch_discovery_probe(discovery_deadline, move || {
++                crate::win32::related_processes(pid, &basename_rescan)
++            }).await {
++                Some(value) => value,
++                None => break 'discovery,
++            };
+                 let new_ones: Vec<u32> = fresh.into_iter().filter(|p| tried.insert(*p)).collect();
+                 candidate_queue = new_ones;
+                 // Continue the outer loop regardless — even with empty
+@@ -2268,6 +2230,7 @@
+                 // total_attempts cap. The loop body handles the empty queue
+                 // by falling through to the re-scan again.
+             }
++        }
+         }
+         let pid = resolved_pid;
+ 
+@@ -2285,8 +2248,7 @@
+         //
+         // To cover (3) we spawn a background polling task that keeps
+         // looking for windows under the launched pid family for up to 5 s
+-        // and minimizes anything that materializes. The task runs detached
+-        // so the launch_app response isn't held up by it.
++        // and minimizes anything that materializes before returning.
+         //
+         // SW_SHOWMINNOACTIVE preserves the foreground while minimizing. Using
+         // SW_MINIMIZE here would itself activate the next z-order window and
+@@ -2355,13 +2317,14 @@
+                 let mut minimized: HashSet<u64> = immediate_hwnds_for_poll.into_iter().collect();
+                 let mut idle_ticks_after_any_hit: u8 = 0;
+                 let mut hit_count_total = minimized.len();
+-                for _ in 0..25 {
++                'minimize: for _ in 0..25 {
++                    if tokio::time::Instant::now() >= discovery_deadline { break; }
+                     let pre_pids_clone = pre_pids.clone();
+                     let basename_clone = basename_for_poll.clone();
+                     // Build the family pid set fresh each tick — both
+                     // descendant graph and name-relatives can grow as
+                     // launcher-stub chains spawn deeper children.
+-                    let family_new_pids: Vec<u32> = tokio::task::spawn_blocking(move || {
++                    let family_new_pids: Vec<u32> = match launch_discovery_probe(discovery_deadline, move || {
+                         let related: std::collections::HashSet<u32> =
+                             crate::win32::related_processes(parent_pid, &basename_clone)
+                                 .into_iter()
+@@ -2374,17 +2337,20 @@
+                             })
+                             .map(|p| p.pid)
+                             .collect()
+-                    })
+-                    .await
+-                    .unwrap_or_default();
++                    }).await {
++                        Some(value) => value,
++                        None => break 'minimize,
++                    };
+                     let mut tick_hits: usize = 0;
+                     for cpid in family_new_pids {
+-                        let wins = tokio::task::spawn_blocking(move || {
+-                            crate::win32::list_windows(Some(cpid))
+-                        })
+-                        .await
+-                        .unwrap_or_default();
++                        let wins = match launch_discovery_probe(discovery_deadline, move || {
++                            crate::win32::list_windows_via_win32(Some(cpid))
++                        }).await {
++                            Some(value) => value,
++                            None => break 'minimize,
++                        };
+                         for w in wins {
++                            if tokio::time::Instant::now() >= discovery_deadline { break 'minimize; }
+                             let is_new = minimized.insert(w.hwnd);
+                             if is_new {
+                                 hit_count_total += 1;
+@@ -2416,7 +2382,7 @@
+                     } else {
+                         idle_ticks_after_any_hit = 0;
+                     }
+-                    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
++                    tokio::time::sleep_until((tokio::time::Instant::now() + std::time::Duration::from_millis(200)).min(discovery_deadline)).await;
+                 }
+             })
+             .await;
+--- a/libs/cua-driver/rust/crates/platform-windows/src/win32/windows.rs
++++ b/libs/cua-driver/rust/crates/platform-windows/src/win32/windows.rs
+@@ -83,6 +83,64 @@
+     merged
+ }
+ 
++// Discovery-only helper backported verbatim from upstream 441cae0d4d40.
++// Keep the public list_windows UIA union unchanged for explicit enumeration.
++pub(crate) fn list_windows_via_win32(filter_pid: Option<u32>) -> Vec<WindowInfo> {
++    let mut windows = enumerate_via_enum_windows();
++    if let Some(pid) = filter_pid {
++        windows.retain(|window| window.pid == pid);
++    }
++    windows
++}
++
++// An already-selected exact HWND does not need a desktop-wide UIA scan.
++// Preserve the full public union and use it when Win32 cannot resolve this
++// exact target (including UIA-only modern hosts). Never accept another PID.
++pub(crate) fn list_target_windows(pid: u32, hwnd: u64) -> Vec<WindowInfo> {
++    select_target_windows(pid, hwnd, enumerate_via_enum_windows(), || list_windows(Some(pid)))
++}
++
++fn select_target_windows(
++    pid: u32, hwnd: u64, win32: Vec<WindowInfo>,
++    full_union: impl FnOnce() -> Vec<WindowInfo>,
++) -> Vec<WindowInfo> {
++    if let Some(target) = win32.into_iter().find(|w| w.pid == pid && w.hwnd == hwnd) {
++        return vec![target];
++    }
++    full_union().into_iter().filter(|w| w.pid == pid && w.hwnd == hwnd).collect()
++}
++
++#[cfg(test)]
++mod kait_target_lookup {
++    use super::*;
++    fn window(pid: u32, hwnd: u64) -> WindowInfo {
++        WindowInfo { pid, hwnd, title: "generic fixture".into(), x: 1, y: 2,
++            width: 800, height: 600, is_on_screen: false, minimized: true }
++    }
++    #[test]
++    fn exact_win32_target_never_calls_desktop_uia_and_retains_metadata() {
++        let found = select_target_windows(7, 11, vec![window(7, 12), window(7, 11)],
++            || panic!("global UIA must not run for a resolved exact target"));
++        assert_eq!(found.len(), 1);
++        assert_eq!(found[0].hwnd, 11);
++        assert!(found[0].minimized && !found[0].is_on_screen);
++        assert_eq!(found[0].width, 800);
++    }
++    #[test]
++    fn missing_win32_target_keeps_uia_only_coverage_and_exact_identity() {
++        let found = select_target_windows(7, 11, vec![window(8, 11)],
++            || vec![window(8, 11), window(7, 12), window(7, 11)]);
++        assert_eq!(found.len(), 1);
++        assert_eq!((found[0].pid, found[0].hwnd), (7, 11));
++    }
++    #[test]
++    fn foreign_or_absent_target_never_substitutes_another_window() {
++        let found = select_target_windows(7, 11, vec![window(7, 12)],
++            || vec![window(8, 11), window(7, 12)]);
++        assert!(found.is_empty());
++    }
++}
++
+ /// Walk `EnumWindows` and collect every visible, non-empty-titled
+ /// top-level window. No pid filter is applied here — the caller does that on
+ /// the merged list.
+--- a/libs/cua-driver/rust/crates/platform-windows/src/win32/mod.rs
++++ b/libs/cua-driver/rust/crates/platform-windows/src/win32/mod.rs
+@@ -6,4 +6,5 @@
+ 
+ pub use apps::{list_descendants, list_processes, related_processes, ProcessInfo};
+ pub use installed_apps::{list_installed_apps, InstalledApp};
++pub(crate) use windows::list_windows_via_win32;
+ pub use windows::{list_windows, resolve_uwp_host_window, WindowInfo};
+--- /dev/null
++++ b/libs/cua-driver/rust/crates/platform-windows/src/launch_desktop.rs
+@@ -0,0 +1,138 @@
++//! Launch user applications through the actual desktop Explorer, outside the
++//! automation runtime's kill-on-close Job. No in-Job fallback is permitted.
++use anyhow::{bail, ensure, Context, Result};
++use windows::core::{BSTR, Interface, PWSTR, VARIANT};
++use windows::Win32::Foundation::{CloseHandle, BOOL, HANDLE, HWND};
++use windows::Win32::Security::{
++    EqualSid, GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation,
++    IsValidSid, TokenElevation, TokenIntegrityLevel, TokenUIAccess, TokenUser,
++    TOKEN_ELEVATION, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER,
++};
++use windows::Win32::System::Com::{
++    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_LOCAL_SERVER,
++    COINIT_APARTMENTTHREADED,
++};
++use windows::Win32::System::JobObjects::IsProcessInJob;
++use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
++use windows::Win32::System::SystemInformation::GetWindowsDirectoryW;
++use windows::Win32::System::Threading::{
++    GetCurrentProcess, GetCurrentProcessId, OpenProcess, OpenProcessToken,
++    QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
++};
++use windows::Win32::UI::Shell::{
++    IShellDispatch2, IShellFolderViewDual, IShellWindows, IWebBrowser2, ShellWindows,
++    SWC_DESKTOP, SWFO_NEEDDISPATCH,
++};
++use windows::Win32::UI::WindowsAndMessaging::{GetShellWindow, GetWindowThreadProcessId};
++
++struct Handle(HANDLE);
++impl Drop for Handle {
++    fn drop(&mut self) { unsafe { let _ = CloseHandle(self.0); } }
++}
++struct Apartment;
++impl Drop for Apartment { fn drop(&mut self) { unsafe { CoUninitialize(); } } }
++
++fn window_pid(window: HWND) -> u32 {
++    let mut pid = 0;
++    unsafe { GetWindowThreadProcessId(window, Some(&mut pid)); }
++    pid
++}
++
++fn token(process: HANDLE) -> Result<Handle> {
++    let mut value = HANDLE::default();
++    unsafe { OpenProcessToken(process, TOKEN_QUERY, &mut value)?; }
++    Ok(Handle(value))
++}
++
++fn token_value<T: Default>(token: HANDLE, class: TOKEN_INFORMATION_CLASS) -> Result<T> {
++    let mut value = T::default();
++    let mut length = 0;
++    unsafe { GetTokenInformation(token, class, Some(&mut value as *mut T as *mut _),
++        std::mem::size_of::<T>() as u32, &mut length)?; }
++    Ok(value)
++}
++
++fn token_buffer(token: HANDLE, class: TOKEN_INFORMATION_CLASS) -> Result<Vec<usize>> {
++    let mut length = 0;
++    unsafe { let _ = GetTokenInformation(token, class, None, 0, &mut length); }
++    ensure!(length > 0 && length < 65536, "invalid token-user size");
++    let mut buffer = vec![0usize; (length as usize + std::mem::size_of::<usize>() - 1)
++        / std::mem::size_of::<usize>()];
++    unsafe { GetTokenInformation(token, class, Some(buffer.as_mut_ptr() as *mut _),
++        length, &mut length)?; }
++    Ok(buffer)
++}
++
++/// Returns only after the broker call. This API does not provide a process ID;
++/// the caller must use host-measured discovery rather than inventing one.
++pub fn launch(file: &str, arguments: &str, show: i32) -> Result<()> {
++    ensure!(!file.is_empty() && !file.contains('\0') && !arguments.contains('\0'),
++        "invalid desktop launch parameters");
++    unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?; }
++    let _apartment = Apartment;
++    let shell_window = unsafe { GetShellWindow() };
++    let shell_pid = window_pid(shell_window);
++    ensure!(!shell_window.is_invalid() && shell_pid != 0, "desktop Explorer is unavailable");
++    let process = Handle(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, shell_pid)? });
++    let mut shell_session = 0;
++    let mut our_session = 0;
++    unsafe {
++        ProcessIdToSessionId(shell_pid, &mut shell_session)?;
++        ProcessIdToSessionId(GetCurrentProcessId(), &mut our_session)?;
++    }
++    ensure!(shell_session != 0 && shell_session == our_session, "desktop session mismatch");
++    let mut image = vec![0u16; 32768];
++    let mut length = image.len() as u32;
++    unsafe { QueryFullProcessImageNameW(process.0, PROCESS_NAME_WIN32, PWSTR(image.as_mut_ptr()), &mut length)?; }
++    let actual = std::path::PathBuf::from(String::from_utf16(&image[..length as usize])?);
++    let mut windows = vec![0u16; 32768];
++    let length = unsafe { GetWindowsDirectoryW(Some(&mut windows)) } as usize;
++    ensure!(length > 0 && length < windows.len(), "Windows directory unavailable");
++    let expected = std::path::PathBuf::from(String::from_utf16(&windows[..length])?).join("explorer.exe");
++    ensure!(std::fs::canonicalize(actual)?.to_string_lossy().eq_ignore_ascii_case(
++        &std::fs::canonicalize(expected)?.to_string_lossy()), "unexpected desktop shell image");
++    let shell_token = token(process.0)?;
++    let our_token = token(unsafe { GetCurrentProcess() })?;
++    let shell_user = token_buffer(shell_token.0, TokenUser)?;
++    let our_user = token_buffer(our_token.0, TokenUser)?;
++    unsafe {
++        EqualSid((*(shell_user.as_ptr() as *const TOKEN_USER)).User.Sid,
++            (*(our_user.as_ptr() as *const TOKEN_USER)).User.Sid)?;
++    }
++    ensure!(token_value::<TOKEN_ELEVATION>(shell_token.0, TokenElevation)?.TokenIsElevated == 0,
++        "desktop broker is elevated");
++    ensure!(token_value::<u32>(shell_token.0, TokenUIAccess)? == 0, "desktop broker has UIAccess");
++    let integrity = token_buffer(shell_token.0, TokenIntegrityLevel)?;
++    let sid = unsafe { (*(integrity.as_ptr() as *const TOKEN_MANDATORY_LABEL)).Label.Sid };
++    ensure!(unsafe { IsValidSid(sid) }.as_bool(), "desktop integrity SID is invalid");
++    let count = unsafe { *GetSidSubAuthorityCount(sid) };
++    ensure!(count > 0, "desktop integrity level is unavailable");
++    let level = unsafe { *GetSidSubAuthority(sid, u32::from(count - 1)) };
++    ensure!(level < 0x3000, "desktop broker has high integrity");
++    // Stricter than merely outside our exact Job: ordinary Explorer must not
++    // be contained in ANY Job. Refuse unusual shell hosts rather than escape
++    // or weaken the runtime Job's KILL_ON_JOB_CLOSE contract.
++    let mut in_job = BOOL::default();
++    unsafe { IsProcessInJob(process.0, HANDLE::default(), &mut in_job)?; }
++    ensure!(!in_job.as_bool(), "desktop broker belongs to a Job");
++
++    let windows: IShellWindows = unsafe { CoCreateInstance(&ShellWindows, None, CLSCTX_LOCAL_SERVER)? };
++    let mut desktop_hwnd = 0;
++    let browser: IWebBrowser2 = unsafe {
++        windows.FindWindowSW(&VARIANT::default(), &VARIANT::default(), SWC_DESKTOP,
++            &mut desktop_hwnd, SWFO_NEEDDISPATCH)?.cast()?
++    };
++    let desktop_window = HWND(desktop_hwnd as isize as *mut _);
++    ensure!(desktop_hwnd != 0 && window_pid(desktop_window) == shell_pid,
++        "desktop automation object has an unexpected process");
++    let view: IShellFolderViewDual = unsafe { browser.Document()?.cast()? };
++    let broker: IShellDispatch2 = unsafe { view.Application()?.cast()? };
++    if unsafe { GetShellWindow() } != shell_window || window_pid(shell_window) != shell_pid {
++        bail!("desktop Explorer changed before dispatch");
++    }
++    // Never retry this call: an HRESULT failure may occur after dispatch.
++    unsafe { broker.ShellExecute(&BSTR::from(file), &VARIANT::from(arguments),
++        &VARIANT::from(""), &VARIANT::from("open"), &VARIANT::from(show)) }
++        .context("desktop broker dispatch may have occurred; do not replay")?;
++    Ok(())
++}
+--- a/libs/cua-driver/rust/crates/platform-windows/src/win32/installed_apps.rs
++++ b/libs/cua-driver/rust/crates/platform-windows/src/win32/installed_apps.rs
+@@ -7,7 +7,7 @@
+ //!    `IShellLinkW::GetPath`, and emits one entry per `.exe` target.
+ //!
+ //! 2. **UWP / packaged apps**: queries WinRT
+-//!    `PackageManager::FindPackagesWithPackageTypes(Main)` for every
++//!    `PackageManager::FindPackagesByUserSecurityIdWithPackageTypes(empty SID, Main)` for the current
+ //!    `Main` package installed in the current context. Builds the
+ //!    `shell:appsFolder\{PackageFamilyName}!{AppId}` launch token so
+ //!    callers can hand it to `launch_app`; `{AppId}` falls back to `App`
+@@ -245,7 +245,12 @@
+         use windows::Management::Deployment::{PackageManager, PackageTypes};
+ 
+         let pm = PackageManager::new()?;
+-        let packages = pm.FindPackagesWithPackageTypes(PackageTypes::Main)?;
++        // Empty SID means this Windows user. All-users enumeration requires
++        // administrator privileges and silently removes Store apps from an
++        // ordinary desktop driver's best-effort catalog.
++        let packages = pm.FindPackagesByUserSecurityIdWithPackageTypes(
++            &windows::core::HSTRING::new(), PackageTypes::Main,
++        )?;
+ 
+         let mut out = Vec::new();
+         for pkg in packages {
+@@ -311,7 +316,7 @@
+             // packaging stack reliably has Microsoft.WindowsCalculator and
+             // similar OS-bundled UWP apps registered for every user that's
+             // logged in interactively at least once, so a zero result usually
+-            // means PackageManager.FindPackagesWithPackageTypes failed
++            // means PackageManager.FindPackagesByUserSecurityIdWithPackageTypes failed
+             // silently (rare COM hiccup, locale issue, etc.) rather than a
+             // truly empty package set. Surfacing this in tracing lets users
+             // and triage agents (#1636) diagnose without an extra Win32 round-
+@@ -319,7 +324,7 @@
+             if v.is_empty() {
+                 tracing::warn!(
+                     target: "installed_apps",
+-                    "scan_uwp_packages: WinRT PackageManager.FindPackagesWithPackageTypes(Main) \
++                    "scan_uwp_packages: WinRT PackageManager.FindPackagesByUserSecurityIdWithPackageTypes(current user, Main) \
+                      returned 0 UWP packages. Expected at least the OS-bundled apps \
+                      (Calculator, modern Settings, Photos, ...). See #1636 — usually means \
+                      either a COM activation hiccup or a per-user package context the daemon \

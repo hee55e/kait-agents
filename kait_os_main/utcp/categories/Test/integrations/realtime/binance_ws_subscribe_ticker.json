@@ -1,0 +1,61 @@
+{
+  "name": "binance_ws_subscribe_ticker",
+  "display_name": "Binance WebSocket Ticker",
+  "description": "Subscribe to Binance public ticker stream for a symbol and receive real-time market payload.",
+  "version": "1.0.0",
+  "category": "integrations/realtime",
+  "tags": [
+    "binance",
+    "websocket",
+    "ticker",
+    "crypto"
+  ],
+  "icon_url": "https://www.binance.com/favicon.ico",
+  "tool_provider": {
+    "provider_type": "websocket",
+    "url_template": "wss://stream.binance.com:9443/ws/{symbol}@ticker",
+    "send_message": false
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "default": "btcusdt",
+        "description": "Lowercase Binance symbol (e.g., btcusdt, ethusdt)"
+      }
+    },
+    "required": [
+      "symbol"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "e": {
+        "type": "string",
+        "description": "Event type"
+      },
+      "E": {
+        "type": "integer",
+        "description": "Event time"
+      },
+      "s": {
+        "type": "string",
+        "description": "Symbol"
+      },
+      "c": {
+        "type": "string",
+        "description": "Last price"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BTCUSDT ticker",
+      "input": {
+        "symbol": "btcusdt"
+      }
+    }
+  ]
+}

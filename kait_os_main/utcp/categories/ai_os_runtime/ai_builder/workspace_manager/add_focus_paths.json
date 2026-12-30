@@ -1,0 +1,80 @@
+{
+  "name": "add_focus_paths",
+  "display_name": "Add Focus Paths",
+  "description": "워크스페이스 포커스에 파일을 추가합니다.\n\n추가된 파일은 다음 LLM 호출 시 컨텍스트에 포함됩니다.\n\n사용 예:\n- 분석에 필요한 파일 발견 시 즉시 추가\n- 관련 설정 파일, 테스트 파일 등 추가",
+  "version": "1.0.0",
+  "category": "ai_builder/workspace_manager",
+  "tags": ["focus", "context", "add", "file"],
+  "icon_url": "/tool-icons/ai_builder/add_focus_paths.svg",
+  "tool_provider": {
+    "provider_type": "workspace_manager",
+    "handler": "workspace_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "const": "add_focus_paths",
+        "description": "액션 타입 (자동 설정됨)"
+      },
+      "processor_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "프로세서 ID. 생략 시 현재 실행 중인 프로세서가 사용됩니다."
+      },
+      "paths": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "추가할 파일 경로 목록 (root_path 기준 상대 경로)"
+      }
+    },
+    "required": ["paths"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "성공 여부"
+      },
+      "added": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "실제로 추가된 경로 (이미 있던 것은 제외)"
+      },
+      "skipped": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "이미 포커스에 있어서 건너뛴 경로"
+      },
+      "updated_focus": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "업데이트 후 전체 포커스 경로 목록"
+      },
+      "message": {
+        "type": "string",
+        "description": "결과 메시지"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "단일 파일 추가",
+      "description": "분석에 필요한 파일 하나 추가",
+      "input": {
+        "action": "add_focus_paths",
+        "paths": ["src/utils/helpers.py"]
+      }
+    },
+    {
+      "name": "여러 파일 추가",
+      "description": "관련 파일들 한번에 추가",
+      "input": {
+        "action": "add_focus_paths",
+        "paths": ["src/main.py", "src/config.py", "tests/test_main.py"]
+      }
+    }
+  ]
+}

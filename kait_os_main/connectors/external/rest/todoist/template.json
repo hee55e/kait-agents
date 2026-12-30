@@ -1,0 +1,128 @@
+{
+  "connector_id": "todoist",
+  "display_name": "Todoist",
+  "description": "Todoist 태스크 도구 세트",
+  "base_url": "https://api.todoist.com",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "todoist_list_tasks",
+      "display_name": "Todoist - 태스크 목록",
+      "description": "필터 기반으로 태스크 목록을 조회합니다.",
+      "endpoint": "/rest/v2/tasks",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "Todoist filter query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "todoist_create_task",
+      "display_name": "Todoist - 태스크 생성",
+      "description": "새 태스크를 생성합니다.",
+      "endpoint": "/rest/v2/tasks",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_string": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "project_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "body_template": {
+        "content": "${content}",
+        "description": "${description}",
+        "due_string": "${due_string}",
+        "priority": "${priority}",
+        "project_id": "${project_id}"
+      }
+    },
+    {
+      "name": "todoist_update_task",
+      "display_name": "Todoist - 태스크 수정",
+      "description": "기존 태스크를 수정합니다.",
+      "endpoint": "/rest/v2/tasks/${task_id}",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_string": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
+      "body_template": {
+        "content": "${content}",
+        "description": "${description}",
+        "due_string": "${due_string}",
+        "priority": "${priority}"
+      }
+    },
+    {
+      "name": "todoist_complete_task",
+      "display_name": "Todoist - 태스크 완료",
+      "description": "태스크를 완료 처리합니다.",
+      "endpoint": "/rest/v2/tasks/${task_id}/close",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      }
+    }
+  ]
+}

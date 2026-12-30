@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Pearl Graphite
+   Pearl-white product substrate with graphite ink discipline.
+   Neutral contrast carries the UI; accent remains state-owned by --accent-primary.
+   ======================================== */
+
+[data-theme="light"][data-color-style="pearlGraphite"] {
+  --color-base: oklch(0.990 0.003 255);
+  --color-mantle: oklch(0.972 0.004 255);
+  --color-crust: oklch(0.952 0.005 255);
+  --color-surface-0: oklch(0.928 0.006 255);
+  --color-surface-1: oklch(0.902 0.007 255);
+  --color-surface-2: oklch(0.872 0.008 255);
+  --color-panel-border: oklch(0.814 0.010 255);
+  --color-overlay-0: oklch(0.590 0.012 255);
+  --color-overlay-1: oklch(0.448 0.012 255);
+  --color-text: oklch(0.214 0.012 255);
+  --color-subtext-0: oklch(0.530 0.012 255);
+  --color-subtext-1: oklch(0.408 0.012 255);
+  --shell-spotlight: oklch(from var(--accent-primary) l calc(c * 0.22) h / 0.030);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.30 0.012 255 / 0.070);
+}

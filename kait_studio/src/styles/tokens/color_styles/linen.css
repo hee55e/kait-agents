@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Linen
+   Quiet cream palette with taupe paper contrast.
+   Warmth lives in the substrate; borders stay soft.
+   ======================================== */
+
+[data-theme="light"][data-color-style="linen"] {
+  --color-base: oklch(0.984 0.012 82);
+  --color-mantle: oklch(0.956 0.016 78);
+  --color-crust: oklch(0.928 0.020 76);
+  --color-surface-0: oklch(0.890 0.024 74);
+  --color-surface-1: oklch(0.852 0.027 72);
+  --color-surface-2: oklch(0.810 0.030 70);
+  --color-panel-border: oklch(0.760 0.030 70);
+  --color-overlay-0: oklch(0.560 0.034 68);
+  --color-overlay-1: oklch(0.430 0.032 66);
+  --color-text: oklch(0.245 0.022 66);
+  --color-subtext-0: oklch(0.520 0.030 68);
+  --color-subtext-1: oklch(0.420 0.028 66);
+  --shell-spotlight: oklch(from var(--color-amber) l calc(c * 0.11) h / 0.022);
+  --panel-ambient-shadow: 0 14px 32px oklch(0.34 0.018 70 / 0.072);
+}

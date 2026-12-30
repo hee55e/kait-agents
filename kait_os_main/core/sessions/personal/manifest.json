@@ -1,0 +1,15 @@
+{
+  "type_name": "personal",
+  "entry_point": "personal_session.py",
+  "class_name": "PersonalSession",
+  "description": "1:1 개인 대화 세션",
+  "storage": {
+    "session_table": "chat_sessions",
+    "history_table": "chat_messages"
+  },
+  "features": {
+    "max_participants": 2,
+    "supports_ai_invocation": false,
+    "supports_file_attachments": true
+  }
+}

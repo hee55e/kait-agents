@@ -1,0 +1,25 @@
+{
+  "type": "perception_log",
+  "label": "Perception Log",
+  "category": "debug",
+
+  "templates": {
+    "cognitive_badge": {
+      "label": "Cognitive Badge",
+      "description": "Compact badge with expandable details",
+      "component": "./CognitiveBadgeStyle.tsx",
+      "default": true,
+      "features": ["intent_display", "confidence", "primed_tools"]
+    },
+    "detailed": {
+      "label": "Detailed",
+      "description": "Always-expanded full cognitive state view",
+      "component": "./DetailedStyle.tsx"
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["expanded", "setExpanded"]
+  }
+}

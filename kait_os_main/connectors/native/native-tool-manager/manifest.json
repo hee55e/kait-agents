@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-tool-manager",
+  "display_name": "Tool Manager",
+  "description": "Connector-first action discovery and processor binding, with raw Tool Manager and Toolsmith kept as compatibility surfaces.",
+  "icon_url": "/connector-icons/native/native-tool-manager.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "connector_tools"
+    ],
+    "capabilities": [
+      "tools.registry",
+      "tools.binding",
+      "tools.env",
+      "tools.toolsmith"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "connector_first_action_binding",
+      "summary": "Use Connector Tools to discover connector-owned actions and bind one declared action to a processor. Raw registry and Toolsmith manuals remain available only through explicit compatibility surfaces.",
+      "actions": [
+        {
+          "id": "connector_tools",
+          "tool": "connector_tools",
+          "label": "Connector Tools",
+          "description": "List connectors, inspect declared primary actions, and bind or unbind one action without exposing raw registry internals.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "tool_manager.allowed_bindings",
+        "tool_manager.env_visibility",
+        "tool_manager.delete_policy",
+        "tool_manager.processor_scope",
+        "TOOL_MANAGER_CONFIG",
+        "tool_manager.dangerous_actions",
+        "tool_manager.discovery_scope",
+        "tool_manager.binding_scope",
+        "tool_manager.env_readiness_filter"
+      ]
+    },
+    "settings_panel": "tool_manager",
+    "settings_schema": {
+      "env_key": "TOOL_MANAGER_CONFIG",
+      "format": "json",
+      "title": "Tool Manager policy",
+      "description": "Runtime policy for tool manager actions, feature blocks, processor/category scope, and environment-readiness filtering.",
+      "sections": [
+        "dangerous_actions",
+        "discovery",
+        "binding",
+        "env",
+        "delete"
+      ]
+    }
+  }
+}

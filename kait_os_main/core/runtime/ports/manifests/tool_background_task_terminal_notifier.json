@@ -1,0 +1,8 @@
+{
+  "type_name": "tool_background_task_terminal_notifier",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.tool_background_task_continuation_scheduler",
+  "target_symbol": "emit_tool_background_task_terminal_notification",
+  "invoke": true
+}

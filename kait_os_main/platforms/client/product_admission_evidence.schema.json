@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kait.local/schemas/product-admission-evidence.schema.json",
+  "title": "KAIT Product Release Admission Evidence",
+  "description": "Post-build authority-receipt binding for one product release subject and its current Engine/renderer/Desktop artifact digests. This contract does not create account, entitlement, Engine, permission, AI App signature, install, launch, or recovery authority; it only verifies receipts emitted by those canonical owners before release readiness can pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_type",
+    "subject",
+    "issued_at",
+    "valid_until",
+    "authorities"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "evidence_type": {
+      "type": "string",
+      "const": "kait.product_release_admission"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product",
+        "product_profile",
+        "version",
+        "target",
+        "source_commit",
+        "artifact_digests"
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "enum": [
+            "KAIT Client",
+            "KAIT Core"
+          ]
+        },
+        "product_profile": {
+          "type": "string",
+          "enum": [
+            "client_local",
+            "kait_core"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "win-x64",
+            "win-arm64",
+            "macos-x64",
+            "macos-arm64",
+            "linux-x64",
+            "linux-arm64"
+          ]
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{7,64}$"
+        },
+        "artifact_digests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "renderer",
+            "desktop"
+          ],
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/sha256"
+            },
+            "renderer": {
+              "$ref": "#/$defs/sha256"
+            },
+            "desktop": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_entitlement_projection",
+        "delivery_install",
+        "engine_capability",
+        "artifact_signature",
+        "permission_projection",
+        "launch_recovery"
+      ],
+      "properties": {
+        "account_entitlement_projection": {
+          "$ref": "#/$defs/receipt_binding"
+        },
+        "delivery_install": {
+          "$ref": "#/$defs/receipt_binding"
+        },
+        "engine_capability": {
+          "$ref": "#/$defs/receipt_binding"
+        },
+        "artifact_signature": {
+          "$ref": "#/$defs/receipt_binding"
+        },
+        "permission_projection": {
+          "$ref": "#/$defs/receipt_binding"
+        },
+        "launch_recovery": {
+          "$ref": "#/$defs/receipt_binding"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "receipt_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "status",
+        "verification_method",
+        "receipt_path",
+        "sha256",
+        "subject_sha256"
+      ],
+      "properties": {
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "passed"
+        },
+        "verification_method": {
+          "type": "string",
+          "enum": [
+            "canonical_service_receipt",
+            "signed_receipt",
+            "engine_attestation",
+            "clean_vm_smoke"
+          ]
+        },
+        "receipt_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "subject_sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

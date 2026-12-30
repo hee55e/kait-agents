@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-plan-title native-plan-desc">
+  <title id="native-plan-title">Plan</title>
+  <desc id="native-plan-desc">Checklist card with an active goal flag on a green app tile.</desc>
+  <defs>
+    <linearGradient id="native-plan-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58CB6C"/>
+      <stop offset="1" stop-color="#2BA349"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-plan-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="44" y="32" width="168" height="192" rx="24" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-width="14"/>
+    <rect x="68" y="58" width="28" height="28" rx="8" fill="#FFFFFF"/>
+    <path d="M75 73l6 6 12-13" fill="none" stroke="#2BA349" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="68" y="102" width="28" height="28" rx="8" fill="#FFFFFF"/>
+    <path d="M75 117l6 6 12-13" fill="none" stroke="#2BA349" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="68" y="146" width="28" height="28" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="10"/>
+    <path d="M112 72h68M112 116h68M112 160h44" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <path d="M190 134v86" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+    <path d="M190 136l46 15-46 15z" fill="#FFFFFF"/>
+  </g>
+</svg>

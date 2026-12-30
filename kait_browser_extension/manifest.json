@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "KAIT Browser Connector",
+  "short_name": "KAIT Connector",
+  "version": "2.0.0",
+  "default_locale": "en",
+  "description": "__MSG_extDescription__",
+  "minimum_chrome_version": "125",
+  "permissions": ["debugger", "tabs", "storage", "tabGroups", "nativeMessaging", "alarms"],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "KAIT Browser Connector",
+    "default_popup": "ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src ws://127.0.0.1:* ws://localhost:*"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsJxq3HTjdQ2x5bZ8KptIcV9Ga799kidSFhY5qOJAvxjJrJQGvniqOqrX6dtuK8EIkzSXhhNTB5CRJ7N3kBVVj/SiIQddedmjysHLvf/pt8kn7OjM02itOSrOtsx/LgodP2rmVfmePk0goGcjtG2VRyp29tF4WxhH8ZbK8W/FXsoDwEWzlhODIWkXk1LUGynCS+WbLP4Pa8zHOcLg8l8zVW7uBUg5X6NQhU4IMfbjlietppo3CvLopJSOrMuPczipzcEHppxJ0sZbLNNyFcc54V7HFEHhxCQbU0rB0rOubNJPtfcfwC0bZMgmDEHF3veXSW/68/w0LP8vBEPdFGO1ZwIDAQAB"
+}

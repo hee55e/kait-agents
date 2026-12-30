@@ -1,0 +1,161 @@
+{
+  "name": "ai_create",
+  "display_name": "AI Create",
+  "description": "Create a new AI instance shell for the current user. This tool creates the base AI instance only; processors/graph can be attached later. purpose is optional model-facing collaboration/routing metadata, not an authorization source.",
+  "version": "1.1.0",
+  "category": "ai_builder/ai_instance_creator",
+  "tags": [
+    "ai_create",
+    "ai_instance",
+    "create",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/profile/edit.svg",
+  "tool_provider": {
+    "provider_type": "ai_instance_creator",
+    "handler": "ai_instance_creator"
+  },
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "all"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "operation": {
+        "type": "string",
+        "enum": [
+          "create"
+        ],
+        "default": "create",
+        "description": "create: create a new AI instance shell for the current user"
+      },
+      "name": {
+        "type": "string",
+        "description": "New AI instance name"
+      },
+      "category": {
+        "type": "string",
+        "description": "AI instance category. Defaults to _uncategorized when omitted or blank."
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 20000,
+        "description": "AI instance description (optional; empty string removes description)"
+      },
+      "purpose": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 8000,
+        "description": "AI instance purpose (optional; model-facing collaboration/routing hint; empty string removes purpose)"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string"
+      },
+      "ai_instance": {
+        "type": "object",
+        "properties": {
+          "ai_instance_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create Simple AI Shell",
+      "input": {
+        "name": "Research Worker",
+        "category": "agent.research",
+        "description": "Base AI shell for later processor and graph attachment",
+        "purpose": "External research shell for evidence-backed fact finding and synthesis."
+      }
+    },
+    {
+      "name": "Create AI with Default Category",
+      "input": {
+        "name": "Untitled Builder Agent"
+      }
+    }
+  ],
+  "context_fields": [
+    "user_id"
+  ]
+}

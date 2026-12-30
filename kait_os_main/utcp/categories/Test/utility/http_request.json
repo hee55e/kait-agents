@@ -1,0 +1,24 @@
+{
+  "name": "http_request",
+  "display_name": "HTTP Request",
+  "description": "Make HTTP GET requests to any URL",
+  "category": "utility",
+  "version": "1.2.2",
+  "tool_provider": {
+    "provider_type": "http",
+    "http_method": "GET",
+    "url_template": "{url}"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "icon_url": "/tool-icons/utility/http_request.svg"
+}

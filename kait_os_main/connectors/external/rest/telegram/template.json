@@ -1,0 +1,125 @@
+{
+  "connector_id": "telegram",
+  "display_name": "Telegram",
+  "description": "Telegram Bot API 도구 세트",
+  "base_url": "https://api.telegram.org",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "telegram_get_me",
+      "display_name": "Telegram · 봇 정보 조회",
+      "description": "연결된 봇의 기본 정보를 조회합니다.",
+      "endpoint": "/bot${env.TELEGRAM_BOT_TOKEN}/getMe",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {}
+      },
+      "response_path": "$.result",
+      "treat_ok_false_as_error": true,
+      "api_error_hints": {
+        "upstream_error": "TELEGRAM_BOT_TOKEN 값이 유효한지 확인하세요."
+      }
+    },
+    {
+      "name": "telegram_send_message",
+      "display_name": "Telegram · 메시지 전송",
+      "description": "특정 채팅(chat_id)에 메시지를 전송합니다.",
+      "endpoint": "/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "대상 채팅 ID 또는 @channelusername"
+          },
+          "text": {
+            "type": "string",
+            "description": "전송할 메시지 텍스트"
+          },
+          "parse_mode": {
+            "type": "string",
+            "enum": [
+              "MarkdownV2",
+              "Markdown",
+              "HTML"
+            ],
+            "description": "메시지 파싱 모드"
+          },
+          "disable_notification": {
+            "type": "boolean",
+            "default": false,
+            "description": "무음 알림 여부"
+          },
+          "disable_web_page_preview": {
+            "type": "boolean",
+            "default": false,
+            "description": "링크 미리보기 비활성화"
+          },
+          "reply_to_message_id": {
+            "type": "integer",
+            "description": "답글 대상 메시지 ID"
+          }
+        },
+        "required": [
+          "chat_id",
+          "text"
+        ]
+      },
+      "body_template": {
+        "chat_id": "${chat_id}",
+        "text": "${text}",
+        "parse_mode": "${parse_mode}",
+        "disable_notification": "${disable_notification}",
+        "disable_web_page_preview": "${disable_web_page_preview}",
+        "reply_to_message_id": "${reply_to_message_id}"
+      },
+      "response_path": "$.result",
+      "treat_ok_false_as_error": true,
+      "api_error_hints": {
+        "upstream_error": "chat_id 권한과 TELEGRAM_BOT_TOKEN 값을 확인하세요."
+      }
+    },
+    {
+      "name": "telegram_get_updates",
+      "display_name": "Telegram · 업데이트 조회",
+      "description": "봇의 업데이트(메시지/이벤트)를 폴링 조회합니다.",
+      "endpoint": "/bot${env.TELEGRAM_BOT_TOKEN}/getUpdates",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "description": "조회 시작 update_id (다음 업데이트부터 조회)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "반환 최대 건수"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 0,
+            "description": "Long polling timeout(초)"
+          }
+        }
+      },
+      "response_path": "$.result",
+      "treat_ok_false_as_error": true,
+      "api_error_hints": {
+        "upstream_error": "TELEGRAM_BOT_TOKEN 권한/유효성을 확인하세요."
+      }
+    }
+  ]
+}

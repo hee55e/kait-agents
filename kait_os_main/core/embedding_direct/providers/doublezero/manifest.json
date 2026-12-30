@@ -1,0 +1,63 @@
+{
+  "provider": "doublezero",
+  "entry_point": "provider.py",
+  "class_name": "DoubleZeroEmbeddingProvider",
+  "display_name": "DoubleZero Billing AI Gemini Embedding",
+  "description": "Google Gemini Embedding through the DoubleZero Billing AI gateway. Supports multilingual search, RAG, classification, clustering, batch input, and 3072-dimensional vectors.",
+  "operational_status": "active",
+  "supported_models": [
+    {
+      "id": "gemini-embedding",
+      "dimensions": 3072,
+      "max_input_tokens": 2048,
+      "supports": ["batch", "multilingual", "usage", "semantic_search", "rag", "classification", "clustering"],
+      "pricing": {
+        "currency": "cr",
+        "input_per_million_tokens": 36000,
+        "output_per_million_tokens": 0
+      }
+    }
+  ],
+  "config_options": [
+    {
+      "key": "model",
+      "type": "select",
+      "default": "gemini-embedding",
+      "options": [
+        { "value": "gemini-embedding", "label": "gemini-embedding" }
+      ]
+    },
+    {
+      "key": "batch_size",
+      "type": "number",
+      "default": 32,
+      "helper": "Client-side batching only. Keep the conservative default 32; live benchmark on 2026-08-04 observed 250 items succeed and 251 fail with HTTP 400 bad_request."
+    }
+  ],
+  "presets": [
+    {
+      "id": "doublezero",
+      "label": "DoubleZero Gemini Embedding",
+      "config": {
+        "model": "gemini-embedding",
+        "batch_size": 32
+      }
+    }
+  ],
+  "auth_type": "bearer_token",
+  "api_key_env": "DOUBLEZERO_API_KEY",
+  "base_url_env": "DOUBLEZERO_BASE_URL",
+  "default_base_url": "https://billing-ai.doublezero.kr",
+  "endpoint_path": "/api/v1/embeddings",
+  "notes": [
+    "Provider id follows the endpoint/credential owner (doublezero), not the upstream Google model family name.",
+    "Input billing is 36,000 cr per 1,000,000 tokens; embeddings have no output-token charge.",
+    "The API key is resolved from explicit config or DOUBLEZERO_API_KEY and is never included in provider receipts.",
+    "Vectors are validated as finite 3072-dimensional numeric arrays and response indexes must exactly cover the submitted input order.",
+    "Live controlled probes on 2026-08-04 observed an effective 2048-token prefix window: an in-window suffix changed the vector, while the same suffix beyond the boundary left the vector exactly equal even though usage counted the oversized request.",
+
+    "Operational calls fail closed before the network when any input exceeds 2048 UTF-8 bytes. This is intentionally more conservative than the upstream 2048-token limit because no authoritative Gemini tokenizer is available locally; chunk larger inputs before embedding.",
+    "Live batch probes on 2026-08-04 observed 250 items in one request succeed and 251 fail with HTTP 400 bad_request; the client default remains 32 because the observed ceiling is not a recommended operating batch.",
+    "Selecting this provider permits new operational VectorService/Chroma writes; existing collections are not automatically migrated or reindexed."
+  ]
+}

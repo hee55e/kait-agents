@@ -1,0 +1,342 @@
+@layer components {
+/* ========================================
+     Inputs - Solid background for performance
+     ======================================== */
+  .input {
+    @apply w-full px-4 py-2.5 text-sm transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--input-bg, var(--bg-tertiary));
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-input);
+    color: var(--text-primary);
+    outline: none !important;
+  }
+
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--control-border-focus);
+    box-shadow: none;
+    background-color: var(--input-bg-focus, var(--glass-bg-light));
+  }
+
+  [data-texture="glass"] .input,
+  [data-texture="glass"] .select,
+  [data-texture="glass"] .textarea {
+    background-color: var(--input-bg, var(--glass-bg-floating-strong));
+    backdrop-filter: var(--kait-surface-blur);
+    -webkit-backdrop-filter: var(--kait-surface-blur);
+    box-shadow:
+      0 6px 18px oklch(0 0 0 / 0.08),
+      inset 0 1px 0 oklch(1 0 0 / 0.18);
+  }
+
+  [data-texture="glass"] .input:focus,
+  [data-texture="glass"] .select:focus,
+  [data-texture="glass"] .textarea:focus {
+    background-color: var(--input-bg-focus, var(--glass-bg-floating-strong));
+    backdrop-filter: var(--kait-surface-blur-heavy);
+    -webkit-backdrop-filter: var(--kait-surface-blur-heavy);
+  }
+
+  .input-sm {
+    @apply input px-3 py-2 text-xs;
+  }
+
+  .select {
+    @apply input appearance-none cursor-pointer pr-10;
+    --select-arrow-color: var(--text-muted);
+    background-image: var(--select-arrow-icon);
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+  }
+
+  .select:focus {
+    border-color: var(--control-border-focus);
+    box-shadow: none;
+  }
+
+  .select-sm {
+    @apply select px-3 py-2 text-xs pr-8;
+    background-position: right 0.625rem center;
+  }
+
+  .textarea {
+    @apply input resize-none;
+  }
+
+  .checkbox {
+    @apply cursor-pointer;
+    accent-color: var(--control-check-bg);
+    border-radius: 4px;
+    border: 1px solid var(--control-border);
+    background-color: var(--input-bg, var(--bg-tertiary));
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .checkbox:hover {
+    border-color: var(--control-border-hover);
+  }
+
+  .checkbox:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--bg-primary),
+      0 0 0 4px color-mix(in srgb, var(--border-default) 38%, transparent);
+  }
+
+  .checkbox:checked {
+    border-color: var(--control-check-border);
+    box-shadow: 0 0 0 1px oklch(from var(--control-check-bg) l c h / 0.25);
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--control-check-bg);
+  }
+
+  .field-affordance {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--control-icon-fg);
+    background: transparent;
+    border: 0;
+    outline: none;
+    transition:
+      background-color var(--duration-fast) ease-out,
+      color var(--duration-fast) ease-out,
+      opacity var(--duration-fast) ease-out;
+  }
+
+  .field-affordance:hover:not(:disabled) {
+    color: var(--control-icon-fg-hover);
+    background: var(--control-icon-bg-hover);
+  }
+
+  .field-affordance:focus-visible {
+    color: var(--control-icon-fg-hover);
+    box-shadow: var(--control-primary-focus);
+  }
+
+  .field-affordance:disabled {
+    color: var(--control-disabled-fg);
+    cursor: not-allowed;
+    opacity: 0.58;
+  }
+
+  /* ========================================
+     Panels & Cards - Solid Colors (Performance)
+     No backdrop-filter on main panels
+     ======================================== */
+  .panel {
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-md);
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between;
+    padding: var(--space-4) var(--space-6);
+    border-bottom: none;
+    background: var(--kait-surface-modal-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow:
+      0 1px 0 oklch(0 0 0 / 0.04),
+      inset 0 1px 0 0 oklch(1 0 0 / 0.05);
+  }
+
+.panel-title {
+    @apply flex items-center gap-2.5 text-sm font-semibold;
+    color: var(--text-primary);
+  }
+
+  .card {
+    @apply p-4;
+    background-color: var(--panel-bg-elevated);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-card);
+    transition: background-color var(--duration-normal) var(--easing-default),
+      border-color var(--duration-normal) var(--easing-default),
+      box-shadow var(--duration-normal) var(--easing-default);
+  }
+
+  .card-hover {
+    @apply card;
+  }
+
+  .card-hover:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--glass-border-light);
+    box-shadow: var(--shadow-lg);
+  }
+
+/* ========================================
+     Sections (Collapsible) - Sidebar Fusion
+     Header-Body 유기적 연결 + 거터리스 디자인
+     ======================================== */
+  .section {
+    /* Seamless: 경계선 없이 그라데이션 흐름 */
+    border-bottom: none;
+    background: transparent;
+    position: relative;
+  }
+
+  /* Section rhythm is spatial, not another visible rule line. */
+  .section+.section {
+    margin-top: 1px;
+  }
+
+  .section-header {
+    @apply w-full flex items-center justify-between text-xs font-medium cursor-pointer;
+    padding: var(--space-1-5) var(--space-3);
+    color: var(--text-primary);
+    position: relative;
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      color var(--duration-fast) var(--easing-default);
+    background: transparent;
+  }
+
+  .section-header:hover {
+    background: var(--surface-quiet-hover);
+  }
+
+  .section[data-expanded="true"] .section-header {
+    background: color-mix(in oklab, var(--surface-control) 28%, transparent);
+  }
+
+  /* Expanded sections force a flat header; restore hover feedback at the
+     same specificity so the disclosure remains responsive. */
+  .section[data-expanded="true"] .section-header:hover {
+    background: var(--surface-quiet-hover);
+  }
+
+  .section-content {
+    padding: 0 var(--space-2) var(--space-1-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    background: transparent;
+  }
+
+  /* Disclosure headers use the accent-free quiet wash above; the former
+     light-only strength override is no longer needed because the wash is
+     derived from text-primary and already follows the theme. */
+
+  /* ========================================
+     Form Fields
+     ======================================== */
+  .field {
+    @apply space-y-1.5;
+  }
+
+  .field-label {
+    @apply block text-xs font-medium;
+    color: var(--text-muted);
+  }
+
+  .field-helper {
+    font-size: 10px;
+    color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+  }
+
+  .focus-owner-shell {
+    position: relative;
+    border: 1px solid var(--control-shell-border, var(--border-default));
+    transition:
+      border-color 180ms var(--ease-out-expo),
+      box-shadow 180ms var(--ease-out-expo),
+      background-color 180ms ease-out;
+  }
+
+  .focus-owner-shell:focus-within {
+    border-color: var(--control-shell-border-focus, color-mix(in srgb, var(--border-default) 82%, var(--text-primary) 18%));
+    box-shadow: var(--control-shell-shadow-focus, 0 14px 30px -24px oklch(0 0 0 / 0.34));
+  }
+
+  .focus-owner-input,
+  .focus-owner-textarea,
+  .focus-owner-select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .focus-owner-input:focus,
+  .focus-owner-input:focus-visible,
+  .focus-owner-textarea:focus,
+  .focus-owner-textarea:focus-visible,
+  .focus-owner-select:focus,
+  .focus-owner-select:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .calm-focus-field {
+    transition:
+      border-color 180ms var(--ease-out-expo),
+      box-shadow 180ms var(--ease-out-expo),
+      background-color 180ms ease-out;
+  }
+
+  .calm-focus-field:focus,
+  .calm-focus-field:focus-visible {
+    border-color: var(--control-border-focus);
+    box-shadow: none;
+    background: var(--input-bg-focus, var(--bg-elevated));
+  }
+
+  /* ========================================
+     Generative Fields (AI-Driven Dynamic Forms)
+     ======================================== */
+  .generative-field-renderer {
+    @apply space-y-4;
+  }
+
+  .generative-field {
+    @apply relative p-3 rounded-lg transition-all duration-200;
+    background: oklch(from var(--color-surface-0) l c h / 0.5);
+    border: 1px solid transparent;
+  }
+
+  .generative-field:hover {
+    background: var(--color-surface-0);
+    border-color: oklch(1 0 0 / 0.06);
+  }
+
+  .generative-field:focus-within {
+    background: var(--color-surface-1);
+    border-color: color-mix(in srgb, var(--border-default) 82%, var(--text-primary) 18%);
+    box-shadow: 0 16px 32px -28px oklch(0 0 0 / 0.28);
+  }
+
+  /* Urgent field (empty required) */
+  .generative-field--urgent {
+    border-color: oklch(from var(--color-red) l c h / 0.3);
+    background: oklch(from var(--color-red) l 0.05 h / 0.1);
+  }
+
+  .generative-field--urgent:focus-within {
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 3px oklch(from var(--color-red) l c h / 0.15);
+  }
+
+  /* High priority field */
+  .generative-field--priority {
+    border-left: 2px solid var(--accent-primary);
+  }
+
+  /* Field labels within generative fields */
+  .generative-field label {
+    color: var(--text-primary);
+  }
+
+}

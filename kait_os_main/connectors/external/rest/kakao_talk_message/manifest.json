@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "connector_id": "kakao_talk_message",
+  "display_name": "Kakao Talk Message",
+  "description": "OAuth 사용자의 Kakao Talk 나와의 채팅방으로 메시지를 보내는 커넥터입니다.",
+  "icon_url": "/connector-icons/kakao.svg",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "replace_if_present",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "not_declared",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "compatibility_only",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://kauth.kakao.com/oauth/authorize",
+  "token_url": "https://kauth.kakao.com/oauth/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "conditional_client_secret_post",
+      "request_encoding": "form",
+      "use_pkce": false
+    },
+    "refresh": {
+      "client_auth_method": "conditional_client_secret_post",
+      "request_encoding": "form",
+      "include_client_id": true,
+      "refresh_token_policy": "replace_if_present"
+    }
+  },
+  "scopes": [
+    "talk_message"
+  ],
+  "client_id_env": "KAKAO_REST_API_KEY",
+  "client_secret_env": "KAKAO_CLIENT_SECRET",
+  "token_env": "KAKAO_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://kauth.kakao.com/oauth/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "KAKAO_ACCESS_TOKEN",
+      "refresh_token": "KAKAO_REFRESH_TOKEN",
+      "expires_at": "KAKAO_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "provider_group": {
+      "id": "kakao",
+      "name": "Kakao",
+      "credential_profile": "KAKAO_REST_API_KEY / KAKAO_CLIENT_SECRET"
+    },
+    "provider": "kakao",
+    "provider_surface": "talk_message",
+    "credential_profile": "kakao_oauth_user_message",
+    "official_url": "https://developers.kakao.com/docs/en/kakaotalk-message/common",
+    "documentation_url": "https://developers.kakao.com/docs/en/kakaotalk-message/rest-api",
+    "api_reference_url": "https://developers.kakao.com/docs/en/rest-api/reference",
+    "api_family": "Kakao Talk Message REST API",
+    "oauth_provider": "Kakao OAuth 2.0",
+    "base_url": "https://kapi.kakao.com",
+    "authority": "per_user_oauth_access_token",
+    "service_capabilities": [
+      "talk_message",
+      "send_to_me"
+    ],
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://developers.kakao.com/console/app",
+        "documentation_url": "https://developers.kakao.com/docs/en/kakaologin/rest-api"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "exact_match_required": true,
+        "notes": [
+          "Register the KAIT universal connector callback URL in Kakao Developers > Product Settings > Kakao Login > Redirect URI.",
+          "Enable consent item 'Send message in Kakao Talk' so the OAuth grant includes talk_message."
+        ]
+      },
+      "instructions": [
+        "Create or select a Kakao Developers application.",
+        "Enable Kakao Login and add the KAIT callback URL as a Redirect URI.",
+        "Enable the talk_message consent item.",
+        "Save the Kakao REST API key and client secret in KAIT as KAKAO_REST_API_KEY / KAKAO_CLIENT_SECRET, then connect with OAuth."
+      ]
+    },
+    "notes": "MVP는 나에게 보내기 3개 도구만 포함합니다. 친구 메시지와 Kakao Talk Channel 비즈니스 메시징은 포함하지 않습니다. 모든 전송은 정확한 인자 확인과 감사 영수증이 필요하며, 자동 재시도는 중복 전송 위험 때문에 허용하지 않습니다. 수동 access token은 약 6시간 만료되는 조건부 연결이고, credentialed live call은 아직 검증되지 않았습니다. 현재 카탈로그 아이콘은 Kakao 승인 자산으로 주장하지 않습니다.",
+    "capabilities": [
+      "send_to_me_default",
+      "send_to_me_custom_template",
+      "send_to_me_scrap"
+    ],
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/kakao_rest_connector_official_audit_2026-07-22.md"
+    },
+    "research_note": "KAIT DOCS/source/connector_oauth_first_rest_leaf_implementation_handoff_2026-08-03.md"
+  }
+}

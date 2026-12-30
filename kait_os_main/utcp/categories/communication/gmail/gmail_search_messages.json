@@ -1,0 +1,103 @@
+{
+  "name": "gmail_search_messages",
+  "icon_url": "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico",
+  "display_name": "Gmail - Search Messages",
+  "description": "Search Gmail using bounded Gmail query syntax, label filters, pagination, and optional bounded metadata hydration.",
+  "category": "communication/gmail",
+  "env_keys": ["GMAIL_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "gmail",
+    "connector_type": "rest",
+    "provider_identity": "gmail",
+    "operation": "message_search",
+    "risk_level": "safe",
+    "read_only": true,
+    "provider_content_untrusted": true,
+    "rest_api_contract_version": 1
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.gmail",
+    "function": "gmail_search_messages"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {"type": "string", "maxLength": 2048},
+      "label_ids": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {"type": "string", "minLength": 1, "maxLength": 255}
+      },
+      "include_spam_trash": {"type": "boolean", "default": false},
+      "include_metadata": {"type": "boolean", "default": false},
+      "options": {
+        "type": "object",
+        "properties": {
+          "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120},
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_results": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

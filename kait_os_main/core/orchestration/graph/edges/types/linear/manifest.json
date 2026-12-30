@@ -1,0 +1,17 @@
+{
+  "type_name": "linear",
+  "display_name": "Linear Flow",
+  "description": "Always proceeds to the next node.",
+  "class_name": "LinearEdge",
+  "entry_point": "linear_edge.py",
+  "priority": 99,
+  "ui_config": {
+    "color": "#6B7280",
+    "line_style": "solid",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": false,
+    "properties_schema": {
+      "target": {"type": "node_selector"}
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "xbrush_get_balance",
+  "icon_url": "/connector-icons/xbrush-icon.ico", "display_name": "XBRUSH - Get Balance", "description": "Get the authenticated XBRUSH Public API team point balance.", "category": "media/xbrush_public_api", "env_keys": ["XBRUSH_PUBLIC_API_KEY"], "version": "0.1.0",
+  "metadata": {"connector_id": "xbrush", "connector_type": "rest", "provider_identity": "xbrush", "read_only": true},
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_get_balance"},
+  "inputs": {"type": "object", "properties": {"options": {"type": "object", "properties": {"request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 300}}, "additionalProperties": false}}, "additionalProperties": false},
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object", "properties": {"result": {"type": "object"}}, "additionalProperties": true}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }, "status_code": {"type": "integer"}}, "required": ["success", "ok"]}
+}

@@ -1,0 +1,126 @@
+{
+  "slot_type": "file",
+  "title": "File Editor",
+  "icon": "FileCode",
+  "description": "File-based viewer/editor. Supports file reading, editing, and basic navigation. Ready for future LSP integration.",
+
+  "entry_point": "session.py",
+  "class_name": "FileViewportSession",
+  "version": "1.0.0",
+  "author": "KAIT Core Team",
+
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "supports_readonly": true,
+    "future_lsp": true
+  },
+
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "file_path": {
+        "type": "string",
+        "description": "Initial file to open"
+      },
+      "readonly": {
+        "type": "boolean",
+        "default": false,
+        "description": "Open in read-only mode"
+      },
+      "language": {
+        "type": "string",
+        "default": "auto",
+        "description": "Language mode (auto, python, javascript, json, markdown, etc.)"
+      },
+      "theme": {
+        "type": "string",
+        "default": "dark",
+        "enum": ["dark", "light"],
+        "description": "Editor theme"
+      },
+      "line_numbers": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show line numbers"
+      },
+      "word_wrap": {
+        "type": "boolean",
+        "default": false,
+        "description": "Enable word wrapping"
+      }
+    }
+  },
+
+  "stream_events": [
+    "file_state",
+    "file_opened",
+    "file_saved",
+    "cursor_moved",
+    "selection_changed",
+    "content_changed",
+    "error"
+  ],
+
+  "actions": {
+    "open_file": {
+      "description": "Open a file for editing",
+      "params": {"file_path": "string", "readonly": "boolean"}
+    },
+    "save_file": {
+      "description": "Save current file",
+      "params": {"file_path": "string"}
+    },
+    "get_content": {
+      "description": "Get current editor content",
+      "params": {}
+    },
+    "set_content": {
+      "description": "Set editor content",
+      "params": {"content": "string"}
+    },
+    "goto_line": {
+      "description": "Navigate to specific line",
+      "params": {"line": "integer", "column": "integer"}
+    },
+    "find": {
+      "description": "Find text in content",
+      "params": {"query": "string", "case_sensitive": "boolean", "regex": "boolean"}
+    },
+    "replace": {
+      "description": "Find and replace text",
+      "params": {"find": "string", "replace": "string", "all": "boolean"}
+    },
+    "get_selection": {
+      "description": "Get selected text",
+      "params": {}
+    },
+    "set_selection": {
+      "description": "Set selection range",
+      "params": {"start_line": "integer", "start_col": "integer", "end_line": "integer", "end_col": "integer"}
+    }
+  },
+
+  "tools": [
+    "viewport_file_open",
+    "viewport_file_save",
+    "viewport_file_edit",
+    "viewport_file_find"
+  ],
+
+  "dependencies": {
+    "python": [],
+    "system": []
+  },
+
+  "notes": {
+    "future_features": [
+      "LSP integration for autocomplete/diagnostics",
+      "Multi-cursor editing",
+      "Diff view for version comparison",
+      "Connector Agent workspace integration"
+    ]
+  }
+}

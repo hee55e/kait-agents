@@ -1,0 +1,22 @@
+{
+  "handler_name": "sse",
+  "provider_types": [
+    "sse"
+  ],
+  "entry_point": "sse_handler.py",
+  "class_name": "SSEHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "SSE Handler",
+  "description": "Server-Sent Events streaming",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": [
+      "httpx"
+    ]
+  }
+}

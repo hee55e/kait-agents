@@ -1,0 +1,12 @@
+{
+  "name": "meta",
+  "display_name": "Meta",
+  "description": "Meta tools for structuring the AI's reasoning process",
+  "icon": "💭",
+  "order": 100,
+  "color": "#9B59B6",
+  "tools": [
+    "sequential_thinking",
+    "tool_registry_reloader"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "template_id": "system:llm_config:openai_reasoning_balanced",
+  "scope": "system",
+  "family": "llm_config",
+  "name": "OpenAI Reasoning Balanced",
+  "slug": "openai_reasoning_balanced",
+  "description": "Balanced OpenAI reasoning preset.",
+  "category": "llm",
+  "tags": ["openai", "reasoning"],
+  "status": "active",
+  "payload_schema_version": 1,
+  "payload": {
+    "provider": "openai",
+    "model": "gpt-4.1",
+    "config": {
+      "temperature": 0.2,
+      "max_tokens": 8000
+    }
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "kait_os_main/template_catalog/system/llm_config/openai_reasoning_balanced.json"
+  },
+  "materialization": {
+    "applies_to": ["processor_unit", "llm_node"],
+    "mode": "merge"
+  },
+  "created_at": null,
+  "updated_at": null
+}

@@ -1,0 +1,107 @@
+{
+  "name": "contentful_graphql_query",
+  "display_name": "Contentful GraphQL Query",
+  "description": "Run GraphQL queries against Contentful Content API for CMS data retrieval and automation.",
+  "version": "1.0.0",
+  "category": "integrations/graphql",
+  "tags": [
+    "contentful",
+    "graphql",
+    "cms",
+    "content"
+  ],
+  "icon_url": "https://www.contentful.com/favicon.ico",
+  "env_keys": [
+    "CONTENTFUL_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://graphql.contentful.com/content/v1/spaces/{space_id}/environments/{environment_id}",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.CONTENTFUL_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "variables": "${inputs.variables}",
+      "operationName": "${inputs.operation_name}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "type": "string",
+        "description": "Contentful space ID"
+      },
+      "environment_id": {
+        "type": "string",
+        "default": "master",
+        "description": "Environment ID (default: master)"
+      },
+      "query": {
+        "type": "string",
+        "description": "GraphQL query string"
+      },
+      "operation_name": {
+        "type": "string",
+        "description": "Optional operation name"
+      },
+      "variables": {
+        "type": "object",
+        "description": "GraphQL variables",
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "skip": {
+            "type": "integer"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "space_id",
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "description": "GraphQL data payload"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "GraphQL errors"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Fetch blog posts",
+      "input": {
+        "space_id": "abc123space",
+        "query": "query ($limit: Int!) { blogPostCollection(limit: $limit) { items { sys { id } title slug } } }",
+        "variables": {
+          "limit": 5
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "tool_registry_reloader",
+  "display_name": "Tool Registry Reloader",
+  "description": "Reloads LazyToolRegistry so newly created tools are recognized. (Simple functionality only)",
+  "category": "meta",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/meta/tool_registry_reloader.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "description": "Tool name to check (optional)"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "tool_count": {"type": "integer"},
+      "tool_found": {"type": "boolean"},
+      "message": {"type": "string"}
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.utcp_file_handler",
+    "function": "reload_tool_registry"
+  }
+}

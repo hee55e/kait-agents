@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-trigger-title native-trigger-desc">
+  <title id="native-trigger-title">Trigger Manager</title>
+  <desc id="native-trigger-desc">Lightning bolt on a schedule dial on a red-orange app tile.</desc>
+  <defs>
+    <linearGradient id="native-trigger-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F97455"/>
+      <stop offset="1" stop-color="#E43D1F"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-trigger-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <circle cx="128" cy="128" r="86" fill="#FFFFFF" fill-opacity=".15" stroke="#FFFFFF" stroke-width="14"/>
+    <path d="M128 58v14M198 128h-14M128 198v-14M58 128h14" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <path d="M144 66l-46 74h32l-16 50 48-78h-32z" fill="#FFFFFF"/>
+  </g>
+</svg>

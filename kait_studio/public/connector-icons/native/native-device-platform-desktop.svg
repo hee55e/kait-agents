@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-device-platform-desktop-title native-device-platform-desktop-desc">
+  <title id="native-device-platform-desktop-title">Desktop Device Runtime</title>
+  <desc id="native-device-platform-desktop-desc">Desktop monitor broadcasting its mesh presence on a blue-teal app tile.</desc>
+  <defs>
+    <linearGradient id="native-device-platform-desktop-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3FC0DD"/>
+      <stop offset="1" stop-color="#0F93BE"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-device-platform-desktop-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="32" y="48" width="192" height="128" rx="20" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-width="14"/>
+    <path d="M92 92a51 51 0 0 1 72 0" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+    <path d="M104 106a34 34 0 0 1 48 0" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="128" cy="122" r="12" fill="#FFFFFF"/>
+    <path d="M128 176v26" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+    <path d="M90 210h76" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+  </g>
+</svg>

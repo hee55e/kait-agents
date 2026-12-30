@@ -1,0 +1,20 @@
+{
+  "handler_name": "session_history",
+  "provider_types": [
+    "session_history"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "SessionHistoryHandler",
+  "category": "context",
+  "required_extras": [],
+  "display_name": "Session History Handler",
+  "description": "Inspect session context, search/read authoritative history, and update owned session metadata",
+  "version": "1.1.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

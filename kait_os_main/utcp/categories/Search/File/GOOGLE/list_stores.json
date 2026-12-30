@@ -1,0 +1,89 @@
+{
+  "name": "file_search_list_stores",
+  "display_name": "List File Search Stores",
+  "description": "List all file search stores.\n\nUse cases:\n- View available knowledge bases\n- Check store status and document counts\n- Manage file search resources",
+  "version": "1.0.0",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "list",
+    "management",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_list_rag_stores"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable if not provided)"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stores": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "document_count": {
+              "type": "integer"
+            }
+          }
+        },
+        "description": "List of stores"
+      },
+      "count": {
+        "type": "integer",
+        "description": "Total number of stores"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List all stores",
+      "input": {}
+    },
+    {
+      "name": "List OpenAI stores",
+      "input": {
+        "provider": "openai"
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from GEMINI_API_KEY or GOOGLE_API_KEY env variable",
+    "Returns all stores for the API key",
+    "Document count may be approximate"
+  ]
+}

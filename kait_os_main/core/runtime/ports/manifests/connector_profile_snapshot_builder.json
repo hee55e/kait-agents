@@ -1,0 +1,8 @@
+{
+  "type_name": "connector_profile_snapshot_builder",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.connector_profiles.resolver",
+  "target_symbol": "build_execution_snapshot",
+  "invoke": true
+}

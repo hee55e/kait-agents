@@ -1,0 +1,24 @@
+{
+    "type": "app",
+    "label": "App Runtime",
+    "category": "visual",
+    "templates": {
+        "default": {
+            "label": "Default App Renderer",
+            "description": "Renders UI App status and preview",
+            "component": "./AppBlock.tsx",
+            "default": true
+        }
+    },
+    "props": {
+        "required": [
+            "app_id",
+            "status"
+        ],
+        "optional": [
+            "message",
+            "validation",
+            "fix_guidance"
+        ]
+    }
+}

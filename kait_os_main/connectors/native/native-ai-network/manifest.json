@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-ai-network",
+  "display_name": "AI Network",
+  "description": "AI organization discovery and worker delegation network surface.",
+  "icon_url": "/connector-icons/native/native-ai-network.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "ai_network",
+      "scan_intelligence_network",
+      "delegate_task",
+      "fetch_delegation_result"
+    ],
+    "capabilities": [
+      "ai_network.action",
+      "ai_network.scan",
+      "ai_network.delegate",
+      "ai_network.fetch_result",
+      "ai_network.worker_followthrough",
+      "ai_network.worker_ledger"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "compressed_action_tool_with_compat_primitives",
+      "summary": "AI Network exposes one social-sense action facade ai_network(action=lookup|delegate|delegate_batch|collect_batch|continue_ticket|fetch_result|open_tickets|list_tickets|list_queue|cancel); legacy primitive tools remain available as compatibility/detail surfaces.",
+      "actions": [
+        {
+          "id": "ai_network",
+          "tool": "ai_network",
+          "label": "AI Network",
+          "description": "Single social-sense facade for AI roster lookup, delegation, same-session continuation/steering, result follow-through, open obligation review, bounded current-session worker ledger recovery, continuation-queue inspection, and stopping its own delegated tickets. Action-specific policy maps to the existing primitive contracts.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "compat_primitives",
+          "label": "Compatibility primitive tools",
+          "collapsed": true,
+          "tools": [
+            "scan_intelligence_network",
+            "delegate_task",
+            "fetch_delegation_result"
+          ],
+          "description": "Original primitive tools are retained for compatibility and parity verification; new callers should prefer ai_network(action=...)."
+        },
+        {
+          "id": "followthrough",
+          "label": "Worker follow-through controls",
+          "collapsed": true,
+          "tools": [
+            "delegate_task",
+            "fetch_delegation_result"
+          ],
+          "description": "Delegation wait, timeout, and read-marker controls remain visible as detail for orchestration hygiene."
+        }
+      ],
+      "policy_surfaces": [
+        "ai_network.allowed_targets",
+        "ai_network.execution_mode",
+        "ai_network.unchecked_worker_visibility",
+        "ai_network.worker_ledger_visibility",
+        "AI_NETWORK_CONFIG",
+        "ai_network.scan.visibility",
+        "ai_network.delegation.defaults",
+
+        "ai_network.delegation.attachment_transport",
+        "ai_network.fetch.followthrough"
+      ]
+    },
+    "settings_panel": "ai_network",
+    "settings_schema": {
+      "env_key": "AI_NETWORK_CONFIG",
+      "contract_version": 1,
+      "fields": [
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "default": true,
+          "label_key": "aiNetworkConnector.schema.enabled.label",
+          "description_key": "aiNetworkConnector.schema.enabled.description"
+        },
+        {
+          "key": "dangerous_actions.scan_intelligence_network",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "aiNetworkConnector.actions.scan.label",
+          "description_key": "aiNetworkConnector.actions.scan.description"
+        },
+        {
+          "key": "dangerous_actions.delegate_task",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "aiNetworkConnector.actions.delegate.label",
+          "description_key": "aiNetworkConnector.actions.delegate.description"
+        },
+        {
+          "key": "dangerous_actions.fetch_delegation_result",
+          "type": "policy",
+          "default": "allow",
+          "label_key": "aiNetworkConnector.actions.fetch.label",
+          "description_key": "aiNetworkConnector.actions.fetch.description"
+        },
+        {
+          "key": "scan.allowed_modes",
+          "type": "multiselect",
+          "default": [
+            "discover",
+            "search",
+            "target"
+          ],
+          "options": [
+            "discover",
+            "search",
+            "target"
+          ],
+          "label_key": "aiNetworkConnector.schema.scanAllowedModes.label",
+          "description_key": "aiNetworkConnector.schema.scanAllowedModes.description"
+        },
+        {
+          "key": "scan.max_results_limit",
+          "type": "integer",
+          "default": 200,
+          "minimum": 1,
+          "maximum": 200,
+          "label_key": "aiNetworkConnector.schema.maxResults.label",
+          "description_key": "aiNetworkConnector.schema.maxResults.description"
+        },
+        {
+          "key": "scan.allowed_fields",
+          "type": "multiselect",
+          "default": [
+            "ai_instance_id",
+            "name",
+            "description",
+            "purpose",
+            "category",
+            "tags"
+          ],
+          "options": [
+            "ai_instance_id",
+            "name",
+            "description",
+            "purpose",
+            "category",
+            "tags"
+          ],
+          "label_key": "aiNetworkConnector.schema.allowedFields.label",
+          "description_key": "aiNetworkConnector.schema.allowedFields.description"
+        },
+        {
+          "key": "delegation.allowed_execution_modes",
+          "type": "multiselect",
+          "default": [
+            "async",
+            "sync"
+          ],
+          "options": [
+            "async",
+            "sync"
+          ],
+          "label_key": "aiNetworkConnector.schema.allowedExecutionModes.label",
+          "description_key": "aiNetworkConnector.schema.allowedExecutionModes.description"
+        },
+
+        {
+          "key": "delegation.allowed_attachment_modes",
+          "type": "multiselect",
+          "default": [
+            "reference_first",
+            "inline"
+          ],
+          "options": [
+            "reference_first",
+            "inline"
+          ],
+          "label_key": "aiNetworkConnector.schema.allowedAttachmentModes.label",
+          "description_key": "aiNetworkConnector.schema.allowedAttachmentModes.description"
+        },
+        {
+          "key": "delegation.default_attachment_mode",
+          "type": "select",
+          "default": "reference_first",
+          "options": [
+            "reference_first",
+            "inline"
+          ],
+          "label_key": "aiNetworkConnector.schema.defaultAttachmentMode.label",
+          "description_key": "aiNetworkConnector.schema.defaultAttachmentMode.description"
+        },
+        {
+          "key": "delegation.force_attachment_mode",
+          "type": "select_optional",
+          "default": null,
+          "options": [
+            "reference_first",
+            "inline"
+          ],
+          "label_key": "aiNetworkConnector.schema.forceAttachmentMode.label",
+          "description_key": "aiNetworkConnector.schema.forceAttachmentMode.description"
+        },
+        {
+          "key": "delegation.max_attachment_count",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 100,
+          "label_key": "aiNetworkConnector.schema.maxAttachmentCount.label",
+          "description_key": "aiNetworkConnector.schema.maxAttachmentCount.description"
+        },
+        {
+          "key": "delegation.max_attachment_bytes_per_file",
+          "type": "integer",
+          "default": 52428800,
+          "minimum": 1024,
+          "maximum": 52428800,
+          "label_key": "aiNetworkConnector.schema.maxAttachmentBytesPerFile.label",
+          "description_key": "aiNetworkConnector.schema.maxAttachmentBytesPerFile.description"
+        },
+        {
+          "key": "delegation.max_total_attachment_bytes",
+          "type": "integer",
+          "default": 104857600,
+          "minimum": 1024,
+          "maximum": 1073741824,
+          "label_key": "aiNetworkConnector.schema.maxTotalAttachmentBytes.label",
+          "description_key": "aiNetworkConnector.schema.maxTotalAttachmentBytes.description"
+        },
+        {
+          "key": "delegation.max_inline_attachment_bytes",
+          "type": "integer",
+          "default": 52428800,
+          "minimum": 1024,
+          "maximum": 1073741824,
+          "label_key": "aiNetworkConnector.schema.maxInlineAttachmentBytes.label",
+          "description_key": "aiNetworkConnector.schema.maxInlineAttachmentBytes.description"
+        },
+        {
+          "key": "delegation.max_parsed_attachment_chars",
+          "type": "integer",
+          "default": 200000,
+          "minimum": 1000,
+          "maximum": 2000000,
+          "label_key": "aiNetworkConnector.schema.maxParsedAttachmentChars.label",
+          "description_key": "aiNetworkConnector.schema.maxParsedAttachmentChars.description"
+        },
+        {
+          "key": "delegation.max_delegation_depth",
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 10,
+          "label_key": "aiNetworkConnector.schema.maxDelegationDepth.label",
+          "description_key": "aiNetworkConnector.schema.maxDelegationDepth.description"
+        },
+        {
+          "key": "delegation.max_concurrent_delegations",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 100,
+          "label_key": "aiNetworkConnector.schema.maxConcurrentDelegations.label",
+          "description_key": "aiNetworkConnector.schema.maxConcurrentDelegations.description"
+        },
+        {
+          "key": "delegation.force_execution_mode",
+          "type": "select_optional",
+          "default": null,
+          "options": [
+            "async",
+            "sync"
+          ],
+          "label_key": "aiNetworkConnector.schema.forceExecutionMode.label",
+          "description_key": "aiNetworkConnector.schema.forceExecutionMode.description"
+        },
+        {
+          "key": "delegation.default_sync_timeout_seconds",
+          "type": "integer",
+          "default": 900,
+          "minimum": 1,
+          "maximum": 3600,
+          "label_key": "aiNetworkConnector.schema.syncTimeout.label",
+          "description_key": "aiNetworkConnector.schema.syncTimeout.description"
+        },
+        {
+          "key": "fetch.default_wait_if_processing",
+          "type": "boolean",
+          "default": false,
+          "label_key": "aiNetworkConnector.schema.waitIfProcessing.label",
+          "description_key": "aiNetworkConnector.schema.waitIfProcessing.description"
+        },
+        {
+          "key": "fetch.force_mark_seen",
+          "type": "boolean_optional",
+          "default": null,
+          "label_key": "aiNetworkConnector.schema.forceMarkSeen.label",
+          "description_key": "aiNetworkConnector.schema.forceMarkSeen.description"
+        }
+      ]
+    }
+  }
+}

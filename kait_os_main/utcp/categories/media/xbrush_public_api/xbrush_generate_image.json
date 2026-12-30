@@ -1,0 +1,83 @@
+{
+  "name": "xbrush_generate_image",
+  "icon_url": "/connector-icons/xbrush-icon.ico",
+  "display_name": "XBRUSH - Generate Image",
+  "description": "Create an image with a verified dynamic XBRUSH model through a durable GenerateTask. This connector-native front door preserves provider-submit idempotency, polling, retry, materialization, and terminal delivery.",
+  "category": "media/xbrush_public_api",
+  "env_keys": ["XBRUSH_PUBLIC_API_KEY"],
+  "version": "0.1.0",
+  "metadata": {
+    "connector_id": "xbrush",
+    "connector_type": "rest",
+    "provider_identity": "xbrush",
+    "connector_generate_task_front_door": true,
+    "execution_owner": "core.generate_direct",
+    "operation": "image_generate",
+    "cost_bearing": true,
+    "risk_level": "moderate",
+    "requires_db": true,
+    "remote_generation_cancel": false,
+    "schema_validation_mode": "strict",
+    "rest_api_contract_version": 1,
+    "background_task": {"compatible": true, "contract_version": "tool_background_task.v1", "adapter": "generate_task", "task_handle": "task_id", "immediate_ack_result_kind": "background_start", "terminal_journal_event": "tool_background_task", "terminal_actor_kind": "tool_result", "terminal_result_delivery": "execution_journal_tool_result_actor_wake", "polling_role": "manual_inspection_live_tail_recovery_control", "semantic_cache_boundary": "background_mode_excluded"}
+  },
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_generate_image"},
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {"type": "string", "minLength": 1},
+      "model": {"type": "string", "minLength": 1},
+      "provider_params": {"type": "object", "additionalProperties": true},
+      "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+      "options": {
+        "type": "object",
+        "properties": {
+          "catalog_ttl_seconds": {"type": "number", "minimum": 1, "maximum": 3600},
+          "max_transport_attempts": {"type": "integer", "minimum": 1, "maximum": 4},
+          "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 300},
+          "output": {"type": "object", "additionalProperties": true}
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": ["prompt", "model"],
+    "additionalProperties": false
+  },
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object"}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }}, "required": ["success", "ok"]}
+}

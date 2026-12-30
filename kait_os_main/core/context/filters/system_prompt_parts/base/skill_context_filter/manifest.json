@@ -1,0 +1,59 @@
+{
+  "name": "Skill Context Filter",
+  "author": "KAIT System",
+  "version": "0.4.0",
+  "description": "ProcessorUnit skill profile에 따라 Skill 노출 방식을 결정합니다. skill_search와 invoke_skill이 hard-bound면 고정 짧은 지시문만 노출하고 catalog discovery를 하지 않으며, 그 외에는 compact catalog를 노출합니다. Full SKILL body는 invocation 시점에만 로드합니다. 지시문 문구는 core/skills/directives의 버전(v1 동결, v2 기본)으로 관리하며 processor.config.skills.directive_version으로 고정합니다.",
+  "entry_point": "skill_context_filter.py",
+  "class_name": "SkillContextFilter",
+  "filter_type": "skill_context",
+  "session_pinnable": true,
+  "processor_config_key": "skills",
+  "output_type": "system_prompt_parts",
+  "icon": "sparkles",
+  "tags": ["skills", "prompt-workflow", "catalog", "processor-binding"],
+  "features": [
+    "ProcessorUnit skill profile 기반 활성화",
+    "search mode(skill_search+invoke_skill hard-bound): 고정 지시문만 노출, 이름/개수/버전/동적 후보 0",
+    "catalog mode: request-scoped skill_manifest_snapshot/skill_manifest_conflicts 기반 compact catalog",
+    "compact catalog disclosure only",
+    "full body load/execution 금지"
+  ],
+  "config": {
+    "enabled": false
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id",
+      "processor_config_fingerprint",
+      "skill_context_mode",
+      "skill_manifest_snapshot_fingerprint",
+      "skill_manifest_conflicts_fingerprint",
+      "request_metadata"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "user_aware"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "dynamic",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Skill catalog disclosure follows ProcessorUnit.config.skills; this manifest only registers the filter. directive_version is carried on ProcessorSkillProfile (config.skills.directive_version).",
+    "properties": {}
+  },
+  "recommended_tool_categories": []
+}

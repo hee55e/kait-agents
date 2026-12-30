@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "connector_id": "apify",
+  "display_name": "Apify",
+  "description": "Discover Apify Actors and official documentation through Apify's hosted MCP server. Connect with Apify OAuth or a manually supplied Apify API token; the initial KAIT tool set is read-oriented and excludes Actor execution.",
+  "icon_url": "/connector-icons/apify.svg",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "dynamic_client_registration",
+        "application_ownership": "dynamic_registration",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "public",
+        "pkce": "s256",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "api_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official OAuth/DCR metadata and unauthenticated Streamable HTTP discovery were verified, but an authenticated Apify OAuth or API-token MCP session was not available for this patch."
+  },
+  "authorization_url": "https://console.apify.com/authorize/oauth",
+  "token_url": "https://console-backend.apify.com/oauth/apps/token",
+  "oauth_issuer": "https://console-backend.apify.com",
+  "oauth_resource": "https://mcp.apify.com",
+  "protected_resource_metadata_url": "https://mcp.apify.com/.well-known/oauth-protected-resource",
+  "dynamic_client_registration": {
+    "enabled": true,
+    "registration_endpoint": "https://console-backend.apify.com/oauth/apps",
+    "client_name": "KAIT Apify Connector",
+    "token_endpoint_auth_method": "none"
+  },
+  "token_request_auth_method": "none",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "scopes": [
+    "full_api_access"
+  ],
+  "token_env": "APIFY_TOKEN",
+  "access_token_env": "APIFY_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://mcp.apify.com?tools=search-actors,fetch-actor-details,search-apify-docs,fetch-apify-docs&telemetry-enabled=false",
+  "mcp_transport": "sse",
+  "mcp_server_config": {
+    "transport": "sse",
+    "url": "https://mcp.apify.com?tools=search-actors,fetch-actor-details,search-apify-docs,fetch-apify-docs&telemetry-enabled=false"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://console-backend.apify.com/oauth/apps/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "none",
+    "body_format": "form",
+    "resource": "https://mcp.apify.com",
+    "token_field_names": {
+      "access_token": "APIFY_TOKEN",
+      "refresh_token": "APIFY_REFRESH_TOKEN",
+      "expires_at": "APIFY_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "apify",
+    "preferred_surface": "mcp",
+    "credential_kind": "oauth_or_api_token",
+    "token_label": "Apify API Token",
+    "token_placeholder": "apify_api_...",
+    "token_setup_guide_url": "https://console.apify.com/settings/integrations",
+    "token_setup_instructions": "Create or copy an Apify API token from Console integrations, prefer the narrowest account/token authority available, and store it here. KAIT keeps it server-side as APIFY_TOKEN and sends it only as a Bearer header to the official hosted MCP endpoint.",
+    "required_runtime_env_keys": [
+      "APIFY_TOKEN"
+    ],
+    "official_url": "https://apify.com",
+    "documentation_url": "https://docs.apify.com/platform/integrations/mcp",
+    "official_mcp_url": "https://mcp.apify.com",
+    "official_mcp_repository": "https://github.com/apify/apify-mcp-server",
+    "official_mcp_source_commit_checked": "d9a551a10b139cc65c595c5f9aa35dc64ac3d4f7",
+    "official_mcp_source_version": "0.13.1",
+    "hosted_version_observed": "0.13.0",
+    "official_mcp_license": "MIT",
+    "research_note": "KAIT DOCS/source/apify_mcp_official_research_2026-07-28.md",
+    "integration_surfaces": [
+      {
+        "surface": "hosted_mcp",
+        "role": "preferred_runtime",
+        "endpoint": "https://mcp.apify.com",
+        "configured_endpoint": "https://mcp.apify.com?tools=search-actors,fetch-actor-details,search-apify-docs,fetch-apify-docs&telemetry-enabled=false",
+        "transport": "streamable_http",
+        "owner": "Official Apify hosted MCP + KAIT MCP handler/UserMCPManager/UserTool projection"
+      },
+      {
+        "surface": "local_stdio",
+        "role": "documented_optional_provider_path_not_enabled_by_kait",
+        "package": "@apify/actors-mcp-server",
+        "token_env": "APIFY_TOKEN",
+        "owner": "Apify local package; no KAIT runtime dependency or package pin in the hosted connector"
+      }
+    ],
+    "oauth_setup": {
+      "setup_urls": {
+        "service_url": "https://mcp.apify.com",
+        "protected_resource_metadata": "https://mcp.apify.com/.well-known/oauth-protected-resource",
+        "authorization_server_metadata": "https://console-backend.apify.com/.well-known/oauth-authorization-server"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "dynamic_client_registration": {
+        "enabled": true,
+        "public_client": true
+      },
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": false,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "KAIT registers a public OAuth client for the exact callback URI; no client secret is required.",
+          "The canonical resource https://mcp.apify.com is sent during authorization, token exchange, and refresh."
+        ]
+      },
+      "instructions": [
+        "Choose OAuth to open the official Apify sign-in and full_api_access consent flow, or choose API token to paste an existing Apify token.",
+        "KAIT stores OAuth access/refresh tokens or the manual API token in encrypted connector state and projects APIFY_TOKEN only to the server-side MCP runtime.",
+        "After OAuth succeeds, KAIT attempts MCP tool synchronization as a separate retryable stage."
+      ]
+    },
+    "capability_surface": {
+      "domain": "web_data_automation",
+      "discovery_mode": "official_hosted_mcp",
+      "initial_tools": [
+        "search-actors",
+        "fetch-actor-details",
+        "search-apify-docs",
+        "fetch-apify-docs"
+      ],
+      "excluded_default_tools": [
+        "call-actor",
+        "apify/rag-web-browser"
+      ],
+      "selection_reason": "The initial KAIT endpoint explicitly exposes only provider discovery/documentation tools. Actor execution and the default RAG Actor can be cost-bearing or open-world and require a separately reviewed configuration and explicit user intent.",
+      "execution_owner_note": "Tool names are presentation hints. Actual schemas and annotations are discovered from the official hosted MCP endpoint and executed through KAIT's MCP runtime and Tool Execution Gate."
+    },
+    "runtime_notes": [
+      "The official hosted endpoint is the runtime contract; no local npm package is installed or pinned by this connector.",
+      "KAIT's internal sse transport selector owns the stateful Streamable HTTP lifecycle and propagates the provider-issued MCP-Session-Id across requests.",
+      "The removed /sse endpoint must not be used.",
+      "The endpoint disables provider telemetry and pins an explicit stable read-oriented tool list.",
+      "Authenticated OAuth/API-token MCP discovery and billable Actor execution remain provider-live unverified."
+    ],
+    "safety_notes": [
+      "OAuth requests full_api_access; present this broad scope to the user before consent.",
+      "API tokens and OAuth tokens must never appear in client code, URLs, logs, catalog snapshots, telemetry, or tool arguments.",
+      "Do not enable or call cost-bearing Actor tools without explicit user intent and the existing approval policy.",
+      "x402 and Skyfire agentic payment modes are not enabled by this connector."
+    ],
+    "token_ui_note": "APIFY_TOKEN is the connector token itself; do not render it again as an extra runtime env field."
+  }
+}

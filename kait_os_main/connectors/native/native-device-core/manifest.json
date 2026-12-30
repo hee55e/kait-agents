@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-device-core",
+  "display_name": "Device Mesh",
+  "description": "기기 런타임 간 identity, pairing, presence, inbox/outbox, task envelope를 관리하는 native device mesh core입니다.",
+  "icon_url": "/connector-icons/native/native-device-core.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_categories": [
+      "device"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "owner_backed_management_surface",
+      "summary": "Device Mesh is managed through its authenticated API and service control plane; no synthetic UTCP tool is declared for this connector.",
+      "actions": [
+        {
+          "id": "manage-device-mesh",
+          "label": "Manage device mesh",
+          "description": "Register identities, pair devices, advertise capabilities, project presence, and exchange inbox/outbox envelopes through the Device Mesh API/service owner.",
+          "execution_owner": "kait_os_main/routers/device_mesh.py + kait_os_main/services/device_mesh/**",
+          "risk": "medium",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "device_mesh.identity_and_pairing",
+        "device_mesh.capability_and_presence",
+        "device_mesh.envelope_queues"
+      ]
+    },
+    "device_mesh": {
+      "role": "core",
+      "contract_version": 1,
+      "owns": [
+        "device_identity",
+        "device_pairing",
+        "device_presence",
+        "device_capability_advertisement",
+        "device_inbox",
+        "device_outbox",
+        "device_task_envelope",
+        "device_sync_cursor"
+      ],
+      "forbidden_owners": [
+        "raw_remote_db_access",
+        "platform_specific_permission_execution",
+        "transport_specific_protocol_implementation"
+      ],
+      "default_transports": [
+        "lan",
+        "relay"
+      ],
+      "optional_transports": [
+        "bluetooth",
+        "webrtc"
+      ]
+    }
+  }
+}

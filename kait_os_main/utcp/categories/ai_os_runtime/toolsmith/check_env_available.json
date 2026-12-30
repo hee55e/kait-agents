@@ -1,0 +1,112 @@
+{
+  "name": "check_env_available",
+  "display_name": "Check Environment Available",
+  "description": "도구에 필요한 환경변수가 설정되어 있는지 확인합니다. 도구를 바인딩하기 전에 사용 가능 여부를 확인할 때 사용하세요. 여러 도구를 한 번에 확인할 수도 있습니다.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/toolsmith/check_env_available.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "description": "확인할 도구 이름 (단일 도구)"
+      },
+      "tool_names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "확인할 도구 이름 목록 (여러 도구)"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object"
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.discovery",
+    "function": "check_env_available"
+  }
+}

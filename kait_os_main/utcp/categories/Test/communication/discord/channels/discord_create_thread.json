@@ -1,0 +1,100 @@
+{
+  "name": "discord_create_thread",
+  "display_name": "Discord - Create Thread",
+  "description": "Discord에서 스레드를 생성합니다. 메시지 기반 스레드 또는 독립 스레드를 만들 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "스레드를 생성할 채널 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "스레드 이름 (1-100자)"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "스레드를 시작할 메시지 ID (선택사항, 없으면 독립 스레드 생성)"
+      },
+      "auto_archive_duration": {
+        "type": "integer",
+        "description": "자동 보관 시간(분) - 60, 1440, 4320, 10080",
+        "enum": [
+          60,
+          1440,
+          4320,
+          10080
+        ],
+        "default": 1440
+      },
+      "type": {
+        "type": "integer",
+        "description": "스레드 타입 (10=공개 스레드, 11=공개 스레드, 12=비공개 스레드)",
+        "enum": [
+          10,
+          11,
+          12
+        ],
+        "default": 11
+      }
+    },
+    "required": [
+      "channel_id",
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "생성된 스레드 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "스레드 이름"
+      },
+      "type": {
+        "type": "integer",
+        "description": "스레드 타입"
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "부모 채널 ID"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/threads",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "name": "${inputs.name}",
+      "auto_archive_duration": "${inputs.auto_archive_duration}",
+      "type": "${inputs.type}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "공개 스레드 생성",
+        "input": {
+          "channel_id": "1234567890",
+          "name": "토론 스레드",
+          "auto_archive_duration": 1440
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Sage
+   Muted eucalyptus light palette.
+   Green should read as calm air, not selected state everywhere.
+   ======================================== */
+
+[data-theme="light"][data-color-style="sage"] {
+  --color-base: oklch(0.976 0.010 142);
+  --color-mantle: oklch(0.948 0.014 142);
+  --color-crust: oklch(0.920 0.018 143);
+  --color-surface-0: oklch(0.884 0.021 144);
+  --color-surface-1: oklch(0.848 0.024 145);
+  --color-surface-2: oklch(0.806 0.027 146);
+  --color-panel-border: oklch(0.746 0.028 146);
+  --color-overlay-0: oklch(0.548 0.034 148);
+  --color-overlay-1: oklch(0.424 0.032 150);
+  --color-text: oklch(0.235 0.026 148);
+  --color-subtext-0: oklch(0.518 0.030 148);
+  --color-subtext-1: oklch(0.414 0.028 150);
+  --shell-spotlight: oklch(from var(--color-green) l calc(c * 0.08) h / 0.022);
+  --panel-ambient-shadow: 0 14px 32px oklch(0.34 0.020 148 / 0.070);
+}

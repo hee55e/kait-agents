@@ -1,0 +1,103 @@
+{
+  "name": "search_graph",
+  "display_name": "Search Graph",
+  "description": "현재 그래프에서 노드를 텍스트/타입/도구명 기준으로 검색합니다. 필요 시 매칭된 노드와 연결된 엣지도 함께 반환합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "search",
+    "query",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/search_graph.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_search",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_search"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "노드 ID/라벨/타입/tool_name에 대한 검색어"
+      },
+      "node_type": {
+        "type": "string",
+        "description": "노드 타입 필터 (예: llm_node, tool_node, processor)"
+      },
+      "tool_name": {
+        "type": "string",
+        "description": "tool_node의 tool_name exact match 필터"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 50,
+        "description": "최대 반환 노드 수"
+      },
+      "include_edges": {
+        "type": "boolean",
+        "default": true,
+        "description": "매칭 노드와 연결된 엣지 포함 여부"
+      },
+      "include_config": {
+        "type": "boolean",
+        "default": false,
+        "description": "노드 상세 config 포함 여부"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "count": {
+        "type": "integer"
+      },
+      "nodes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "summary": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "tool 노드 검색",
+      "input": {
+        "node_type": "tool_node",
+        "query": "search",
+        "limit": 20
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ]
+  }
+}

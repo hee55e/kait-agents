@@ -1,0 +1,8 @@
+{
+  "type_name": "system_context_filter_seed_runner",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.bootstrap.system_context_filters",
+  "target_symbol": "ensure_system_context_filters",
+  "invoke": true
+}

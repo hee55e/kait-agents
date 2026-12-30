@@ -1,0 +1,106 @@
+{
+    "name": "list_app_versions",
+    "display_name": "List App Versions",
+    "description": "List all versions of an app with timestamps. Like Claude's version dropdown, shows the complete version history.",
+    "version": "1.0.0",
+    "category": "viewport",
+    "tags": [
+        "app",
+        "version",
+        "history",
+        "artifact"
+    ],
+    "metadata": {
+        "output_type": "version_list"
+    },
+    "icon_url": "/tool-icons/viewport/list_app_versions.svg",
+    "tool_provider": {
+        "provider_type": "native",
+        "module": "tools.handlers.viewport",
+        "function": "list_app_versions"
+    },
+    "ai_guidance": {
+        "when_to_use": [
+            "User asks how many versions an app has",
+            "User wants to see version history",
+            "User says 'show me all versions', 'show me the version history'"
+        ]
+    },
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "App identifier (kebab-case, e.g., 'counter-app')"
+            }
+        },
+        "required": [
+            "app_id"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string"
+            },
+            "current_version": {
+                "type": "integer"
+            },
+            "versions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "version": {
+                            "type": "integer"
+                        },
+                        "persisted_at": {
+                            "type": "string"
+                        },
+                        "title": {
+                            "type": "string"
+                        },
+                        "is_current": {
+                            "type": "boolean"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "examples": [
+        {
+            "name": "List versions of counter-app",
+            "input": {
+                "app_id": "counter-app"
+            },
+            "output": {
+                "app_id": "counter-app",
+                "current_version": 3,
+                "versions": [
+                    {
+                        "version": 1,
+                        "persisted_at": "2026-01-09T06:00:00Z",
+                        "title": "Counter App",
+                        "is_current": false
+                    },
+                    {
+                        "version": 2,
+                        "persisted_at": "2026-01-09T06:30:00Z",
+                        "title": "Counter App",
+                        "is_current": false
+                    },
+                    {
+                        "version": 3,
+                        "persisted_at": "2026-01-09T07:00:00Z",
+                        "title": "✨ Awesome Counter ✨",
+                        "is_current": true
+                    }
+                ]
+            }
+        }
+    ]
+}

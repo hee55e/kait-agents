@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-ui-app-title native-ui-app-desc">
+  <title id="native-ui-app-title">UI App</title>
+  <desc id="native-ui-app-desc">A layered prototype window with editing nodes on a violet app tile.</desc>
+  <defs>
+    <linearGradient id="native-ui-app-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-ui-app-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="42" y="54" width="172" height="142" rx="22" stroke-width="14"/>
+    <path d="M42 92h172" stroke-width="12" opacity=".7"/>
+    <circle cx="68" cy="73" r="7" fill="#FFFFFF" stroke="none"/>
+    <circle cx="91" cy="73" r="7" fill="#FFFFFF" stroke="none" opacity=".75"/>
+    <rect x="70" y="120" width="116" height="48" rx="12" stroke-width="12"/>
+    <circle cx="70" cy="120" r="9" fill="#FFFFFF" stroke="none"/>
+    <circle cx="186" cy="168" r="9" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>

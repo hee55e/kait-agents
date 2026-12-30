@@ -1,0 +1,124 @@
+{
+  "name": "get_graph",
+  "display_name": "Get Current Graph",
+  "description": "현재 AI 인스턴스의 그래프 구조를 조회합니다. 노드, 엣지, 진입점 정보를 반환합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "query",
+    "view",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/get_graph.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_get_current",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_get_current"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "include_details": {
+        "type": "boolean",
+        "default": true,
+        "description": "노드/엣지의 상세 설정 포함 여부"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "full",
+          "summary",
+          "mermaid"
+        ],
+        "default": "full",
+        "description": "반환 형식:\n- full: 전체 JSON\n- summary: 요약 (노드/엣지 수, 구조)\n- mermaid: Mermaid 다이어그램 문법"
+      },
+      "validate": {
+        "type": "boolean",
+        "default": false,
+        "description": "(선택) True일 경우 GraphAnalyzer를 사용한 그래프 구조 검증 결과 포함. validation.is_valid, validation.errors, validation.warnings 포함"
+      },
+      "max_nodes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "응답에 포함할 최대 노드 수 (선택)"
+      },
+      "max_edges": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "응답에 포함할 최대 엣지 수 (선택)"
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 200000,
+        "description": "format=mermaid일 때 출력 문자열 최대 길이 제한 (선택)"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "nodes": {
+        "type": "object",
+        "description": "노드 맵 {node_id: node_config}"
+      },
+      "edges": {
+        "type": "array",
+        "description": "엣지 목록"
+      },
+      "entry_node_id": {
+        "type": "string",
+        "description": "진입 노드 ID"
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "node_count": {
+            "type": "integer"
+          },
+          "edge_count": {
+            "type": "integer"
+          },
+          "node_types": {
+            "type": "object"
+          }
+        }
+      },
+      "mermaid": {
+        "type": "string",
+        "description": "format=mermaid일 때 다이어그램 코드"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "전체 그래프 조회",
+      "input": {}
+    },
+    {
+      "name": "요약 조회",
+      "input": {
+        "format": "summary"
+      }
+    },
+    {
+      "name": "Mermaid 다이어그램",
+      "input": {
+        "format": "mermaid"
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ]
+  }
+}

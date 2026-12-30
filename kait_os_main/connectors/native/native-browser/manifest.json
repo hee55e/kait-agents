@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-browser",
+  "display_name": "Browser",
+  "description": "Browser automation capability surface for visible/managed browser sessions, extraction, screenshots, and asset capture.",
+  "icon_url": "/connector-icons/native/native-browser.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "browser",
+    "utcp_tools": [
+      "browser",
+      "browser_login_input",
+      "browser_screen_memory"
+    ],
+    "capabilities": [
+      "browser.sessions",
+      "browser.navigation",
+      "browser.extraction",
+      "browser.screenshot",
+      "browser.asset_capture",
+      "browser.owner_login_input",
+      "browser.screen_memory"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "Browser is a single high-density action tool over session lifecycle, navigation, extraction, interaction, screenshots, and asset capture.",
+      "actions": [
+        {
+          "id": "browser",
+          "tool": "browser",
+          "label": "Browser",
+          "description": "Open/control browser sessions, inspect pages, interact, capture screenshots, and collect browser assets.",
+          "risk": "high",
+          "presentation": "primary"
+        },
+        {
+          "id": "browser_screen_memory",
+          "tool": "browser_screen_memory",
+          "label": "Screen memory",
+          "description": "Keep a screen the Owner chose to remember and recall it later; stores only what is passed in, never captures on a timer.",
+          "risk": "moderate",
+          "presentation": "secondary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "runtime-modes",
+          "label": "Runtime modes",
+          "collapsed": true,
+          "tools": [
+            "browser"
+          ],
+          "description": "The browser(action/kind=...) manual owns visible Chromium attachment, managed sessions, page actions, extraction, network/storage, and asset capture."
+        },
+        {
+          "id": "screen-memory",
+          "label": "Screen memory",
+          "collapsed": true,
+          "tools": [
+            "browser_screen_memory"
+          ],
+          "description": "browser_screen_memory(action=remember|recall|forget) keeps an already-captured screenshot under the Owner's own store and returns kept screens as visible images."
+        }
+      ],
+      "policy_surfaces": [
+        "browser.visible_attachment",
+        "browser.script_execution",
+        "browser.file_url_navigation",
+        "browser.session_scope",
+        "browser.download_capture",
+        "browser.screen_memory"
+      ]
+    }
+  }
+}

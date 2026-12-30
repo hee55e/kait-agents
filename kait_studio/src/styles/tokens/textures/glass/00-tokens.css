@@ -1,0 +1,343 @@
+/* Glass texture tokens and semantic surface mappings. */
+
+/* ========================================
+   Texture: Glass
+   Refactored around a frosted backplane, crisp tonal foreground,
+   thin edge definition, and restrained ambient depth.
+   ======================================== */
+
+[data-texture="glass"] {
+  /* ── Liquid Glass: kait-bg-* are used internally for glass fill calculations.
+     bg-primary must retain a real (opaque) dark color so non-glass components
+     that use var(--bg-primary) directly don’t lose their background. ── */
+  --kait-bg-base: oklch(from var(--color-base) l c h / 0.0);
+  --kait-bg-panel: oklch(from var(--color-crust) calc(l + 0.02) calc(c * 0.7) h / 0.0);
+  --kait-bg-card: oklch(from var(--color-surface-0) calc(l + 0.025) calc(c * 0.65) h / 0.0);
+  --bg-primary: var(--color-base);
+  /* bg-secondary/tertiary/elevated: glass-tinted overlays for components
+     that layer on top of the dark base without a backdrop-filter surface. */
+  --bg-secondary: color-mix(in oklab, var(--color-crust) 92%, white 8%);
+  --bg-tertiary: color-mix(in oklab, var(--color-surface-0) 90%, white 10%);
+  --bg-elevated: color-mix(in oklab, var(--color-surface-1) 88%, white 12%);
+  --bg-hover: oklch(1 0 0 / calc(var(--texture-glass-hover-alpha, 0.14) * 0.88));
+  --bg-active: oklch(1 0 0 / calc(var(--texture-glass-hover-alpha, 0.14) * 1.2));
+  /* Dark canvas bg: inject slight blue-violet tint so backdrop-filter blur
+     produces a visually distinct frosted result against the near-black base.
+     Pure #000000 blurred = still #000000, making glass invisible on dark. */
+  --workspace-canvas-bg: oklch(0.10 0.018 268);
+
+  /* ── Blur: stronger default for real frosted-glass feel ── */
+  --glass-blur: blur(var(--texture-glass-blur, 28px)) saturate(var(--texture-glass-saturation, 180%));
+  --glass-blur-soft: blur(calc(var(--texture-glass-blur, 28px) * 0.52)) saturate(calc(var(--texture-glass-saturation, 180%) * 0.85));
+  --glass-blur-heavy: blur(var(--texture-glass-blur-heavy, 42px)) saturate(var(--texture-glass-saturation-heavy, 220%));
+
+  /* ── Glass surface fills: semi-transparent, backdrop bleeds through ── */
+  --glass-bg-panel: oklch(
+    from var(--color-crust)
+    calc(l + 0.04)
+    calc(c * 0.55)
+    h / 0.28
+  );
+  --glass-bg-floating: oklch(
+    from var(--color-mantle)
+    calc(l + 0.06)
+    calc(c * 0.52)
+    h / 0.36
+  );
+  --glass-bg-floating-strong: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.05)
+    calc(c * 0.5)
+    h / 0.46
+  );
+
+  /* ── Borders: crisper white edge for glass definition ── */
+  --glass-border-color: oklch(1 0 0 / var(--texture-glass-border-alpha, 0.16));
+  --glass-border-strong-color: oklch(1 0 0 / var(--texture-glass-border-strong-alpha, 0.28));
+  --glass-divider: oklch(1 0 0 / calc(var(--texture-glass-border-alpha, 0.16) * 0.55));
+
+  /* ── Top highlight: strong 1px rim light, essential for liquid glass ── */
+  --glass-top-highlight: inset 0 1px 0 oklch(1 0 0 / var(--texture-glass-highlight-alpha, 0.52)),
+                         inset 0 2px 4px oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.52) * 0.28));
+  --glass-bottom-shade: inset 0 -1px 0 oklch(0 0 0 / 0.18),
+                        inset 0 -3px 8px oklch(0 0 0 / var(--texture-glass-ambient-opacity, 0.22));
+
+  --glass-button-fill: oklch(1 0 0 / 0.10);
+  --glass-button-fill-hover: oklch(1 0 0 / 0.17);
+  --glass-button-fill-active: oklch(1 0 0 / 0.24);
+
+  /* ── Edge gradient: brighter top-left highlight, subtle bottom-right shade ── */
+  --glass-edge-background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / var(--texture-glass-highlight-alpha, 0.58)) 0%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.58) * 0.35)) 35%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.58) * 0.08)) 65%,
+    oklch(0 0 0 / var(--texture-glass-border-strong-alpha, 0.14)) 100%
+  );
+  --glass-edge-blend-mode: overlay;
+
+
+  --control-bg: color-mix(in oklab, var(--glass-bg-floating) 90%, transparent);
+  --control-bg-hover: color-mix(in oklab, var(--glass-bg-floating) 82%, transparent);
+  --control-bg-active: color-mix(
+    in oklch,
+    var(--glass-bg-floating) 74%,
+    var(--texture-glass-accent-soft) 26%
+  );
+  --backdrop-filter-panel: var(--glass-blur);
+  --backdrop-filter-overlay: var(--glass-blur-soft);
+
+  --texture-glass-accent-fill: color-mix(
+    in oklch,
+    var(--color-style-glass-accent-fill) var(--texture-glass-accent-weight, 48%),
+    white 18%
+  );
+  --texture-glass-accent-fill-hover: color-mix(
+    in oklch,
+    var(--color-style-glass-accent-fill-hover) var(--texture-glass-accent-hover-weight, 54%),
+    white 18%
+  );
+  --texture-glass-accent-soft: oklch(
+    from var(--texture-glass-accent-fill)
+    l
+    calc(c * 0.62)
+    h / var(--texture-glass-accent-muted-alpha, 0.1)
+  );
+  --texture-glass-accent-glow: oklch(
+    from var(--texture-glass-accent-fill)
+    calc(l + 0.02)
+    calc(c * 0.92)
+    h / var(--texture-glass-accent-glow-alpha, 0.08)
+  );
+
+  --glass-surface-tint: none;
+
+  /* ── Surface fill: white frosted layer over blurred backdrop ── */
+  --glass-surface-fill:
+    linear-gradient(
+      145deg,
+      oklch(1 0 0 / var(--texture-glass-surface-alpha, 0.22)) 0%,
+      oklch(1 0 0 / calc(var(--texture-glass-surface-alpha, 0.22) * 0.45)) 40%,
+      var(--glass-bg-panel) 70%,
+      oklch(0 0 0 / var(--texture-glass-ambient-opacity, 0.14)) 100%
+    );
+  --glass-surface-fill-raised:
+    linear-gradient(
+      145deg,
+      oklch(1 0 0 / var(--texture-glass-surface-elevated-alpha, 0.28)) 0%,
+      oklch(1 0 0 / calc(var(--texture-glass-surface-elevated-alpha, 0.28) * 0.38)) 38%,
+      var(--glass-bg-floating) 68%,
+      oklch(0 0 0 / calc(var(--texture-glass-ambient-opacity, 0.14) * 1.15)) 100%
+    );
+  --glass-chrome-fill:
+    linear-gradient(
+      180deg,
+      oklch(1 0 0 / calc(var(--texture-glass-surface-alpha, 0.22) * 0.85)) 0%,
+      oklch(1 0 0 / calc(var(--texture-glass-surface-alpha, 0.22) * 0.18)) 55%,
+      oklch(0 0 0 / calc(var(--texture-glass-ambient-opacity, 0.12) * 0.5)) 100%
+    );
+  --glass-surface-stack:
+    var(--glass-surface-fill);
+  --glass-surface-stack-raised:
+    var(--glass-surface-fill-raised);
+  --glass-chrome-stack:
+    var(--glass-chrome-fill);
+
+  /* ── Panel bg: keep a real dark semi-transparent value for components that use
+     --panel-bg directly (no .panel-surface class). The glass ::before pseudo-
+     element handles the actual frosted fill for classed surfaces. ── */
+  --panel-bg: var(--glass-bg-panel);
+  --panel-bg-elevated: var(--glass-bg-floating);
+  --input-bg: var(--kait-surface-modal-solid);
+  --input-bg-focus: var(--kait-surface-modal-solid);
+  --btn-bg-hover: oklch(1 0 0 / calc(var(--texture-glass-hover-alpha, 0.12) * 0.8));
+  --hover-bg: var(--btn-bg-hover);
+
+  --kait-surface-popup: var(--glass-bg-floating-strong);
+  --kait-surface-popup-solid: var(--glass-bg-floating-strong);
+  --kait-surface-modal: var(--glass-bg-floating-strong);
+  --kait-surface-modal-solid: var(--glass-bg-floating-strong);
+  --kait-surface-tooltip: color-mix(in oklab, var(--glass-bg-floating-strong) 92%, black 8%);
+  --kait-border-edge: var(--glass-border-color);
+  --kait-border-docked: color-mix(in srgb, var(--glass-border-color) 84%, var(--glass-divider) 16%);
+  --kait-overlay-dimmer: oklch(0 0 0 / 0.34);
+  --kait-overlay-dimmer-heavy: oklch(0 0 0 / 0.5);
+  --kait-surface-blur: var(--glass-blur-soft);
+  --kait-surface-blur-heavy: var(--glass-blur);
+  --kait-overlay-blur: blur(10px) saturate(120%);
+
+  --shadow-sm:
+    0 calc(var(--texture-glass-shadow-y, 10px) * 0.4) calc(var(--texture-glass-shadow-blur, 24px) * 0.4) oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.44) * 0.6)),
+    0 0 0 1px oklch(1 0 0 / var(--texture-glass-border-alpha, 0.06));
+  --shadow-md:
+    0 var(--texture-glass-shadow-y, 12px) var(--texture-glass-shadow-blur, 32px) oklch(0 0 0 / var(--texture-glass-shadow-opacity, 0.64)),
+    0 0 0 1px oklch(1 0 0 / var(--texture-glass-border-alpha, 0.08));
+  --shadow-lg:
+    0 calc(var(--texture-glass-shadow-y, 12px) * 1.5) calc(var(--texture-glass-shadow-blur, 32px) * 1.5) oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.64) * 1.2)),
+    0 0 0 1px oklch(1 0 0 / var(--texture-glass-border-strong-alpha, 0.1));
+  --shadow-xl:
+    0 calc(var(--texture-glass-shadow-y, 12px) * 2) calc(var(--texture-glass-shadow-blur, 32px) * 2) oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.64) * 1.4)),
+    0 0 0 1px oklch(1 0 0 / var(--texture-glass-border-strong-alpha, 0.12));
+
+  --shadow-glow:
+    0 0 var(--texture-glass-glow-blur, 36px)
+      color-mix(in oklab, var(--texture-glass-accent-glow) calc(var(--texture-glass-glow-opacity, 1) * 100%), transparent);
+  --panel-ambient-shadow:
+    0 16px var(--texture-glass-ambient-blur, 42px) oklch(0 0 0 / var(--texture-glass-ambient-opacity, 0.1));
+
+
+  --border-default: var(--glass-border-color);
+  --border-subtle: var(--glass-divider);
+  --border-strong: var(--glass-border-strong-color);
+  --panel-border: color-mix(in srgb, var(--glass-border-color) 92%, transparent);
+
+  --radius-sm: max(8px, calc(var(--texture-glass-radius-button, 14px) - 4px));
+  --radius-md: var(--texture-glass-radius-input, 14px);
+  --radius-lg: var(--texture-glass-radius-button, 16px);
+  --radius-xl: var(--texture-glass-radius-card, 20px);
+  --radius-2xl: var(--texture-glass-radius-panel, 22px);
+  --radius-card: var(--texture-glass-radius-card, 20px);
+  --radius-modal: calc(var(--texture-glass-radius-panel, 22px) + 2px);
+  --radius-button: var(--texture-glass-radius-button, 16px);
+  --radius-input: var(--texture-glass-radius-input, 14px);
+  --radius-panel: var(--texture-glass-radius-panel, 22px);
+
+  --shell-accent-1: color-mix(in oklab, var(--texture-glass-accent-soft) 52%, transparent);
+  --shell-accent-2: oklch(1 0 0 / 0.04);
+  --shell-spotlight: oklch(1 0 0 / 0.04);
+
+  --grid-lines: oklch(1 0 0 / 0.015);
+  --grid-dots: oklch(1 0 0 / 0.02);
+
+  --kait-accent-interactive-surface: color-mix(
+    in oklch,
+    var(--texture-glass-accent-fill) 72%,
+    white 28%
+  );
+  --kait-accent-interactive-surface-hover: color-mix(
+    in oklch,
+    var(--kait-accent-interactive-surface) 88%,
+    white 12%
+  );
+  --kait-accent-interactive-border: oklch(from var(--texture-glass-accent-fill) l calc(c * 0.6) h / 0.55);
+  --kait-accent-interactive-icon-glow: drop-shadow(0 0 6px oklch(from var(--texture-glass-accent-fill) l c h / 0.45));
+  --kait-accent-interactive-shadow:
+    0 12px 28px oklch(0 0 0 / 0.22),
+    0 0 0 1px oklch(from var(--texture-glass-accent-fill) l calc(c * 0.28) h / 0.18),
+    inset 0 1px 0 oklch(1 0 0 / 0.26);
+
+}
+
+/* ========================================
+   Dark theme: glass surface fill reinforcement
+   On dark backgrounds (#000 base), backdrop-filter blur produces near-black
+   results that are visually indistinguishable from a solid surface.
+   Increase the white frosted overlay so panels are clearly distinct from
+   the canvas even when the blurred backdrop is very dark.
+   ======================================== */
+[data-theme="dark"][data-texture="glass"],
+:root:not([data-theme="light"])[data-texture="glass"] {
+  --bg-secondary: color-mix(in oklab, var(--color-crust) 96%, white 4%);
+  --bg-tertiary: color-mix(in oklab, var(--color-surface-0) 94%, white 6%);
+  --bg-elevated: color-mix(in oklab, var(--color-surface-1) 92%, white 8%);
+
+  --glass-bg-panel: oklch(
+    from var(--color-crust)
+    calc(l + 0.015)
+    calc(c * 0.38)
+    h / 0.44
+  );
+  --glass-bg-floating: oklch(
+    from var(--color-mantle)
+    calc(l + 0.02)
+    calc(c * 0.35)
+    h / 0.56
+  );
+  --glass-bg-floating-strong: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.022)
+    calc(c * 0.32)
+    h / 0.72
+  );
+
+  --glass-border-color: oklch(1 0 0 / calc(var(--texture-glass-border-alpha, 0.14) * 0.58));
+  --glass-border-strong-color: oklch(
+    1 0 0 / calc(var(--texture-glass-border-strong-alpha, 0.24) * 0.52)
+  );
+  --glass-divider: oklch(1 0 0 / calc(var(--texture-glass-border-alpha, 0.14) * 0.24));
+
+  --glass-top-highlight: inset 0 1px 0 oklch(
+      1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.52) * 0.42)
+    ),
+    inset 0 2px 4px oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.52) * 0.10));
+  --glass-bottom-shade: inset 0 -1px 0 oklch(0 0 0 / 0.24),
+    inset 0 -4px 12px oklch(0 0 0 / calc(var(--texture-glass-ambient-opacity, 0.22) * 1.35));
+
+  --glass-button-fill: oklch(1 0 0 / 0.05);
+  --glass-button-fill-hover: oklch(1 0 0 / 0.08);
+  --glass-button-fill-active: oklch(1 0 0 / 0.12);
+
+  --glass-edge-background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.58) * 0.30)) 0%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.58) * 0.12)) 34%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.58) * 0.03)) 64%,
+    oklch(0 0 0 / calc(var(--texture-glass-border-strong-alpha, 0.14) * 0.42)) 100%
+  );
+  --glass-edge-blend-mode: normal;
+
+  --glass-surface-fill:
+    linear-gradient(
+      145deg,
+      oklch(1 0 0 / 0.16) 0%,
+      oklch(1 0 0 / 0.06) 28%,
+      var(--glass-bg-panel) 62%,
+      oklch(0 0 0 / calc(var(--texture-glass-ambient-opacity, 0.18) * 1.15)) 100%
+    );
+  --glass-surface-fill-raised:
+    linear-gradient(
+      145deg,
+      oklch(1 0 0 / 0.20) 0%,
+      oklch(1 0 0 / 0.08) 26%,
+      var(--glass-bg-floating) 58%,
+      oklch(0 0 0 / calc(var(--texture-glass-ambient-opacity, 0.18) * 1.35)) 100%
+    );
+  --glass-chrome-fill:
+    linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.12) 0%,
+      oklch(1 0 0 / 0.03) 44%,
+      oklch(0 0 0 / 0.16) 100%
+    );
+  --glass-surface-stack: var(--glass-surface-fill);
+  --glass-surface-stack-raised: var(--glass-surface-fill-raised);
+  --glass-chrome-stack: var(--glass-chrome-fill);
+
+  --kait-surface-popup: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.02)
+    calc(c * 0.28)
+    h / 0.78
+  );
+  --kait-surface-popup-solid: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.02)
+    calc(c * 0.28)
+    h / 0.82
+  );
+  --kait-surface-modal: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.024)
+    calc(c * 0.26)
+    h / 0.80
+  );
+  --kait-surface-modal-solid: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.024)
+    calc(c * 0.26)
+    h / 0.86
+  );
+  --kait-surface-tooltip: color-mix(in oklab, var(--kait-surface-modal-solid) 92%, black 8%);
+  --input-bg: var(--kait-surface-modal-solid);
+  --input-bg-focus: color-mix(in oklab, var(--kait-surface-modal-solid) 94%, white 6%);
+}

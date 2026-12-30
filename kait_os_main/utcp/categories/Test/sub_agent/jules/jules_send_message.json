@@ -1,0 +1,35 @@
+{
+  "name": "jules_send_message",
+  "description": "Sends a message to Jules within an active session.",
+  "icon_url": "/tool-icons/external_agent/jules_send_message.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url": "https://jules.googleapis.com/v1alpha/sessions/{session_id}:sendMessage",
+    "headers": {
+      "x-goog-api-key": "${env.JULES_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "The ID of the session."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "The message to send to the agent."
+      }
+    },
+    "required": [
+      "session_id",
+      "prompt"
+    ]
+  },
+  "category": "external_agent"
+}

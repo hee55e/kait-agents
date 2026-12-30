@@ -1,0 +1,184 @@
+{
+  "name": "bfl_flux2_klein_9b_edit_image",
+  "display_name": "BFL FLUX.2 [Klein 9B] - Edit Image",
+  "description": "Black Forest Labs FLUX.2 [Klein 9B]로 입력 이미지를 편집합니다. 기본 입력 이미지는 필수이며, 최대 4장의 참조 이미지를 base64 또는 URL로 함께 전달할 수 있습니다.",
+  "category": "media/image",
+  "icon_url": "/tool-icons/external/black-forest-labs.svg",
+  "env_keys": [
+    "BFL_API_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 편집 지시 프롬프트"
+      },
+      "input_image": {
+        "type": "string",
+        "description": "기준 이미지. URL 또는 base64 문자열. 값을 직접 주지 않으면 첫 번째 첨부 이미지를 사용합니다."
+      },
+      "input_image_2": {
+        "type": "string",
+        "description": "추가 참조 이미지 2. URL 또는 base64 문자열."
+      },
+      "input_image_3": {
+        "type": "string",
+        "description": "추가 참조 이미지 3. URL 또는 base64 문자열."
+      },
+      "input_image_4": {
+        "type": "string",
+        "description": "추가 참조 이미지 4. URL 또는 base64 문자열."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 너비(px). 생략 시 입력 이미지 너비를 따릅니다."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 높이(px). 생략 시 입력 이미지 높이를 따릅니다."
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 높이기 위한 선택적 시드"
+      },
+      "safety_tolerance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "default": 2,
+        "description": "입출력 moderation 허용치. 0이 가장 엄격합니다."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png"
+        ],
+        "default": "jpeg",
+        "description": "다운로드할 결과 이미지 포맷"
+      },
+      "filename": {
+        "type": "string",
+        "description": "첨부 이미지 중 우선 기준으로 사용할 파일명/URL"
+      },
+      "reference_filenames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 4,
+        "description": "여러 첨부 중 우선순위를 지정할 파일명 목록. 첨부 순서가 input_image~input_image_4에 반영됩니다."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "string",
+        "description": "BFL delivery signed URL"
+      },
+      "downloaded_data": {
+        "type": "string",
+        "description": "BFL delivery URL에서 즉시 내려받은 base64 이미지 데이터"
+      },
+      "downloaded_mime_type": {
+        "type": "string",
+        "description": "다운로드된 이미지 MIME 타입"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.bfl.ai/v1/flux-2-klein-9b",
+    "http_method": "POST",
+    "headers": {
+      "accept": "application/json",
+      "x-key": "${env.BFL_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "input_image": "${inputs.input_image}",
+      "input_image_2": "${inputs.input_image_2}",
+      "input_image_3": "${inputs.input_image_3}",
+      "input_image_4": "${inputs.input_image_4}",
+      "width": "${inputs.width}",
+      "height": "${inputs.height}",
+      "seed": "${inputs.seed}",
+      "safety_tolerance": "${inputs.safety_tolerance}",
+      "output_format": "${inputs.output_format}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "input_image": "${attachments.images[0].base64}",
+        "input_image_2": "${attachments.images[1].base64}",
+        "input_image_3": "${attachments.images[2].base64}",
+        "input_image_4": "${attachments.images[3].base64}"
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "input_image",
+        "input_image_2",
+        "input_image_3",
+        "input_image_4",
+        "width",
+        "height",
+        "seed"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "${operation_name}",
+      "operation_path": "polling_url",
+      "completion_field": "status",
+      "completion_value": "Ready",
+      "failure_values": [
+        "Task not found",
+        "Request Moderated",
+        "Content Moderated",
+        "Error",
+        "Failed"
+      ],
+      "result_path": "result.sample",
+      "poll_interval_seconds": 1,
+      "max_wait_seconds": 300,
+      "download_result": true
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 20,
+      "progress_poll_interval": 1,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "입력 이미지는 upstream 기준 필수지만, KAIT wrapper에서는 첫 번째 첨부 이미지를 input_image로 자동 주입할 수 있습니다.",
+      "추가 첨부 이미지는 순서대로 input_image_2 ~ input_image_4로 채워집니다.",
+      "FLUX.2 [Klein 9B]는 속도와 품질의 균형을 노리는 라인입니다.",
+      "BFL delivery URL은 약 10분 후 만료되므로 handler가 즉시 이미지를 다운로드해 base64로 반환합니다."
+    ],
+    "tags": [
+      "image",
+      "editing",
+      "bfl",
+      "flux",
+      "klein",
+      "multi-reference",
+      "async"
+    ]
+  }
+}

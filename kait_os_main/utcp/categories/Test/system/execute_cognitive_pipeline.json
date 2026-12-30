@@ -1,0 +1,55 @@
+{
+  "name": "execute_cognitive_pipeline",
+  "description": "Execute KAIT's cognitive pipeline through MCP integration",
+  "icon_url": "/tool-icons/system/status.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "ai_instance_id": {
+        "type": "string",
+        "description": "UUID of the AI instance to use"
+      },
+      "session_id": {
+        "type": "string",
+        "description": "UUID of the conversation session"
+      },
+      "user_message": {
+        "type": "string",
+        "description": "User's input message"
+      }
+    },
+    "required": [
+      "ai_instance_id",
+      "session_id",
+      "user_message"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "mcp",
+    "server_name": "kait_mcp",
+    "tool_name": "execute_cognitive_pipeline",
+    "config": {
+      "mcpServers": {
+        "kait_mcp": {
+          "transport": "stdio",
+          "command": "python",
+          "args": [
+            "-m",
+            "fastmcp",
+            "run",
+            "kait_os_main.mcp_tools"
+          ],
+          "env": {
+            "MCP_USER_ID": "${MCP_USER_ID}",
+            "DATABASE_URL": "${DATABASE_URL}"
+          }
+        }
+      }
+    }
+  },
+  "artifact": {
+    "type": "text",
+    "storage": "ephemeral",
+    "auto_save": false
+  }
+}

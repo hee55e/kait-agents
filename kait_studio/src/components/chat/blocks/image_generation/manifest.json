@@ -1,0 +1,18 @@
+{
+  "type": "image_generation",
+  "label": "Image",
+  "category": "media",
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Default view for Image",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    }
+  },
+  "props": {
+    "required": [
+      "block"
+    ]
+  }
+}

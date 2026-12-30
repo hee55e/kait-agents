@@ -1,0 +1,50 @@
+{
+    "provider": "whisper",
+    "entry_point": "provider.py",
+    "class_name": "WhisperProvider",
+    "display_name": "OpenAI Whisper",
+    "version": "1.0.0",
+    "description": "OpenAI Whisper Speech-to-Text (Local/API)",
+    "icon": "mic",
+    "color": "#10A37F",
+    "config_options": [
+        {
+            "key": "model_size",
+            "type": "select",
+            "label": "Model Size",
+            "default": "base",
+            "options": [
+                {
+                    "value": "tiny",
+                    "label": "Tiny (Fastest)"
+                },
+                {
+                    "value": "base",
+                    "label": "Base"
+                },
+                {
+                    "value": "small",
+                    "label": "Small"
+                },
+                {
+                    "value": "medium",
+                    "label": "Medium"
+                },
+                {
+                    "value": "large",
+                    "label": "Large (Most Accurate)"
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "id": "whisper-local",
+            "display_name": "Local Whisper",
+            "description": "로컬 장치에서 실행되는 Whisper",
+            "config": {
+                "model_size": "base"
+            }
+        }
+    ]
+}

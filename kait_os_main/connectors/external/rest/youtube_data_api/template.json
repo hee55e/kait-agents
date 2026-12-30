@@ -1,0 +1,475 @@
+{
+  "contract_version": 1,
+  "connector_id": "youtube_data_api",
+  "display_name": "YouTube Data API",
+  "description": "YouTube Data API v3 public metadata를 fixed provider endpoints와 typed API-key-only inputs로 조회합니다.",
+  "base_url": "https://www.googleapis.com",
+  "allowed_origins": [
+    "https://www.googleapis.com"
+  ],
+  "authorization_strategy": "none",
+  "env_keys": [
+    "YOUTUBE_DATA_API_KEY"
+  ],
+  "tools": [
+    {
+      "name": "youtube_search_public",
+      "display_name": "YouTube 공개 검색",
+      "description": "공개 video, channel 또는 playlist를 검색합니다. search.list의 별도 Search Queries quota bucket에서 호출당 1을 사용하며 next page는 opaque page token으로만 이어갑니다.",
+      "endpoint": "/youtube/v3/search",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "검색어"
+          },
+          "resource_type": {
+            "type": "string",
+            "enum": [
+              "video",
+              "channel",
+              "playlist"
+            ],
+            "default": "video",
+            "description": "검색할 공개 resource 유형"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5,
+            "description": "반환할 결과 수"
+          },
+          "page_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "이전 응답의 opaque next_page_token"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "date"
+            ],
+            "default": "relevance",
+            "description": "공식 search.list 정렬 방식"
+          },
+          "published_after": {
+            "type": "string",
+            "format": "date-time",
+            "description": "이 시각 이후에 생성된 resource만 조회하는 RFC3339 timestamp"
+          },
+          "published_before": {
+            "type": "string",
+            "format": "date-time",
+            "description": "이 시각 이전에 생성된 resource만 조회하는 RFC3339 timestamp"
+          },
+          "region_code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO 3166-1 alpha-2 region code"
+          },
+          "relevance_language": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "description": "검색 결과 관련 언어 힌트"
+          },
+          "safe_search": {
+            "type": "string",
+            "enum": [
+              "none",
+              "moderate",
+              "strict"
+            ],
+            "default": "moderate",
+            "description": "공식 safeSearch filter"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet",
+        "q": "${inputs.query}",
+        "type": "${inputs.resource_type}",
+        "maxResults": "${inputs.max_results}",
+        "pageToken": "${inputs.page_token}",
+        "order": "${inputs.order}",
+        "publishedAfter": "${inputs.published_after}",
+        "publishedBefore": "${inputs.published_before}",
+        "regionCode": "${inputs.region_code}",
+        "relevanceLanguage": "${inputs.relevance_language}",
+        "safeSearch": "${inputs.safe_search}"
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 300000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "token",
+        "items_path": "$.items",
+        "next_token_path": "$.nextPageToken"
+      }
+    },
+    {
+      "name": "youtube_get_videos",
+      "display_name": "YouTube 영상 상세 조회",
+      "description": "최대 50개의 공개 video ID를 한 호출로 조회하고 snippet, contentDetails, statistics, status를 반환합니다. 호출당 shared quota 1을 사용합니다.",
+      "endpoint": "/youtube/v3/videos",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{6,64}$"
+            },
+            "description": "공개 YouTube video ID 목록"
+          },
+          "hl": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "description": "localization 언어 힌트"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet,contentDetails,statistics,status",
+        "id": "${inputs.id}",
+        "hl": "${inputs.hl}"
+      },
+      "query_param_serializers": {
+        "id": {
+          "mode": "join",
+          "separator": ","
+        }
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 500000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "youtube_get_channels",
+      "display_name": "YouTube 채널 상세 조회",
+      "description": "최대 50개의 공개 channel ID를 조회하고 snippet, contentDetails, statistics, status를 반환합니다. 호출당 shared quota 1을 사용합니다.",
+      "endpoint": "/youtube/v3/channels",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{6,64}$"
+            },
+            "description": "공개 YouTube channel ID 목록"
+          },
+          "hl": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "description": "localization 언어 힌트"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet,contentDetails,statistics,status",
+        "id": "${inputs.id}",
+        "hl": "${inputs.hl}"
+      },
+      "query_param_serializers": {
+        "id": {
+          "mode": "join",
+          "separator": ","
+        }
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 500000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "youtube_get_playlists",
+      "display_name": "YouTube 재생목록 상세 조회",
+      "description": "최대 50개의 공개 playlist ID를 조회하고 snippet, contentDetails, status를 반환합니다. 호출당 shared quota 1을 사용합니다.",
+      "endpoint": "/youtube/v3/playlists",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{6,128}$"
+            },
+            "description": "공개 YouTube playlist ID 목록"
+          },
+          "hl": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "description": "localization 언어 힌트"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet,contentDetails,status",
+        "id": "${inputs.id}",
+        "hl": "${inputs.hl}"
+      },
+      "query_param_serializers": {
+        "id": {
+          "mode": "join",
+          "separator": ","
+        }
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 400000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "youtube_list_playlist_items",
+      "display_name": "YouTube 재생목록 항목 조회",
+      "description": "하나의 공개 playlist의 항목을 최대 50개 조회합니다. next page는 opaque page token으로만 이어가며 호출당 shared quota 1을 사용합니다.",
+      "endpoint": "/youtube/v3/playlistItems",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{6,128}$",
+            "description": "공개 YouTube playlist ID"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "반환할 결과 수"
+          },
+          "page_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "이전 응답의 opaque next_page_token"
+          },
+          "video_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{6,64}$",
+            "description": "선택: 특정 video ID로 결과를 좁힙니다."
+          }
+        },
+        "required": [
+          "playlist_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet,contentDetails,status",
+        "playlistId": "${inputs.playlist_id}",
+        "maxResults": "${inputs.max_results}",
+        "pageToken": "${inputs.page_token}",
+        "videoId": "${inputs.video_id}"
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 500000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "token",
+        "items_path": "$.items",
+        "next_token_path": "$.nextPageToken"
+      }
+    },
+    {
+      "name": "youtube_list_comment_threads",
+      "display_name": "YouTube 댓글 스레드 조회",
+      "description": "하나의 공개 video의 top-level comment threads만 최대 100개 조회합니다. part=snippet만 요청하므로 inline replies는 포함하지 않으며 전체 replies 조회 도구가 아닙니다. 호출당 shared quota 1을 사용합니다.",
+      "endpoint": "/youtube/v3/commentThreads",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{6,64}$",
+            "description": "공개 YouTube video ID"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "반환할 comment thread 수"
+          },
+          "page_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "이전 응답의 opaque next_page_token"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "time",
+              "relevance"
+            ],
+            "default": "time",
+            "description": "comment thread 정렬"
+          },
+          "search_terms": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "선택: 댓글 text 검색어"
+          },
+          "text_format": {
+            "type": "string",
+            "enum": [
+              "plainText",
+              "html"
+            ],
+            "default": "plainText",
+            "description": "댓글 text 반환 형식"
+          }
+        },
+        "required": [
+          "video_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "key": "${env.YOUTUBE_DATA_API_KEY}",
+        "part": "snippet",
+        "videoId": "${inputs.video_id}",
+        "maxResults": "${inputs.max_results}",
+        "pageToken": "${inputs.page_token}",
+        "order": "${inputs.order}",
+        "searchTerms": "${inputs.search_terms}",
+        "textFormat": "${inputs.text_format}"
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 750000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "token",
+        "items_path": "$.items",
+        "next_token_path": "$.nextPageToken"
+      }
+    }
+  ]
+}

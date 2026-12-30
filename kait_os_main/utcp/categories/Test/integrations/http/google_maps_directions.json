@@ -1,0 +1,97 @@
+{
+  "name": "google_maps_directions",
+  "display_name": "Google Maps Directions",
+  "description": "Get route directions between origin and destination using Google Maps Directions API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "google-maps",
+    "directions",
+    "routing",
+    "travel"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GOOGLE_MAPS_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://maps.googleapis.com/maps/api/directions/json",
+    "method": "GET",
+    "query_params": {
+      "origin": "${inputs.origin}",
+      "destination": "${inputs.destination}",
+      "mode": "${inputs.mode}",
+      "departure_time": "${inputs.departure_time}",
+      "alternatives": "${inputs.alternatives}",
+      "language": "${inputs.language}",
+      "key": "${env.GOOGLE_MAPS_API_KEY}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "origin": {
+        "type": "string",
+        "description": "Origin address or lat,lng"
+      },
+      "destination": {
+        "type": "string",
+        "description": "Destination address or lat,lng"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "driving",
+          "walking",
+          "bicycling",
+          "transit"
+        ],
+        "default": "driving",
+        "description": "Travel mode"
+      },
+      "departure_time": {
+        "type": "string",
+        "description": "Departure time (e.g., now or unix timestamp)"
+      },
+      "alternatives": {
+        "type": "boolean",
+        "default": false,
+        "description": "Return alternative routes"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Response language"
+      }
+    },
+    "required": [
+      "origin",
+      "destination"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "status": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Driving route",
+      "input": {
+        "origin": "Seoul Station",
+        "destination": "Incheon International Airport",
+        "mode": "driving"
+      }
+    }
+  ]
+}

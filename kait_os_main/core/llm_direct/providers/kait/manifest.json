@@ -1,0 +1,52 @@
+{
+  "provider": "kait",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "KaitProvider",
+  "display_name": "KAIT Provider",
+  "version": "1.0.0",
+  "description": "KAIT Control Plane gateway - 구독 하나로 모든 provider/모델 사용 (BYOK 불필요). 예산·사용량·증빙이 자동 기록됩니다.",
+  "icon": "kait",
+  "color": "#0B57D0",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "KAIT 계정 연결 (Device)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "Project API Key",
+      "kind": "api_key",
+      "env_key": "KAIT_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "device_code",
+    "base_url_env": "KAIT_BASE_URL",
+    "default_base_url": "http://localhost:8080",
+    "device_code_path": "/v1/oauth/device/code",
+    "token_path": "/v1/oauth/token",
+    "client_id": "kait-os-main"
+  },
+  "api_endpoint": "/v1/gateway/chat/completions",
+  "supported_models": [
+    {
+      "id": "kait/gpt-4o",
+      "display_name": "GPT-4o (via KAIT)",
+      "description": "OpenAI GPT-4o, KAIT gateway 경유 (원장/증빙 기록)",
+      "supports": ["text", "tools"],
+      "context_window": 128000,
+      "max_output_tokens": null
+    },
+    {
+      "id": "kait/claude-sonnet",
+      "display_name": "Claude Sonnet (via KAIT)",
+      "description": "Anthropic Claude Sonnet, KAIT gateway 경유 (원장/증빙 기록)",
+      "supports": ["text", "tools"],
+      "context_window": 200000,
+      "max_output_tokens": null
+    }
+  ]
+}

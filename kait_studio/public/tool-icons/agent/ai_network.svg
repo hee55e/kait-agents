@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-ai-network-title native-ai-network-desc">
+  <title id="native-ai-network-title">AI Network</title>
+  <desc id="native-ai-network-desc">Connected AI nodes orbiting a shared network hub.</desc>
+  <g fill="none" stroke="#8CA2BA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 78 128 128l48-50M80 178l48-50 48 50M54 128h148"/>
+  </g>
+  <circle cx="128" cy="128" r="34" fill="#EEF3FF" stroke="#41516E" stroke-width="14"/>
+  <circle cx="128" cy="128" r="12" fill="#796CF0"/>
+  <circle cx="80" cy="78" r="22" fill="#EAF9FF" stroke="#2FB7E8" stroke-width="12"/>
+  <circle cx="176" cy="78" r="22" fill="#F1EEFF" stroke="#796CF0" stroke-width="12"/>
+  <circle cx="54" cy="128" r="18" fill="#F2FFF8" stroke="#32B77A" stroke-width="10"/>
+  <circle cx="202" cy="128" r="18" fill="#FFF7EA" stroke="#F0A33A" stroke-width="10"/>
+  <circle cx="80" cy="178" r="22" fill="#F1EEFF" stroke="#796CF0" stroke-width="12"/>
+  <circle cx="176" cy="178" r="22" fill="#EAF9FF" stroke="#2FB7E8" stroke-width="12"/>
+</svg>

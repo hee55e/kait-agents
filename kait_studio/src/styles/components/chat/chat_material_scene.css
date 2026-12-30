@@ -1,0 +1,320 @@
+@layer components {
+  /* ================================================
+     Chat Material Contract
+     Semantic aliases over Native Tonal Material.
+     Shells select roles; shared renderers do not recreate mixtures.
+     ================================================ */
+  .chat-material-surface {
+    --surface-chat-stage: var(--chat-profile-standard-stage);
+    --surface-chat-chrome: var(--chat-profile-standard-chrome);
+    --surface-chat-execution: var(--chat-profile-standard-execution);
+    --surface-chat-composer: var(--chat-profile-standard-composer);
+    --surface-chat-composer-solid: var(--chat-profile-standard-composer-solid);
+    --surface-chat-overlay-solid: var(--chat-profile-standard-overlay-solid);
+    --surface-chat-inset: var(--chat-profile-standard-inset);
+    --surface-chat-user-message: var(--chat-profile-standard-user-message);
+    --edge-chat-divider: var(--chat-profile-standard-divider-edge);
+    --edge-chat-user-message: var(--chat-profile-standard-user-message-edge);
+    --edge-chat-composer: var(--chat-profile-standard-composer-edge);
+    --edge-chat-composer-focus: var(--chat-profile-standard-composer-focus-edge);
+    --elevation-chat-composer: var(--chat-profile-standard-composer-elevation);
+    --elevation-chat-composer-focus: var(--chat-profile-standard-composer-focus-elevation);
+    --elevation-chat-user-message: var(--chat-profile-standard-user-message-elevation);
+    --elevation-chat-message-list: var(--chat-profile-standard-message-list-elevation);
+    --paint-chat-message-list: var(--chat-profile-standard-message-list-paint);
+    --paint-chat-user-message: var(--chat-profile-standard-user-message-paint);
+    --paint-chat-composer: var(--chat-profile-standard-composer-paint);
+    --paint-chat-bottom-overlay: var(--chat-profile-standard-bottom-overlay-paint);
+    --paint-chat-stage-layer: var(--chat-profile-standard-stage-paint);
+    color: var(--on-surface-chat-stage);
+  }
+
+  .chat-material-surface--mini {
+    --surface-chat-stage: var(--chat-profile-compact-stage);
+    --surface-chat-chrome: var(--chat-profile-compact-chrome);
+    --surface-chat-execution: var(--chat-profile-compact-execution);
+    --surface-chat-composer: var(--chat-profile-compact-composer);
+    --surface-chat-composer-solid: var(--chat-profile-compact-composer-solid);
+    --surface-chat-overlay-solid: var(--chat-profile-compact-overlay-solid);
+    --surface-chat-inset: var(--chat-profile-compact-inset);
+    --surface-chat-user-message: var(--chat-profile-compact-user-message);
+    --edge-chat-divider: var(--chat-profile-compact-divider-edge);
+    --edge-chat-user-message: var(--chat-profile-compact-user-message-edge);
+    --edge-chat-composer: var(--chat-profile-compact-composer-edge);
+    --edge-chat-composer-focus: var(--chat-profile-compact-composer-focus-edge);
+    --elevation-chat-composer: var(--chat-profile-compact-composer-elevation);
+    --elevation-chat-composer-focus: var(--chat-profile-compact-composer-focus-elevation);
+    --elevation-chat-user-message: var(--chat-profile-compact-user-message-elevation);
+    --elevation-chat-message-list: var(--chat-profile-compact-message-list-elevation);
+    --paint-chat-message-list: var(--chat-profile-compact-message-list-paint);
+    --paint-chat-user-message: var(--chat-profile-compact-user-message-paint);
+    --paint-chat-composer: var(--chat-profile-compact-composer-paint);
+    --paint-chat-bottom-overlay: var(--chat-profile-compact-bottom-overlay-paint);
+    --paint-chat-stage-layer: var(--chat-profile-compact-stage-paint);
+    --paint-chat-canvas-layer: var(--chat-profile-compact-canvas-layer);
+    --paint-chat-chrome-layer: var(--chat-profile-compact-chrome-layer);
+    --opacity-chat-canvas-layer: var(--chat-profile-compact-canvas-opacity);
+    --opacity-chat-chrome-layer: var(--chat-profile-compact-chrome-opacity);
+  }
+
+  .chat-material-surface--full {
+    --surface-chat-stage: var(--chat-profile-wide-stage);
+    --surface-chat-chrome: var(--chat-profile-wide-chrome);
+    --surface-chat-execution: var(--chat-profile-wide-execution);
+    --surface-chat-composer: var(--chat-profile-wide-composer);
+    --surface-chat-composer-solid: var(--chat-profile-wide-composer-solid);
+    --surface-chat-overlay-solid: var(--chat-profile-wide-overlay-solid);
+    --surface-chat-inset: var(--chat-profile-wide-inset);
+    --surface-chat-user-message: var(--chat-profile-wide-user-message);
+    --edge-chat-divider: var(--chat-profile-wide-divider-edge);
+    --edge-chat-user-message: var(--chat-profile-wide-user-message-edge);
+    --edge-chat-composer: var(--chat-profile-wide-composer-edge);
+    --edge-chat-composer-focus: var(--chat-profile-wide-composer-focus-edge);
+    --elevation-chat-composer: var(--chat-profile-wide-composer-elevation);
+    --elevation-chat-composer-focus: var(--chat-profile-wide-composer-focus-elevation);
+    --elevation-chat-user-message: var(--chat-profile-wide-user-message-elevation);
+    --elevation-chat-message-list: var(--chat-profile-wide-message-list-elevation);
+    --paint-chat-message-list: var(--chat-profile-wide-message-list-paint);
+    --paint-chat-user-message: var(--chat-profile-wide-user-message-paint);
+    --paint-chat-composer: var(--chat-profile-wide-composer-paint);
+    --paint-chat-bottom-overlay: var(--chat-profile-wide-bottom-overlay-paint);
+    --paint-chat-stage-layer: var(--chat-profile-wide-stage-paint);
+  }
+
+  .chat-material-surface--panel {
+    --surface-chat-stage: var(--chat-profile-panel-stage);
+    --surface-chat-chrome: var(--chat-profile-panel-chrome);
+    --surface-chat-execution: var(--chat-profile-panel-execution);
+    --surface-chat-composer: var(--chat-profile-panel-composer);
+    --surface-chat-composer-solid: var(--chat-profile-panel-composer-solid);
+    --surface-chat-overlay-solid: var(--chat-profile-panel-overlay-solid);
+    --surface-chat-inset: var(--chat-profile-panel-inset);
+    --surface-chat-user-message: var(--chat-profile-panel-user-message);
+    --edge-chat-divider: var(--chat-profile-panel-divider-edge);
+    --edge-chat-user-message: var(--chat-profile-panel-user-message-edge);
+    --edge-chat-composer: var(--chat-profile-panel-composer-edge);
+    --edge-chat-composer-focus: var(--chat-profile-panel-composer-focus-edge);
+    --elevation-chat-composer: var(--chat-profile-panel-composer-elevation);
+    --elevation-chat-composer-focus: var(--chat-profile-panel-composer-focus-elevation);
+    --elevation-chat-user-message: var(--chat-profile-panel-user-message-elevation);
+    --elevation-chat-message-list: var(--chat-profile-panel-message-list-elevation);
+    --paint-chat-message-list: var(--chat-profile-panel-message-list-paint);
+    --paint-chat-user-message: var(--chat-profile-panel-user-message-paint);
+    --paint-chat-composer: var(--chat-profile-panel-composer-paint);
+    --paint-chat-bottom-overlay: var(--chat-profile-panel-bottom-overlay-paint);
+    --paint-chat-stage-layer: var(--chat-profile-panel-stage-paint);
+  }
+
+  [data-chat-session-viewport="true"] .chat-material-surface--panel {
+    --surface-chat-stage: var(--chat-profile-session-stage);
+    --surface-chat-chrome: var(--chat-profile-session-chrome);
+    --surface-chat-execution: var(--chat-profile-session-execution);
+    --surface-chat-composer: var(--chat-profile-session-composer);
+    --surface-chat-composer-solid: var(--chat-profile-session-composer-solid);
+    --surface-chat-overlay-solid: var(--chat-profile-session-overlay-solid);
+    --surface-chat-inset: var(--chat-profile-session-inset);
+    --surface-chat-user-message: var(--chat-profile-session-user-message);
+    --edge-chat-divider: var(--chat-profile-session-divider-edge);
+    --edge-chat-user-message: var(--chat-profile-session-user-message-edge);
+    --edge-chat-composer: var(--chat-profile-session-composer-edge);
+    --edge-chat-composer-focus: var(--chat-profile-session-composer-focus-edge);
+    --elevation-chat-composer: var(--chat-profile-session-composer-elevation);
+    --elevation-chat-composer-focus: var(--chat-profile-session-composer-focus-elevation);
+    --elevation-chat-user-message: var(--chat-profile-session-user-message-elevation);
+    --elevation-chat-message-list: var(--chat-profile-session-message-list-elevation);
+    --paint-chat-message-list: var(--chat-profile-session-message-list-paint);
+    --paint-chat-user-message: var(--chat-profile-session-user-message-paint);
+    --paint-chat-composer: var(--chat-profile-session-composer-paint);
+    --paint-chat-bottom-overlay: var(--chat-profile-session-bottom-overlay-paint);
+    --paint-chat-stage-layer: var(--chat-profile-session-stage-paint);
+  }
+
+  .chat-material-surface .chat-message-bubble--user:not(.chat-message-bubble--compaction-summary):not(.chat-message-bubble--actor-input) {
+    border: 1px solid var(--edge-chat-user-message);
+    background: var(--paint-chat-user-message);
+    color: var(--on-surface-chat-user-message);
+    box-shadow: var(--elevation-chat-user-message);
+  }
+
+  .chat-material-surface--panel .chat-message-list {
+    background: var(--paint-chat-message-list);
+    box-shadow: var(--elevation-chat-message-list);
+  }
+
+  .chat-material-surface--panel .chat-message-bubble--user:not(.chat-message-bubble--compaction-summary):not(.chat-message-bubble--actor-input) {
+    background: var(--paint-chat-user-message) !important;
+  }
+
+  .chat-material-surface .chat-message-row--assistant .chat-message-content {
+    line-height: 1.68;
+  }
+
+  .chat-material-surface .chat-composer-shell {
+    --chat-composer-shell-surface: var(--surface-chat-composer);
+    --chat-composer-inner-surface: var(--surface-chat-composer);
+    --chat-composer-shell-edge: var(--edge-chat-composer);
+    --chat-composer-shell-shadow: var(--elevation-chat-composer);
+    background: var(--paint-chat-composer) !important;
+  }
+
+  .chat-material-surface .chat-composer-shell:focus-within {
+    border-color: var(--edge-chat-composer-focus) !important;
+    box-shadow: var(--elevation-chat-composer-focus) !important;
+  }
+
+  .chat-material-surface--panel .chat-composer-shell--panel {
+    --chat-composer-shell-surface: var(--surface-chat-composer-solid);
+    --chat-composer-inner-surface: var(--surface-chat-composer-solid);
+    --chat-composer-shell-edge: var(--edge-chat-composer);
+    background: var(--paint-chat-composer) !important;
+    border-color: var(--chat-composer-shell-edge) !important;
+    box-shadow: var(--elevation-chat-composer) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .chat-material-surface--panel .chat-bottom-overlay-support--panel {
+    background: var(--paint-chat-bottom-overlay);
+  }
+
+  .chat-full-chat-area {
+    background: var(--paint-chat-stage-layer) !important;
+  }
+
+  /* ================================================
+     Worldline Horizon
+     One optional, shell-owned atmosphere. Static CSS only:
+     no canvas, WebGL, large blur, or continuous animation.
+     ================================================ */
+  .chat-worldline-scene {
+    --chat-scene-shift: 0px;
+    --chat-scene-light-opacity: var(--opacity-chat-scene-idle-light);
+    --chat-scene-near-opacity: var(--opacity-chat-scene-idle-near);
+    --chat-scene-far-opacity: var(--opacity-chat-scene-idle-far);
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    contain: paint;
+    pointer-events: none;
+  }
+
+  .chat-worldline-scene > span {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  .chat-worldline-scene__light {
+    inset: -12% -26% 38%;
+    background: var(--paint-chat-scene-light);
+    opacity: var(--chat-scene-light-opacity);
+    transform: translate3d(0, var(--chat-scene-shift), 0);
+    transition: opacity 520ms var(--ease-out-expo), transform 620ms var(--ease-out-expo);
+  }
+
+  .chat-worldline-scene__band {
+    left: 50%;
+    width: 142%;
+    aspect-ratio: 2.8 / 1;
+    border: 1px solid var(--edge-chat-scene-near);
+    border-radius: 50%;
+    transform-origin: center;
+    transition: opacity 520ms var(--ease-out-expo), transform 620ms var(--ease-out-expo), border-color 320ms ease;
+  }
+
+  .chat-worldline-scene__band--near {
+    top: 9%;
+    opacity: var(--chat-scene-near-opacity);
+    transform: translate3d(-50%, var(--chat-scene-shift), 0) rotate(-5deg);
+  }
+
+  .chat-worldline-scene__band--far {
+    top: 16%;
+    width: 118%;
+    border-color: var(--edge-chat-scene-far);
+    opacity: var(--chat-scene-far-opacity);
+    transform: translate3d(-50%, calc(0px - var(--chat-scene-shift)), 0) rotate(7deg);
+  }
+
+  .chat-worldline-scene__vignette {
+    inset: 0;
+    background: var(--paint-chat-scene-vignette);
+    opacity: var(--opacity-chat-scene-vignette);
+  }
+
+  .chat-worldline-scene--wide .chat-worldline-scene__light {
+    inset: -22% -14% 28%;
+  }
+
+  .chat-worldline-scene--wide .chat-worldline-scene__band {
+    width: 112%;
+    aspect-ratio: 4 / 1;
+  }
+
+  .chat-worldline-scene--wide .chat-worldline-scene__band--near {
+    top: 13%;
+    transform: translate3d(-50%, var(--chat-scene-shift), 0) rotate(-2deg);
+  }
+
+  .chat-worldline-scene--wide .chat-worldline-scene__band--far {
+    top: 22%;
+    width: 94%;
+    transform: translate3d(-50%, calc(0px - var(--chat-scene-shift)), 0) rotate(3deg);
+  }
+
+  .chat-material-surface[data-chat-scene-phase="assembling"] .chat-worldline-scene {
+    --chat-scene-shift: 7px;
+    --chat-scene-light-opacity: var(--opacity-chat-scene-assembling-light);
+    --chat-scene-near-opacity: var(--opacity-chat-scene-assembling-near);
+    --chat-scene-far-opacity: var(--opacity-chat-scene-assembling-far);
+  }
+
+  .chat-material-surface[data-chat-scene-phase="streaming"] .chat-worldline-scene {
+    --chat-scene-shift: 4px;
+    --chat-scene-light-opacity: var(--opacity-chat-scene-streaming-light);
+    --chat-scene-near-opacity: var(--opacity-chat-scene-streaming-near);
+    --chat-scene-far-opacity: var(--opacity-chat-scene-streaming-far);
+  }
+
+  .chat-material-surface[data-chat-scene-phase="attention"] .chat-worldline-scene {
+    --chat-scene-shift: 0px;
+    --chat-scene-light-opacity: var(--opacity-chat-scene-attention-light);
+    --chat-scene-near-opacity: var(--opacity-chat-scene-attention-near);
+    --chat-scene-far-opacity: var(--opacity-chat-scene-attention-far);
+  }
+
+  .chat-material-surface[data-chat-scene-phase="attention"] .chat-worldline-scene__band--near {
+    border-color: var(--edge-chat-scene-attention);
+  }
+
+  .chat-mini-mobile-fullscreen .chat-worldline-scene__light {
+    inset-inline: -14%;
+  }
+
+  .chat-mini-mobile-fullscreen .chat-worldline-scene__band {
+    width: 118%;
+  }
+
+  html[data-quality="low"] .chat-worldline-scene__band,
+  html[data-quality="potato"] .chat-worldline-scene__band {
+    display: none;
+  }
+
+  html[data-quality="low"] .chat-worldline-scene__light,
+  html[data-quality="potato"] .chat-worldline-scene__light {
+    transform: none;
+    transition-duration: 1ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-worldline-scene {
+      --chat-scene-shift: 0px !important;
+    }
+
+    .chat-worldline-scene__light,
+    .chat-worldline-scene__band {
+      transition-duration: 1ms !important;
+    }
+  }
+}

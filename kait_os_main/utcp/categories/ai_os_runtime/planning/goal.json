@@ -1,0 +1,564 @@
+{
+  "name": "goal",
+  "display_name": "Goal Continuation",
+  "description": "Create and govern a persistent objective obligation with explicit acceptance criteria that may require continuation across later turns. While active, the objective stays open across turns and the runtime may schedule a continuation; publication of the current answer is decided separately by the finalization gate, not by goal status alone. Before final prose, prove the fixed criteria and terminally classify the goal.",
+  "version": "1.2.2",
+  "category": "planning",
+  "tags": [
+    "goal",
+    "continuation",
+    "wake",
+    "planning",
+    "action"
+  ],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "planning",
+    "hide_tool_call": false,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "distributed_lock": true,
+    "share_db_session": false,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "get": {
+          "fields": [
+            "id",
+            "plan_key",
+            "view"
+          ],
+          "additionalProperties": false,
+          "field_descriptions": {
+            "id": "Optional explicit active goal selector; resolves the same session goal across plan_key scopes.",
+            "plan_key": "Optional multi-plan selector sharing the planning active_goal SSOT.",
+            "view": "Read projection for get."
+          }
+        },
+        "set": {
+          "fields": [
+            "objective",
+            "acceptance",
+            "status",
+            "token_budget",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "required": [
+            "objective",
+            "acceptance"
+          ],
+          "additionalProperties": false,
+          "description": "Declare one immutable objective/acceptance contract. Initial status is active or paused; blocked and budget_limited require their dedicated evidence actions."
+        },
+        "pause": {
+          "fields": [
+            "id",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Pause continuation without clearing the goal; refs may preserve the exact decision/evidence handoff for later resume."
+        },
+        "resume": {
+          "fields": [
+            "id",
+            "notes",
+            "token_budget",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Resume a paused/blocked/budget-limited goal as active."
+        },
+        "defer": {
+          "fields": [
+            "id",
+            "disposition",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "required": [
+            "disposition"
+          ],
+          "additionalProperties": false,
+          "description": "Record a scheduling disposition while the durable goal status stays active: waiting_for_owner, waiting_for_evidence, paused, or runnable. A waiting disposition wakes only on the matching new Owner input or evidence event, never on a generic self-wake."
+        },
+        "block": {
+          "fields": [
+            "id",
+            "blocker",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Classify a genuine external impasse after the declared objective was pursued and self-recovery paths were exhausted.",
+          "required": [
+            "blocker"
+          ]
+        },
+        "complete": {
+          "fields": [
+            "id",
+            "closure",
+            "notes",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Complete after the entire original objective—not a milestone, MVP, prototype, or current plan—is proven finished with criterion-level evidence.",
+          "required": [
+            "closure"
+          ]
+        },
+        "budget_limited": {
+          "fields": [
+            "id",
+            "limit",
+            "notes",
+            "token_budget",
+            "refs",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Classify a proven configured execution limit when work remains and the evidence contract is satisfied.",
+          "required": [
+            "limit"
+          ]
+        },
+        "clear": {
+          "fields": [
+            "id",
+            "abandonment",
+            "notes",
+            "plan_key"
+          ],
+          "additionalProperties": false,
+          "description": "Clear a terminal goal, or abandon an unfinished goal only with explicit owner authorization and reason. Optional notes are preserved with the archived goal and do not replace abandonment authorization."
+        }
+      }
+    },
+    "usage_policy": "A Goal is not a plan, todo, reminder, milestone, or label for work already finishable now. Set it only for a durable objective that may need automatic continuation beyond the current response, and always declare explicit objective-level acceptance criteria so terminal classification cannot rely on a free-form objective alone. While a goal is active, the objective stays open and the runtime may schedule another continuation turn; whether the current answer is published is decided by the finalization gate and is not held merely because the goal is active. Automatic continuation is bounded by the scheduler cycle limit and is not guaranteed. Treat the impulse to finish the response, pause, or continue later as a cue to recall the unfinished objective—not as evidence of completion or blockage. Before final prose or any stopping handoff, distinguish turn completion from objective disposition: continue and act when meaningful self-directed work remains; otherwise complete with criterion-level closure evidence, block only for a genuine external dependency after self-recovery is exhausted, use budget_limited for a proven configured limit, or clear only with the required terminal or abandonment evidence. A terminal action is evidence-gated, not delayed merely because the goal was declared in the current execution. Convenience, fatigue, or having no more prose is not a blocker. A goal persists until the original objective—not a prototype, MVP, vertical slice, demo, partial test pass, or completed internal plan—is fully satisfied. Use plan for steps inside the goal. Both tools share the planning active_goal SSOT."
+  },
+  "icon_url": "/tool-icons/planning/plan.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.planning.manager",
+    "function": "goal"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "get",
+          "set",
+          "pause",
+          "resume",
+          "defer",
+          "block",
+          "complete",
+          "budget_limited",
+          "clear"
+        ],
+        "default": "get",
+        "description": "Goal lifecycle action. set creates a cross-turn obligation. While active the objective stays open and the runtime may schedule continuation; publication of the current answer is separate, and before final prose reconcile the answer and use a terminal action when warranted."
+      },
+      "objective": {
+        "type": "string",
+        "description": "The user's complete end outcome for action=set. State the real finished product/result, not this turn's task, current phase, milestone, MVP, prototype, or plan title. Pair it with explicit acceptance criteria."
+      },
+      "id": {
+        "type": "string",
+        "description": "Goal id selector for get and guard for mutations; resolves or protects the intended active goal across plan_key scopes."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "paused"
+        ],
+        "description": "Initial status for set. Blocked and budget-limited classifications require their dedicated evidence actions; complete requires action=complete."
+      },
+      "token_budget": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Advisory continuation budget; keep autonomous work bounded."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Evidence, stop or clear reason, unblock condition, or continuation note. For clear, it is archived audit context and does not replace abandonment authorization."
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Verified-current spec/evidence refs for the active goal. Do not embed large bodies."
+      },
+      "disposition": {
+        "type": "string",
+        "enum": [
+          "waiting_for_owner",
+          "waiting_for_evidence",
+          "paused",
+          "runnable"
+        ],
+        "description": "Scheduling disposition for action=defer. waiting_for_owner wakes only on a newer Owner input boundary; waiting_for_evidence wakes only on a newer durable evidence event; paused suspends continuation; runnable clears the waiting disposition. The durable goal status stays active."
+      },
+      "plan_key": {
+        "type": "string",
+        "description": "Optional selector sharing the canonical planning active_goal SSOT."
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "full",
+          "summary"
+        ],
+        "description": "Read projection for get. Mutations return compact receipts."
+      },
+      "acceptance": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        },
+        "description": "Required for action=set. Objective-level acceptance criteria fixed at declaration; they define the full user-visible outcome and become the criterion IDs that terminal closure must prove."
+      },
+      "closure": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "satisfied"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "refs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "criterion_id",
+                "status",
+                "summary",
+                "refs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "user_ack_ref": {
+            "type": "string"
+          },
+          "visible_receipt_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "criteria",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "description": "Criterion-level completion evidence. It must prove the full persisted objective contract regardless of which execution submits it."
+      },
+      "blocker": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "self_recovery_exhausted": {
+            "type": "boolean"
+          },
+          "resume_condition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "summary",
+          "refs",
+          "self_recovery_exhausted",
+          "resume_condition"
+        ],
+        "additionalProperties": false
+      },
+      "limit": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining_work": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "resume_condition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "configured",
+          "observed",
+          "remaining_work",
+          "refs",
+          "resume_condition"
+        ],
+        "additionalProperties": false
+      },
+      "abandonment": {
+        "type": "object",
+        "properties": {
+          "authorized_by": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "authorized_by",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "Goal action success flag."
+      },
+      "action": {
+        "type": "string",
+        "description": "Requested goal action."
+      },
+      "found": {
+        "type": "boolean",
+        "description": "Whether an active goal exists for the resolved scope."
+      },
+      "goal_status": {
+        "type": "string",
+        "description": "Active goal status."
+      },
+      "goal_id": {
+        "type": "string",
+        "description": "Active goal id."
+      },
+      "objective": {
+        "type": "string",
+        "description": "Active goal objective when included."
+      },
+      "goal": {
+        "type": "object",
+        "description": "Sanitized durable goal body for get/full responses; internal harness, execution, timestamps, counters, and storage metadata are excluded.",
+        "properties": {
+          "goal_id": {"type": "string"},
+          "objective": {"type": "string"},
+          "status": {"type": "string", "enum": ["active", "paused", "blocked", "budget_limited", "complete"]},
+          "token_budget": {"type": "integer", "minimum": 0},
+          "notes": {"type": "string"},
+          "refs": {"type": "array", "items": {"type": "string"}},
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "criterion_id": {"type": "string"},
+                "text": {"type": "string"},
+                "implicit": {"type": "boolean"}
+              },
+              "required": ["criterion_id", "text"],
+              "additionalProperties": false
+            }
+          },
+          "closure": {"type": "object"},
+          "blocker": {"type": "object"},
+          "limit": {"type": "object"},
+          "abandonment": {"type": "object"},
+          "continuation": {
+            "type": "object",
+            "properties": {
+              "state": {"type": "string", "enum": ["suspended", "waiting_for_owner", "waiting_for_evidence"]},
+              "reason": {"type": "string"},
+              "resume_condition": {"type": "string"}
+            },
+            "required": ["state"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["goal_id", "objective", "status", "acceptance"],
+        "additionalProperties": false
+      },
+      "goal_included": {
+        "type": "boolean",
+        "description": "Whether the goal body is present."
+      },
+      "previous_goal_summary": {
+        "type": "string",
+        "description": "Summary of a replaced or cleared goal."
+      },
+      "removed": {
+        "type": "boolean",
+        "description": "Whether clear removed the active goal."
+      },
+      "refs": {
+        "type": "array",
+        "description": "Verified-current evidence refs attached to the active goal.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "noop": {
+        "type": "boolean",
+        "description": "True when accepted but no state changed."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "examples": [
+    {
+      "name": "Inspect active continuation goal",
+      "input": {
+        "action": "get",
+        "view": "summary"
+      }
+    },
+    {
+      "name": "Declare cross-turn continuation goal",
+      "input": {
+        "action": "set",
+        "objective": "Finish the migration with targeted tests and verified closure",
+        "acceptance": [
+          "The migration is applied to the intended owner paths.",
+          "Targeted regression tests pass and the result has current evidence refs."
+        ],
+        "token_budget": 12000,
+        "refs": [
+          "/knowledge/specs/migration.md#acceptance"
+        ]
+      }
+    },
+    {
+      "name": "Stop continuation as blocked",
+      "input": {
+        "action": "block",
+        "id": "goal-id",
+        "blocker": {
+          "owner": "operator",
+          "summary": "The required credential is unavailable.",
+          "refs": [
+            "runtime:credential-missing"
+          ],
+          "self_recovery_exhausted": true,
+          "resume_condition": "The operator provides the missing credential."
+        }
+      }
+    }
+  ]
+}

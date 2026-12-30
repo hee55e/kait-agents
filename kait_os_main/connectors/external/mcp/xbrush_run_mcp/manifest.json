@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "connector_id": "xbrush_run_mcp",
+  "display_name": "XBRUSH MCP (Deprecated · Read-only)",
+  "description": "Deprecated compatibility-only XBRUSH connector backed by the pinned official @lweight/xbrush-api-mcp package. It preserves exactly five read-only inspection tools against api.xbrush.run and remains separate from the canonical api.xbrush.ai/v1 Public API connector.",
+  "icon_url": "/connector-icons/xbrush-icon.ico",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "XBRUSH_API_KEY",
+  "connector_type": "mcp",
+  "availability": {
+    "status": "deprecated",
+    "selectable": true,
+    "reason": "The exact npm package and KAIT stdio discovery path were verified with a synthetic credential, but no real XBRUSH account credential was available for a provider-authenticated read probe. Billable and local-upload tools remain disabled."
+  },
+  "mcp_server_config": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@lweight/xbrush-api-mcp@2.11.0"
+    ],
+    "transport": "stdio",
+    "inherit_env": false,
+    "isolate_working_directory": true,
+    "connector_owned_env_keys": [
+      "XBRUSH_API_KEY"
+    ],
+    "env": {
+      "XBRUSH_API_KEY": "${XBRUSH_API_KEY}",
+      "XBRUSH_BASE_URL": "https://api.xbrush.run",
+      "XBRUSH_DISABLED_TOOLS": "xbrush_image_generate,xbrush_image_edit,xbrush_image_upscale,xbrush_image_remove_bg,xbrush_video_generate,xbrush_video_upscale,xbrush_video_extend,xbrush_video_retake,xbrush_tts_generate,xbrush_music_generate,xbrush_sound_effect_generate,xbrush_chat,xbrush_video_lip_sync,xbrush_watermark_add,xbrush_content_moderate,xbrush_voice_clone,xbrush_lora_train,xbrush_file_upload"
+    }
+  },
+  "metadata": {
+    "provider_identity": "xbrush",
+    "provider_group": {
+      "id": "xbrush",
+      "name": "XBRUSH",
+      "credential_profile": "separate Public API and legacy MCP credentials"
+    },
+    "lifecycle": {
+      "status": "deprecated",
+      "primary": false,
+      "replacement_connector_id": "xbrush",
+      "read_only": true
+    },
+    "preferred_surface": "mcp",
+    "api_surface": "xbrush_run_v1",
+    "credential_kind": "api_key",
+    "token_label": "XBRUSH API Key",
+    "token_placeholder": "Paste the XBRUSH API key for api.xbrush.run",
+    "token_setup_guide_url": "https://xbrush.run/api-keys",
+    "token_setup_instructions": "Create an XBRUSH API key at xbrush.run/api-keys and store it here. KAIT injects it only into the pinned local MCP process as XBRUSH_API_KEY. This read-only MCP definition targets api.xbrush.run and is intentionally separate from the api.xbrush.ai/v1 Public API.",
+    "required_runtime_env_keys": [
+      "XBRUSH_API_KEY"
+    ],
+    "official_url": "https://xbrush.ai",
+    "documentation_url": "https://github.com/lweight/xbrush-api-mcp#readme",
+    "official_mcp_repository": "https://github.com/lweight/xbrush-api-mcp",
+    "official_mcp_package": "@lweight/xbrush-api-mcp",
+    "official_mcp_version": "2.11.0",
+    "official_mcp_license": "MIT",
+    "official_mcp_integrity": "sha512-LFYpUPP2kwiuvmfhGR38Ye4twSN4dHFrEfTlHZNgTozUGH5ptviKBYo2V8VwJFU5KdYj5cibYrjOcbqtmTjwmA==",
+    "official_mcp_shasum": "fb90f34db35ac13d7b5453f749b04b36636a934f",
+    "official_mcp_tarball_sha256": "c38df0b3db37861a454b86acdb15c4936d3675418997e6a05450bd906ec0a768",
+    "official_mcp_npm_git_head": "ef30a3ea4bb15f1080246884cdfb38bba3b8d21f",
+    "official_public_repository_head_checked": "4595f7bc7c158e7e6b84286a2116d1f6374bdce2",
+    "official_public_repository_version_checked": "2.8.0",
+    "source_provenance_status": "npm_tarball_verified_public_git_commit_unavailable",
+    "research_note": "KAIT DOCS/source/xbrush_connector_research_2026-07-31.md",
+    "integration_surfaces": [
+      {
+        "surface": "mcp_stdio",
+        "role": "restricted_read_only_runtime",
+        "package": "@lweight/xbrush-api-mcp@2.11.0",
+        "base_url": "https://api.xbrush.run",
+        "transport": "stdio",
+        "owner": "Official XBRUSH npm package + KAIT MCP handler/UserMCPManager/UserTool projection"
+      },
+      {
+        "surface": "current_public_api",
+        "role": "separate_incompatible_contract",
+        "base_url": "https://api.xbrush.ai/v1",
+        "owner": "Canonical xbrush REST connector plus typed XBRUSH Public API handlers; the official MCP package must not be redirected to this base URL"
+      }
+    ],
+    "capability_surface": {
+      "domain": "creative_ai_workspace_inspection",
+      "discovery_mode": "official_mcp_server_with_startup_denylist",
+      "expected_tools": [
+        "xbrush_check_health",
+        "xbrush_get_request",
+        "xbrush_list_models",
+        "xbrush_list_requests",
+        "xbrush_list_voices"
+      ],
+      "required_tool_annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "disabled_tools": [
+        "xbrush_chat",
+        "xbrush_content_moderate",
+        "xbrush_file_upload",
+        "xbrush_image_edit",
+        "xbrush_image_generate",
+        "xbrush_image_remove_bg",
+        "xbrush_image_upscale",
+        "xbrush_lora_train",
+        "xbrush_music_generate",
+        "xbrush_sound_effect_generate",
+        "xbrush_tts_generate",
+        "xbrush_video_extend",
+        "xbrush_video_generate",
+        "xbrush_video_lip_sync",
+        "xbrush_video_retake",
+        "xbrush_video_upscale",
+        "xbrush_voice_clone",
+        "xbrush_watermark_add"
+      ],
+      "read_only": true,
+      "package_tool_count": 23,
+      "exposed_tool_count": 5,
+      "execution_owner_note": "The pinned official package remains executable schema authority. KAIT constrains startup with XBRUSH_DISABLED_TOOLS, then fail-closes discovery and registration unless the full discovered set exactly matches expected_tools and every tool satisfies required_tool_annotations."
+    },
+    "api_compatibility": {
+      "package_base_url": "https://api.xbrush.run",
+      "owner_supplied_public_api_base_url": "https://api.xbrush.ai/v1",
+      "compatible": false,
+      "reason": "The package uses singular media routes and an object-wrapped models response on api.xbrush.run, while api.xbrush.ai/v1 exposes different plural routes, a bare models array, folders, and balance."
+    },
+    "runtime_verification": {
+      "status": "discovery_verified_2026-07-31",
+      "runtime_path": "MCPHandler -> UserMCPManager -> stdio subprocess -> npx.cmd",
+      "package_tool_count": 23,
+      "restricted_tool_count": 5,
+      "tool_annotations": "five exposed tools declare readOnlyHint=true, destructiveHint=false, idempotentHint=true",
+      "provider_authenticated": false,
+      "receipt": "docs/automation/xbrush_run_mcp_connector_rollout_2026-07-31.md"
+    },
+    "runtime_requirements": [
+      "Node.js 18 or newer plus npm/npx must be available to the KAIT backend process.",
+      "The backend must be able to reach the npm registry when the exact package is not cached and api.xbrush.run for provider reads.",
+      "A real XBRUSH API key is required for provider calls; MCP initialize/tools-list alone does not validate credentials."
+    ],
+    "safety_notes": [
+      "The package's 18 cost-bearing, state-changing, biometric/training, or local-upload tools are disabled at process startup.",
+      "The stdio child runs from ~/.kait/runtime/mcp/xbrush_run_mcp so the package cannot load an unrelated working-directory .env file; connector-owned XBRUSH_API_KEY remains explicit process authority.",
+      "xbrush_file_upload is disabled because it can read an arbitrary local path and upload its contents to XBRUSH-managed storage.",
+      "xbrush_voice_clone and xbrush_lora_train are disabled because they process sensitive/proprietary inputs and incur spend.",
+      "xbrush_content_moderate and xbrush_watermark_add are disabled because package 2.11.0 exports empty wire input schemas for them.",
+      "Do not replace XBRUSH_BASE_URL with api.xbrush.ai; the package contract is incompatible with that Public API.",
+      "Keep the npm package pinned and repeat tarball, tool-schema, annotation, denylist, and authenticated read-probe review before any upgrade or expansion."
+    ],
+    "setup_instructions": [
+      "Create an XBRUSH API key for the api.xbrush.run surface.",
+      "Connect the key in Studio, then discover tools.",
+      "Confirm exactly five expected read-only tools before registration.",
+      "Use a non-billable authenticated read such as model listing to validate the credential before relying on provider status.",
+      "Request a separate reviewed rollout before enabling generation, upload, voice cloning, LoRA training, moderation, watermarking, or chat tools."
+    ],
+    "token_ui_note": "XBRUSH_API_KEY is the connector token itself; do not render it again as an extra runtime env field."
+  }
+}

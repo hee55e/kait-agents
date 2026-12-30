@@ -1,0 +1,44 @@
+{
+  "name": "xbrush_trash_request",
+  "icon_url": "/connector-icons/xbrush-icon.ico", "display_name": "XBRUSH - Trash Request", "description": "Move an XBRUSH request to workspace trash. This does not cancel generation and must never be used as a remote task-cancel operation.", "category": "media/xbrush_public_api", "env_keys": ["XBRUSH_PUBLIC_API_KEY"], "version": "0.1.0",
+  "metadata": {"connector_id": "xbrush", "connector_type": "rest", "provider_identity": "xbrush", "mutation": "workspace_trash_not_cancel", "risk_level": "high", "remote_generation_cancel": false},
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_trash_request"},
+  "inputs": {"type": "object", "properties": {"request_id": {"type": "string", "minLength": 1}}, "required": ["request_id"], "additionalProperties": false},
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object", "properties": {"result": {"type": "object"}}, "additionalProperties": true}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }, "status_code": {"type": "integer"}}, "required": ["success", "ok"]}
+}

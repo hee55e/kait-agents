@@ -1,0 +1,90 @@
+/* ========================================
+   Terminal Output - ANSI Colors
+   ======================================== */
+
+/* Terminal surface owns its background/foreground pair. Nested ANSI blocks
+   stay transparent so theme utilities cannot create dark strips with dark text. */
+.terminal-output-surface,
+.terminal-output {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, Monaco, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.terminal-output-surface {
+  --terminal-output-bg: #0d1117;
+  --terminal-output-bg-subtle: #161b22;
+  --terminal-output-fg: #c9d1d9;
+  --terminal-output-muted: #8b949e;
+  --terminal-output-edge: rgba(139, 148, 158, 0.28);
+
+  background-color: var(--terminal-output-bg);
+  color: var(--terminal-output-fg);
+}
+
+.terminal-output {
+  background-color: transparent;
+}
+
+/* Standard ANSI colors (30-37) */
+.ansi-black { color: #484f58; }
+.ansi-red { color: #f85149; }
+.ansi-green { color: #3fb950; }
+.ansi-yellow { color: #d29922; }
+.ansi-blue { color: #58a6ff; }
+.ansi-magenta { color: #bc8cff; }
+.ansi-cyan { color: #39c5cf; }
+.ansi-white { color: #b1bac4; }
+
+/* Bright ANSI colors (90-97) */
+.ansi-bright-black { color: #6e7681; }
+.ansi-bright-red { color: #ff7b72; }
+.ansi-bright-green { color: #56d364; }
+.ansi-bright-yellow { color: #e3b341; }
+.ansi-bright-blue { color: #79c0ff; }
+.ansi-bright-magenta { color: #d2a8ff; }
+.ansi-bright-cyan { color: #56d4dd; }
+.ansi-bright-white { color: #f0f6fc; }
+
+/* Background ANSI colors (40-47) */
+.ansi-bg-black { background-color: #484f58; }
+.ansi-bg-red { background-color: #f85149; color: #0d1117; }
+.ansi-bg-green { background-color: #3fb950; color: #0d1117; }
+.ansi-bg-yellow { background-color: #d29922; color: #0d1117; }
+.ansi-bg-blue { background-color: #58a6ff; color: #0d1117; }
+.ansi-bg-magenta { background-color: #bc8cff; color: #0d1117; }
+.ansi-bg-cyan { background-color: #39c5cf; color: #0d1117; }
+.ansi-bg-white { background-color: #b1bac4; color: #0d1117; }
+
+/* ANSI text styles */
+.ansi-bold { font-weight: bold; }
+.ansi-dim { opacity: 0.7; }
+.ansi-italic { font-style: italic; }
+.ansi-underline { text-decoration: underline; }
+.ansi-strikethrough { text-decoration: line-through; }
+.ansi-reverse { filter: invert(1); }
+
+/* Semantic highlighting */
+.semantic-error { color: #f85149; font-weight: bold; }
+.semantic-warning { color: #d29922; }
+.semantic-success { color: #3fb950; }
+.semantic-prompt { color: #58a6ff; font-weight: bold; }
+
+/* Terminal scrollbar */
+.terminal-output::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.terminal-output::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.terminal-output::-webkit-scrollbar-thumb {
+  background-color: rgba(139, 148, 158, 0.3);
+  border-radius: 4px;
+}
+
+.terminal-output::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(139, 148, 158, 0.5);
+}

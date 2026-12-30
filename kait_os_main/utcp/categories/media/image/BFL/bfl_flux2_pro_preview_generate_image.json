@@ -1,0 +1,165 @@
+{
+  "name": "bfl_flux2_pro_preview_generate_image",
+  "display_name": "BFL FLUX.2 [PRO] Preview - Generate Image",
+  "description": "Black Forest Labs FLUX.2 [PRO] Preview로 텍스트 프롬프트 기반 이미지를 생성합니다. BFL의 비동기 submit -> polling_url -> delivery 다운로드 흐름을 UTCP HTTP LRO로 래핑합니다.",
+  "category": "media/image",
+  "icon_url": "/tool-icons/external/black-forest-labs.svg",
+  "env_keys": [
+    "BFL_API_KEY"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "이미지 생성 프롬프트"
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 이미지 너비(px). 지정하지 않으면 BFL 기본값을 사용합니다."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 64,
+        "multipleOf": 16,
+        "description": "출력 이미지 높이(px). 지정하지 않으면 BFL 기본값을 사용합니다."
+      },
+      "seed": {
+        "type": "integer",
+        "description": "재현성을 높이기 위한 선택적 시드"
+      },
+      "safety_tolerance": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "default": 2,
+        "description": "입출력 moderation 허용치. 0이 가장 엄격합니다."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png"
+        ],
+        "default": "jpeg",
+        "description": "다운로드할 결과 이미지 포맷"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "string",
+        "description": "BFL delivery signed URL"
+      },
+      "downloaded_data": {
+        "type": "string",
+        "description": "BFL delivery URL에서 즉시 내려받은 base64 이미지 데이터"
+      },
+      "downloaded_mime_type": {
+        "type": "string",
+        "description": "다운로드된 이미지 MIME 타입"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.bfl.ai/v1/flux-2-pro-preview",
+    "http_method": "POST",
+    "headers": {
+      "accept": "application/json",
+      "x-key": "${env.BFL_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "prompt": "${inputs.prompt}",
+      "width": "${inputs.width}",
+      "height": "${inputs.height}",
+      "seed": "${inputs.seed}",
+      "safety_tolerance": "${inputs.safety_tolerance}",
+      "output_format": "${inputs.output_format}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "width",
+        "height",
+        "seed"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "${operation_name}",
+      "operation_path": "polling_url",
+      "completion_field": "status",
+      "completion_value": "Ready",
+      "failure_values": [
+        "Task not found",
+        "Request Moderated",
+        "Content Moderated",
+        "Error",
+        "Failed"
+      ],
+      "result_path": "result.sample",
+      "poll_interval_seconds": 1,
+      "max_wait_seconds": 300,
+      "download_result": true
+    }
+  },
+  "metadata": {
+    "output_type": "image",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "timing_hints": {
+      "estimated_seconds": 30,
+      "progress_poll_interval": 1,
+      "show_progress_bar": true
+    },
+    "preview_hints": {
+      "default_dimensions": {
+        "width": 1440,
+        "height": 2048
+      },
+      "format": "jpeg"
+    },
+    "examples": [
+      {
+        "description": "문서 예시와 동일한 세로 장면 생성",
+        "input": {
+          "prompt": "A cat on its back legs running like a human is holding a big silver fish with its arms. The cat is running away from the shop owner and has a panicked look on his face. The scene is situated in a crowded market.",
+          "width": 1440,
+          "height": 2048,
+          "output_format": "jpeg"
+        }
+      },
+      {
+        "description": "정사각형 콘셉트 아트",
+        "input": {
+          "prompt": "A futuristic library carved into a glacier, soft cyan lighting, ultra-detailed concept art",
+          "width": 1024,
+          "height": 1024,
+          "seed": 42,
+          "output_format": "png"
+        }
+      }
+    ],
+    "notes": [
+      "BFL 글로벌 endpoint(api.bfl.ai)를 사용하며, 초기 응답의 polling_url을 그대로 사용합니다.",
+      "delivery URL은 약 10분 후 만료되므로 handler가 즉시 이미지를 다운로드해 base64로 반환합니다.",
+      "BFL delivery URL은 브라우저 직접 서빙/CORS 용도가 아니므로 자체 인프라에 재서빙하는 방식이 권장됩니다."
+    ],
+    "tags": [
+      "image",
+      "generation",
+      "bfl",
+      "flux",
+      "async"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "connector_id": "kakao_talk_channel",
+  "display_name": "Kakao Talk Channel Admin",
+  "description": "Kakao Talk Channel 관계 조회와 고객 파일 관리를 위한 서버측 관리자/CRM 커넥터입니다. 개인 Kakao Talk 메시지 전송 기능은 포함하지 않습니다.",
+  "icon_url": "/connector-icons/kakao.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "KAKAO_ADMIN_KEY",
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/kakao_rest_connector_official_audit_2026-07-22.md"
+    },
+    "provider_group": {
+      "id": "kakao",
+      "name": "Kakao",
+      "credential_profile": "KAKAO_ADMIN_KEY"
+    },
+    "provider": "kakao",
+    "provider_surface": "talk_channel_admin",
+    "credential_profile": "kakao_service_app_admin_key",
+    "official_url": "https://developers.kakao.com/docs/en/kakaotalk-channel/common",
+    "documentation_url": "https://developers.kakao.com/docs/en/kakaotalk-channel/rest-api",
+    "api_reference_url": "https://developers.kakao.com/docs/en/rest-api/reference",
+    "api_family": "Kakao Talk Channel REST API",
+    "base_url": "https://kapi.kakao.com",
+    "authority": "service_app_admin_key",
+    "security_tier": "admin_key_server_only",
+    "pii_risk": "high",
+    "service_capabilities": [
+      "channel_relationship",
+      "customer_file",
+      "target_user_management"
+    ],
+    "capabilities": [
+      "channel_relationship",
+      "customer_file",
+      "target_user_management"
+    ],
+    "not_capable_of": [
+      "personal_my_chatroom_message",
+      "user_friend_message",
+      "channel_business_message",
+      "arbitrary_dm",
+      "desktop_ui_automation"
+    ],
+    "dangerous_actions": [
+      "kakao_talk_channel_create_customer_file",
+      "kakao_talk_channel_add_target_users",
+      "kakao_talk_channel_delete_target_users"
+    ],
+    "token_label": "Kakao Service app Admin key",
+    "token_setup_guide_url": "https://developers.kakao.com/docs/en/reference/admin-key-api",
+    "token_setup_instructions": [
+      "Store the Service app Admin key only in KAIT's encrypted connector secret owner.",
+      "Enable only the Kakao Talk Channel relationship and customer-file Admin-key API categories required by these tools.",
+      "Configure the KAIT server egress IP in the Admin-key allowed-IP settings where operationally possible.",
+      "Use a Biz app connected to the intended Business Channel and complete customer-management policy setup before mutation calls."
+    ],
+    "notes": "Strict contract v1 is statically declared, but provider reachability and credentialed calls are not verified live. Relationship reads require the provider prerequisites and plusfriends consent. Customer-file creation enforces the official supported-key/new-key rules, the 30-item limit, immutable-schema warning, exact-argument confirmation, and audit receipt. Target-user field values may be Number or String; String values must follow the Kakao Talk Channel Partner Center notice's specified values and conversion format. Mutations require reconciliation after ambiguous or partial outcomes. The current catalog icon has no recorded Kakao brand approval and must not be described as an official asset."
+  }
+}

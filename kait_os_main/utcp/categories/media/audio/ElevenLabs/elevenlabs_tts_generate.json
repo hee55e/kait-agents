@@ -1,0 +1,183 @@
+{
+  "name": "elevenlabs_tts_generate",
+  "display_name": "ElevenLabs - Generate Speech",
+  "description": "Generate a materialized spoken-audio asset with ElevenLabs TTS for the Generate TEXT→TTS slot.",
+  "category": "media/audio",
+  "env_keys": [
+    "ELEVENLABS_API_KEY"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/connector-icons/elevenlabs-neutral.svg",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "elevenlabs",
+    "connector_type": "mcp",
+    "connector_display_name": "ElevenLabs",
+    "provider_identity": "elevenlabs",
+    "output_type": "audio",
+    "audio_kind": "tts",
+    "api_surface": "elevenlabs_text_to_speech_stream",
+    "official_endpoint": "POST /v1/text-to-speech/{voice_id}/stream",
+    "default_model": "eleven_multilingual_v2",
+    "research_note": "KAIT DOCS/source/elevenlabs_connector_research_2026-07-14.md",
+    "cost_bearing": true,
+    "notes": [
+      "voice_id is required; use the ElevenLabs connector search_voices tool to discover voices.",
+      "The existing core ElevenLabs TTS provider owns stream assembly; this tool materializes the resulting bytes for Generate.",
+      "Generation consumes ElevenLabs credits and must follow explicit user intent."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.elevenlabs_tts",
+    "function": "elevenlabs_tts_generate"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text to synthesize."
+      },
+      "options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "eleven_multilingual_v2",
+            "description": "ElevenLabs model ID supporting text-to-speech."
+          },
+          "voice_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ElevenLabs voice ID or supported share URL."
+          },
+          "voice_name": {
+            "type": "string",
+            "description": "Compatibility alias; exact voice names may be resolved by the provider API."
+          },
+          "voice_settings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Request-scoped ElevenLabs voice settings."
+          },
+          "output_format": {
+            "type": "string",
+            "default": "mp3_44100_128",
+            "description": "ElevenLabs codec_sample-rate_bitrate output format."
+          },
+          "optimize_streaming_latency": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "audio_url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "output_format": {
+            "type": "string"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

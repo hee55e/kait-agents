@@ -1,0 +1,94 @@
+{
+  "name": "hubspot_create_ticket",
+  "display_name": "HubSpot Create Ticket",
+  "description": "Create a support ticket in HubSpot CRM.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "hubspot",
+    "ticket",
+    "support",
+    "crm"
+  ],
+  "icon_url": "https://www.hubspot.com/favicon.ico",
+  "env_keys": [
+    "HUBSPOT_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.hubapi.com/crm/v3/objects/tickets",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.HUBSPOT_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "properties": {
+        "subject": "${inputs.subject}",
+        "content": "${inputs.content}",
+        "hs_pipeline": "${inputs.pipeline}",
+        "hs_pipeline_stage": "${inputs.pipeline_stage}",
+        "hs_ticket_priority": "${inputs.priority}"
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "description": "Ticket subject"
+      },
+      "content": {
+        "type": "string",
+        "description": "Ticket content"
+      },
+      "pipeline": {
+        "type": "string",
+        "description": "Pipeline ID"
+      },
+      "pipeline_stage": {
+        "type": "string",
+        "description": "Pipeline stage ID"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ],
+        "default": "MEDIUM",
+        "description": "Ticket priority"
+      }
+    },
+    "required": [
+      "subject",
+      "content"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object"
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create support ticket",
+      "input": {
+        "subject": "Login issue",
+        "content": "User cannot sign in after password reset.",
+        "priority": "HIGH"
+      }
+    }
+  ]
+}

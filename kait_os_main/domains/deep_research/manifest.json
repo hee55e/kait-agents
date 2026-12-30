@@ -1,0 +1,24 @@
+{
+    "name": "DeepResearch",
+    "version": "1.0.0",
+    "description": "Autonomous deep research agent using Gemini 3 & Iterative Search",
+    "icon": "book-open",
+    "tags": [
+        "research",
+        "search",
+        "gemini"
+    ],
+    "capabilities": {
+        "requires_network": true
+    },
+    "config_schema": {
+        "max_depth": {
+            "type": "integer",
+            "default": 3
+        },
+        "report_format": {
+            "type": "string",
+            "default": "markdown"
+        }
+    }
+}

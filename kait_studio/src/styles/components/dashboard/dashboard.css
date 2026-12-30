@@ -1,0 +1,2034 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Dashboard workspace — visual owner.
+
+   Structure model (reference: clean admin frame):
+   1. App frame   — attached topbar + sidebar, flat content well behind cards.
+   2. Card        — the ONLY bordered surface. Opaque, hairline border, soft shadow.
+   3. Inset tile  — flat fill inside a card. Never bordered; separation comes
+                    from the fill itself. Kills border-in-border nesting.
+   Depth axes: well < card < (inset sinks back into card). Accent is reserved
+   for interactive/active states and semantic status — never for chrome.
+   All values derive from semantic theme vars so every color-style keeps working.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* ─── Theme surface tokens ─── */
+  .dashboard-shell {
+    /* dark defaults */
+    --dash-well: color-mix(in oklab, var(--bg-primary) 84%, var(--bg-secondary) 16%);
+    --dash-card: color-mix(in oklab, var(--panel-bg-elevated) 96%, var(--bg-secondary) 4%);
+    --dash-card-border: color-mix(in oklab, var(--border-default) 52%, transparent);
+    --dash-hairline: color-mix(in oklab, var(--border-default) 44%, transparent);
+    --dash-hairline-soft: color-mix(in oklab, var(--border-default) 30%, transparent);
+    --dash-inset: color-mix(in oklab, var(--dash-card) 64%, var(--bg-primary) 36%);
+    --dash-inset-strong: color-mix(in oklab, var(--dash-card) 46%, var(--bg-primary) 54%);
+    --dash-accent-soft: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+    --dash-accent-soft-strong: color-mix(in oklab, var(--accent-primary) 16%, transparent);
+    --dash-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 10px 28px -18px rgb(0 0 0 / 0.5);
+    --dash-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.3), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] .dashboard-shell {
+    --dash-well: color-mix(in oklab, var(--bg-secondary) 58%, var(--bg-tertiary) 42%);
+    --dash-card: var(--panel-bg-elevated);
+    --dash-card-border: color-mix(in oklab, var(--color-panel-border) 62%, transparent);
+    --dash-hairline: color-mix(in oklab, var(--color-panel-border) 52%, transparent);
+    --dash-hairline-soft: color-mix(in oklab, var(--color-panel-border) 36%, transparent);
+    --dash-inset: color-mix(in oklab, var(--bg-secondary) 46%, var(--bg-tertiary) 54%);
+    --dash-inset-strong: color-mix(in oklab, var(--bg-secondary) 22%, var(--bg-tertiary) 78%);
+    --dash-shadow: 0 1px 2px rgb(24 28 40 / 0.04), 0 8px 22px -14px rgb(24 28 40 / 0.1);
+    --dash-shadow-raised: 0 2px 4px rgb(24 28 40 / 0.05), 0 12px 28px -14px rgb(24 28 40 / 0.14);
+    color-scheme: light;
+  }
+
+  /* ─── App frame ─── */
+  .dashboard-shell {
+    @apply relative isolate;
+    background: var(--dash-well);
+  }
+
+  /* ─── Topbar: attached full-width bar ─── */
+  .dashboard-topbar {
+    @apply p-0;
+  }
+
+  .dashboard-topbar__inner {
+    @apply flex h-[52px] items-center justify-between gap-3 rounded-none px-4;
+    background: var(--dash-card);
+    border: 0;
+    border-bottom: 1px solid var(--dash-card-border);
+    box-shadow: none;
+  }
+
+  .dashboard-brand {
+    @apply inline-flex items-center gap-2.5 no-underline;
+  }
+
+  .dashboard-brand__mark {
+    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold;
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-brand__title {
+    @apply text-[13px] font-bold tracking-[0.08em];
+    color: var(--text-primary);
+  }
+
+  .dashboard-topbar__actions {
+    @apply flex items-center gap-1.5;
+  }
+
+  .dashboard-topbar__email {
+    @apply max-w-[220px] truncate rounded-md px-2.5 py-1 text-[11px];
+    color: var(--text-muted);
+    background: var(--dash-inset);
+    border: 0;
+  }
+
+  /* ─── Shell layout ─── */
+  .dashboard-shell__main {
+    @apply min-h-0 flex-1 overflow-hidden p-0;
+  }
+
+  .dashboard-stage {
+    @apply flex h-full min-h-0 gap-0;
+  }
+
+  /* ─── Sidebar: attached left rail ─── */
+  .dashboard-sidebar-shell {
+    @apply hidden h-full w-[224px] shrink-0 xl:block;
+  }
+
+  .dashboard-sidebar-card {
+    @apply flex h-full flex-col gap-1 rounded-none px-2.5 py-3;
+    background: var(--dash-card);
+    border: 0;
+    border-right: 1px solid var(--dash-card-border);
+    box-shadow: none;
+  }
+
+  .dashboard-sidebar__profile {
+    @apply mb-1 flex items-center gap-2.5 rounded-none border-0 bg-transparent px-2 pb-3 pt-1;
+    border-bottom: 1px solid var(--dash-hairline-soft);
+  }
+
+  .dashboard-sidebar__avatar {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg text-[12px] font-semibold uppercase;
+    color: var(--accent-primary);
+    border: 0;
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-sidebar__title {
+    @apply truncate text-[13px] font-semibold;
+    color: var(--text-primary);
+  }
+
+  .dashboard-sidebar__email {
+    @apply truncate text-[11px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-sidebar__nav {
+    @apply flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto;
+  }
+
+  .dashboard-sidebar__link {
+    @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left;
+    color: var(--text-muted);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .dashboard-sidebar__link:hover {
+    background: var(--dash-inset);
+    color: var(--text-primary);
+  }
+
+  .dashboard-sidebar__link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 20%, transparent);
+  }
+
+  .dashboard-sidebar__link--active {
+    background: var(--dash-accent-soft);
+    color: var(--accent-primary);
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  .dashboard-sidebar__link--active .dashboard-sidebar__link-title {
+    @apply font-semibold;
+  }
+
+  .dashboard-sidebar__icon {
+    @apply flex h-5 w-5 shrink-0 items-center justify-center;
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .dashboard-sidebar__link-title {
+    @apply text-[12.5px] font-medium;
+    color: inherit;
+  }
+
+  /* ─── Main column: the content well ─── */
+  .dashboard-main {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 px-6 pb-0 pt-5;
+  }
+
+  /* Constrain reading width on very wide screens */
+  .dashboard-masthead,
+  .dashboard-mobile-sections,
+  .dashboard-main__content > * {
+    @apply mx-auto w-full max-w-[1400px];
+  }
+
+  /* ─── Masthead: plain section header ─── */
+  .dashboard-masthead {
+    @apply flex items-center gap-3 rounded-none border-0 bg-transparent p-0 shadow-none;
+  }
+
+  .dashboard-masthead__left {
+    @apply flex min-w-0 flex-1 items-center gap-2.5;
+  }
+
+  /* Redundant chrome: the sidebar already shows the avatar, the title already
+     names the section. Hidden instead of removed so markup/tests stay stable. */
+  .dashboard-masthead__avatar,
+  .dashboard-masthead__section-chip {
+    display: none;
+  }
+
+  .dashboard-masthead__title {
+    @apply text-[19px] font-semibold leading-tight tracking-[-0.01em];
+    color: var(--text-primary);
+  }
+
+  .dashboard-masthead__description {
+    @apply mt-0.5 max-w-[72ch] text-[12px] leading-5;
+    color: var(--text-muted);
+  }
+
+  /* ─── Mobile sections ─── */
+  .dashboard-mobile-sections {
+    @apply flex gap-1 overflow-x-auto xl:hidden;
+  }
+
+  .dashboard-mobile-section-button {
+    @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border-0 px-3 py-1.5 text-[12px] font-medium;
+    color: var(--text-muted);
+    background: var(--dash-inset);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .dashboard-mobile-section-button--active {
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  /* ─── Main content scroll ─── */
+  .dashboard-main__content {
+    @apply min-h-0 flex-1 overflow-y-auto pb-6 pt-0.5;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--text-muted) 32%, transparent) transparent;
+  }
+
+  .dashboard-main__content::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .dashboard-main__content::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--text-muted) 32%, transparent);
+  }
+
+  .dashboard-main__content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* ─── Bento grid ─── */
+  .dashboard-bento-grid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .dashboard-bento-grid > * {
+    align-self: start;
+  }
+
+  .dashboard-col-12 { grid-column: span 12 / span 12; }
+  .dashboard-col-9  { grid-column: span 9 / span 9; }
+  .dashboard-col-7  { grid-column: span 7 / span 7; }
+  .dashboard-col-6  { grid-column: span 6 / span 6; }
+  .dashboard-col-5  { grid-column: span 5 / span 5; }
+  .dashboard-col-3  { grid-column: span 3 / span 3; }
+
+  /* ─── Card: the single bordered surface ─── */
+  .dashboard-feature-card,
+  .dashboard-shell .panel-surface:not(.dashboard-topbar__inner):not(.dashboard-sidebar-card):not(.dashboard-masthead) {
+    @apply relative min-w-0 overflow-hidden border p-4;
+    border-radius: 14px;
+    border-color: var(--dash-card-border);
+    background: var(--dash-card);
+    box-shadow: var(--dash-shadow);
+  }
+
+  .dashboard-feature-card > header,
+  .dashboard-shell .panel-surface:not(.dashboard-topbar__inner):not(.dashboard-sidebar-card):not(.dashboard-masthead) > header {
+    margin-bottom: 0.75rem !important;
+  }
+
+  .dashboard-feature-card--dense {
+    @apply p-3;
+  }
+
+  .dashboard-feature-card header h2,
+  .dashboard-shell .panel-surface:not(.dashboard-topbar__inner):not(.dashboard-sidebar-card):not(.dashboard-masthead) header h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .dashboard-feature-card header p,
+  .dashboard-shell .panel-surface:not(.dashboard-topbar__inner):not(.dashboard-sidebar-card):not(.dashboard-masthead) header p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  /* ─── Form controls inside cards ─── */
+  .dashboard-shell .panel-surface input:not(.chat-composer-input-element),
+  .dashboard-shell .panel-surface select,
+  .dashboard-shell .panel-surface textarea:not(.chat-composer-input-element) {
+    border-color: var(--dash-hairline);
+    background: color-mix(in oklab, var(--dash-inset) 42%, var(--dash-card));
+  }
+
+  .dashboard-shell .panel-surface input:not(.chat-composer-input-element):focus,
+  .dashboard-shell .panel-surface select:focus,
+  .dashboard-shell .panel-surface textarea:not(.chat-composer-input-element):focus {
+    outline: none;
+    border-color: color-mix(in oklab, var(--accent-primary) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 14%, transparent);
+  }
+
+  .dashboard-main .btn-primary,
+  .dashboard-main .btn-secondary,
+  .dashboard-main .btn-danger {
+    @apply gap-1.5 px-3 py-1.5 text-[12px] font-medium leading-none;
+  }
+
+  .dashboard-main .btn-icon,
+  .dashboard-main .btn-icon-sm {
+    @apply rounded-md p-1.5;
+  }
+
+  .dashboard-main input:not(.chat-composer-input-element),
+  .dashboard-main select,
+  .dashboard-main textarea:not(.chat-composer-input-element) {
+    @apply rounded-lg px-3 py-2 text-[13px] leading-5;
+  }
+
+  .dashboard-main .chip {
+    @apply rounded-md px-1.5 py-0.5 text-[10px] leading-none;
+  }
+
+  /* ─── Inline utility normalization ───
+     Cards carry ad-hoc `border-ide-border` / `bg-ide-*` tiles; inside the
+     dashboard those collapse onto the shared inset language so nested boxes
+     stop stacking borders. */
+  .dashboard-main .border-ide-border {
+    border-color: var(--dash-hairline-soft);
+  }
+
+  .dashboard-main .bg-ide-bg,
+  .dashboard-main .bg-ide-panel,
+  .dashboard-main .bg-ide-control-bg {
+    background-color: var(--dash-inset);
+  }
+
+  /* ─── Shared text primitives ─── */
+  .dashboard-eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em];
+    color: var(--text-muted);
+  }
+
+  /* Preflight makes svg display:block, which line-breaks icons placed inside
+     running text (eyebrows, support copy). Restore inline flow there. */
+  .dashboard-eyebrow svg,
+  .dashboard-support-copy svg {
+    display: inline-block;
+    vertical-align: -0.125em;
+  }
+
+  .dashboard-support-copy {
+    @apply text-[12px] leading-5;
+    color: var(--text-muted);
+  }
+
+  .dashboard-list-panel {
+    @apply rounded-xl border-0 px-3 py-2.5;
+    background: var(--dash-inset);
+  }
+
+  /* ─── KPI tiles: flat inset, no border ─── */
+  .dashboard-kpi-tile {
+    @apply rounded-xl border-0 px-3.5 py-3 shadow-none;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-kpi-head {
+    @apply flex items-center gap-1.5;
+  }
+
+  .dashboard-kpi-icon {
+    color: var(--accent-primary);
+    opacity: 0.9;
+  }
+
+  .dashboard-kpi-label {
+    @apply text-[11px] font-medium normal-case tracking-[0.01em];
+    color: var(--text-muted);
+  }
+
+  .dashboard-kpi-value {
+    @apply mt-1.5 text-2xl font-bold leading-none tracking-tight;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  /* ─── Usage snapshot ─── */
+  .dashboard-usage-card__header {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .dashboard-usage-card__grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ─── Count badge ─── */
+  .dashboard-count-badge {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold;
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  /* ─── Profile hero card ─── */
+  .dashboard-profile-hero {
+    @apply flex flex-row items-center gap-4 !p-4;
+  }
+
+  .dashboard-profile-hero__image-frame {
+    @apply h-28 w-28 shrink-0 overflow-hidden rounded-xl;
+    border: 1px solid var(--dash-hairline);
+    background: var(--dash-inset);
+    box-shadow: none;
+  }
+
+  .dashboard-profile-hero__info {
+    @apply min-w-0 flex-1;
+  }
+
+  .dashboard-profile-hero__name {
+    @apply text-xl font-bold tracking-tight;
+    color: var(--text-primary);
+  }
+
+  .dashboard-profile-hero__email {
+    @apply mt-0.5 truncate text-xs;
+    color: var(--text-muted);
+  }
+
+  .dashboard-profile-hero__bio {
+    @apply mt-2 line-clamp-2 text-xs leading-relaxed;
+    color: var(--text-muted);
+  }
+
+  .dashboard-profile-hero__meta {
+    @apply mt-2.5 inline-flex items-center gap-1.5 rounded-md border-0 px-2 py-1 text-[11px] font-medium;
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  /* ─── AI showcase (profile card grid — bottom fill) ─── */
+  .dashboard-ai-showcase__grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .dashboard-ai-card {
+    @apply overflow-hidden rounded-xl border-0;
+    background: var(--dash-inset);
+    transition: background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  }
+
+  .dashboard-ai-card:hover {
+    background: var(--dash-inset-strong);
+    box-shadow: var(--dash-shadow);
+    transform: translateY(-1px);
+  }
+
+  .dashboard-ai-card__image {
+    @apply flex items-center justify-center overflow-hidden;
+    aspect-ratio: 1;
+    background: color-mix(in oklab, var(--accent-primary) 6%, transparent);
+  }
+
+  .dashboard-ai-card__body {
+    @apply px-2.5 py-2;
+  }
+
+  .dashboard-ai-card__name {
+    @apply truncate text-[12px] font-semibold leading-tight;
+    color: var(--text-primary);
+  }
+
+  .dashboard-ai-card__category {
+    @apply truncate text-[10px];
+    color: var(--text-muted);
+  }
+
+  /* ─── Navigator card (2x2 grid tiles) ─── */
+  .dashboard-nav-card {
+    @apply !p-3;
+  }
+
+  .dashboard-nav-card__grid {
+    @apply grid gap-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-nav-card__tile {
+    @apply flex flex-col gap-1 rounded-[10px] border-0 px-3 py-2.5;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-nav-card__tile-head {
+    @apply flex items-center gap-1.5;
+  }
+
+  .dashboard-nav-card__tile-label {
+    @apply text-[10.5px] font-medium normal-case tracking-[0.01em];
+    color: var(--text-muted);
+  }
+
+  .dashboard-nav-card__tile-value {
+    @apply text-lg font-bold leading-none;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .dashboard-nav-card__item {
+    @apply flex items-center gap-2 rounded-[10px] border-0 px-3 py-2.5 text-left;
+    background: var(--dash-inset);
+    transition: background-color 120ms ease;
+  }
+
+  .dashboard-nav-card__item:hover {
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-nav-card__item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 20%, transparent);
+  }
+
+  .dashboard-nav-card__item-icon {
+    @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-md;
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-nav-card__item-title {
+    @apply text-[12px] font-medium;
+    color: var(--text-primary);
+  }
+
+/* ─── Activity timeline ─── */
+  .dashboard-timeline__header {
+    @apply flex items-center justify-between gap-2;
+    margin-bottom: 0.75rem;
+  }
+
+  .dashboard-timeline__body {
+    @apply grid gap-2.5;
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+
+  .dashboard-timeline__heatmap {
+    @apply rounded-xl border-0 p-3;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-timeline__stats {
+    @apply flex flex-col gap-2;
+  }
+
+  .dashboard-timeline__stat {
+    @apply flex flex-1 flex-col justify-center rounded-[10px] border-0 px-3 py-2;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-timeline__stat-label {
+    @apply text-[10.5px] font-medium normal-case tracking-[0.01em];
+    color: var(--text-muted);
+  }
+
+  .dashboard-timeline__stat-value {
+    @apply mt-0.5 text-base font-bold leading-tight;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  /* ─── Heatmap (proportional cells) ─── */
+  .dashboard-heatmap-weekdays {
+    @apply grid grid-cols-7 gap-1 text-[9px] tracking-wide;
+    color: var(--text-muted);
+  }
+
+  .dashboard-heatmap-weekdays > span {
+    @apply text-center;
+  }
+
+  .dashboard-heatmap-grid {
+    @apply grid grid-cols-7 gap-1;
+  }
+
+  .dashboard-heatmap-cell {
+    @apply flex items-center justify-center rounded-md text-[10px] font-medium;
+    aspect-ratio: 1;
+    color: var(--text-primary);
+  }
+
+  .dashboard-heatmap-cell > span {
+    @apply opacity-70;
+  }
+
+  .dashboard-heatmap-cell--empty {
+    background: color-mix(in oklab, var(--text-muted) 3%, transparent);
+    border: 0;
+  }
+
+  .dashboard-heatmap-cell--0 {
+    background: color-mix(in oklab, var(--text-muted) 8%, transparent);
+  }
+
+  .dashboard-heatmap-cell--1 {
+    background: color-mix(in oklab, var(--accent-primary) 22%, transparent);
+  }
+
+  .dashboard-heatmap-cell--2 {
+    background: color-mix(in oklab, var(--accent-primary) 38%, transparent);
+  }
+
+  .dashboard-heatmap-cell--3 {
+    background: color-mix(in oklab, var(--accent-primary) 54%, transparent);
+  }
+
+  .dashboard-heatmap-cell--4 {
+    background: color-mix(in oklab, var(--accent-primary) 72%, transparent);
+  }
+
+  .dashboard-heatmap-cell--legend {
+    @apply h-3 w-3;
+    aspect-ratio: 1;
+  }
+
+  .dashboard-heatmap-legend {
+    @apply flex items-center gap-0.5;
+  }
+
+  /* ─── Usage section ─── */
+  .dashboard-usage-section {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+
+  .dashboard-usage-section__header,
+  .dashboard-usage-section__subheader {
+    @apply flex flex-wrap items-start justify-between gap-3;
+  }
+
+  /* The leading text block claims the remaining row so titles stay
+     left-aligned (justify-between would otherwise float a lone middle
+     block to the center). Toggle groups/badges keep their natural size. */
+  .dashboard-usage-section__subheader > div:first-child,
+  .dashboard-usage-section__subheader > .dashboard-kpi-icon + div {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dashboard-usage-section__summary-grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dashboard-usage-section__toggle-group {
+    @apply inline-flex items-center gap-1 rounded-lg border-0 p-1;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-usage-section__toggle {
+    @apply rounded-md px-2.5 py-1 text-[11px] font-medium;
+    color: var(--text-muted);
+    transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .dashboard-usage-section__toggle--active {
+    color: var(--text-primary);
+    background: var(--dash-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .dashboard-usage-section__chart-shell {
+    @apply h-[280px] rounded-xl border-0 p-3;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-usage-section__client-grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-usage-section__client-row {
+    @apply rounded-xl border-0 px-3 py-2.5;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-usage-section__status-badge {
+    @apply inline-flex items-center rounded-md px-2 py-1 text-[10.5px] font-semibold normal-case tracking-[0.04em];
+    background: color-mix(in oklab, var(--text-muted) 14%, transparent);
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-section__status-badge--healthy {
+    background: color-mix(in oklab, var(--accent-success) 16%, transparent);
+    color: var(--accent-success);
+  }
+
+  .dashboard-usage-section__status-badge--low,
+  .dashboard-usage-section__status-badge--partial_telemetry {
+    background: color-mix(in oklab, var(--color-royal-gold) 16%, transparent);
+    color: var(--color-royal-gold);
+  }
+
+  .dashboard-usage-section__status-badge--none,
+  .dashboard-usage-section__status-badge--unknown {
+    background: color-mix(in oklab, var(--text-muted) 14%, transparent);
+    color: var(--text-muted);
+  }
+
+  .dashboard-usage-section__status-badge--missing_telemetry {
+    background: color-mix(in oklab, var(--accent-error) 14%, transparent);
+    color: var(--accent-error);
+  }
+
+  .dashboard-usage-section__status-badge--pending {
+    background: color-mix(in oklab, var(--text-muted) 12%, transparent);
+    color: var(--text-muted);
+  }
+
+  /* ─── Usage/cost shared pieces ─── */
+  .dashboard-usage-section__header-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .dashboard-legend-item {
+    @apply inline-flex items-center gap-1 text-[10.5px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-legend-dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full;
+  }
+
+  .dashboard-legend-dot--live {
+    background: var(--accent-success);
+  }
+
+  .dashboard-usage-section__summary-grid--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-kpi-value--sm {
+    @apply text-xs font-semibold;
+  }
+
+  /* Neutral base; the affirmative accent is applied ONLY by the --healthy
+     variant (a red TELEMETRY MISSING badge must never sit inside a green
+     panel). Status is expressed by tinted FILL — no border ring. */
+  .dashboard-cache-hero {
+    @apply rounded-xl border-0 px-3.5 py-3;
+    background: color-mix(in oklab, var(--text-muted) 7%, transparent);
+  }
+
+  .dashboard-cache-hero__value {
+    @apply text-2xl font-bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .dashboard-cache-hero--healthy {
+    background: color-mix(in oklab, var(--accent-success) 9%, transparent);
+  }
+
+  .dashboard-cache-hero--healthy .dashboard-cache-hero__value {
+    color: var(--accent-success);
+  }
+
+  .dashboard-cache-hero--low,
+  .dashboard-cache-hero--partial {
+    background: color-mix(in oklab, var(--color-royal-gold) 9%, transparent);
+  }
+
+  .dashboard-cache-hero--low .dashboard-cache-hero__value,
+  .dashboard-cache-hero--partial .dashboard-cache-hero__value {
+    color: var(--color-royal-gold);
+  }
+
+  .dashboard-cache-hero--missing {
+    background: color-mix(in oklab, var(--accent-error) 8%, transparent);
+  }
+
+  .dashboard-cache-hero--missing .dashboard-cache-hero__value {
+    color: var(--accent-error);
+  }
+
+  .dashboard-cache-hero--none .dashboard-cache-hero__value,
+  .dashboard-cache-hero--unknown .dashboard-cache-hero__value,
+  .dashboard-cache-hero--pending .dashboard-cache-hero__value {
+    color: var(--text-muted);
+  }
+
+  .dashboard-compare-bars {
+    @apply flex flex-col gap-2;
+  }
+
+  .dashboard-compare-bars__row {
+    @apply grid items-center gap-2;
+    grid-template-columns: 92px minmax(0, 1fr) 56px;
+  }
+
+  .dashboard-compare-bars__value {
+    @apply text-right text-xs font-semibold;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .dashboard-progress {
+    @apply h-1.5 w-full overflow-hidden rounded-full;
+    background: color-mix(in oklab, var(--text-muted) 16%, transparent);
+  }
+
+  .dashboard-progress__fill {
+    @apply h-full rounded-full;
+    background: var(--accent-primary);
+    transition: width var(--duration-normal) ease;
+  }
+
+  .dashboard-progress__fill--success {
+    background: var(--accent-success);
+  }
+
+  .dashboard-progress__fill--warn {
+    background: var(--accent-warning);
+  }
+
+  .dashboard-progress__fill--danger {
+    background: var(--accent-error);
+  }
+
+  .dashboard-select-row {
+    @apply grid gap-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-select-field {
+    @apply flex flex-col gap-1;
+  }
+
+  .dashboard-caveat-row {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .dashboard-cost-strip {
+    @apply flex flex-wrap items-end justify-between gap-3 rounded-xl border-0 px-3.5 py-3;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-strip__value {
+    @apply text-xl font-bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-strip__meta {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .dashboard-ledger-columns {
+    @apply grid gap-3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ─── Data tables ─── */
+  .dashboard-table-wrap {
+    @apply overflow-x-auto rounded-xl;
+    border: 1px solid var(--dash-hairline-soft);
+    background: transparent;
+  }
+
+  .dashboard-data-table {
+    @apply w-full text-[11.5px];
+    border-collapse: collapse;
+    color: var(--text-primary);
+  }
+
+  .dashboard-data-table th {
+    @apply px-3 py-2 text-left text-[10.5px] font-semibold normal-case tracking-[0.03em];
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--dash-hairline);
+    white-space: nowrap;
+  }
+
+  .dashboard-data-table td {
+    @apply px-3 py-2;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid var(--dash-hairline-soft);
+    white-space: nowrap;
+  }
+
+  .dashboard-data-table tbody tr {
+    transition: background-color 100ms ease;
+  }
+
+  .dashboard-data-table tbody tr:hover {
+    background: var(--dash-inset);
+  }
+
+  .dashboard-data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .dashboard-data-table__model {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-data-table__badges {
+    @apply ml-1.5 inline-flex flex-wrap gap-1 align-middle;
+  }
+
+  .dashboard-data-table__cost {
+    @apply font-semibold;
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-section__toolbar {
+    @apply flex flex-col gap-3;
+  }
+
+  .dashboard-usage-section__view,
+  .dashboard-usage-analysis,
+  .dashboard-usage-analysis__panel {
+    min-width: 0;
+  }
+
+  /* ─── Usage tabs: segmented control ─── */
+  .dashboard-usage-tabs {
+    @apply flex min-w-0 items-center gap-1 overflow-x-auto rounded-[10px] border-0 p-1;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--dash-inset);
+    scrollbar-width: none;
+  }
+
+  .dashboard-usage-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dashboard-usage-tabs--compact {
+    @apply rounded-lg;
+  }
+
+  .dashboard-usage-tab {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium;
+    color: var(--text-muted);
+    transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .dashboard-usage-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-tab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 18%, transparent);
+  }
+
+  .dashboard-usage-tab--active {
+    color: var(--text-primary);
+    background: var(--dash-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .dashboard-usage-overview__intro {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .dashboard-usage-overview__kpis {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Hero KPI tiles sit directly on the well (not inside a card), so they get
+     the card surface — a row of stat cards, reference-style. */
+  .dashboard-usage-kpi {
+    min-width: 0;
+    background: var(--dash-card);
+    border: 1px solid var(--dash-card-border);
+    border-radius: 12px;
+    box-shadow: var(--dash-shadow);
+  }
+
+  .dashboard-usage-kpi .dashboard-kpi-value {
+    overflow-wrap: anywhere;
+  }
+
+.dashboard-usage-overview__chart {
+    height: 260px;
+  }
+
+  .dashboard-usage-composition {
+    @apply grid gap-4;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-usage-ranked-list {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .dashboard-usage-ranked-row {
+    @apply flex min-w-0 items-center justify-between gap-3 rounded-[10px] border-0 px-3 py-2 text-left text-xs;
+    color: var(--text-secondary);
+    background: var(--dash-inset);
+    transition: background-color 120ms ease;
+  }
+
+  .dashboard-usage-ranked-row:hover,
+  .dashboard-usage-ranked-row:focus-visible {
+    outline: none;
+    background: var(--surface-quiet-hover);
+  }
+
+  .dashboard-usage-ranked-row > span:first-child {
+    @apply flex min-w-0 flex-col;
+  }
+
+  .dashboard-usage-ranked-row strong,
+  .dashboard-usage-ranked-row small {
+    @apply truncate;
+  }
+
+  .dashboard-usage-ranked-row strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-ranked-row small {
+    color: var(--text-muted);
+  }
+
+  .dashboard-usage-action-list {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Category reads from a left status bar, not a full border. */
+  .dashboard-usage-action {
+    @apply flex min-w-0 items-center justify-between gap-3 rounded-[10px] border-0 px-3.5 py-2.5 text-left text-xs;
+    color: var(--text-secondary);
+    background: var(--dash-inset);
+    box-shadow: inset 3px 0 0 0 color-mix(in oklab, var(--text-muted) 26%, transparent);
+  }
+
+  button.dashboard-usage-action {
+    transition: background-color 120ms ease;
+  }
+
+  button.dashboard-usage-action:hover,
+  button.dashboard-usage-action:focus-visible {
+    outline: none;
+    background: var(--dash-inset-strong);
+  }
+
+  .dashboard-usage-action > span:first-child {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+
+  .dashboard-usage-action strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-action small {
+    color: var(--text-muted);
+  }
+
+  .dashboard-usage-action__link {
+    @apply inline-flex shrink-0 items-center gap-1 font-medium;
+    color: var(--accent-primary);
+  }
+
+  .dashboard-usage-basis {
+    @apply px-1 pb-1;
+  }
+
+  /* ─── Provider / model usage profile ─── */
+  .dashboard-provider-profile {
+    min-width: 0;
+  }
+
+  .dashboard-provider-profile__header {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .dashboard-provider-profile__header > div:first-child {
+    max-width: 720px;
+  }
+
+  .dashboard-provider-profile__insight {
+    @apply inline-flex max-w-[420px] shrink-0 items-center gap-2 rounded-[10px] px-3 py-2 text-[11px] font-medium;
+    color: var(--text-secondary);
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-provider-profile__insight svg {
+    flex: 0 0 auto;
+    color: var(--accent-primary);
+  }
+
+  .dashboard-provider-profile__grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .dashboard-provider-card {
+    --provider-accent: var(--accent-primary);
+    @apply relative min-w-0 overflow-hidden rounded-xl p-3.5;
+    color: var(--text-secondary);
+    background: var(--dash-inset);
+    box-shadow: inset 3px 0 0 var(--provider-accent);
+  }
+
+  .dashboard-provider-card[data-provider-tone="2"] {
+    --provider-accent: var(--accent-success);
+  }
+
+  .dashboard-provider-card[data-provider-tone="3"] {
+    --provider-accent: var(--color-royal-gold);
+  }
+
+  .dashboard-provider-card[data-provider-tone="4"] {
+    --provider-accent: var(--color-electric-cyan);
+  }
+
+  .dashboard-provider-card__identity {
+    @apply flex min-w-0 items-center gap-2.5;
+  }
+
+  .dashboard-provider-card__avatar {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-xs font-bold;
+    color: var(--provider-accent);
+    background: color-mix(in oklab, var(--provider-accent) 11%, var(--dash-card));
+  }
+
+  .dashboard-provider-card__identity > span:nth-child(2) {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .dashboard-provider-card__identity strong {
+    @apply truncate text-xs;
+    color: var(--text-primary);
+  }
+
+  .dashboard-provider-card__identity small,
+  .dashboard-provider-card__share small {
+    @apply text-[10px] font-normal;
+    color: var(--text-muted);
+  }
+
+  .dashboard-provider-card__share {
+    @apply flex shrink-0 flex-col items-end text-base font-bold;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-provider-card__facts {
+    @apply mt-3 grid gap-2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-provider-card__facts > span {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+
+  .dashboard-provider-card__facts small {
+    @apply text-[10px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-provider-card__facts strong {
+    @apply truncate text-[11px] font-semibold;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-provider-card__mix {
+    @apply mt-3 flex flex-col gap-1.5;
+  }
+
+  .dashboard-provider-card__mix > span {
+    @apply grid min-w-0 items-center gap-2 text-[10px];
+    grid-template-columns: minmax(44px, 0.6fr) minmax(70px, 1.4fr) 38px;
+  }
+
+  .dashboard-provider-card__mix > span::before {
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--text-muted) 16%, transparent);
+  }
+
+  .dashboard-provider-card__mix i {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    height: 5px;
+    max-width: 100%;
+    border-radius: 999px;
+    background: var(--provider-accent);
+  }
+
+  .dashboard-provider-card__mix small {
+    @apply truncate;
+    color: var(--text-muted);
+  }
+
+  .dashboard-provider-card__mix b {
+    @apply text-right font-semibold;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-model-ranking {
+    @apply min-w-0 border-t pt-4;
+    border-color: var(--dash-hairline);
+  }
+
+  .dashboard-model-ranking__header {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .dashboard-model-ranking__title {
+    @apply flex items-center gap-1.5 text-xs;
+    color: var(--text-primary);
+  }
+
+  .dashboard-model-ranking__title svg {
+    color: var(--accent-primary);
+  }
+
+  .dashboard-model-ranking__metrics {
+    @apply flex max-w-full shrink-0 items-center gap-1 overflow-x-auto rounded-[10px] p-1;
+    background: var(--dash-inset);
+    scrollbar-width: none;
+  }
+
+  .dashboard-model-ranking__metrics::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dashboard-model-ranking__metric {
+    @apply shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium;
+    color: var(--text-muted);
+  }
+
+  .dashboard-model-ranking__metric:hover {
+    color: var(--text-primary);
+  }
+
+  .dashboard-model-ranking__metric:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 18%, transparent);
+  }
+
+  .dashboard-model-ranking__metric--active {
+    color: var(--text-primary);
+    background: var(--dash-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  }
+
+  .dashboard-model-ranking__list {
+    @apply flex min-w-0 flex-col;
+  }
+
+  .dashboard-model-ranking__row {
+    @apply grid min-w-0 items-center gap-3 border-b py-2.5;
+    grid-template-columns: 24px minmax(180px, 1.15fr) minmax(180px, 1.8fr) 52px minmax(112px, auto);
+    border-color: var(--dash-hairline-soft);
+  }
+
+  .dashboard-model-ranking__row:last-child {
+    border-bottom: none;
+  }
+
+  .dashboard-model-ranking__rank {
+    @apply grid h-6 w-6 place-items-center rounded-lg text-[10px] font-bold;
+    color: var(--text-muted);
+    background: var(--dash-inset-strong);
+  }
+
+  .dashboard-model-ranking__rank--top {
+    color: var(--dash-card);
+    background: var(--text-primary);
+  }
+
+  .dashboard-model-ranking__model {
+    @apply flex min-w-0 items-center gap-2;
+  }
+
+  .dashboard-model-ranking__provider-mark {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-lg;
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-model-ranking__model > span:last-child {
+    @apply flex min-w-0 flex-col;
+  }
+
+  .dashboard-model-ranking__model strong,
+  .dashboard-model-ranking__model small {
+    @apply truncate;
+  }
+
+  .dashboard-model-ranking__model strong {
+    @apply text-xs font-semibold;
+    color: var(--text-primary);
+  }
+
+  .dashboard-model-ranking__model small {
+    @apply text-[10px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-model-ranking__bar {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--text-muted) 14%, transparent);
+  }
+
+  .dashboard-model-ranking__bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent-primary);
+  }
+
+  .dashboard-model-ranking__share,
+  .dashboard-model-ranking__value {
+    @apply text-right text-[11px];
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-model-ranking__share {
+    color: var(--text-muted);
+  }
+
+  .dashboard-model-ranking__value {
+    color: var(--text-primary);
+  }
+
+  .dashboard-usage-analysis__header {
+    @apply flex items-end justify-between gap-4;
+  }
+
+  .dashboard-usage-analysis__header > div:first-child {
+    max-width: 720px;
+  }
+
+  .dashboard-usage-analysis__panel {
+    @apply mt-2;
+  }
+
+  .dashboard-usage-empty-state {
+    @apply rounded-xl px-3 py-8 text-center text-xs;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px dashed var(--dash-hairline);
+  }
+
+  .dashboard-table-pagination {
+    @apply flex flex-wrap items-center justify-between gap-2 text-[11px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-table-pagination > div {
+    @apply flex items-center gap-1.5;
+  }
+
+  /* ─── Cost section ─── */
+  .dashboard-cost-section {
+    min-width: 0;
+  }
+
+  .dashboard-cost-toolbar {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .dashboard-cost-toolbar__actions {
+    @apply flex flex-wrap items-end justify-end gap-2;
+  }
+
+  .dashboard-cost-month-field {
+    @apply flex flex-col gap-1 text-[10.5px] font-semibold normal-case tracking-[0.03em];
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-month-input-wrap {
+    @apply flex items-center gap-2 rounded-lg px-2.5 py-1.5;
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--dash-inset) 42%, var(--dash-card));
+    border: 1px solid var(--dash-hairline);
+  }
+
+  .dashboard-cost-month-input-wrap input {
+    min-width: 132px;
+    background: transparent;
+    color: inherit;
+  }
+
+  .dashboard-cost-refresh {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .dashboard-cost-period-row {
+    @apply mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs;
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-period-row strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-hero__label {
+    @apply mt-1 text-sm font-semibold;
+    color: var(--text-secondary);
+  }
+
+  .dashboard-cost-hero__value {
+    @apply mt-3 text-3xl font-bold tracking-tight;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-cost-hero__meta {
+    @apply mt-3 grid gap-1 text-xs;
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-hero__meta span,
+  .dashboard-cost-long-text,
+  .dashboard-cost-cell-wrap {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .dashboard-cost-notes {
+    @apply mt-3 flex list-disc flex-col gap-1 pl-4 text-xs;
+    color: var(--text-secondary);
+  }
+
+  .dashboard-cost-overview-grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-cost-overview-tile {
+    @apply min-w-0 rounded-xl border-0 p-3.5;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-overview-tile__header {
+    @apply flex flex-wrap items-center justify-between gap-2 text-xs font-semibold;
+    color: var(--text-secondary);
+  }
+
+  .dashboard-cost-overview-tile__header > span:first-child {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .dashboard-cost-overview-tile__value {
+    @apply my-2 text-xl font-bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-cost-trust-grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-cost-trust-item {
+    @apply flex min-w-0 flex-col gap-1 rounded-xl border-0 p-3.5 text-xs;
+    background: var(--dash-inset);
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-trust-item strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-data-status {
+    @apply rounded-xl border-0 p-3.5 text-xs;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-data-status > strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-data-status ul {
+    @apply mt-2 flex flex-col gap-1.5;
+  }
+
+  .dashboard-cost-data-status li {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .dashboard-cost-data-status code {
+    @apply text-[10px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-budget-list {
+    @apply flex flex-col gap-2.5;
+  }
+
+  .dashboard-cost-budget-row {
+    @apply flex min-w-0 flex-col gap-2 rounded-xl border-0 p-3.5;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-budget-header {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .dashboard-cost-budget-header > div {
+    @apply flex min-w-0 flex-col gap-0.5 text-xs;
+  }
+
+  .dashboard-cost-budget-header strong {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-cost-budget-header span {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-cost-budget-value {
+    @apply text-lg font-bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-cost-budget-value span {
+    @apply text-xs font-normal;
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-attribution-grid {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-cost-attribution-grid > div {
+    @apply flex min-w-0 items-center justify-between gap-3 rounded-[10px] border-0 px-3 py-2 text-xs;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-attribution-grid span {
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-attribution-grid strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-tabs {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .dashboard-cost-tab {
+    @apply inline-flex items-center gap-1.5 rounded-lg border-0 px-2.5 py-1.5 text-xs font-medium;
+    color: var(--text-muted);
+    background: var(--dash-inset);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .dashboard-cost-tab:hover {
+    color: var(--text-primary);
+    background: var(--dash-inset-strong);
+  }
+
+  .dashboard-cost-tab--active {
+    color: var(--accent-primary);
+    background: var(--dash-accent-soft);
+  }
+
+  .dashboard-cost-table-wrap:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .dashboard-cost-table-wrap caption {
+    @apply sr-only;
+  }
+
+  .dashboard-cost-table-wrap .dashboard-data-table {
+    min-width: 760px;
+  }
+
+  .dashboard-cost-table-wrap .dashboard-data-table td {
+    vertical-align: top;
+  }
+
+  .dashboard-cost-status--danger {
+    background: var(--status-danger-surface);
+    border-color: var(--status-danger-border);
+    color: var(--status-danger-text);
+  }
+
+  /* ─── Cost evidence import ─── */
+  .dashboard-cost-import__boundary {
+    @apply flex items-start gap-2 rounded-xl p-3 text-xs;
+    color: var(--text-secondary);
+    border: 1px solid color-mix(in oklab, var(--status-info-border) 54%, transparent);
+    background: color-mix(in oklab, var(--status-info-surface) 72%, transparent);
+  }
+
+  .dashboard-cost-import__boundary svg {
+    @apply mt-0.5 shrink-0;
+    color: var(--status-info-text);
+  }
+
+  .dashboard-cost-import__form {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+
+  .dashboard-cost-import__grid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-cost-import__field {
+    @apply flex min-w-0 flex-col gap-1 text-xs font-medium;
+    color: var(--text-secondary);
+  }
+
+  .dashboard-cost-import__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-cost-import__field input,
+  .dashboard-cost-import__field select,
+  .dashboard-cost-import__field textarea {
+    @apply min-w-0 rounded-lg px-3 py-2 text-xs font-normal;
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--dash-inset) 42%, var(--dash-card));
+    border: 1px solid var(--dash-hairline);
+  }
+
+  .dashboard-cost-import__field textarea {
+    @apply font-mono leading-relaxed;
+    resize: vertical;
+  }
+
+  .dashboard-cost-import__field input:focus,
+  .dashboard-cost-import__field select:focus,
+  .dashboard-cost-import__field textarea:focus {
+    outline: none;
+    border-color: color-mix(in oklab, var(--accent-primary) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 14%, transparent);
+  }
+
+  .dashboard-cost-import__field small {
+    @apply text-[10px] leading-relaxed;
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-import__period,
+  .dashboard-cost-import__hash {
+    @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border-0 px-3 py-2 text-xs;
+    color: var(--text-muted);
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-import__period strong,
+  .dashboard-cost-import__hash strong {
+    color: var(--text-primary);
+  }
+
+  .dashboard-cost-import__file {
+    @apply flex min-w-0 flex-col gap-2 rounded-xl p-3 text-xs;
+    color: var(--text-secondary);
+    border: 1px dashed var(--dash-hairline);
+    background: transparent;
+  }
+
+  .dashboard-cost-import__file-label {
+    @apply inline-flex items-center gap-2 font-medium;
+  }
+
+  .dashboard-cost-import__file input {
+    @apply min-w-0 text-xs;
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-import__hash > span {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .dashboard-cost-import__hash code,
+  .dashboard-cost-import__receipt code {
+    @apply block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[10px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-import__feedback,
+  .dashboard-cost-import__receipt {
+    @apply flex items-start gap-2 rounded-xl p-3 text-xs;
+  }
+
+  .dashboard-cost-import__feedback--error {
+    color: var(--status-danger-text);
+    border: 1px solid var(--status-danger-border);
+    background: var(--status-danger-surface);
+  }
+
+  .dashboard-cost-import__receipt {
+    color: var(--status-success-text);
+    border: 1px solid var(--status-success-border);
+    background: var(--status-success-surface);
+  }
+
+  .dashboard-cost-import__receipt svg {
+    @apply mt-0.5 shrink-0;
+  }
+
+  .dashboard-cost-import__receipt > div {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  .dashboard-cost-import__actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .dashboard-cost-import__actions > span {
+    @apply text-[10px];
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-allocation-summary {
+    @apply grid gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-cost-allocation-summary article {
+    @apply flex min-w-0 flex-col gap-1 rounded-xl border-0 p-3.5 text-xs;
+    background: var(--dash-inset);
+  }
+
+  .dashboard-cost-allocation-summary span {
+    color: var(--text-muted);
+  }
+
+  .dashboard-cost-allocation-summary strong {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* ─── Responsive ─── */
+
+  @media (max-width: 1279px) {
+    .dashboard-stage {
+      display: block;
+    }
+
+    .dashboard-main {
+      @apply px-5 pt-4;
+    }
+
+    .dashboard-col-9,
+.dashboard-col-7,
+.dashboard-col-6,
+.dashboard-col-5,
+.dashboard-col-3 {
+      grid-column: span 12 / span 12;
+    }
+
+    .dashboard-ai-showcase__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .dashboard-timeline__body {
+      grid-template-columns: minmax(0, 1fr) 160px;
+    }
+
+    .dashboard-nav-card__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .dashboard-usage-section__summary-grid,
+    .dashboard-usage-section__client-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-usage-overview__kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+.dashboard-model-ranking__row {
+      grid-template-columns: 24px minmax(160px, 1.2fr) minmax(120px, 1.4fr) 48px minmax(104px, auto);
+    }
+
+    .dashboard-usage-analysis__header {
+      @apply items-start;
+      flex-direction: column;
+    }
+
+    .dashboard-ledger-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-cost-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dashboard-topbar__inner {
+      @apply px-3;
+    }
+
+    .dashboard-main {
+      @apply gap-2 px-3 pt-3;
+    }
+
+    .dashboard-masthead {
+      @apply flex-wrap;
+    }
+
+    .dashboard-masthead__title {
+      @apply text-base;
+    }
+
+    .dashboard-masthead__description {
+      @apply hidden;
+    }
+
+    .dashboard-ai-showcase__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard-timeline__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-timeline__stats {
+      @apply grid grid-cols-2;
+    }
+
+    .dashboard-usage-section__chart-shell {
+      @apply h-[240px];
+    }
+
+    .dashboard-usage-overview__kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+.dashboard-provider-profile__header,
+    .dashboard-model-ranking__header {
+      @apply items-stretch;
+      flex-direction: column;
+    }
+
+    .dashboard-provider-profile__insight {
+      max-width: none;
+    }
+
+    .dashboard-model-ranking__metrics {
+      width: 100%;
+    }
+
+    .dashboard-model-ranking__metric {
+      flex: 1 0 auto;
+    }
+
+    .dashboard-model-ranking__row {
+      grid-template-columns: 24px minmax(150px, 1fr) 44px minmax(104px, auto);
+    }
+
+    .dashboard-model-ranking__bar {
+      grid-column: 2 / 5;
+      grid-row: 2;
+    }
+
+    .dashboard-usage-action-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-usage-tabs {
+      width: 100%;
+    }
+
+    .dashboard-usage-tab {
+      flex: 1 0 auto;
+    }
+
+    .dashboard-select-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-cost-toolbar {
+      @apply flex-col;
+    }
+
+    .dashboard-cost-toolbar__actions {
+      @apply w-full items-stretch justify-start;
+    }
+
+    .dashboard-cost-month-field,
+    .dashboard-cost-month-input-wrap,
+    .dashboard-cost-refresh {
+      @apply w-full;
+    }
+
+    .dashboard-cost-month-input-wrap input {
+      @apply w-full;
+    }
+
+    .dashboard-cost-trust-grid,
+    .dashboard-cost-import__grid,
+    .dashboard-cost-allocation-summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-cost-import__field--full {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .dashboard-usage-card__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-ai-showcase__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-usage-section__summary-grid,
+    .dashboard-usage-section__client-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-usage-overview__kpis,
+    .dashboard-usage-composition {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+.dashboard-provider-profile__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-provider-card__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-provider-card__facts > span:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .dashboard-provider-card__mix > span {
+      grid-template-columns: minmax(52px, 0.8fr) minmax(68px, 1.2fr) 38px;
+    }
+
+    .dashboard-model-ranking__row {
+      gap: 8px;
+      grid-template-columns: 22px minmax(0, 1fr) minmax(96px, auto);
+    }
+
+    .dashboard-model-ranking__share {
+      display: none;
+    }
+
+    .dashboard-model-ranking__value {
+      grid-column: 3;
+      white-space: nowrap;
+    }
+
+    .dashboard-model-ranking__bar {
+      grid-column: 2 / 4;
+      grid-row: 2;
+    }
+
+    .dashboard-model-ranking__provider-mark {
+      display: none;
+    }
+
+    .dashboard-usage-section__header-actions {
+      @apply w-full justify-between;
+    }
+
+    .dashboard-usage-action {
+      @apply items-start;
+      flex-direction: column;
+    }
+
+    .dashboard-usage-action__link {
+      @apply self-end;
+    }
+
+    .dashboard-compare-bars__row {
+      grid-template-columns: 72px minmax(0, 1fr) 48px;
+    }
+
+    .dashboard-cost-attribution-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-cost-hero__value {
+      @apply text-2xl;
+    }
+  }
+}

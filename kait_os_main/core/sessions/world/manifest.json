@@ -1,0 +1,17 @@
+{
+  "type_name": "world",
+  "entry_point": "world_session.py",
+  "class_name": "WorldSession",
+  "description": "다자간 협업 월드 세션 (팩토리)",
+  "storage": {
+    "session_table": "world_sessions",
+    "history_table": "world_session_history",
+    "participants_table": "session_participants"
+  },
+  "features": {
+    "max_participants": null,
+    "supports_ai_invocation": true,
+    "supports_file_attachments": true,
+    "sub_types": ["private", "public"]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "connector_id": "unreal_engine",
+  "display_name": "Unreal Engine",
+  "description": "Epic official UE 5.8 Experimental ModelContextProtocol editor server. Discover toolsets and inspect schemas before reviewed editor operations; not a community MCP wrapper.",
+  "auth_type": "none",
+  "auth_modes": ["none"],
+  "connector_type": "mcp",
+  "mcp_server_config": {"transport": "http", "url": "http://127.0.0.1:8000/mcp"},
+  "metadata": {
+    "provider_identity": "epic_games_unreal_engine",
+    "preferred_surface": "mcp",
+    "credential_kind": "none",
+    "local_first": true,
+    "official_url": "https://www.unrealengine.com/",
+    "documentation_url": "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+    "official_repository": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin",
+    "official_source_commit_checked": "a6aa73ada02a9fb1f5415bec491f9942c519b297",
+    "official_skills_version": "3.1.1",
+    "engine_version_min": "5.8",
+    "engine_release_checked": "5.8.4",
+    "engine_hotfix_announcement_date": "2026-10-20",
+    "research_note": "KAIT DOCS/source/unreal_engine_mcp_official_research_2026-10-22.md",
+    "capability_surface": {
+      "contract_version": 1,
+      "discovery_mode": "official_editor_owned_mcp",
+      "summary": "Tool-search defaults to list_toolsets, describe_toolset and call_tool. Disabling tool-search changes the catalog; discover actual schemas. call_tool can mutate assets or execute code.",
+      "actions": [
+        {"id": "list_toolsets", "tool": "list_toolsets", "label": "List toolsets", "description": "Read available editor toolsets; does not mutate project assets.", "risk": "low", "presentation": "primary"},
+        {"id": "describe_toolset", "tool": "describe_toolset", "label": "Inspect tool schemas", "description": "Read the selected toolset schema before dispatch.", "risk": "low", "presentation": "primary"},
+        {"id": "call_tool", "tool": "call_tool", "label": "Reviewed editor operation", "description": "Dispatch nested editor tools with full editor authority; review exact operation, save recovery points and require existing gate approval.", "risk": "high", "presentation": "primary"}
+      ]
+    },
+    "runtime_requirements": [
+      "Official Unreal Engine 5.8 (latest checked release 5.8.4), ModelContextProtocol and AllToolsets or selected toolset plugins enabled.",
+      "Start the editor-owned server explicitly. No npm, Python bridge, community backport or optional stdio proxy is used.",
+      "client_local runtime and installation-owned ~/.kait/runtime/mcp/unreal-engine.json approval required; port must match trusted editor listener. Default 8000 may collide with KAIT; choose another editor port and approve exactly that port."
+    ],
+    "setup_instructions": [
+      "Owner installs official UE 5.8.4 side-by-side; do not migrate projects or restart editors automatically.",
+      "Owner enables ModelContextProtocol and AllToolsets (or selected toolsets) in the intended project, starts server with ModelContextProtocol.StartServer [port].",
+      "Installation administrator verifies official UE 5.8+ executable/project and exact listener process generation, then writes ~/.kait/runtime/mcp/unreal-engine.json using the exact non-secret schema in the research note (version, enabled, port, user_ids, listener_pid, listener_started_at, editor_executable, project_file, project_sha256). No approval is auto-generated from serverInfo.",
+      "KAIT discovers through the existing MCP connector and gate. Endpoint is numeric loopback /mcp only; configured port is installation-owned, not model arguments.",
+      "Invoke list_toolsets and describe_toolset sequentially first; these are live read-only checks, not proof that effectful call_tool is safe. Register/bind only reviewed tools."
+    ],
+    "safety_notes": [
+      "Experimental, unauthenticated local editor authority. Never expose to LAN or treat serverInfo as cryptographic identity.",
+      "call_tool can execute code and mutate/delete assets. Action risk metadata is descriptive, not an approval bypass.",
+      "client_local only. Calls are serialized across backend processes with an installation OS lock. An uncertain call leaves durable unreal-engine.inflight quarantine: restart alone does not recover it. No effectful retries; operator must verify editor completion before explicitly clearing quarantine. Current call timeout is 120 seconds; long compilation workflows remain limited.",
+      "Fixture tests are not a live UE handshake. Official engine source may require licensed account access. Skills package version is not engine or MCP protocol version."
+    ]
+  }
+}

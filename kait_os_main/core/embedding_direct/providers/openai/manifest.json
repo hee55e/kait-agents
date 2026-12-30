@@ -1,0 +1,68 @@
+{
+  "provider": "openai",
+  "entry_point": "provider.py",
+  "class_name": "OpenAIEmbeddingProvider",
+  "display_name": "OpenAI Embeddings",
+  "description": "OpenAI text embedding models via the Embeddings API",
+  "supported_models": [
+    {
+      "id": "text-embedding-3-small",
+      "dimensions": 1536,
+      "max_input_tokens": 8192,
+      "supports": ["dimensions"]
+    },
+    {
+      "id": "text-embedding-3-large",
+      "dimensions": 3072,
+      "max_input_tokens": 8192,
+      "supports": ["dimensions"]
+    },
+    {
+      "id": "text-embedding-ada-002",
+      "dimensions": 1536,
+      "max_input_tokens": 8192,
+      "supports": ["legacy"]
+    }
+  ],
+  "config_options": [
+    {
+      "key": "model",
+      "type": "select",
+      "default": "text-embedding-3-small",
+      "options": [
+        { "value": "text-embedding-3-small", "label": "text-embedding-3-small" },
+        { "value": "text-embedding-3-large", "label": "text-embedding-3-large" },
+        { "value": "text-embedding-ada-002", "label": "text-embedding-ada-002" }
+      ]
+    },
+    {
+      "key": "dimensions",
+      "type": "number",
+      "helper": "Optional dimension shortening for text-embedding-3-small and text-embedding-3-large."
+    },
+    {
+      "key": "encoding_format",
+      "type": "select",
+      "default": "float",
+      "options": [
+        { "value": "float", "label": "float" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "config": {
+        "model": "text-embedding-3-small",
+        "encoding_format": "float"
+      }
+    }
+  ],
+  "auth_type": "bearer_token",
+  "api_key_env": "OPENAI_API_KEY",
+  "notes": [
+    "text-embedding-3-small and text-embedding-3-large support the dimensions parameter for shortening vectors.",
+    "embedding_direct keeps encoding_format=float so outputs remain numeric vectors."
+  ]
+}

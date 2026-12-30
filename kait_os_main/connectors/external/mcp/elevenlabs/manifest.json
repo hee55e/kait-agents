@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "connector_id": "elevenlabs",
+  "display_name": "ElevenLabs",
+  "description": "ElevenLabs audio and voice AI connector backed by the official ElevenLabs MCP server. Connect an API key to discover and register provider-owned tools for speech synthesis, transcription, sound effects, voice search/conversion, audio isolation, music, and conversational agents.",
+  "icon_url": "/connector-icons/elevenlabs-symbol.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "ELEVENLABS_API_KEY",
+  "connector_type": "mcp",
+  "mcp_server_config": {
+    "command": "uvx",
+    "args": [
+      "elevenlabs-mcp==0.11.0"
+    ],
+    "transport": "stdio",
+    "env": {
+      "ELEVENLABS_API_KEY": "${ELEVENLABS_API_KEY}",
+      "ELEVENLABS_MCP_OUTPUT_MODE": "files"
+    }
+  },
+  "metadata": {
+    "provider_identity": "elevenlabs",
+    "preferred_surface": "mcp",
+    "credential_kind": "api_key",
+    "token_label": "ElevenLabs API Key",
+    "token_placeholder": "sk_...",
+    "token_setup_guide_url": "https://elevenlabs.io/app/settings/api-keys",
+    "token_setup_instructions": "Create a restricted ElevenLabs API key, preferably a service-account key for production. Grant only the endpoint scopes you need, set a credit quota and IP allowlist when available, then store the key here. KAIT keeps it server-side as ELEVENLABS_API_KEY.",
+    "required_runtime_env_keys": [
+      "ELEVENLABS_API_KEY"
+    ],
+    "integration_surfaces": [
+      {
+        "surface": "mcp",
+        "role": "preferred_runtime",
+        "package": "elevenlabs-mcp==0.11.0",
+        "transport": "stdio",
+        "owner": "Official ElevenLabs MCP server + KAIT MCP handler/UserMCPManager/UserTool projection"
+      },
+      {
+        "surface": "direct_tts_provider",
+        "role": "existing_voice_chat_consumer",
+        "owner": "KAIT core/tts_direct/providers/elevenlabs consumes ELEVENLABS_API_KEY separately; connector state is the credential/catalog owner"
+      },
+      {
+        "surface": "rest_api",
+        "role": "spec_and_future_typed_adapter",
+        "base_url": "https://api.elevenlabs.io",
+        "owner": "ElevenLabs REST API; do not force binary/multipart/streaming audio endpoints through the JSON-oriented generic REST connector runtime"
+      }
+    ],
+    "capability_surface": {
+      "domain": "audio_voice_ai",
+      "discovery_mode": "official_mcp_server",
+      "gold_path": [
+        "search_voices",
+        "get_voice",
+        "list_models",
+        "check_subscription",
+        "text_to_speech",
+        "speech_to_text",
+        "text_to_sound_effects",
+        "speech_to_speech",
+        "isolate_audio"
+      ],
+      "additional_discovered_capabilities": [
+        "voice_clone",
+        "text_to_voice",
+        "create_voice_from_preview",
+        "conversational_agents",
+        "conversation_simulation_and_history",
+        "music_composition",
+        "video_to_music",
+        "outbound_calls"
+      ],
+      "music_generate_policy": {
+        "default_model": "music_v2",
+        "supported_models": [
+          "music_v1",
+          "music_v2"
+        ],
+        "public_duration_seconds": {
+          "minimum": 3,
+          "maximum": 300
+        },
+        "openapi_duration_seconds_maximum": 600,
+        "duration_conflict_note": "KAIT uses the conservative 5-minute capability-document limit until authenticated verification resolves the official 5-minute vs OpenAPI 10-minute conflict."
+      },
+      "generate_connector_engines": [
+        {
+          "engine_id": "elevenlabs_tts",
+          "slot": "TTS",
+          "transform": "TEXT->TTS",
+          "tool": "elevenlabs_tts_generate"
+        },
+        {
+          "engine_id": "elevenlabs_music",
+          "slot": "AUDIO",
+          "transform": "TEXT->AUDIO",
+          "tool": "elevenlabs_generate_music"
+        }
+      ],
+      "cost_policy": "Generation and processing tools consume ElevenLabs credits. Invoke cost-bearing tools only when explicitly requested by the user.",
+      "execution_owner_note": "Capability names are presentation hints. The official MCP server is the executable tool/schema owner and KAIT registers its discovered tools with connector provenance."
+    },
+    "api": {
+      "base_url": "https://api.elevenlabs.io",
+      "auth": "xi-api-key: <ELEVENLABS_API_KEY>",
+      "voices_search": "GET /v2/voices",
+      "voice_get": "GET /v1/voices/{voice_id}",
+      "models_list": "GET /v1/models",
+      "text_to_speech": "POST /v1/text-to-speech/{voice_id}",
+      "speech_to_text": "POST /v1/speech-to-text",
+      "sound_effects": "POST /v1/sound-generation",
+      "speech_to_speech": "POST /v1/speech-to-speech/{voice_id}",
+      "audio_isolation": "POST /v1/audio-isolation",
+      "music": "POST /v1/music",
+      "forced_alignment": "POST /v1/forced-alignment"
+    },
+    "official_url": "https://elevenlabs.io",
+    "documentation_url": "https://elevenlabs.io/docs/api-reference",
+    "authentication_url": "https://elevenlabs.io/docs/api-reference/authentication",
+    "api_keys_url": "https://elevenlabs.io/app/settings/api-keys",
+    "official_mcp_repository": "https://github.com/elevenlabs/elevenlabs-mcp",
+    "official_mcp_package": "elevenlabs-mcp",
+    "official_mcp_version": "0.11.0",
+    "official_mcp_source_commit_checked": "afc22357432db9e8b33991a83d41906001f6d759",
+    "official_mcp_license": "MIT",
+    "openapi_url": "https://api.elevenlabs.io/openapi.json",
+    "openapi_snapshot_sha256": "009bd651509a363eb90a4c8210ef92d6eaec3299ce3c041a3d3425e1607ca961",
+    "research_note": "KAIT DOCS/source/elevenlabs_connector_research_2026-07-14.md",
+    "runtime_requirements": [
+      "uvx must be installed and available to the KAIT backend process.",
+      "The pinned PyPI package elevenlabs-mcp==0.11.0 requires Python 3.11 or newer.",
+      "The default MCP output mode is files to avoid returning base64 audio blobs into model context.",
+      "Generated files default to the MCP process Desktop path unless a tool call supplies output_directory; operators should choose a KAIT-accessible destination."
+    ],
+    "safety_notes": [
+      "API keys are secrets and must never be exposed in client-side code, manifests, logs, catalog snapshots, or tool arguments.",
+      "Use least-privilege endpoint scopes, a monthly credit quota, and an IP allowlist where available.",
+      "Voice cloning and voice design require the user's authorization to use the source voice and must not be used for impersonation or fraud.",
+      "Outbound calls and other externally acting tools are cost-bearing and potentially destructive; review the discovered MCP tool annotation and request explicit user intent before execution.",
+      "REST audio generation endpoints return binary data, audio input endpoints use multipart, and stream endpoints require chunk-aware runtime handling; the MCP server owns these gaps in the current connector.",
+      "The native GENERATE surface uses typed ElevenLabs TTS and Music handlers for TEXT->TTS and TEXT->AUDIO; the external MCP connector remains the broader provider tool discovery/runtime surface."
+    ],
+    "token_ui_note": "ELEVENLABS_API_KEY is the connector token itself; do not render it again as an extra runtime env field."
+  }
+}

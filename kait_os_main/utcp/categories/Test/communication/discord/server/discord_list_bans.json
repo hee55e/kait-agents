@@ -1,0 +1,83 @@
+{
+  "name": "discord_list_bans",
+  "display_name": "Discord - List Banned Members",
+  "description": "Discord 서버의 차단(밴)된 사용자 목록을 조회합니다. 차단 해제 시 user_id 확인에 유용합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "limit": {
+        "type": "integer",
+        "description": "조회할 최대 수 (1~1000, 기본값: 100)",
+        "default": 100
+      },
+      "before": {
+        "type": "string",
+        "description": "이 user_id 이전의 밴 목록 조회 (페이지네이션)"
+      },
+      "after": {
+        "type": "string",
+        "description": "이 user_id 이후의 밴 목록 조회 (페이지네이션)"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "차단 사유"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "사용자 ID"
+            },
+            "username": {
+              "type": "string",
+              "description": "사용자명"
+            },
+            "global_name": {
+              "type": "string",
+              "description": "글로벌 표시 이름"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/bans?limit={limit}&before={before}&after={after}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "차단된 사용자 목록 조회",
+        "input": {
+          "guild_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

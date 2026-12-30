@@ -1,0 +1,7 @@
+{
+  "type_name": "canonical_turn_transcript_assistant_content_resolver",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.conversation.flow.terminal.terminal_processors",
+  "target_symbol": "resolve_assistant_content_from_canonical_turn_transcript"
+}

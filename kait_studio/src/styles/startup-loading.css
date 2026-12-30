@@ -1,0 +1,4 @@
+@import './components/layout/studio_loading.css';
+@import './components/shell/titlebar.css';
+
+@tailwind components;

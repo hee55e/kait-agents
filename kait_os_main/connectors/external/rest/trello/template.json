@@ -1,0 +1,205 @@
+{
+  "connector_id": "trello",
+  "display_name": "Trello",
+  "description": "Trello 보드와 카드를 관리합니다.",
+  "base_url": "https://api.trello.com/1",
+  "auth_type": "oauth1_query",
+  "auth_params": {
+    "key": "${env.TRELLO_API_KEY}",
+    "token": "${env.TRELLO_TOKEN}"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "trello_get_boards",
+      "display_name": "Trello · 보드 목록",
+      "description": "사용자의 모든 Trello 보드 목록을 조회합니다.",
+      "endpoint": "/members/me/boards?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "필터 (all, open, closed, members, organization, public, starred)",
+            "default": "open"
+          }
+        }
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_get_board",
+      "display_name": "Trello · 보드 상세",
+      "description": "특정 보드의 상세 정보를 조회합니다.",
+      "endpoint": "/boards/{board_id}?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "board_id": {
+            "type": "string",
+            "description": "보드 ID"
+          }
+        },
+        "required": ["board_id"]
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_get_lists",
+      "display_name": "Trello · 리스트 목록",
+      "description": "보드의 모든 리스트를 조회합니다.",
+      "endpoint": "/boards/{board_id}/lists?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "board_id": {
+            "type": "string",
+            "description": "보드 ID"
+          },
+          "filter": {
+            "type": "string",
+            "description": "필터 (all, open, closed)",
+            "default": "open"
+          }
+        },
+        "required": ["board_id"]
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_get_cards",
+      "display_name": "Trello · 카드 목록",
+      "description": "리스트의 모든 카드를 조회합니다.",
+      "endpoint": "/lists/{list_id}/cards?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "리스트 ID"
+          }
+        },
+        "required": ["list_id"]
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_create_card",
+      "display_name": "Trello · 카드 생성",
+      "description": "새 카드를 생성합니다.",
+      "endpoint": "/cards?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "idList": {
+            "type": "string",
+            "description": "카드를 추가할 리스트 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "카드 이름"
+          },
+          "desc": {
+            "type": "string",
+            "description": "카드 설명"
+          },
+          "pos": {
+            "type": "string",
+            "description": "위치 (top, bottom, 또는 양수)",
+            "default": "bottom"
+          },
+          "due": {
+            "type": "string",
+            "description": "마감일 (ISO 8601 형식)"
+          }
+        },
+        "required": ["idList", "name"]
+      },
+      "body_template": {
+        "idList": "${idList}",
+        "name": "${name}",
+        "desc": "${desc}",
+        "pos": "${pos}",
+        "due": "${due}"
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_update_card",
+      "display_name": "Trello · 카드 수정",
+      "description": "카드 정보를 수정합니다.",
+      "endpoint": "/cards/{card_id}?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "PUT",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "description": "카드 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "새 카드 이름"
+          },
+          "desc": {
+            "type": "string",
+            "description": "새 카드 설명"
+          },
+          "idList": {
+            "type": "string",
+            "description": "이동할 리스트 ID"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "아카이브 여부"
+          },
+          "due": {
+            "type": "string",
+            "description": "마감일"
+          }
+        },
+        "required": ["card_id"]
+      },
+      "body_template": {
+        "name": "${name}",
+        "desc": "${desc}",
+        "idList": "${idList}",
+        "closed": "${closed}",
+        "due": "${due}"
+      },
+      "response_path": "$"
+    },
+    {
+      "name": "trello_add_comment",
+      "display_name": "Trello · 댓글 추가",
+      "description": "카드에 댓글을 추가합니다.",
+      "endpoint": "/cards/{card_id}/actions/comments?key=${env.TRELLO_API_KEY}&token=${env.TRELLO_TOKEN}",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "description": "카드 ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "댓글 내용"
+          }
+        },
+        "required": ["card_id", "text"]
+      },
+      "body_template": {
+        "text": "${text}"
+      },
+      "response_path": "$"
+    }
+  ]
+}

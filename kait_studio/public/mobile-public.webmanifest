@@ -1,0 +1,47 @@
+{
+  "id": "/?mode=mini",
+  "name": "KAIT Mini",
+  "short_name": "KAIT Mini",
+  "description": "Installable ChatMini runtime surface for KAIT Studio.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/?mode=mini",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#11161f",
+  "theme_color": "#11161f",
+  "file_handlers": [
+    {
+      "action": "/?mode=mini",
+      "accept": {
+        "image/*": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".heic", ".heif"]
+      }
+    }
+  ],
+  "icons": [
+    {
+      "src": "./kait-mobile-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./kait-mobile-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./kait-mobile-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./kait-mobile-monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ]
+}

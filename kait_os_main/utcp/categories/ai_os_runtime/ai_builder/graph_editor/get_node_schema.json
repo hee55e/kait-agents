@@ -1,0 +1,110 @@
+{
+  "name": "get_node_schema",
+  "display_name": "Get Node Schema",
+  "description": "특정 노드 타입의 입력/출력 데이터 스키마를 조회합니다. 노드 간 연결 설계와 디버깅에 사용합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "schema",
+    "node",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/get_node_schema.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_get_node_schema",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_get_node_schema"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "조회할 노드 ID"
+      }
+    },
+    "required": [
+      "node_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string"
+      },
+      "node_type": {
+        "type": "string"
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "노드 스키마 조회",
+      "input": {
+        "node_id": "analyzer"
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ]
+  }
+}

@@ -1,0 +1,4625 @@
+@layer components {
+  .workbench-container {
+    will-change: transform;
+    contain: layout paint;
+  }
+
+  .workbench-container[data-dragging="true"] {
+    box-shadow: none;
+  }
+
+  /* ========================================
+   Debug Timeline Styles
+   ======================================== */
+
+  .debug-timeline {
+    @apply p-2.5 space-y-2;
+  }
+
+  .debug-timeline-row {
+    content-visibility: auto;
+    contain: layout paint style;
+    contain-intrinsic-size: 72px;
+  }
+
+  .debug-timeline-header {
+    @apply flex items-start justify-between gap-2 text-xs mb-2;
+    color: var(--text-muted);
+  }
+
+  .debug-timeline-header-main {
+    @apply flex items-center gap-2 min-w-0;
+  }
+
+  .debug-timeline-title {
+    @apply text-xs font-semibold;
+    color: var(--text-primary);
+  }
+
+  .debug-timeline-header-meta {
+    @apply text-[11px] whitespace-nowrap;
+    color: var(--text-muted);
+  }
+
+  .debug-streaming-indicator {
+    @apply animate-spin;
+  }
+
+  .debug-status-pill {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] leading-none;
+    min-height: 18px;
+    border: 1px solid var(--panel-border);
+    background: color-mix(in srgb, var(--bg-tertiary) 82%, transparent);
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+
+  .debug-status-pill svg {
+    flex-shrink: 0;
+    stroke-width: 2.4;
+  }
+
+  .debug-status-pill--success {
+    color: color-mix(in srgb, var(--color-green) 84%, white);
+    background: color-mix(in srgb, var(--color-green) 13%, var(--bg-tertiary));
+    border-color: color-mix(in srgb, var(--color-green) 42%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-green) 10%, transparent);
+  }
+
+  .debug-status-pill--error {
+    color: color-mix(in srgb, var(--color-red) 86%, white);
+    background: color-mix(in srgb, var(--color-red) 17%, var(--bg-tertiary));
+    border-color: color-mix(in srgb, var(--color-red) 52%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-red) 14%, transparent);
+  }
+
+  .debug-status-pill--warning {
+    color: color-mix(in srgb, var(--color-yellow) 84%, white);
+    background: color-mix(in srgb, var(--color-yellow) 13%, var(--bg-tertiary));
+    border-color: color-mix(in srgb, var(--color-yellow) 44%, transparent);
+  }
+
+  .debug-status-pill--streaming {
+    color: color-mix(in srgb, var(--color-orange) 86%, white);
+    background: color-mix(in srgb, var(--color-orange) 13%, var(--bg-tertiary));
+    border-color: color-mix(in srgb, var(--color-orange) 42%, transparent);
+  }
+
+  .debug-status-pill--muted {
+    color: var(--text-muted);
+  }
+
+  .debug-timeline-node {
+    @apply relative w-full text-left p-2 rounded-lg border transition-all;
+    background: color-mix(in srgb, var(--bg-tertiary) 84%, transparent);
+    border-color: var(--panel-border);
+  }
+
+  .debug-timeline-node:hover {
+    border-color: color-mix(in srgb, var(--text-muted) 65%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .debug-timeline-node--selected {
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-tertiary));
+    border-color: color-mix(in srgb, var(--accent-primary) 42%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-primary) 24%, transparent);
+  }
+
+  .debug-timeline-node--success {
+    border-left: 3px solid color-mix(in srgb, var(--color-green) 70%, transparent);
+  }
+
+  .debug-timeline-node--error {
+    border-left: 3px solid color-mix(in srgb, var(--color-red) 75%, transparent);
+  }
+
+  .debug-timeline-node--warning {
+    border-left: 3px solid color-mix(in srgb, var(--color-yellow) 72%, transparent);
+  }
+
+  .debug-timeline-node--streaming {
+    border-left: 3px solid color-mix(in srgb, var(--color-orange) 75%, transparent);
+  }
+
+  .debug-timeline-node-shell {
+    @apply flex items-start gap-2;
+  }
+
+  .debug-node-icon {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0;
+    border: 1px solid transparent;
+  }
+
+  .debug-node-icon--success {
+    background: oklch(from var(--color-green) l c h / 0.10);
+    color: var(--color-green);
+    border-color: oklch(from var(--color-green) l c h / 0.20);
+  }
+
+  .debug-node-icon--error {
+    background: oklch(from var(--color-red) l c h / 0.10);
+    color: var(--color-red);
+    border-color: oklch(from var(--color-red) l c h / 0.20);
+  }
+
+  .debug-node-icon--warning {
+    background: oklch(from var(--color-yellow) l c h / 0.10);
+    color: var(--color-yellow);
+    border-color: oklch(from var(--color-yellow) l c h / 0.20);
+  }
+
+  .debug-node-icon--streaming {
+    background: oklch(from var(--color-orange) l c h / 0.10);
+    color: var(--color-orange);
+    border-color: oklch(from var(--color-orange) l c h / 0.20);
+  }
+
+  .debug-node-icon--muted {
+    background: color-mix(in srgb, var(--bg-tertiary) 82%, transparent);
+    color: var(--text-muted);
+    border-color: var(--panel-border);
+  }
+
+  .debug-timeline-node-content {
+    @apply flex-1 min-w-0;
+  }
+
+  .debug-timeline-node-topline {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .debug-timeline-node-badges {
+    @apply flex items-center gap-1.5 shrink-0;
+  }
+
+  .debug-node-name {
+    @apply text-xs font-medium truncate;
+    color: var(--text-primary);
+  }
+
+  .debug-timeline-node-meta {
+    @apply flex items-center flex-wrap gap-1.5 mt-1;
+  }
+
+  .debug-node-type,
+  .debug-node-meta-badge,
+  .debug-node-action {
+    @apply inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] leading-none;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--panel-border) 92%, transparent);
+  }
+
+  .debug-node-action {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-secondary));
+    border-color: color-mix(in srgb, var(--accent-primary) 30%, var(--panel-border));
+  }
+
+  .debug-node-duration {
+    @apply inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] leading-none;
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--panel-border) 92%, transparent);
+  }
+
+  .debug-node-duration--slow {
+    color: var(--color-yellow);
+    border-color: color-mix(in srgb, var(--color-yellow) 35%, transparent);
+  }
+
+  .debug-duration-bar {
+    @apply mt-2 h-1 rounded-full overflow-hidden;
+    background: color-mix(in srgb, var(--panel-border) 85%, transparent);
+  }
+
+  .debug-duration-bar-fill {
+    @apply h-full rounded-full;
+    width: 100%;
+    transform-origin: left center;
+    transition: transform var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .debug-duration-bar-fill--normal {
+    background: linear-gradient(90deg, var(--color-green) 0%, color-mix(in srgb, var(--color-green) 65%, white) 100%);
+  }
+
+  .debug-duration-bar-fill--slow {
+    background: linear-gradient(90deg, var(--color-yellow) 0%, color-mix(in srgb, var(--color-yellow) 65%, white) 100%);
+  }
+
+  /* ========================================
+   Debug Error Display
+   ======================================== */
+
+  .debug-error-box {
+    @apply space-y-2;
+  }
+
+  .debug-error-message {
+    @apply text-xs;
+    color: oklch(from var(--color-red) calc(l + 0.1) c h);
+  }
+
+  .debug-error-node {
+    @apply text-3xs;
+    color: var(--text-muted);
+  }
+
+  .debug-error-node code {
+    @apply px-1 rounded;
+    background: var(--bg-tertiary);
+  }
+
+  .debug-error-traceback {
+    @apply text-3xs;
+  }
+
+  .debug-error-traceback summary {
+    @apply cursor-pointer;
+    color: var(--text-muted);
+    transition: color var(--duration-fast);
+  }
+
+  .debug-error-traceback summary:hover {
+    color: var(--text-primary);
+  }
+
+  .debug-error-traceback pre {
+    @apply mt-1 p-2 rounded whitespace-pre-wrap font-mono max-h-40 overflow-auto;
+    background: oklch(from var(--color-red) l c h / 0.1);
+    color: oklch(from var(--color-red) calc(l + 0.1) c h);
+  }
+
+  /* ========================================
+   Debug Thinking Block
+   ======================================== */
+
+  .debug-thinking-block {
+    @apply p-2 rounded;
+    background: var(--bg-tertiary);
+  }
+
+  .debug-thinking-label {
+    @apply block mb-1 text-3xs;
+    color: var(--text-muted);
+  }
+
+  .debug-thinking-content {
+    @apply text-xs whitespace-pre-wrap font-mono;
+    color: var(--text-primary);
+  }
+
+  /* ========================================
+   Debug Multimodal Items
+   ======================================== */
+
+  .debug-multimodal-item {
+    @apply p-2 rounded;
+    background: var(--bg-tertiary);
+  }
+
+  .debug-multimodal-label {
+    @apply block mb-1 text-3xs;
+    color: var(--text-muted);
+  }
+
+  .debug-multimodal-text {
+    @apply text-xs;
+  }
+
+  .debug-multimodal-image {
+    @apply max-w-full max-h-32 rounded;
+  }
+
+  /* ========================================
+     Debug Trace Children (Expanded Timeline)
+     ======================================== */
+
+  /* ========================================
+   Connector Modal - Universal Modal Pattern
+   공간 부유형 워크스페이스 / Capability Hub
+   bg-inset 배경 + glass-raised 카드 계층화
+   ======================================== */
+
+  /* Modal Container - Inset Background (깊은 층) */
+  .connector-modal {
+    @apply flex flex-col;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-mantle);
+    border: none;
+    border-radius: var(--radius-2xl);
+    box-shadow: 0 32px 80px -48px color-mix(in oklab, black 82%, transparent);
+    /* manage 상세·바인딩 상세 모두 인패널 콘텐츠(도구 그리드·설정 서피스)를
+       렌더하므로 두 모드가 같은 큰 캔버스를 쓴다. 모바일은 아래 미디어 블록이 소유. */
+    height: min(860px, 92vh);
+    max-height: 92vh;
+    width: min(1180px, 96vw);
+    min-width: min(1180px, 96vw);
+  }
+
+  .connector-modal::before {
+    content: none;
+  }
+
+  :root:not([data-background-type="none"]) .connector-modal,
+  :root:not([data-background-type="none"]) .modal-surface-solid.connector-modal {
+    /* Strict opacity: custom backgrounds intentionally make bg/surface roles
+       translucent. This capability-management modal must stay a solid object,
+       not a veil over the browser/viewport. Flat single mantle fill, no border. */
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-modal,
+  :root[data-theme="light"]:not([data-background-type="none"]) .modal-surface-solid.connector-modal {
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-color: transparent !important;
+  }
+
+  :root:not([data-background-type="none"]) .connector-modal::before {
+    content: none;
+  }
+
+  :root:not([data-background-type="none"]) .connector-modal-header {
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-bottom-color: color-mix(in oklab, var(--text-primary) 8%, transparent) !important;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-modal-header {
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-bottom-color: color-mix(in oklab, var(--text-primary) 8%, transparent) !important;
+  }
+
+  :root:not([data-background-type="none"]) .connector-modal-content {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-modal-content {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  :root:not([data-background-type="none"]) .connector-tier-sidebar,
+  :root:not([data-background-type="none"]) .connector-list-shell,
+  :root:not([data-background-type="none"]) .connector-tier-section,
+  :root:not([data-background-type="none"]) .connector-provider-group,
+  :root:not([data-background-type="none"]) .connector-add-custom-overlay {
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root:not([data-background-type="none"]) .connector-tier-sidebar,
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-tier-sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  :root:not([data-background-type="none"]) .connector-list-shell,
+  :root:not([data-background-type="none"]) .connector-tier-section,
+  :root:not([data-background-type="none"]) .connector-provider-group {
+    background-color: var(--color-base) !important;
+    background-image: none !important;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-list-shell,
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-tier-section,
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-provider-group {
+    background-color: var(--color-base) !important;
+    background-image: none !important;
+  }
+
+  /* Modal Header - High-Density System Level */
+  .connector-modal-header {
+    @apply flex flex-col px-6 py-5;
+    gap: 0.9rem;
+    align-items: stretch;
+    border-bottom: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent);
+    background: transparent;
+  }
+
+  .connector-modal-heading-row {
+    @apply flex items-center justify-between gap-4;
+    min-width: 0;
+  }
+
+  .connector-modal-title {
+    @apply flex items-center gap-4;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .connector-modal-title-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .connector-modal-title-copy h2,
+  .connector-modal-title-copy p {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .connector-modal-title-copy p {
+    max-width: 34ch;
+  }
+
+  /* Tactile Icon - iOS Squircle + Physical Depth */
+  .connector-modal-icon {
+    @apply flex items-center justify-center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--accent-primary);
+    background: color-mix(in oklab, var(--accent-primary) 14%, transparent);
+    border: none;
+    box-shadow: none;
+  }
+
+  /* Title text hierarchy */
+  .connector-modal-title h2 {
+    @apply text-lg font-semibold;
+    color: var(--text-primary);
+  }
+
+  .connector-modal-title p {
+    @apply text-xs mt-0.5;
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  .connector-modal-mobile-topline,
+  .connector-modal-mobile-count {
+    display: none;
+  }
+
+  .connector-modal-mobile-count-num {
+    color: inherit;
+  }
+
+  /* Search Bar (optional) */
+  .connector-search {
+    @apply w-full px-4 py-2.5 text-sm;
+    background: oklch(from var(--bg-secondary) l c h / 0.5);
+    border: 1px solid oklch(1 0 0 / 0.08);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    transition: border-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-search:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--panel-border) 82%, var(--text-primary) 18%);
+    box-shadow: 0 12px 22px -20px oklch(0 0 0 / 0.32);
+  }
+
+  .connector-search::placeholder {
+    color: var(--text-muted);
+  }
+
+.connector-modal-content {
+    @apply flex-1 flex gap-4 min-h-0;
+    padding: var(--space-4);
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .connector-tier-sidebar {
+    @apply flex flex-col gap-1;
+    padding: var(--space-2) var(--space-1);
+    width: 132px;
+    min-width: 132px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .connector-tier-btn {
+    @apply flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+    border: none;
+  }
+
+  .connector-tier-btn:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  }
+
+  /* Tier identity is carried by the label text colour (.connector-tier-btn-label--*)
+     and the connected dot, not by tinted boxes. Active = quiet neutral pill. */
+  .connector-tier-btn--active {
+    color: var(--text-primary);
+    font-weight: 500;
+    background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+    border: none;
+    box-shadow: none;
+  }
+
+  .connector-tier-btn-label {
+    @apply flex-1 text-left;
+    filter: none;
+    opacity: 1;
+    /* 좁은 사이드바에서 라벨이 두 줄로 꺾이지 않는다 — 넘치면 말줄임. */
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .connector-tier-btn-label--native {
+    color: var(--color-cyan);
+  }
+
+  .connector-tier-btn-label--mcp {
+    color: var(--color-purple);
+  }
+
+  .connector-tier-btn-label--external {
+    color: var(--color-amber);
+  }
+
+  .connector-tier-btn-label--preview {
+    color: var(--color-green);
+  }
+
+  /* Bottom slot for provider-native tools (processor binding mode). Pushed to
+     the sidebar bottom with a hairline: these are provider model features, not
+     connectors, so they sit apart from the catalog tiers. */
+  .connector-tier-divider {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    border-top: 1px solid color-mix(in oklab, var(--panel-border) 55%, transparent);
+  }
+
+  /* 하단 탭: 현재 바인딩 — 라벨은 티어 버튼 문법을 그대로 쓰고 카운트가 상태를 전달한다. */
+  .connector-tier-btn--bound .connector-tier-btn-label {
+    color: var(--text-muted);
+  }
+
+  .connector-tier-btn--bound.connector-tier-btn--active .connector-tier-btn-label {
+    color: var(--text-primary);
+  }
+
+  /* 현재 바인딩 뷰 — 메인 패널을 전환하는 선택 요약 표면. */
+  .connector-bound-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-3);
+  }
+
+  .connector-bound-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .connector-bound-panel-subtitle {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .connector-bound-clear-btn {
+    flex: none;
+    padding: 5px 10px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 70%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bound-clear-btn:hover {
+    color: var(--status-danger-text);
+    border-color: color-mix(in oklab, var(--status-danger-text) 40%, transparent);
+    background: var(--status-danger-surface);
+  }
+
+  .connector-bound-groups {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-4);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .connector-bound-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .connector-bound-group-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex: none;
+  }
+
+  .connector-bound-group-icon--fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .connector-bound-group-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .connector-bound-open-btn {
+    flex: none;
+    margin-left: auto;
+    padding: 3px 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bound-open-btn:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .connector-bound-group-exposure {
+    flex: none;
+  }
+
+  .connector-bound-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+  }
+
+  .connector-bound-tool {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 7px 8px 7px 12px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 62%, transparent);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--bg-secondary) 55%, transparent);
+    transition:
+      border-color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bound-tool:hover {
+    border-color: color-mix(in oklab, var(--text-primary) 16%, transparent);
+  }
+
+  .connector-bound-tool-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .connector-bound-tool-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .connector-bound-tool-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .connector-bound-tool-exposure-state {
+    flex: none;
+  }
+
+  .connector-bound-tool-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bound-tool-remove:hover {
+    color: var(--status-danger-text);
+    background: var(--status-danger-surface);
+  }
+
+  .connector-bound-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 1;
+    min-height: 160px;
+    border: 1px dashed color-mix(in oklab, var(--panel-border) 75%, transparent);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .connector-bound-empty-title {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .connector-bound-empty-hint {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    max-width: 320px;
+  }
+
+  /* ============================================================
+     바인딩 모드 인패널 커넥터 상세 — 모달 스택 없이 목록→상세 전환.
+     구 ConnectorDetailsModal의 CSS는 상속하지 않는다(무디자인 상태였음).
+     ============================================================ */
+  .connector-bind-detail {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-3);
+  }
+
+  .connector-bind-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+  }
+
+  .connector-bind-detail-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-detail-back:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .connector-bind-detail-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex: none;
+  }
+
+  .connector-bind-detail-icon--fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .connector-bind-detail-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .connector-bind-detail-name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+
+  .connector-bind-detail-subtitle {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-detail-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .connector-bind-detail-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .connector-bind-detail-recommended-btn {
+    flex: none;
+    padding: 5px 11px;
+    border: 1px solid color-mix(in oklab, var(--accent-primary) 36%, transparent);
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--accent-primary) 9%, transparent);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-detail-recommended-btn:hover {
+    background: color-mix(in oklab, var(--accent-primary) 15%, transparent);
+  }
+
+  .connector-bind-detail-recommended-btn--active {
+    border-color: color-mix(in oklab, var(--panel-border) 70%, transparent);
+    background: transparent;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-detail-recommended-btn--active:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  }
+
+  .connector-bind-detail-description {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .connector-bind-detail-sections {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--space-4);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .connector-bind-detail-section-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .connector-bind-detail-section-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-detail-section-title--action {
+    color: var(--accent-primary);
+  }
+
+  .connector-bind-detail-section-title--sub {
+    color: color-mix(in oklab, var(--status-warning-text) 82%, var(--text-muted));
+  }
+
+  .connector-bind-detail-section-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px;
+  }
+
+  .connector-bind-tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 84px;
+    padding: 10px 34px 10px 12px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 62%, transparent);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--bg-secondary) 55%, transparent);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-tool-card:hover {
+    border-color: color-mix(in oklab, var(--text-primary) 18%, transparent);
+  }
+
+  .connector-bind-tool-card--selected {
+    border-color: color-mix(in oklab, var(--accent-primary) 55%, transparent);
+    background: color-mix(in oklab, var(--accent-primary) 7%, var(--bg-secondary) 40%);
+  }
+
+  .connector-bind-tool-card--selected:hover {
+    border-color: color-mix(in oklab, var(--accent-primary) 70%, transparent);
+  }
+
+  .connector-bind-tool-card-check {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 6px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 80%, transparent);
+    background: transparent;
+    color: transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-tool-card--selected .connector-bind-tool-card-check {
+    border-color: transparent;
+    background: var(--accent-primary);
+    color: var(--on-accent-fill);
+  }
+
+  .connector-bind-tool-card-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .connector-bind-tool-card-desc {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .connector-bind-tool-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    min-width: 0;
+  }
+
+  .connector-bind-tool-card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-tool-card-risk {
+    flex: none;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .connector-bind-tool-card-risk--high {
+    color: var(--status-warning-text);
+    background: color-mix(in oklab, var(--status-warning-text) 12%, transparent);
+  }
+
+  .connector-bind-tool-card-risk--critical {
+    color: var(--status-danger-text);
+    background: color-mix(in oklab, var(--status-danger-text) 12%, transparent);
+  }
+
+.connector-bind-tool-card {
+    padding: 0;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .connector-bind-tool-card-binding {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    min-height: 84px;
+    padding: 10px 34px 10px 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .connector-bind-tool-exposure {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px 8px;
+    border-top: 1px solid color-mix(in oklab, var(--panel-border) 55%, transparent);
+    background: color-mix(in oklab, var(--bg-primary) 22%, transparent);
+  }
+
+  .connector-bind-tool-exposure-effective {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+  }
+
+  .connector-bind-tool-exposure-effective--expanded {
+    color: var(--accent-primary);
+  }
+
+  .connector-bind-tool-exposure-options {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+
+  .connector-bind-tool-exposure-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 9.5px;
+    cursor: pointer;
+  }
+
+  .connector-bind-tool-exposure-btn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 6%, transparent);
+  }
+
+  .connector-bind-tool-exposure-btn--active {
+    border-color: color-mix(in oklab, var(--accent-primary) 32%, transparent);
+    background: color-mix(in oklab, var(--accent-primary) 9%, transparent);
+    color: var(--accent-primary);
+  }
+
+  .connector-bind-tool-exposure-btn:disabled,
+  .tool-exposure-bulk-button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+
+  .tool-exposure-bulk-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 220px;
+    padding: 5px 8px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 72%, transparent);
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--bg-secondary) 72%, transparent);
+    color: var(--text-primary);
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .tool-exposure-bulk-button:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--accent-primary) 42%, transparent);
+    background: color-mix(in oklab, var(--accent-primary) 7%, var(--bg-secondary));
+  }
+
+  .tool-exposure-bulk-button-label,
+  .tool-exposure-bulk-button-state {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-exposure-bulk-button-state {
+    color: var(--text-muted);
+  }
+
+  .connector-bind-detail-exposure-note,
+  .connector-bind-detail-exposure-error {
+    margin: -2px 0 0;
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+
+  .connector-bind-detail-exposure-note {
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--accent-primary) 5%, transparent);
+  }
+
+  .connector-bind-detail-exposure-error {
+    color: var(--status-danger-text);
+    background: color-mix(in oklab, var(--status-danger-text) 8%, transparent);
+  }
+
+  /* 도구/설정 세그먼트 — 인패널 상세 헤더의 뷰 전환. */
+  .connector-bind-detail-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  }
+
+  .connector-bind-detail-view-tab {
+    padding: 4px 11px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-detail-view-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .connector-bind-detail-view-tab--active {
+    color: var(--text-primary);
+    background: var(--color-mantle);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--text-primary) 10%, transparent);
+  }
+
+  /* 설정 호스트 — 설정 표면 CSS 스코프(.connector-details-modal--settings)를 빌리되
+     모달 크기 규칙만 인패널 흐름으로 되돌린다 (두 클래스라 스코프 규칙보다 우선). */
+  .connector-bind-detail-settings.connector-details-modal--settings {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 4px 8px 2px;
+  }
+
+  /* 프로세서 바인딩 상세의 Skill 뷰. 커넥터는 연관 목록만 제공하고,
+     토글 상태/저장은 Processor Skill controller가 소유한다. */
+  .connector-bind-skills {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 2px 4px 8px 2px;
+  }
+
+  .connector-bind-skills-intro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 14px 15px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--surface-veil-strong) 78%, transparent);
+  }
+
+  .connector-bind-skills-intro h3,
+  .connector-bind-skills-state h3,
+  .connector-bind-skill-row-title-line h3 {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .connector-bind-skills-intro p,
+  .connector-bind-skills-state p,
+  .connector-bind-skill-row-content > p {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .connector-bind-skills-intro p {
+    margin-top: 3px;
+  }
+
+  .connector-bind-skills-intro > div > span {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .connector-bind-skills-intro-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .connector-bind-skills-count {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .connector-bind-skills-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 9px;
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--surface-veil) 82%, transparent);
+  }
+
+  .connector-bind-skills-refresh:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--surface-veil-strong);
+  }
+
+  .connector-bind-skills-refresh:disabled,
+  .connector-bind-detail-recommended-btn:disabled {
+    cursor: wait;
+    opacity: 0.58;
+  }
+
+  .connector-bind-skills-notice,
+  .connector-bind-skills-loading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 11px;
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--surface-veil) 76%, transparent);
+    font-size: 11px;
+  }
+
+  .connector-bind-skills-notice--warning {
+    color: var(--status-warning-text);
+  }
+
+  .connector-bind-skills-notice--error,
+  .connector-bind-skills-state--warning {
+    color: var(--status-danger-text);
+  }
+
+  .connector-bind-skills-loading {
+    flex: 1;
+    justify-content: center;
+    min-height: 150px;
+  }
+
+  .connector-bind-skills-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 14px;
+    color: var(--text-muted);
+    background: color-mix(in oklab, var(--surface-veil) 78%, transparent);
+  }
+
+  .connector-bind-skills-list {
+    overflow: hidden;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--surface-veil) 70%, transparent);
+  }
+
+  .connector-bind-skill-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+    transition: background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-bind-skill-row + .connector-bind-skill-row {
+    border-top: 1px solid var(--edge-subtle);
+  }
+
+  .connector-bind-skill-row--active {
+    background: color-mix(in oklab, var(--status-success-surface) 52%, transparent);
+  }
+
+  .connector-bind-skill-row--unavailable {
+    opacity: 0.68;
+  }
+
+  .connector-bind-skill-row-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 11px;
+    color: var(--accent-primary);
+    background: var(--surface-veil-strong);
+  }
+
+  .connector-bind-skill-row-content {
+    min-width: 0;
+  }
+
+  .connector-bind-skill-row-title-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .connector-bind-skill-row code {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connector-bind-skill-row-content > p {
+    margin-top: 5px;
+  }
+
+  .connector-bind-skill-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .connector-bind-skill-row-meta > span {
+    padding: 2px 7px;
+    border: 1px solid var(--edge-subtle);
+    border-radius: 999px;
+    color: var(--text-muted);
+    background: var(--surface-veil);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+
+  .connector-tier-btn--provider-native .connector-tier-btn-label {
+    color: var(--text-muted);
+  }
+
+  .connector-tier-btn--provider-native.connector-tier-btn--active .connector-tier-btn-label {
+    color: var(--text-primary);
+  }
+
+  .connector-tier-btn-count {
+    @apply text-[11px] inline-flex items-center justify-center px-1.5 h-5 rounded-full;
+    min-width: 1.5rem;
+    background: color-mix(in srgb, var(--bg-tertiary) 40%, transparent 60%);
+    color: inherit;
+  }
+
+  .connector-grid-toolbar {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .connector-grid-toolbar-title {
+    @apply text-xs font-semibold uppercase tracking-[0.08em];
+    color: var(--text-muted);
+  }
+
+  .connector-grid-toolbar-title--native {
+    color: color-mix(in srgb, var(--color-cyan) 78%, var(--text-primary) 22%);
+  }
+
+  .connector-grid-toolbar-title--mcp {
+    color: color-mix(in srgb, var(--color-purple) 78%, var(--text-primary) 22%);
+  }
+
+  .connector-grid-toolbar-title--external {
+    color: color-mix(in srgb, var(--color-amber) 82%, var(--text-primary) 18%);
+  }
+
+  .connector-grid-toolbar-title--preview {
+    color: color-mix(in srgb, var(--color-green) 78%, var(--text-primary) 22%);
+  }
+
+  .connector-main-panel {
+    @apply flex-1 min-w-0 min-h-0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+.connector-modal-feedback {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+  }
+
+  .connector-modal-feedback .settings-toast {
+    border-radius: 0.85rem;
+    background-color: color-mix(in oklab, currentColor 7%, var(--color-mantle) 93%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 18%, transparent),
+      0 10px 24px -22px color-mix(in oklab, currentColor 48%, transparent);
+  }
+
+  .connector-search-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--surface-veil);
+    box-shadow: inset 0 0 0 1px var(--edge-subtle);
+    transition: background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-search-field:focus-within {
+    background: var(--surface-veil-strong);
+    box-shadow: inset 0 0 0 1px var(--edge-control-inset);
+  }
+
+  .connector-search-icon {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+  }
+
+  .connector-search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  .connector-search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .connector-search-clear {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-search-clear:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  }
+
+  .connector-list-shell {
+    @apply flex-1 min-h-0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--space-1) 4px var(--space-2) 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .connector-list-shell > .connector-empty {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Tier-tinted list-shell backgrounds removed — the scroll area is a single
+     flat surface. Tier identity now reads from the section label + tier accent
+     bar + connector tile hue, not from tinting the whole panel. */
+
+  .connector-add-custom-btn {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs;
+    border: 1px solid var(--panel-border);
+    color: var(--text-muted);
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-add-custom-btn:hover {
+    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent 55%);
+  }
+
+  .connector-add-custom-btn--active {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: oklch(from var(--accent-primary) l c h / 0.12);
+  }
+
+  .connector-add-custom-overlay {
+    border: 1px solid color-mix(in srgb, var(--panel-border) 64%, transparent 36%);
+    border-radius: var(--radius-xl);
+    padding: var(--space-3);
+    background: color-mix(in oklab, var(--kait-label-surface) 82%, transparent 18%);
+    backdrop-filter: var(--kait-surface-blur);
+    -webkit-backdrop-filter: var(--kait-surface-blur);
+    box-shadow: var(--kait-shadow-popup);
+    margin-bottom: var(--space-3);
+  }
+
+  .connector-add-custom-header {
+    @apply flex items-center justify-between mb-3;
+  }
+
+  .connector-add-custom-title {
+    @apply text-sm font-semibold text-ide-text;
+  }
+
+  .connector-add-custom-close {
+    color: var(--text-muted);
+  }
+
+  .connector-form-label {
+    @apply block text-[10px] font-bold uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.06em;
+  }
+
+  .connector-form-input {
+    @apply w-full rounded-lg px-2.5 py-2 text-sm text-ide-text outline-none;
+    min-height: 33px;
+    border: 1px solid color-mix(in srgb, var(--panel-border) 84%, transparent 16%);
+    background: color-mix(in srgb, var(--bg-secondary) 58%, transparent 42%);
+    transition: border-color var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-form-input:focus {
+    border-color: color-mix(in srgb, var(--panel-border) 84%, var(--text-primary) 16%);
+    box-shadow: 0 14px 24px -22px oklch(0 0 0 / 0.34);
+    background: color-mix(in srgb, var(--bg-secondary) 78%, transparent 22%);
+  }
+
+  .connector-form-input--monospace {
+    font-family: var(--font-mono);
+  }
+
+  .connector-transport-segment {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .connector-transport-segment .segment-option {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .connector-form-actions {
+    @apply flex justify-end items-center gap-2 pt-2 mt-4 border-t;
+    border-color: color-mix(in srgb, var(--panel-border) 78%, transparent 22%);
+  }
+
+  .connector-form-actions button:last-child {
+    min-width: 125px;
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .connector-empty {
+    @apply text-sm text-center;
+    color: var(--text-muted);
+    border: 1px dashed var(--panel-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-10);
+  }
+
+  /* App-store row grid — two wide columns of icon + copy + action rows,
+     like a plugin/app catalog, instead of small vertical tiles. */
+  .connector-grid {
+    display: grid;
+    gap: 0.1rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    padding-top: var(--space-1);
+  }
+
+  .connector-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-1);
+  }
+
+  /* "Installed" strip — connected connectors as a horizontal row of app tiles
+     at the top of the catalog, like the installed-apps shelf of a store. */
+  .connector-installed-strip-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-1) 0;
+  }
+
+  .connector-installed-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 4px 2px 10px;
+    scrollbar-width: thin;
+  }
+
+  .connector-installed-item {
+    flex: 0 0 auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 30%;
+    transition: transform var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-installed-item:hover {
+    transform: translateY(-2px);
+  }
+
+  .connector-installed-item:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--panel-border) 82%, var(--text-primary) 18%);
+    outline-offset: 2px;
+  }
+
+  .connector-installed-item .connector-squircle {
+    width: 46px;
+    height: 46px;
+  }
+
+  .connector-tier-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    --connector-tier-accent: var(--text-muted);
+    padding: var(--space-1) var(--space-1) var(--space-2);
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .connector-tier-section--native {
+    --connector-tier-accent: color-mix(in srgb, var(--color-cyan) 72%, var(--color-green) 28%);
+  }
+
+  .connector-tier-section--mcp {
+    --connector-tier-accent: var(--color-purple);
+  }
+
+  .connector-tier-section--external {
+    --connector-tier-accent: var(--color-amber);
+  }
+
+  .connector-tier-section--preview {
+    --connector-tier-accent: var(--color-green);
+  }
+
+  .connector-tier-section-header {
+    @apply flex items-center gap-2;
+    padding-inline: 2px;
+  }
+
+  /* Store-style section headers: quiet, sentence-case, neutral — the section
+     name is a shelf label, not a tier-coloured status. */
+  .connector-tier-section-accent {
+    display: none;
+  }
+
+  .connector-tier-section-title {
+    @apply text-[13px] font-semibold;
+    text-transform: none;
+    letter-spacing: 0.002em;
+    color: var(--text-primary);
+    filter: none;
+    opacity: 1;
+  }
+
+  .connector-tier-section-title--native,
+  .connector-tier-section-title--mcp,
+  .connector-tier-section-title--external,
+  .connector-tier-section-title--preview {
+    color: var(--text-primary);
+  }
+
+  .connector-tier-section-count {
+    @apply text-[11px] leading-none;
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+
+  .connector-grid--section {
+    padding-top: 0;
+  }
+
+  .connector-provider-group {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-1) 0 var(--space-2);
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .connector-provider-group-header {
+    @apply flex items-center gap-2;
+    min-height: 18px;
+  }
+
+  .connector-provider-group-name {
+    @apply text-[10px] font-semibold uppercase tracking-[0.08em];
+    color: color-mix(in srgb, var(--text-muted) 72%, var(--connector-tier-accent) 28%);
+  }
+
+  .connector-provider-group-count {
+    @apply text-[10px] leading-none;
+    color: var(--text-muted);
+  }
+
+  .connector-provider-group-profile {
+    @apply text-[10px] leading-none;
+    margin-left: auto;
+    color: color-mix(in srgb, var(--text-muted) 88%, var(--text-primary) 12%);
+  }
+
+  .connector-provider-group-grid {
+    display: grid;
+    gap: 0.1rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .connector-card {
+    @apply relative overflow-hidden;
+    min-height: 0;
+    height: auto;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+    text-align: left;
+    padding: 0.55rem 0.6rem;
+    border-radius: 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    --connector-tier-accent: var(--text-muted);
+    --connector-state: 0;
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-card-body {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .connector-card--tier-native {
+    --connector-tier-accent: color-mix(in srgb, var(--color-cyan) 72%, var(--color-green) 28%);
+  }
+
+  .connector-card--tier-mcp {
+    --connector-tier-accent: var(--color-purple);
+  }
+
+  .connector-card--tier-external {
+    --connector-tier-accent: var(--color-amber);
+  }
+
+  .connector-card--tier-preview {
+    --connector-tier-accent: var(--color-green);
+  }
+
+  .connector-card--connected {
+    --connector-state: 1;
+  }
+
+.connector-card--saved-unverified {
+    --connector-state: 0.55;
+  }
+
+  .connector-card--clickable {
+    cursor: pointer;
+  }
+
+  .connector-card--clickable:hover,
+  .connector-card--clickable:focus-visible {
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .connector-card--clickable:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--panel-border) 82%, var(--text-primary) 18%);
+    outline-offset: 2px;
+  }
+
+  /* Processor binding mode has three visually distinct states: unbound,
+     bound + expanded usage, and bound + folded usage. Do not rely on the
+     trailing check icon alone; it disappears into dense two-column lists. */
+  .connector-card--binding-selected {
+    background: color-mix(in oklab, var(--status-success-surface) 56%, transparent);
+  }
+
+  .connector-card--binding-all-expanded {
+    border-color: color-mix(in oklab, var(--accent-primary) 34%, transparent);
+    box-shadow: inset 3px 0 0 color-mix(in oklab, var(--accent-primary) 72%, transparent);
+  }
+
+  .connector-card--binding-all-folded {
+    border-color: color-mix(in oklab, var(--text-muted) 24%, transparent);
+    box-shadow: inset 3px 0 0 color-mix(in oklab, var(--text-muted) 54%, transparent);
+  }
+
+  .connector-card--binding-mixed {
+    border-color: color-mix(in oklab, var(--color-amber) 36%, transparent);
+    box-shadow: inset 3px 0 0 color-mix(in oklab, var(--color-amber) 72%, transparent);
+  }
+
+  .connector-card--binding-selected.connector-card--clickable:hover,
+  .connector-card--binding-selected.connector-card--clickable:focus-visible {
+    background: color-mix(in oklab, var(--status-success-surface) 74%, transparent);
+  }
+
+  /* Logo backdrop tile: solid white with a hairline, like a real store app
+     icon — brand logos are designed for white, in both light and dark themes.
+     Tiles that own their own artwork (native gradients, monograms) go through
+     .connector-squircle--app-tile instead. */
+  .connector-squircle {
+    @apply relative flex items-center justify-center overflow-visible;
+    width: 50px;
+    height: 50px;
+    border-radius: 26%;
+    background: #FFFFFF;
+    box-shadow:
+      inset 0 0 0 1px oklch(0 0 0 / 0.08),
+      0 5px 12px -6px color-mix(in oklab, black 42%, transparent);
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-card:hover .connector-squircle,
+  .connector-card:focus-visible .connector-squircle {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px oklch(0 0 0 / 0.1),
+      0 9px 18px -8px color-mix(in oklab, black 48%, transparent);
+  }
+
+  /* Uniform raised app-icon tiles across tiers — depth lives in the tile + the
+     full-colour icon, not in the panels. Tier variants only pin the geometry;
+     they inherit the dimensional fill/shadow from .connector-squircle. */
+  .connector-squircle--tier-native,
+  .connector-squircle--tier-mcp,
+  .connector-squircle--tier-external,
+  .connector-squircle--tier-preview {
+    width: 50px;
+    height: 50px;
+    border-radius: 26%;
+  }
+
+  .connector-squircle::after {
+    content: none;
+  }
+
+  .connector-squircle-content {
+    @apply w-full h-full;
+    transition: transform var(--duration-fast) var(--ease-out-quart), filter var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-tier-marker {
+    display: none;
+  }
+
+  .connector-tier-marker::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .connector-tier-marker--native::before {
+    left: 1px;
+    top: 1px;
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid currentColor;
+    border-top: 2px solid currentColor;
+    border-top-left-radius: 3px;
+  }
+
+  .connector-tier-marker--mcp::before {
+    left: 2px;
+    top: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent 65%);
+  }
+
+  .connector-tier-marker--external::before {
+    left: 0;
+    top: 4px;
+    width: 10px;
+    height: 0;
+    border-top: 2px dashed currentColor;
+  }
+
+  .connector-tier-marker--preview::before {
+    left: 1px;
+    top: 1px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 12%, transparent 88%);
+  }
+
+  .connector-mcp-origin-badge {
+    @apply inline-flex items-center justify-center rounded-full;
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid color-mix(in srgb, var(--modal-bg-inset) 78%, var(--panel-border) 22%);
+    background: color-mix(in srgb, var(--bg-secondary) 84%, transparent 16%);
+    color: var(--text-primary);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .connector-mcp-origin-badge--user {
+    color: color-mix(in srgb, var(--color-cyan) 76%, var(--text-primary) 24%);
+    background: color-mix(in srgb, var(--color-cyan) 16%, var(--bg-secondary) 84%);
+    border-color: color-mix(in srgb, var(--color-cyan) 42%, transparent 58%);
+  }
+
+  .connector-mcp-origin-badge--connector {
+    color: color-mix(in srgb, var(--color-purple) 76%, var(--text-primary) 24%);
+    background: color-mix(in srgb, var(--color-purple) 16%, var(--bg-secondary) 84%);
+    border-color: color-mix(in srgb, var(--color-purple) 40%, transparent 60%);
+  }
+
+  .connector-squircle img,
+.connector-squircle-content svg {
+    @apply w-8 h-8 object-contain;
+  }
+
+  .connector-card--tier-native .connector-squircle img,
+  .connector-card--tier-native .connector-squircle-content svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Native connector assets are self-contained app tiles (gradient squircle
+     baked into the SVG) — render them full-bleed so the asset owns the chrome,
+     like an app icon on a home screen. The neutral veil/inset chrome remains
+     for external/MCP logos that need a backdrop. High-specificity selectors
+     intentionally beat the per-breakpoint icon size overrides below. */
+  .connector-squircle--app-tile {
+    background: transparent;
+    box-shadow: 0 5px 12px -6px color-mix(in oklab, black 42%, transparent);
+  }
+
+  .connector-card:hover .connector-squircle--app-tile,
+  .connector-card:focus-visible .connector-squircle--app-tile {
+    box-shadow: 0 9px 18px -8px color-mix(in oklab, black 48%, transparent);
+  }
+
+  /* border-radius: inherit resolves against the direct parent, so the content
+     wrapper must carry the squircle's radius for the img's inherit to work —
+     otherwise opaque square artwork (e.g. GitHub's baked-white mark) pokes out
+     of the rounded tile. */
+  :is(.connector-card, .connector-installed-item) .connector-squircle--app-tile .connector-squircle-content {
+    padding: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  :is(.connector-card, .connector-installed-item) .connector-squircle--app-tile .connector-squircle-content img,
+  :is(.connector-card, .connector-installed-item) .connector-squircle--app-tile .connector-squircle-content svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+
+  /* Monogram tile for icon-less connectors: deterministic pastel gradient
+     from the connector id (--monogram-hue) with the display-name initial —
+     the placeholder grammar of a real app store, not a generic plug. */
+  .connector-monogram {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: #FFFFFF;
+    background: linear-gradient(
+      180deg,
+      oklch(0.72 0.13 var(--monogram-hue, 260)),
+      oklch(0.56 0.15 var(--monogram-hue, 260))
+    );
+    user-select: none;
+  }
+
+  .connector-installed-item .connector-monogram {
+    font-size: 17px;
+  }
+
+  .connector-card-name {
+    @apply text-[13px] font-semibold leading-tight;
+    color: var(--text-primary);
+    letter-spacing: 0.002em;
+    width: 100%;
+    padding-inline: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    display: block;
+  }
+
+  .connector-card-description {
+    @apply text-[11.5px];
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .connector-card-binding-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .connector-card-binding-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 18px;
+    padding: 2px 6px;
+    border: 1px solid color-mix(in oklab, var(--panel-border) 68%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--bg-secondary) 72%, transparent);
+    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 650;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .connector-card-binding-count--selected {
+    border-color: color-mix(in oklab, var(--color-green) 38%, transparent);
+    background: color-mix(in oklab, var(--color-green) 10%, transparent);
+    color: color-mix(in oklab, var(--color-green) 76%, var(--text-primary));
+  }
+
+  .connector-exposure-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 18px;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  button.connector-exposure-badge--toggle {
+    cursor: pointer;
+  }
+
+  button.connector-exposure-badge--toggle:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  button.connector-exposure-badge--toggle:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--accent-primary) 70%, transparent);
+    outline-offset: 1px;
+  }
+
+  button.connector-exposure-badge--toggle:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+
+  .connector-exposure-badge--all-expanded {
+    color: color-mix(in oklab, var(--accent-primary) 82%, var(--text-primary));
+    border-color: color-mix(in oklab, var(--accent-primary) 38%, transparent);
+    background: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+  }
+
+  .connector-exposure-badge--all-folded {
+    color: var(--text-muted);
+    border-color: color-mix(in oklab, var(--text-muted) 28%, transparent);
+    background: color-mix(in oklab, var(--text-muted) 8%, transparent);
+  }
+
+  .connector-exposure-badge--mixed {
+    color: color-mix(in oklab, var(--color-amber) 82%, var(--text-primary));
+    border-color: color-mix(in oklab, var(--color-amber) 40%, transparent);
+    background: color-mix(in oklab, var(--color-amber) 11%, transparent);
+  }
+
+  .connector-exposure-badge-icons {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 7px);
+    align-items: center;
+    width: 13px;
+    overflow: visible;
+  }
+
+  .connector-exposure-badge-icons svg:last-child {
+    margin-left: -3px;
+  }
+
+  .connector-card-tags {
+    @apply flex items-center justify-start gap-1 flex-wrap;
+    min-height: 0;
+  }
+
+  /* Per-card tier chips are redundant with the section header, so they are
+     hidden. The binding-mode count chip uses .connector-card-tier-label without
+     a tier modifier and still shows. */
+  .connector-card-tier-label--native,
+  .connector-card-tier-label--mcp,
+  .connector-card-tier-label--external,
+  .connector-card-tier-label--preview {
+    display: none;
+  }
+
+  .connector-card-tier-label {
+    @apply inline-flex items-center justify-center rounded-full border;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    text-transform: uppercase;
+    filter: none;
+    opacity: 1;
+    white-space: nowrap;
+  }
+
+  .connector-card-tier-label--native {
+    color: color-mix(in srgb, var(--color-cyan) 78%, var(--text-primary) 22%);
+    border-color: color-mix(in srgb, var(--color-cyan) 42%, transparent 58%);
+    background: color-mix(in srgb, var(--color-cyan) 14%, transparent 86%);
+  }
+
+  .connector-card-tier-label--mcp {
+    color: color-mix(in srgb, var(--color-purple) 78%, var(--text-primary) 22%);
+    border-color: color-mix(in srgb, var(--color-purple) 42%, transparent 58%);
+    background: color-mix(in srgb, var(--color-purple) 14%, transparent 86%);
+  }
+
+  .connector-card-tier-label--external {
+    color: color-mix(in srgb, var(--color-amber) 82%, var(--text-primary) 18%);
+    border-color: color-mix(in srgb, var(--color-amber) 46%, transparent 54%);
+    background: color-mix(in srgb, var(--color-amber) 14%, transparent 86%);
+  }
+
+  .connector-card-tier-label--preview {
+    color: color-mix(in srgb, var(--color-green) 78%, var(--text-primary) 22%);
+    border-color: color-mix(in srgb, var(--color-green) 42%, transparent 58%);
+    background: color-mix(in srgb, var(--color-green) 14%, transparent 86%);
+  }
+
+.connector-card-verification-label--unverified {
+    color: color-mix(in srgb, var(--color-amber) 82%, var(--text-primary) 18%);
+    border-color: color-mix(in srgb, var(--color-amber) 46%, transparent 54%);
+    background: color-mix(in srgb, var(--color-amber) 14%, transparent 86%);
+  }
+
+  /* Anchored to the app tile's top-right corner, like a home-screen badge. */
+  .connector-status-dot {
+    @apply absolute;
+    top: calc(50% - 25px);
+    left: 52px;
+    right: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+    transition:
+      opacity var(--duration-fast) var(--ease-out-quart),
+      transform var(--duration-fast) var(--ease-out-quart);
+  }
+
+  /* Connected connector icons stay full-colour at rest. Disconnected connectors
+     render grayscale (see .connector-card--disconnected below); hovering
+     previews the full-colour icon as an invitation to connect. */
+  .connector-card-status-badge,
+  .connector-card-status-connecting,
+  .connector-squircle-content,
+  .connector-squircle img,
+  .connector-squircle-content svg {
+    filter: none;
+    opacity: 1;
+  }
+
+  .connector-card--connected .connector-card-status-badge,
+  .connector-card--connected .connector-card-status-connecting,
+  .connector-card--connected .connector-squircle-content,
+  .connector-card--connected .connector-squircle img,
+  .connector-card--connected .connector-squircle-content svg {
+    filter: none;
+    opacity: 1;
+  }
+
+  .connector-card:hover .connector-card-status-badge,
+  .connector-card:hover .connector-card-status-connecting,
+  .connector-card:hover .connector-squircle-content,
+  .connector-card:hover .connector-squircle img,
+  .connector-card:hover .connector-squircle-content svg,
+  .connector-card:focus-visible .connector-card-status-badge,
+  .connector-card:focus-visible .connector-card-status-connecting,
+  .connector-card:focus-visible .connector-squircle-content,
+  .connector-card:focus-visible .connector-squircle img,
+  .connector-card:focus-visible .connector-squircle-content svg {
+    filter: none;
+    opacity: 1;
+  }
+
+  .connector-card--disconnected .connector-squircle-content,
+  .connector-card--disconnected .connector-squircle img,
+  .connector-card--disconnected .connector-squircle-content svg {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
+  .connector-card--disconnected .connector-card-name {
+    color: var(--text-muted);
+  }
+
+  .connector-card--disconnected:hover .connector-squircle-content,
+  .connector-card--disconnected:hover .connector-squircle img,
+  .connector-card--disconnected:hover .connector-squircle-content svg,
+  .connector-card--disconnected:focus-visible .connector-squircle-content,
+  .connector-card--disconnected:focus-visible .connector-squircle img,
+  .connector-card--disconnected:focus-visible .connector-squircle-content svg {
+    filter: none;
+    opacity: 1;
+  }
+
+  .connector-card--disconnected:hover .connector-card-name,
+  .connector-card--disconnected:focus-visible .connector-card-name {
+    color: var(--text-primary);
+  }
+
+  .connector-status-dot--connected {
+    background-color: var(--color-green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent 75%);
+    animation: pulse-green 2s infinite;
+  }
+
+.connector-status-dot--saved-unverified {
+    background: var(--color-amber);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 20%, transparent 80%);
+  }
+
+  @keyframes pulse-green {
+    0% {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-green) 40%, transparent 60%);
+    }
+
+    70% {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-green) 40%, transparent 60%);
+    }
+
+    100% {
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-green) 10%, transparent 90%);
+    }
+  }
+
+  .connector-status-dot--expired {
+    background: var(--color-orange);
+    box-shadow: 0 0 8px oklch(from var(--color-orange) l c h / 0.5);
+  }
+
+  .connector-status-dot--error {
+    background: var(--color-red);
+    box-shadow: 0 0 8px oklch(from var(--color-red) l c h / 0.48);
+  }
+
+  .connector-status-dot--disconnected {
+    background: var(--text-muted);
+  }
+
+  .connector-card-status-text {
+    margin-top: 2px;
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 1.25;
+    color: color-mix(in srgb, var(--color-red) 72%, var(--text-muted) 28%);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Store-row trailing action: always visible, quiet ghost buttons at the end
+     of the row (the "+" / "⋯" column of an app catalog) instead of a hover
+     overlay pill. */
+  .connector-card-action-overlay {
+    position: static;
+    inset: auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    z-index: 10;
+  }
+
+  .connector-card-actions {
+    @apply inline-flex items-center justify-center gap-1;
+    width: auto;
+    padding: 0;
+    border-radius: 999px;
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .connector-action-btn {
+    @apply inline-flex items-center justify-center rounded-full;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+      opacity var(--duration-fast) var(--ease-out-quart),
+      color var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-action-btn--danger {
+    color: color-mix(in srgb, var(--color-red) 70%, var(--text-muted) 30%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .connector-card:hover .connector-action-btn--danger,
+  .connector-card:focus-within .connector-action-btn--danger {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .connector-action-btn:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--text-primary) 9%, transparent);
+  }
+
+  .connector-action-btn--danger:hover {
+    color: var(--color-red);
+    background: color-mix(in srgb, var(--color-red) 16%, transparent 84%);
+  }
+
+  .connector-card:hover .connector-card-action-overlay,
+  .connector-card:focus-within .connector-card-action-overlay,
+  .connector-card:active .connector-card-action-overlay {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .connector-card-status-badge {
+    @apply inline-flex items-center justify-center rounded-full;
+    width: 22px;
+    height: 22px;
+    color: var(--color-orange);
+    background: color-mix(in srgb, var(--color-orange) 24%, transparent 76%);
+    border: 1px solid color-mix(in srgb, var(--color-orange) 42%, transparent 58%);
+  }
+
+  .connector-card-status-connecting {
+    @apply inline-flex items-center justify-center rounded-full;
+    width: 22px;
+    height: 22px;
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent 88%);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 34%, transparent 66%);
+  }
+
+  .connector-details-action-section {
+    border: 1px solid color-mix(in oklab, var(--edge-selected) 34%, var(--edge-panel) 66%);
+    border-radius: var(--radius-xl);
+    padding: 0.9rem;
+    background:
+      radial-gradient(circle at 7% 0%, color-mix(in oklab, var(--accent-primary) 5.5%, transparent) 0, transparent 32%),
+      color-mix(in oklab, var(--surface-layer-inset) 82%, var(--surface-panel) 18%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-layer) 3.5%, transparent);
+  }
+
+  .connector-details-action-section-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .connector-details-action-section-copy {
+    min-width: 0;
+    max-width: 68ch;
+  }
+
+  .connector-details-action-kicker {
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .connector-details-action-heading {
+    margin-top: 0.35rem;
+    font-size: 14px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .connector-details-action-summary {
+    margin-top: 0.45rem;
+    max-width: 66ch;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .connector-details-operating-pattern {
+    display: inline-flex;
+    align-items: center;
+    max-width: min(100%, 20rem);
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-selected) 34%, transparent);
+    border-radius: 999px;
+    padding: 0.36rem 0.62rem;
+    background: color-mix(in oklab, var(--surface-selected) 32%, transparent);
+    color: var(--accent-primary);
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .connector-details-action-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .connector-details-action-grid--multi {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  }
+
+  .connector-details-action-card {
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-selected) 32%, transparent);
+    border-radius: var(--radius-xl);
+    padding: 0.85rem;
+    background: color-mix(in oklab, var(--surface-panel) 72%, var(--surface-selected) 28%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-panel) 4%, transparent);
+    transition:
+      background-color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      transform var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .connector-details-action-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--edge-selected) 48%, transparent);
+    background: color-mix(in oklab, var(--surface-panel-raised) 68%, var(--surface-selected) 32%);
+  }
+
+  .connector-details-action-card-shell {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .connector-details-action-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid color-mix(in oklab, var(--edge-selected) 34%, transparent);
+    border-radius: 0.7rem;
+    background: color-mix(in oklab, var(--surface-control) 82%, var(--surface-panel) 18%);
+    color: var(--accent-primary);
+  }
+
+  .connector-details-action-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .connector-details-action-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .connector-details-action-title {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .connector-details-action-badge,
+  .connector-details-risk-badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.18rem 0.45rem;
+    font-size: 9px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+  }
+
+  .connector-details-action-badge {
+    background: var(--surface-selected);
+    color: var(--on-surface-selected);
+    border: 1px solid color-mix(in oklab, var(--edge-selected) 45%, transparent);
+    text-transform: uppercase;
+  }
+
+  .connector-details-risk-badge {
+    border: 1px solid color-mix(in oklab, var(--edge-subtle) 78%, transparent);
+    background: color-mix(in oklab, var(--surface-control) 76%, transparent);
+    color: var(--text-muted);
+  }
+
+  .connector-details-action-description {
+    margin-top: 0.42rem;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .connector-details-backing-tool {
+    margin-top: 0.55rem;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--text-muted) 86%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  .connector-details-backing-tool code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .connector-details-toolbar {
+    @apply flex items-center gap-3;
+    min-width: 0;
+  }
+
+  .connector-details-toolbar--with-tabs {
+    @apply justify-between;
+  }
+
+  .connector-details-toolbar-controls {
+    @apply flex items-center gap-2.5;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .connector-details-modal-title {
+    min-width: 0;
+  }
+
+  .connector-details-modal-title h2,
+  .connector-details-modal-title p {
+    overflow-wrap: anywhere;
+  }
+
+  .connector-details-search-wrap {
+    position: relative;
+    width: min(280px, 100%);
+  }
+
+  .connector-details-search-field {
+    @apply w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border;
+    background: oklch(0 0 0 / 0.2);
+    border-color: oklch(1 0 0 / 0.08);
+    color: var(--text-primary);
+    transition:
+      border-color var(--duration-fast) var(--easing-default),
+      background-color var(--duration-fast) var(--easing-default);
+  }
+
+  .connector-details-search-field::placeholder {
+    color: var(--text-muted);
+    opacity: 0.55;
+  }
+
+  .connector-details-search-field:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px oklch(from var(--accent-primary) l c h / 0.2);
+    background: var(--bg-tertiary);
+  }
+
+  .connector-details-tool-row {
+    @apply flex items-start justify-between gap-3 overflow-hidden;
+    min-height: 62px;
+  }
+
+  .connector-details-tool-description {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.45;
+    margin-top: 0.25rem;
+    max-width: 100%;
+    display: block;
+  }
+
+  .connector-details-tool-title-wrap {
+    @apply flex items-center gap-2 flex-wrap min-w-0;
+  }
+
+  .connector-details-tool-meta {
+    @apply min-w-0 flex-1;
+  }
+
+  .connector-details-tool-hint {
+    @apply inline-flex flex-shrink-0 items-center justify-center p-1 rounded-full;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--easing-default);
+  }
+
+  .connector-details-tool-hint:hover {
+    color: var(--text-primary);
+  }
+
+  .connector-details-modal {
+    width: min(760px, 96vw);
+    min-width: 0;
+    height: min(78vh, 860px);
+    max-height: 88vh;
+  }
+
+  .connector-details-modal--settings {
+    width: min(1120px, 96vw);
+    height: min(86vh, 900px);
+    max-height: 90vh;
+  }
+
+.connector-details-modal--skills {
+    width: min(860px, 96vw);
+  }
+
+  .connector-details-tab-btn {
+    position: relative;
+    min-height: 36px;
+  }
+
+  .connector-details-tab-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-left: 0.4rem;
+    border-radius: 999px;
+    background: currentColor;
+    vertical-align: middle;
+  }
+
+  .connector-skills-list {
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--bg-secondary) 32%, transparent 68%);
+  }
+
+  .connector-skill-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+
+  .connector-skill-row + .connector-skill-row {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .connector-skill-row--unavailable {
+    opacity: 0.72;
+  }
+
+  .connector-skill-row-content {
+    min-width: 0;
+  }
+
+  .connector-skill-row-title-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .connector-skill-row code {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+  }
+
+  .connector-skill-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+  }
+
+  .connector-skill-row-meta > a:hover {
+    color: var(--accent-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-default));
+  }
+
+  .connector-skills-surface {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .connector-skills-scope,
+  .connector-skills-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--border-default);
+    border-radius: 0.9rem;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--bg-secondary) 58%, transparent 42%);
+  }
+
+  .connector-skills-scope h3,
+  .connector-skills-state h3,
+  .connector-skill-row-title-line h3 {
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+
+  .connector-skills-scope p,
+  .connector-skills-state p,
+  .connector-skill-row-content > p {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.55;
+  }
+
+  .connector-skills-scope-title,
+  .connector-skill-row-content > p {
+    margin-top: 0.35rem;
+  }
+
+  .connector-skills-state--warning,
+  .connector-skills-refresh-status--warning {
+    color: var(--accent-warning);
+  }
+
+  .connector-skills-state button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    margin-top: 0.55rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border-default);
+    border-radius: 0.65rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .connector-skills-refresh-status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+  }
+
+  .connector-skill-row-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-default);
+    border-radius: 0.7rem;
+    color: var(--accent-primary);
+    background: var(--bg-primary);
+  }
+
+  .connector-skill-status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    padding: 0.18rem 0.5rem;
+    color: var(--text-muted);
+    background: var(--bg-primary);
+    font-size: 0.64rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .connector-skill-status--available {
+    color: var(--accent-success);
+    border-color: color-mix(in srgb, var(--accent-success) 34%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-success) 10%, var(--bg-primary));
+  }
+
+  .connector-skill-pack-command {
+    display: block;
+    margin-top: 0.65rem;
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+    font-size: 0.67rem;
+  }
+
+  .connector-skill-row--skeleton > span,
+  .connector-skill-row--skeleton div > span {
+    display: block;
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--text-muted) 14%, transparent 86%);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .connector-skill-row--skeleton > span {
+    width: 34px;
+    height: 34px;
+  }
+
+  .connector-skill-row--skeleton div > span:first-child {
+    width: 42%;
+    height: 0.75rem;
+  }
+
+  .connector-skill-row--skeleton div > span:last-child {
+    width: 78%;
+    height: 0.6rem;
+    margin-top: 0.65rem;
+  }
+
+  /* manage 모드 인패널 상세 — 모달 크롬 없이 커넥터 모달 메인 패널 흐름을 따른다.
+     (--settings 크기 규칙보다 뒤에 선언되어 인라인이 이긴다.) */
+  .connector-details-modal--inline {
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .connector-manage-detail-host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .connector-details-modal--settings .connector-details-modal-content {
+    padding: 1.15rem;
+    background: color-mix(in oklab, var(--surface-panel) 86%, var(--surface-layer-0) 14%);
+  }
+
+  .connector-details-modal--settings .settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .settings-group {
+    margin-bottom: 0;
+    overflow: clip;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 34%, transparent);
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--surface-panel-raised) 72%, var(--surface-panel) 28%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-panel) 4.5%, transparent);
+  }
+
+  .connector-details-modal--settings .settings-group-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.85rem 1rem 0.6rem;
+    color: color-mix(in oklab, var(--text-muted) 86%, var(--text-primary) 14%);
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .connector-details-modal--settings .settings-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    border-bottom-color: color-mix(in oklab, var(--edge-hairline) 48%, transparent);
+    background: color-mix(in oklab, var(--surface-panel) 74%, transparent);
+  }
+
+  .connector-details-modal--settings .settings-row:has(.settings-row-icon) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .connector-details-modal--settings .settings-row--stacked {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .connector-details-modal--settings .settings-row-icon {
+    margin-right: 0;
+  }
+
+  .connector-details-modal--settings .settings-row-title,
+  .connector-details-modal--settings .settings-row-subtitle,
+  .connector-details-modal--settings .settings-path-text,
+  .connector-details-modal--settings label,
+  .connector-details-modal--settings code {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .connector-details-modal--settings .settings-row-subtitle {
+    line-height: 1.45;
+  }
+
+  .connector-details-modal--settings .settings-input,
+  .connector-details-modal--settings .settings-select {
+    border-color: color-mix(in oklab, var(--edge-panel) 30%, transparent);
+    background: color-mix(in oklab, var(--surface-control-inset) 74%, transparent);
+  }
+
+  .connector-details-modal--settings .settings-toggle {
+    flex-shrink: 0;
+  }
+
+  .connector-details-modal--settings .settings-save-bar {
+    position: static;
+    bottom: auto;
+    margin-top: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-color: color-mix(in oklab, var(--edge-panel) 36%, transparent);
+    background: color-mix(in oklab, var(--surface-panel-raised) 78%, var(--surface-panel) 22%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-panel) 4%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .connector-details-modal--settings .settings-save-bar:hover {
+    background: color-mix(in oklab, var(--surface-panel-raised) 84%, var(--surface-panel) 16%);
+  }
+
+  .connector-details-modal--settings .world-connector-panel {
+    --world-accent: color-mix(in oklab, var(--accent-primary) 86%, var(--text-primary) 14%);
+    --world-teal: oklch(0.72 0.11 198);
+    --world-gold: oklch(0.78 0.12 88);
+    --world-violet: oklch(0.64 0.13 292);
+    display: grid;
+    grid-template-columns: minmax(280px, 0.72fr) minmax(360px, 1fr);
+    grid-template-areas:
+      "overview overview"
+      "toolbar toolbar"
+      "status actions"
+      "sets actions"
+      "save save";
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .connector-details-modal--settings .world-connector-panel > .settings-toast {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-overview {
+    grid-area: overview;
+  }
+
+  .connector-details-modal--settings .world-connector-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: end;
+    padding: clamp(1rem, 2.2vw, 1.45rem);
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 35%, transparent);
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 12% 16%, color-mix(in oklab, var(--world-teal) 22%, transparent), transparent 28%),
+      radial-gradient(circle at 88% 12%, color-mix(in oklab, var(--world-violet) 18%, transparent), transparent 30%),
+      linear-gradient(135deg,
+        color-mix(in oklab, var(--surface-panel-raised) 82%, var(--world-accent) 8%),
+        color-mix(in oklab, var(--surface-panel) 86%, var(--world-teal) 8%)
+      );
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--on-surface-panel) 5%, transparent);
+  }
+
+  .connector-details-modal--settings .world-connector-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -8% -44% 44%;
+    height: 96%;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--world-gold) 10%, transparent);
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+
+  .connector-details-modal--settings .world-connector-hero-copy {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-eyebrow {
+    margin-bottom: 0.5rem;
+    color: color-mix(in oklab, var(--world-accent) 78%, var(--text-muted) 22%);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .connector-details-modal--settings .world-connector-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    line-height: 1.05;
+    font-weight: 780;
+    letter-spacing: -0.04em;
+  }
+
+  .connector-details-modal--settings .world-connector-subtitle {
+    max-width: 70ch;
+    margin-top: 0.55rem;
+    color: color-mix(in oklab, var(--text-muted) 88%, var(--text-primary) 12%);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .connector-details-modal--settings .world-connector-metrics {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(72px, 1fr));
+    gap: 0.45rem;
+    min-width: min(420px, 44vw);
+  }
+
+  .connector-details-modal--settings .world-connector-metric {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 30%, transparent);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--surface-panel-raised) 70%, transparent);
+  }
+
+  .connector-details-modal--settings .world-connector-metric-value {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    line-height: 1;
+    font-weight: 760;
+  }
+
+  .connector-details-modal--settings .world-connector-metric-label {
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .connector-details-modal--settings .world-connector-route-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+
+  .connector-details-modal--settings .world-connector-route-node,
+  .connector-details-modal--settings .world-connector-runtime-chip,
+  .connector-details-modal--settings .world-connector-status-pill,
+  .connector-details-modal--settings .world-connector-runtime-pill,
+  .connector-details-modal--settings .world-connector-badge {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 34%, transparent);
+    background: color-mix(in oklab, var(--surface-panel-raised) 72%, transparent);
+    color: var(--text-muted);
+  }
+
+  .connector-details-modal--settings .world-connector-route-node {
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.42rem 0.55rem;
+    border-radius: 999px;
+    font-size: 10.5px;
+    line-height: 1;
+    font-weight: 720;
+  }
+
+  .connector-details-modal--settings .world-connector-route-node--available,
+  .connector-details-modal--settings .world-connector-status-pill--available {
+    border-color: color-mix(in oklab, var(--world-teal) 38%, transparent);
+    background: color-mix(in oklab, var(--world-teal) 12%, var(--surface-panel) 88%);
+    color: color-mix(in oklab, var(--world-teal) 76%, var(--text-primary) 24%);
+  }
+
+  .connector-details-modal--settings .world-connector-route-node--configured-but-blocked,
+  .connector-details-modal--settings .world-connector-status-pill--configured-but-blocked {
+    border-color: color-mix(in oklab, var(--world-gold) 42%, transparent);
+    background: color-mix(in oklab, var(--world-gold) 12%, var(--surface-panel) 88%);
+    color: color-mix(in oklab, var(--world-gold) 76%, var(--text-primary) 24%);
+  }
+
+  .connector-details-modal--settings .world-connector-route-node--supported-but-unconfigured,
+  .connector-details-modal--settings .world-connector-status-pill--supported-but-unconfigured {
+    border-color: color-mix(in oklab, var(--world-violet) 36%, transparent);
+    background: color-mix(in oklab, var(--world-violet) 10%, var(--surface-panel) 90%);
+    color: color-mix(in oklab, var(--world-violet) 76%, var(--text-primary) 24%);
+  }
+
+  .connector-details-modal--settings .world-connector-route-node--selected {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 34%, transparent);
+  }
+
+  .connector-details-modal--settings .world-connector-runtime-chip,
+  .connector-details-modal--settings .world-connector-runtime-pill,
+  .connector-details-modal--settings .world-connector-badge {
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.34rem 0.55rem;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 730;
+  }
+
+  .connector-details-modal--settings .world-connector-toolbar {
+    grid-area: toolbar;
+    margin-bottom: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-capabilities {
+    grid-area: status;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-sets {
+    grid-area: sets;
+  }
+
+  .connector-details-modal--settings .world-connector-editor {
+    grid-area: actions;
+  }
+
+  .connector-details-modal--settings .world-connector-savebar,
+  .connector-details-modal--settings .world-connector-panel > .settings-save-bar {
+    grid-area: save;
+  }
+
+  .connector-details-modal--settings .world-connector-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0 0.85rem 0.9rem;
+  }
+
+  .connector-details-modal--settings .world-connector-status-strip,
+.connector-details-modal--settings .world-connector-binding-titleline,
+.connector-details-modal--settings .world-connector-binding-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .connector-details-modal--settings .world-connector-status-pill {
+    gap: 0.32rem;
+    border-radius: 999px;
+    padding: 0.38rem 0.52rem;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 720;
+  }
+
+  .connector-details-modal--settings .world-connector-route-list,
+  .connector-details-modal--settings .world-connector-binding-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-route-card {
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 30%, transparent);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--surface-panel) 78%, transparent);
+  }
+
+  .connector-details-modal--settings .world-connector-route-card {
+    padding: 0.72rem;
+  }
+
+  .connector-details-modal--settings .world-connector-route-card-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.55rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-route-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 34%, transparent);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--world-accent) 8%, var(--surface-panel-raised) 92%);
+    color: color-mix(in oklab, var(--world-accent) 74%, var(--text-muted) 26%);
+  }
+
+  .connector-details-modal--settings .world-connector-route-copy {
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-route-title {
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    line-height: 1.25;
+    font-weight: 720;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connector-details-modal--settings .world-connector-route-subtitle,
+.connector-details-modal--settings .world-connector-route-meta,
+.connector-details-modal--settings .world-connector-route-reason,
+.connector-details-modal--settings .world-connector-note,
+.connector-details-modal--settings .world-connector-editor-hint,
+.connector-details-modal--settings .world-connector-field small {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .connector-details-modal--settings .world-connector-route-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+  }
+
+  .connector-details-modal--settings .world-connector-route-meta code {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--surface-control-inset) 78%, transparent);
+    padding: 0.16rem 0.42rem;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-sets .settings-row,
+  .connector-details-modal--settings .world-connector-binding-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 28%, transparent);
+    border-radius: 16px;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-row .settings-row-content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-row .settings-row-subtitle {
+    display: block;
+    min-width: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-row .world-connector-binding-actions {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .connector-details-modal--settings .world-connector-binding-row--selected {
+    border-color: color-mix(in oklab, var(--world-accent) 42%, transparent);
+    background: color-mix(in oklab, var(--world-accent) 8%, var(--surface-panel) 92%);
+  }
+
+  .connector-details-modal--settings .world-connector-badge--default {
+    color: color-mix(in oklab, var(--world-gold) 78%, var(--text-primary) 22%);
+  }
+
+  .connector-details-modal--settings .world-connector-badge--active {
+    color: color-mix(in oklab, var(--world-teal) 78%, var(--text-primary) 22%);
+  }
+
+  .connector-details-modal--settings .world-connector-form-grid,
+  .connector-details-modal--settings .world-connector-toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .connector-details-modal--settings .world-connector-field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-field--wide,
+  .connector-details-modal--settings .world-connector-toggle-grid {
+    grid-column: 1 / -1;
+  }
+
+  .connector-details-modal--settings .world-connector-field > span {
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    font-weight: 740;
+  }
+
+  .connector-details-modal--settings .world-connector-editor-body {
+    min-width: 0;
+  }
+
+  .connector-details-modal--settings .world-connector-engine-pill {
+    display: grid;
+    gap: 0.18rem;
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-panel) 30%, transparent);
+    border-radius: 12px;
+    padding: 0.42rem 0.5rem;
+    background: color-mix(in oklab, var(--surface-panel-raised) 72%, transparent);
+    color: var(--text-muted);
+    text-align: left;
+  }
+
+  .connector-details-modal--settings .world-connector-engine-pill--selected {
+    border-color: color-mix(in oklab, var(--world-accent) 42%, transparent);
+    background: color-mix(in oklab, var(--world-accent) 10%, var(--surface-panel) 90%);
+    color: var(--text-primary);
+  }
+
+  .connector-details-modal--settings .world-connector-engine-pill small {
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  .connector-details-modal--settings .world-connector-empty-inline {
+    border: 1px dashed color-mix(in oklab, var(--edge-panel) 40%, transparent);
+    border-radius: 12px;
+    padding: 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+  }
+
+  .connector-details-modal--settings .world-connector-toggle-row {
+    border-radius: 16px;
+  }
+
+  @media (max-width: 1180px) {
+    .connector-details-modal--settings {
+      width: min(900px, 96vw);
+    }
+
+    .connector-details-modal--settings .world-connector-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .connector-details-modal--settings .world-connector-editor .grid.xl\:grid-cols-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .connector-modal {
+      width: min(calc(100vw - 0.85rem), 560px);
+      min-width: 0;
+      height: min(calc(100dvh - 0.85rem), 820px);
+      max-height: calc(100dvh - 0.85rem);
+      border-radius: 30px;
+    }
+
+    .connector-modal-header {
+      padding: 0.95rem 1rem 0.9rem;
+      align-items: stretch;
+      gap: 0.85rem;
+    }
+
+    .connector-modal-heading-row {
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .connector-modal-title {
+      gap: 0.875rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .connector-modal-close-btn {
+      flex-shrink: 0;
+    }
+
+    .connector-modal-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .connector-modal-title h2 {
+      @apply text-base;
+      line-height: 1.2;
+    }
+
+    .connector-modal-title p {
+      margin-top: 0.25rem;
+      max-width: 34ch;
+      opacity: 0.82;
+    }
+
+    .connector-modal-content {
+      @apply flex-col;
+      gap: 0.75rem;
+      padding: 0.75rem;
+    }
+
+    .connector-tier-sidebar {
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      overflow: visible;
+      gap: 0.45rem;
+      padding: 0.35rem;
+      border-radius: 999px;
+    }
+
+    /* The desktop bottom-slot divider has no place in the mobile pill grid;
+       the bottom-slot tabs (bound tools / provider-native) just wrap to the
+       next grid row. */
+    .connector-tier-divider {
+      display: none;
+    }
+
+    .connector-tier-btn {
+      min-width: 0;
+      padding: 0.65rem 0.55rem;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .connector-tier-btn-label {
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .connector-tier-btn-count {
+      min-width: 1.35rem;
+      height: 1.35rem;
+      padding-inline: 0.3rem;
+    }
+
+    .connector-main-panel {
+      gap: 0.6rem;
+    }
+
+    .connector-grid-toolbar {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding-inline: 0.15rem;
+    }
+
+    .connector-grid-toolbar-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .connector-add-custom-btn {
+      padding: 0.625rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .connector-list-shell {
+      border-radius: 24px;
+      padding: 0.6rem;
+    }
+
+    .connector-sections {
+      gap: 0.75rem;
+    }
+
+    .connector-tier-section {
+      gap: 0.55rem;
+      padding: 0.75rem;
+      border-radius: 24px;
+    }
+
+    .connector-grid,
+    .connector-grid--section,
+    .connector-provider-group-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .connector-grid .connector-card + .connector-card {
+      border-top: 0;
+    }
+
+    .connector-card {
+      min-height: 148px;
+      height: auto;
+      padding: 0.85rem 0.75rem 0.75rem;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.55rem;
+      text-align: center;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--bg-secondary) 46%, transparent 54%);
+      box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+    }
+
+    .connector-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.28rem;
+    }
+
+    .connector-squircle,
+    .connector-squircle--tier-native,
+    .connector-squircle--tier-mcp,
+    .connector-squircle--tier-external {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    .connector-tier-marker,
+    .connector-squircle::after {
+      display: none;
+    }
+
+    .connector-squircle img,
+.connector-squircle-content svg {
+      @apply w-6 h-6;
+    }
+
+    .connector-card--tier-native .connector-squircle img,
+    .connector-card--tier-native .connector-squircle-content svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .connector-card-name {
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.3;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.1em;
+    }
+
+    /* Tablet band keeps the vertical tile layout — no inline description. */
+    .connector-card-description {
+      display: none;
+    }
+
+    .connector-card-tags {
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .connector-card-tier-label {
+      display: none;
+    }
+
+    .connector-card-status-text {
+      margin-top: 0.05rem;
+      text-align: center;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      min-height: 2rem;
+    }
+
+    .connector-status-dot {
+      top: 0.75rem;
+      right: 0.75rem;
+    }
+
+    .connector-card-action-overlay {
+      position: static;
+      inset: auto;
+      width: 100%;
+      margin-top: auto;
+      padding-left: 0;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      justify-content: center;
+    }
+
+    .connector-card-actions {
+      box-shadow: none;
+      padding: 0.2rem;
+      gap: 0.3rem;
+    }
+
+    .connector-action-btn,
+    .connector-card-status-badge,
+    .connector-card-status-connecting {
+      width: 32px;
+      height: 32px;
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    .connector-modal {
+      width: 100%;
+      min-width: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border-width: 0;
+    }
+
+    .connector-details-modal,
+    .connector-details-modal--settings,
+    .connector-details-modal--skills {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .connector-details-modal {
+      height: 100dvh !important;
+      max-height: 100dvh;
+    }
+
+    /* 인패널 인라인 상세는 모바일에서도 호스트 흐름 높이를 따른다. */
+    .connector-details-modal--inline {
+      height: 100% !important;
+      max-height: none !important;
+    }
+
+    .connector-details-modal-header {
+      padding-inline: 1rem;
+      padding-block: calc(env(safe-area-inset-top) + 0.85rem) 0.85rem;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .connector-details-modal-header-row {
+      min-width: 0;
+      flex: 1;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .connector-details-modal-close {
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    .connector-details-modal-toolbar-shell {
+      padding: 0.75rem 1rem;
+    }
+
+    .connector-details-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+
+    .connector-details-toolbar--with-tabs {
+      justify-content: flex-start;
+    }
+
+    .connector-details-tab-rail {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      gap: 0.35rem;
+      padding: 0.25rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .connector-details-tab-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .connector-details-tab-btn {
+      flex: 0 0 auto;
+      min-width: max-content;
+      white-space: nowrap;
+    }
+
+.connector-details-tab-btn {
+      min-height: 44px;
+    }
+
+    .connector-skill-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: 0.9rem;
+    }
+
+    .connector-skill-row-title-line {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .connector-skill-status {
+      align-self: flex-start;
+    }
+
+    .connector-skill-row-content > p {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .connector-details-toolbar-controls {
+      width: 100%;
+      justify-content: stretch;
+      align-items: stretch;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .connector-details-search-wrap {
+      width: 100%;
+    }
+
+    .connector-details-modal-content {
+      padding: 0.9rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+    }
+
+    .connector-details-modal--settings .connector-details-modal-content {
+      padding: 0.9rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+    }
+
+.connector-details-action-section {
+      padding: 0.8rem;
+    }
+
+    .connector-details-action-section-header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.65rem;
+    }
+
+    .connector-details-action-section-copy {
+      width: 100%;
+      max-width: none;
+    }
+
+    .connector-details-operating-pattern {
+      justify-self: start;
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 0.75rem;
+      text-align: left;
+    }
+
+    .connector-details-action-grid--multi {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .connector-details-action-card-shell,
+    .connector-details-action-meta,
+    .connector-details-action-title-row,
+    .connector-details-action-description,
+    .connector-details-backing-tool {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .connector-details-modal--settings .world-connector-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .connector-details-modal--settings .world-connector-editor .grid.xl\:grid-cols-2,
+    .connector-details-modal--settings .world-connector-editor .grid.md\:grid-cols-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .connector-details-modal--settings .settings-row,
+    .connector-details-modal--settings .settings-row:has(.settings-row-icon) {
+      display: flex;
+      grid-template-columns: none;
+    }
+
+    .connector-details-modal--settings .settings-row--stacked {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .connector-details-modal-footer {
+      display: none;
+    }
+
+.connector-modal-header {
+      padding: calc(env(safe-area-inset-top) + 0.55rem) 0.85rem 0.7rem;
+      gap: 0.65rem;
+    }
+
+    .connector-modal-heading-row {
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .connector-modal-title {
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .connector-modal-title-copy {
+      padding-top: 0;
+    }
+
+    .connector-modal-title h2 {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .connector-modal-title p {
+      display: none;
+    }
+
+    .connector-modal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 16px;
+    }
+
+    .connector-modal-mobile-topline {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 0.35rem;
+      margin-bottom: 0;
+    }
+
+    .connector-modal-mobile-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .connector-modal-mobile-count-num {
+      color: color-mix(in srgb, var(--accent-primary) 84%, var(--text-primary) 16%);
+    }
+
+    .connector-modal-content {
+      gap: 0.65rem;
+      padding: 0 0.85rem calc(env(safe-area-inset-bottom) + 0.85rem);
+    }
+
+.connector-tier-sidebar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 0.45rem;
+      padding: 0.02rem 0.08rem 0.12rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .connector-tier-divider {
+      display: none;
+    }
+
+    .connector-tier-sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .connector-tier-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: max-content;
+      min-height: 38px;
+      padding: 0.52rem 0.9rem;
+      border-width: 1px;
+      border-style: solid;
+      border-radius: 999px;
+      gap: 0;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--text-muted);
+      font-weight: 500;
+      background: color-mix(in srgb, var(--bg-secondary) 88%, transparent 12%);
+      border-color: color-mix(in srgb, var(--panel-border) 66%, transparent 34%);
+      box-shadow: none;
+      transition:
+        background-color var(--duration-fast) var(--ease-out-quart),
+        border-color var(--duration-fast) var(--ease-out-quart),
+        color var(--duration-fast) var(--ease-out-quart),
+        box-shadow var(--duration-fast) var(--ease-out-quart);
+      touch-action: pan-x;
+    }
+
+    .connector-tier-btn-label {
+      flex: 0 0 auto;
+      text-align: center;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      color: inherit;
+    }
+
+    .connector-tier-btn-count {
+      display: none;
+    }
+
+    .connector-tier-btn:hover {
+      background: color-mix(in srgb, var(--bg-tertiary) 72%, transparent 28%);
+    }
+
+    .connector-tier-btn--active {
+      color: var(--text-primary);
+      font-weight: 600;
+      background: color-mix(in srgb, var(--bg-tertiary) 68%, var(--accent-primary) 32%);
+      border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent 45%);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 24%, transparent 76%),
+        0 4px 10px oklch(0 0 0 / 0.14);
+      transform: none;
+    }
+
+    .connector-tier-btn--tone-native,
+    .connector-tier-btn--tone-mcp,
+    .connector-tier-btn--tone-external,
+    .connector-tier-btn--tone-preview {
+      background: color-mix(in srgb, var(--bg-secondary) 86%, transparent 14%);
+    }
+
+    .connector-tier-btn-label--native,
+    .connector-tier-btn-label--mcp,
+    .connector-tier-btn-label--external,
+    .connector-tier-btn-label--preview {
+      color: inherit;
+    }
+
+    .connector-tier-btn--tone-native,
+    .connector-tier-btn--active.connector-tier-btn--tone-native {
+      border-color: color-mix(in srgb, var(--color-cyan) 34%, transparent 66%);
+    }
+
+    .connector-tier-btn--tone-mcp,
+    .connector-tier-btn--active.connector-tier-btn--tone-mcp {
+      border-color: color-mix(in srgb, var(--color-purple) 34%, transparent 66%);
+    }
+
+    .connector-tier-btn--tone-external,
+    .connector-tier-btn--active.connector-tier-btn--tone-external {
+      border-color: color-mix(in srgb, var(--color-amber) 36%, transparent 64%);
+    }
+
+    .connector-tier-btn--tone-preview,
+    .connector-tier-btn--active.connector-tier-btn--tone-preview {
+      border-color: color-mix(in srgb, var(--color-green) 38%, transparent 62%);
+    }
+
+    .connector-tier-btn--active.connector-tier-btn--tone-native .connector-tier-btn-label {
+      color: var(--color-cyan);
+    }
+
+    .connector-tier-btn--active.connector-tier-btn--tone-mcp .connector-tier-btn-label {
+      color: var(--color-purple);
+    }
+
+    .connector-tier-btn--active.connector-tier-btn--tone-external .connector-tier-btn-label {
+      color: var(--color-amber);
+    }
+
+    .connector-tier-btn--active.connector-tier-btn--tone-preview .connector-tier-btn-label {
+      color: var(--color-green);
+    }
+
+    .connector-grid-toolbar {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-inline: 0.1rem;
+    }
+
+    .connector-grid-toolbar-title {
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .connector-add-custom-btn {
+      width: auto;
+      max-width: 100%;
+      align-self: flex-start;
+      justify-content: center;
+      padding: 0.55rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .connector-list-shell {
+      border-radius: 24px;
+      padding: 0.35rem;
+      border-color: color-mix(in srgb, var(--panel-border) 68%, transparent 32%);
+      background: color-mix(in srgb, var(--bg-secondary) 78%, transparent 22%);
+    }
+
+    .connector-list-shell--native,
+    .connector-list-shell--mcp,
+    .connector-list-shell--external,
+    .connector-list-shell--preview {
+      background: color-mix(in srgb, var(--bg-secondary) 82%, transparent 18%);
+    }
+
+    .connector-sections {
+      gap: 0.75rem;
+      padding-top: 0;
+    }
+
+    .connector-tier-section {
+      gap: 0;
+      padding: 0.3rem 0;
+      border: 1px solid color-mix(in srgb, var(--panel-border) 64%, transparent 36%);
+      border-radius: 24px;
+      background: color-mix(in srgb, var(--bg-secondary) 80%, transparent 20%);
+      overflow: hidden;
+    }
+
+    .connector-tier-section-header {
+      padding: 0.55rem 0.9rem 0.45rem;
+      gap: 0.5rem;
+    }
+
+    .connector-tier-section-title {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .connector-tier-section-count {
+      font-size: 11px;
+    }
+
+    .connector-grid,
+    .connector-grid--section,
+    .connector-provider-group-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-top: 0;
+    }
+
+    .connector-provider-group {
+      padding: 0;
+      border-inline: 0;
+      border-radius: 0;
+    }
+
+    .connector-provider-group-header {
+      padding: 0.5rem 0.9rem 0.35rem;
+    }
+
+    .connector-list-shell .connector-card + .connector-card,
+    .connector-tier-section .connector-card + .connector-card {
+      border-top: 1px solid color-mix(in srgb, var(--panel-border) 58%, transparent 42%);
+    }
+
+    .connector-card {
+      min-height: 0;
+      height: auto;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.78rem 0.9rem;
+      border-radius: 0;
+      text-align: left;
+      background: transparent;
+    }
+
+    .connector-card--clickable:hover,
+    .connector-card--clickable:focus-visible {
+      background: color-mix(in srgb, var(--bg-tertiary) 36%, transparent 64%);
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .connector-squircle,
+    .connector-squircle--tier-native,
+    .connector-squircle--tier-mcp,
+    .connector-squircle--tier-external,
+    .connector-squircle--tier-preview {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .connector-tier-marker,
+    .connector-squircle::after {
+      display: none;
+    }
+
+    .connector-squircle img,
+.connector-squircle-content svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .connector-mcp-origin-badge {
+      right: -2px;
+      top: -2px;
+      width: 12px;
+      height: 12px;
+    }
+
+    .connector-status-dot {
+      top: 0.95rem;
+      left: 2.7rem;
+      right: auto;
+      width: 7px;
+      height: 7px;
+    }
+
+    .connector-card-body {
+      width: auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.16rem;
+    }
+
+    .connector-card-name {
+      padding: 0;
+      font-size: 14px;
+      line-height: 1.25;
+      text-align: left;
+    }
+
+    .connector-card-description {
+      display: -webkit-box;
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
+
+    .connector-card-tags {
+      display: none;
+    }
+
+    .connector-card-status-text {
+      margin-top: 0;
+      max-width: 100%;
+      font-size: 11px;
+      line-height: 1.3;
+      color: color-mix(in srgb, var(--color-red) 72%, var(--text-muted) 28%);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .connector-card-action-overlay {
+      position: static;
+      inset: auto;
+      width: auto;
+      margin-top: 0;
+      margin-left: auto;
+      padding-left: 0;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      justify-content: flex-end;
+    }
+
+    .connector-modal-footer--binding .connector-count {
+      display: none;
+    }
+
+    .connector-modal-binding-actions {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .connector-modal-binding-cancel,
+    .connector-modal-binding-save {
+      min-height: 44px;
+      justify-content: center;
+    }
+
+    .connector-modal-binding-cancel {
+      flex: 0.8 1 0;
+    }
+
+    .connector-modal-binding-save {
+      flex: 1.2 1 0;
+    }
+
+    .connector-card-actions {
+      box-shadow: none;
+      padding: 0;
+      gap: 0.35rem;
+      background: transparent;
+      border: 0;
+    }
+
+    .connector-action-btn,
+    .connector-card-status-badge,
+    .connector-card-status-connecting {
+      width: 30px;
+      height: 30px;
+    }
+
+    .connector-empty {
+      border-radius: 20px;
+      padding: 1.2rem 1rem;
+      font-size: 13px;
+    }
+  }
+
+/* Footer */
+  .connector-modal-footer {
+    @apply flex items-center justify-between px-6 py-4;
+    border-top: 1px solid color-mix(in oklab, var(--text-primary) 6%, transparent);
+    background: transparent;
+  }
+
+  :root:not([data-background-type="none"]) .connector-modal-footer {
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-top-color: color-mix(in oklab, var(--text-primary) 8%, transparent) !important;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .connector-modal-footer {
+    background-color: var(--color-mantle) !important;
+    background-image: none !important;
+    border-top-color: color-mix(in oklab, var(--text-primary) 8%, transparent) !important;
+  }
+
+  @media (max-width: 860px) {
+    .connector-modal-footer:not(.connector-modal-footer--binding) {
+      display: none;
+    }
+
+    .connector-modal-footer--binding {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
+      background: var(--color-mantle);
+      box-shadow: 0 -12px 30px -24px color-mix(in oklab, black 58%, transparent);
+    }
+
+    .connector-modal-binding-actions {
+      min-width: 0;
+      margin-left: auto;
+    }
+
+    .connector-modal-binding-raw {
+      display: none;
+    }
+
+    .connector-modal--binding .connector-modal-content {
+      padding-bottom: 0.65rem;
+    }
+
+    .connector-modal-footer--binding .connector-count {
+      flex: 0 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .connector-count {
+    @apply text-xs;
+    color: var(--text-muted);
+  }
+
+  .connector-count-num {
+    @apply font-medium;
+    color: var(--color-green);
+  }
+
+/* ========================================
+   Seamless Guttering Utilities
+   8px 그리드 기반 스페이싱 + 경계 없는 연속성
+   ======================================== */
+
+/* 24px */
+
+  .p-quantum {
+    padding: var(--space-2);
+  }
+
+  .p-quantum-2 {
+    padding: var(--space-4);
+  }
+
+  .p-quantum-3 {
+    padding: var(--space-6);
+  }
+
+  /* Seamless Border Removal */
+  .border-seamless {
+    border: none !important;
+  }
+
+  .border-seamless-bottom {
+    border-bottom: none !important;
+    /* Optional: subtle shadow replacement */
+    box-shadow: 0 1px 0 oklch(0 0 0 / 0.03);
+  }
+
+/* ========================================
+   Material Texture Utilities
+   미세 노이즈/그레인으로 물리적 질감 표현
+   ======================================== */
+
+/* ========================================
+   Deep-Dive UX - Drill-Down Animations
+   Soft Leap 기반 드릴다운 트랜지션
+   ======================================== */
+
+  /* Soft Leap Enter Animation */
+  .animate-soft-leap-in {
+    animation: softLeapIn var(--duration-slow) var(--ease-out-expo) forwards;
+  }
+
+/* Reduced Motion Support */
+  @media (prefers-reduced-motion: reduce) {.animate-soft-leap-in {
+      animation: none !important;
+      transition: opacity 100ms ease-out !important;
+    }
+  }
+
+  /* ========================================
+   Neural Dossier - AI Instance Editor
+   2-Column Spread Book 레이아웃
+   ======================================== */
+
+  /* Neural Dossier Modal Container */
+
+}

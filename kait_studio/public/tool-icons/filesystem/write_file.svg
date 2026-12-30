@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Secondary -->
+  <path d="M14 2H6.5C5.11929 2 4 3.11929 4 4.5V19.5C4 20.8807 5.11929 22 6.5 22H17.5C18.8807 22 20 20.8807 20 19.5V8H14V2Z" fill="currentColor" fill-opacity="0.4" />
+  <!-- Primary (Folded corner) -->
+  <path d="M14 2V6.5C14 7.32843 14.6716 8 15.5 8H20L14 2Z" fill="currentColor" />
+  <!-- Primary (Pen / Write indicator) -->
+  <path d="M9.17157 16.8284L7 17.5L7.67157 15.3284L13.5 9.5L15.5 11.5L9.17157 16.8284Z" fill="currentColor" />
+  <path d="M14.5 8.5L16.5 10.5L17.2071 9.79289C17.5976 9.40237 17.5976 8.7692 17.2071 8.37868L16.6213 7.79289C16.2308 7.40237 15.5976 7.40237 15.2071 7.79289L14.5 8.5Z" fill="currentColor" />
+</svg>

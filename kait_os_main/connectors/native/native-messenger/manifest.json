@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-messenger",
+  "display_name": "Messenger Bridge",
+  "description": "외부 메신저에서 KAIT AI를 호출합니다. Telegram, Slack, Discord, KakaoTalk Channel 등을 지원합니다. 외부 메신저 입력은 HITL 승인을 자동 허용하지 않습니다.",
+  "icon_url": "/connector-icons/native/native-messenger.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "messenger",
+    "utcp_categories": [
+      "communication/messenger"
+    ],
+    "utcp_tools": [
+      "messenger"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface_over_existing_messenger_owner",
+      "summary": "Messenger exposes one provider-neutral action tool over the existing owner-scoped Messenger channel, adapter, session-routing, and credential boundaries.",
+      "actions": [
+        {
+          "id": "messenger",
+          "tool": "messenger",
+          "label": "Messenger",
+          "description": "List Owner- and AI-bound channels, send text, pin or unpin an opaque message handle, and add a reaction through verified Messenger session targets.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "channel-lifecycle-owner",
+          "label": "Channel lifecycle owner",
+          "collapsed": true,
+          "tools": [
+            "messenger"
+          ],
+          "description": "The settings panel and owner-scoped Messenger channel APIs retain channel creation, provider credentials, connection lifecycle, and ingress configuration. The public tool accepts no raw provider recipient or identity authority."
+        },
+        {
+          "id": "action-execution-owner",
+          "label": "Action execution owner",
+          "collapsed": true,
+          "tools": [
+            "messenger"
+          ],
+          "description": "MessengerConnectorHandler, provider adapters, verified session routing, exact-action HITL, distributed serialization, and durable idempotency receipts own mutation execution."
+        }
+      ],
+      "policy_surfaces": [
+        "messenger.channel_lifecycle",
+        "messenger.ingress_signature_and_ai_ownership",
+        "messenger.public_action_context_authority",
+        "messenger.public_action_exact_hitl",
+        "messenger.public_action_idempotency",
+        "messenger.provider_capability_default_deny",
+        "messenger.remote_cleanup_confirmation",
+        "tool_execution_gate"
+      ]
+    }
+  },
+  "supported_platforms": [
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "icon": "https://telegram.org/img/t_logo.png",
+      "auth_fields": [
+        {
+          "key": "credential_mode",
+          "label": "Credential Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Manual Input",
+              "value": "manual"
+            },
+            {
+              "label": "Smart (Use Connected Connector Env)",
+              "value": "smart"
+            }
+          ],
+          "default": "manual",
+          "required": true
+        },
+        {
+          "key": "bot_token",
+          "label": "Bot Token",
+          "type": "password",
+          "placeholder": "BotFather에서 발급받은 토큰",
+          "env_candidates": [
+            "TELEGRAM_BOT_TOKEN"
+          ],
+          "required": true
+        },
+        {
+          "key": "connection_mode",
+          "label": "Connection Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Long Polling (No Public IP)",
+              "value": "polling"
+            },
+            {
+              "label": "Webhook (Requires Public URL)",
+              "value": "webhook"
+            }
+          ],
+          "default": "polling",
+          "required": true
+        },
+        {
+          "key": "polling_timeout_seconds",
+          "label": "Polling Timeout (s)",
+          "type": "text",
+          "placeholder": "1~50, 기본 10",
+          "default": "10",
+          "required": false
+        },
+        {
+          "key": "polling_error_backoff_seconds",
+          "label": "Polling Error Backoff (s)",
+          "type": "text",
+          "placeholder": "0.2~10, 기본 1.0",
+          "default": "1.0",
+          "required": false
+        },
+        {
+          "key": "polling_conflict_backoff_seconds",
+          "label": "Polling Conflict Backoff (s)",
+          "type": "text",
+          "placeholder": "0.5~30, 기본 3.0",
+          "default": "3.0",
+          "required": false
+        }
+      ],
+      "webhook_supported": true
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "icon": "https://a.slack-edge.com/80588/marketing/img/icons/icon_slack_hash_colored.png",
+      "auth_fields": [
+        {
+          "key": "credential_mode",
+          "label": "Credential Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Manual Input",
+              "value": "manual"
+            },
+            {
+              "label": "Smart (Use Connected Connector Env)",
+              "value": "smart"
+            }
+          ],
+          "default": "manual",
+          "required": true
+        },
+        {
+          "key": "connection_mode",
+          "label": "Connection Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Webhook (Events API)",
+              "value": "webhook"
+            },
+            {
+              "label": "Socket Mode (No Public URL)",
+              "value": "socket_mode"
+            }
+          ],
+          "default": "webhook",
+          "required": true
+        },
+        {
+          "key": "bot_token",
+          "label": "Bot Token",
+          "type": "password",
+          "placeholder": "xoxb-...",
+          "env_candidates": [
+            "SLACK_BOT_TOKEN",
+            "SLACK_TOKEN"
+          ],
+          "required": true
+        },
+        {
+          "key": "signing_secret",
+          "label": "Signing Secret",
+          "type": "password",
+          "placeholder": "Request 서명 검증용",
+          "env_candidates": [
+            "SLACK_SIGNING_SECRET"
+          ],
+          "required_in_connection_modes": [
+            "webhook"
+          ],
+          "required": true
+        },
+        {
+          "key": "app_token",
+          "label": "App Token",
+          "type": "password",
+          "placeholder": "xapp-... (Socket Mode용)",
+          "env_candidates": [
+            "SLACK_APP_TOKEN"
+          ],
+          "required_in_connection_modes": [
+            "socket_mode"
+          ],
+          "required": false
+        }
+      ],
+      "webhook_supported": true
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "icon": "/connector-icons/discord-symbol-blurple.svg",
+      "auth_fields": [
+        {
+          "key": "credential_mode",
+          "label": "Credential Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Manual Input",
+              "value": "manual"
+            },
+            {
+              "label": "Smart (Use Connected Connector Env)",
+              "value": "smart"
+            }
+          ],
+          "default": "manual",
+          "required": true
+        },
+        {
+          "key": "connection_mode",
+          "label": "Connection Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Gateway (Recommended - No Public URL)",
+              "value": "gateway"
+            },
+            {
+              "label": "Webhook (Interactions Endpoint)",
+              "value": "webhook"
+            }
+          ],
+          "default": "gateway",
+          "required": true
+        },
+        {
+          "key": "bot_token",
+          "label": "Bot Token",
+          "type": "password",
+          "placeholder": "Discord Developer Portal에서 발급",
+          "env_candidates": [
+            "DISCORD_BOT_TOKEN",
+            "DISCORD_TOKEN"
+          ],
+          "required": true
+        },
+        {
+          "key": "public_key",
+          "label": "Public Key",
+          "type": "password",
+          "placeholder": "Discord Application Public Key",
+          "env_candidates": [
+            "DISCORD_PUBLIC_KEY"
+          ],
+          "required_in_connection_modes": [
+            "webhook"
+          ],
+          "required": true
+        },
+        {
+          "key": "application_id",
+          "label": "Application ID",
+          "type": "text",
+          "placeholder": "Discord Application ID",
+          "env_candidates": [
+            "DISCORD_APPLICATION_ID"
+          ],
+          "required": false
+        },
+        {
+          "key": "allowed_user_ids",
+          "label": "Allowed Discord User IDs",
+          "type": "text",
+          "placeholder": "Alex의 Discord 숫자 사용자 ID (여러 개는 쉼표 구분)",
+          "required": true
+        },
+        {
+          "key": "allow_broad_message_content",
+          "label": "Allow All Guild Messages",
+          "type": "select",
+          "options": [
+            {
+              "label": "No - DM, slash command, exact mention only",
+              "value": "false"
+            },
+            {
+              "label": "Yes - receive all readable guild messages",
+              "value": "true"
+            }
+          ],
+          "default": "false",
+          "required": true
+        }
+      ],
+      "webhook_supported": true,
+      "notes": "권장: Gateway 모드 + Alex의 Discord User ID allowlist. 서버 채널은 기본적으로 slash command 또는 봇 정확한 멘션만 처리하며, 전체 메시지 수신은 명시적으로 켜야 합니다."
+    },
+    {
+      "id": "kakao_channel",
+      "name": "KakaoTalk Channel",
+      "icon": null,
+      "auth_fields": [
+        {
+          "key": "credential_mode",
+          "label": "Credential Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Manual Input",
+              "value": "manual"
+            }
+          ],
+          "default": "manual",
+          "required": true
+        },
+        {
+          "key": "connection_mode",
+          "label": "Connection Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Webhook",
+              "value": "webhook"
+            }
+          ],
+          "default": "webhook",
+          "required": true
+        },
+        {
+          "key": "webhook_secret",
+          "label": "Webhook Secret",
+          "type": "password",
+          "placeholder": "32자 이상의 임의 시크릿 — 생성 전에 안전하게 보관하세요",
+          "required": true,
+          "min_length": 32
+        }
+      ],
+      "webhook_supported": true,
+      "notes": "공개 HTTPS EXTERNAL_URL이 필요합니다. 생성 후 Kakao 챗봇 관리자센터에서 Skill URL과 X-KAIT-Webhook-Secret 헤더를 직접 입력하고 KAIT에서 완료 확인해야 활성화됩니다. 시크릿 값은 생성 결과에 다시 표시되지 않습니다."
+    },
+    {
+      "id": "custom",
+      "name": "Custom Webhook",
+      "icon": null,
+      "auth_fields": [
+        {
+          "key": "credential_mode",
+          "label": "Credential Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Manual Input",
+              "value": "manual"
+            },
+            {
+              "label": "Smart (Use Connected Connector Env)",
+              "value": "smart"
+            }
+          ],
+          "default": "manual",
+          "required": true
+        },
+        {
+          "key": "connection_mode",
+          "label": "Connection Mode",
+          "type": "select",
+          "options": [
+            {
+              "label": "Webhook",
+              "value": "webhook"
+            }
+          ],
+          "default": "webhook",
+          "required": true
+        },
+        {
+          "key": "webhook_secret",
+          "label": "Webhook Secret",
+          "type": "password",
+          "placeholder": "서명 검증용 시크릿 (선택)",
+          "env_candidates": [
+            "CUSTOM_WEBHOOK_SECRET"
+          ],
+          "required": false
+        }
+      ],
+      "webhook_supported": true,
+      "notes": "커스텀 HTTP Webhook을 통해 AI를 호출합니다"
+    }
+  ],
+  "channel_config_schema": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "description": "메신저 플랫폼 ID",
+        "enum": [
+          "telegram",
+          "slack",
+          "discord",
+          "kakao_channel",
+          "custom"
+        ]
+      },
+      "ai_instance_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "연결할 AI Instance ID"
+      },
+      "session_type": {
+        "type": "string",
+        "default": "personal",
+        "enum": [
+          "personal",
+          "world"
+        ],
+        "description": "세션 타입"
+      },
+      "session_binding_mode": {
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "latest",
+          "session"
+        ],
+        "description": "아웃바운드 세션 라우팅 모드"
+      },
+      "bound_session_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "description": "session_binding_mode=session 일 때 사용할 세션 ID"
+      },
+      "credentials": {
+        "type": "object",
+        "description": "플랫폼별 인증 정보 (암호화됨)"
+      }
+    },
+    "required": [
+      "platform",
+      "ai_instance_id"
+    ]
+  }
+}

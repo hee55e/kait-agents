@@ -1,0 +1,110 @@
+{
+  "name": "search",
+  "display_name": "Search (Codex Compat)",
+  "description": "Search files by name/content with Codex-style naming. Internally routed once to search_files; partial results expose truncation and stop_reason instead of changing the requested search preset.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "search",
+    "filesystem",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "filesystem"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "search"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "default": "."
+      },
+      "pattern": {
+        "type": "string"
+      },
+      "content_pattern": {
+        "type": "string"
+      },
+      "case_sensitive": {
+        "type": "boolean",
+        "default": true
+      },
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "search_preset": {
+        "type": "string",
+        "enum": [
+          "quick",
+          "balanced",
+          "deep"
+        ]
+      },
+      "max_nodes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "time_budget_ms": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300000
+      },
+      "heartbeat_interval_ms": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 3000
+      },
+      "max_file_size_bytes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "allow_root_search": {
+        "type": "boolean"
+      },
+      "include_all": {
+        "type": "boolean"
+      },
+      "exclude_patterns": {
+        "type": [
+          "array",
+          "string"
+        ]
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Filesystem response view."
+      },
+      "include_normalized_size": {
+        "type": "boolean",
+        "description": "Request upstream normalized-size metadata; compact Codex projection still reports size_bytes."
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "description": "Maximum serialized output size before compact preview projection."
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

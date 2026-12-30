@@ -1,0 +1,18 @@
+{
+  "type": "script_result",
+  "label": "Script Result",
+  "category": "logic",
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Default view for Script Result",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    }
+  },
+  "props": {
+    "required": [
+      "block"
+    ]
+  }
+}

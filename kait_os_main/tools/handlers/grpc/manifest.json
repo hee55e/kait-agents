@@ -1,0 +1,25 @@
+{
+  "handler_name": "grpc",
+  "provider_types": [
+    "grpc"
+  ],
+  "entry_point": "grpc_handler.py",
+  "class_name": "GRPCHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "gRPC Handler",
+  "description": "gRPC protocol calls",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "deprecated": true,
+  "deprecated_since": "2.0.0",
+  "deprecated_message": "No UTCP tools currently use this handler. Will be removed in v3.0 unless utilized.",
+  "capabilities": {
+    "streaming": true
+  },
+  "dependencies": {
+    "packages": [
+      "grpcio"
+    ]
+  }
+}

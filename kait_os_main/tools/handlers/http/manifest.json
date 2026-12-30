@@ -1,0 +1,25 @@
+{
+  "handler_name": "http",
+  "provider_types": [
+    "http",
+    "https"
+  ],
+  "entry_point": "http_handler.py",
+  "class_name": "HTTPHandler",
+  "category": "context",
+  "required_extras": [],
+  "display_name": "HTTP/HTTPS Handler",
+  "description": "REST API calls with LRO support, environment variable resolution, and post-processor",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false,
+    "async_operations": true,
+    "post_processor": true
+  },
+  "dependencies": {
+    "packages": [
+      "httpx"
+    ]
+  }
+}

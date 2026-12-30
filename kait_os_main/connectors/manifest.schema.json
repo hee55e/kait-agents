@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kait.local/contracts/connector-manifest-v1.schema.json",
+  "title": "KAIT Connector Definition Manifest v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "connector_id",
+    "display_name",
+    "connector_type",
+    "auth_type"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "connector_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,99}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "description": {
+      "type": ["string", "null"]
+    },
+    "icon_url": {
+      "type": ["string", "null"]
+    },
+    "connector_type": {
+      "enum": ["native", "rest", "mcp", "oauth1"]
+    },
+    "auth_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "auth_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+
+    "auth_capability": {
+      "$ref": "#/$defs/authCapability"
+    },
+    "oauth_token_policy": {
+      "$ref": "#/$defs/oauthTokenPolicy"
+    },
+
+    "token_refresh_config": {
+      "$ref": "#/$defs/tokenRefreshConfig"
+    },
+    "availability": {
+      "$ref": "#/$defs/availability"
+    },
+    "token_env": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "client_id_env": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "client_secret_env": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "is_ready": {
+      "type": "boolean"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "skill_surface": {
+          "$ref": "#/$defs/skillSurface"
+        }
+,
+        "rest_api_contract": {
+          "$ref": "#/$defs/restApiContract"
+        },
+        "credential_fields": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/credentialField"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "mcp_server_config": {
+      "type": "object",
+      "properties": {
+        "inherit_env": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "mcp_server_url": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+
+    "authMode": {
+      "type": "object",
+      "required": [
+        "id",
+        "legacy_alias",
+        "protocol",
+        "flow",
+        "provisioning",
+        "application_ownership",
+        "credential_kind",
+        "runtime_scheme",
+        "refresh_policy",
+        "implementation_status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "legacy_alias": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "protocol": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "flow": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "provisioning": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+
+        "application_ownership": {
+          "enum": [
+            "kait_managed",
+            "deployment_managed",
+            "user_byo",
+            "dynamic_registration",
+            "client_metadata_document",
+            "provider_cli",
+            "workload_identity"
+          ]
+        },
+        "credential_kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "runtime_scheme": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "refresh_policy": {
+          "enum": [
+            "none",
+            "preserve_if_omitted",
+            "replace_if_present",
+            "rotating_must_replace"
+          ]
+        },
+        "implementation_status": {
+          "enum": [
+            "enabled",
+            "debug_only",
+            "compatibility_only",
+            "preview",
+            "planned",
+            "disabled"
+          ]
+        },
+        "credential_owner": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "surface_owner": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "client_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "pkce": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "selectable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "authCapability": {
+      "type": "object",
+      "required": [
+        "primary_mode",
+        "supported_modes"
+      ],
+      "properties": {
+        "primary_mode": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$"
+        },
+        "supported_modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/authMode"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "oauthTokenPolicy": {
+      "type": "object",
+      "required": ["callback", "refresh"],
+      "properties": {
+        "callback": {
+          "type": "object",
+          "required": ["client_auth_method", "request_encoding", "use_pkce"],
+          "properties": {
+            "client_auth_method": {
+              "enum": ["basic", "client_secret_post", "none", "conditional_client_secret_post"]
+            },
+            "request_encoding": {
+              "enum": ["form", "json"]
+            },
+            "use_pkce": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "refresh": {
+          "type": "object",
+          "required": [
+            "client_auth_method",
+            "request_encoding",
+            "include_client_id",
+            "refresh_token_policy"
+          ],
+          "properties": {
+            "client_auth_method": {
+              "enum": ["basic", "client_secret_post", "none", "conditional_client_secret_post"]
+            },
+            "request_encoding": {
+              "enum": ["form", "json"]
+            },
+            "include_client_id": {
+              "type": "boolean"
+            },
+            "refresh_token_policy": {
+              "enum": ["none", "preserve_if_omitted", "replace_if_present", "rotating_must_replace"]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "tokenRefreshConfig": {
+      "type": "object",
+      "properties": {
+        "request_encoding": {
+          "enum": ["form", "json"]
+        },
+        "body_format": {
+          "enum": ["form", "json"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "availability": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "enabled",
+            "live_unverified",
+            "backend_only",
+            "guidance_only",
+            "provider_preview",
+            "deprecated",
+            "disabled_pending_handler"
+          ]
+        },
+        "selectable": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "credentialField": {
+      "type": "object",
+      "required": [
+        "key",
+        "label",
+        "env",
+        "input_type",
+        "required",
+        "secret",
+        "help_text"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "input_type": {
+          "enum": ["text", "password"]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "secret": {
+          "type": "boolean"
+        },
+        "help_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "restApiContract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "research_note"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "research_note": {
+          "type": "string",
+          "pattern": "^KAIT DOCS/source/.+\\.md$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "skillAssociation": {
+      "type": "object",
+      "required": [
+        "skill",
+        "relationship"
+      ],
+      "properties": {
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,99}$"
+        },
+        "relationship": {
+          "enum": [
+            "recommended",
+            "companion",
+            "provider_pack"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires_connection": {
+          "type": "boolean"
+        },
+        "documentation_url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "skillSurface": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "associations"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "associations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/skillAssociation"
+          }
+        },
+        "execution_owner_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "connector_type": {
+            "const": "native"
+          }
+        },
+        "required": ["connector_type"]
+      },
+      "then": {
+        "properties": {
+          "auth_type": {
+            "const": "none"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "auth_type": {
+            "const": "static_credential_pair"
+          }
+        },
+        "required": ["auth_type"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "required": ["credential_fields"]
+          }
+        },
+        "required": ["metadata"]
+      }
+    },
+
+    {
+      "if": {
+        "properties": {
+          "auth_type": {
+            "const": "coupang_hmac"
+          }
+        },
+        "required": ["auth_type"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "required": ["credential_fields"]
+          }
+        },
+        "required": ["metadata"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "connector_type": {
+            "const": "mcp"
+          }
+        },
+        "required": ["connector_type"]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": ["mcp_server_config"]
+          },
+          {
+            "required": ["mcp_server_url"]
+          }
+        ]
+      }
+    }
+  ],
+  "additionalProperties": true
+}

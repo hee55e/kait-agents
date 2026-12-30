@@ -1,0 +1,116 @@
+{
+  "name": "Pipeline Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "Graph 파이프라인의 프로세서 간 가시성을 제어합니다. 이전 단계 출력과 도구 호출 기록을 시스템 프롬프트로 제공합니다.",
+  "entry_point": "pipeline_filter.py",
+  "class_name": "PipelineFilter",
+  "filter_type": "pipeline",
+  "processor_config_key": "pipeline_filter_config",
+  "output_type": "system_prompt_parts",
+  "icon": "workflow",
+  "tags": [
+    "pipeline",
+    "graph",
+    "visibility",
+    "orchestration"
+  ],
+  "features": [
+    "가시성 모드별 필터링",
+    "도구 호출 기록 포함 옵션",
+    "출력 길이 제한 (truncation)"
+  ],
+  "config": {
+    "enabled": true,
+    "mode": "all",
+    "show_tool_calls": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "파이프라인 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "파이프라인 필터 활성화 여부",
+        "default": true
+      },
+      "mode": {
+        "type": "select",
+        "label": "가시성 모드",
+        "description": "이전 단계 출력을 얼마나 볼 수 있는지 제어",
+        "default": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "전체 (all)",
+            "helper": "모든 이전 단계 보기 - 디버깅, 전체 맥락 필요시"
+          },
+          {
+            "value": "previous_only",
+            "label": "직전만 (previous_only)",
+            "helper": "직전 단계만 보기 - Graph AI 기본값, 순차 체인"
+          },
+          {
+            "value": "true_only",
+            "label": "공유된 것만 (true_only)",
+            "helper": "share_context=true인 단계 + 직전 - 선택적 협업"
+          },
+          {
+            "value": "none",
+            "label": "없음 (none)",
+            "helper": "아무것도 안 봄 - 독립 실행"
+          }
+        ]
+      },
+      "show_tool_calls": {
+        "type": "boolean",
+        "label": "도구 호출 기록 표시",
+        "description": "이전 단계의 도구 호출 내역을 컨텍스트에 포함",
+        "default": true
+      }
+    }
+  },
+  "note": "이 필터는 Graph AI 전용입니다. 대화형 AI는 history_parts의 chat_history_filter를 사용하세요.",
+  "visibility_modes": {
+    "all": "모든 이전 단계 보기 (디버깅, 전체 맥락 필요시)",
+    "previous_only": "직전 단계만 (순차 체인) - Graph AI 기본값",
+    "true_only": "share_context=true인 단계만 + 직전 (선택적 협업)",
+    "none": "아무것도 안 봄 (독립 실행)"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "pipeline_filter_config": {
+        "enabled": true,
+        "mode": "previous_only",
+        "show_tool_calls": false
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

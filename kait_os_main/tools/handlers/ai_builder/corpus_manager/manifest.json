@@ -1,0 +1,22 @@
+{
+  "handler_name": "corpus_manager",
+  "provider_types": [
+    "corpus_manager"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "CorpusManagerHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "Corpus Manager Handler",
+  "description": "Active processor scoped corpus CRUD handler",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

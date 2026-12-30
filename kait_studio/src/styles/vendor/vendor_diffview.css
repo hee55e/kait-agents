@@ -1,0 +1,139 @@
+/* ========================================
+   react-diff-view - Dark Theme
+   IDE-style diff visualization
+   ======================================== */
+.diff-view-wrapper {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  background-color: var(--bg-tertiary);
+}
+
+/* Base diff table styling */
+.diff-view-wrapper .diff {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.diff-view-wrapper .diff-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Gutter (line numbers) */
+.diff-view-wrapper .diff-gutter {
+  width: 40px;
+  min-width: 40px;
+  padding: 0 8px;
+  text-align: right;
+  color: var(--text-muted);
+  background-color: rgba(0, 0, 0, 0.2);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  user-select: none;
+  vertical-align: top;
+}
+
+/* Code content */
+.diff-view-wrapper .diff-code {
+  padding: 0 12px;
+  white-space: pre;
+  overflow-x: auto;
+  vertical-align: top;
+}
+
+/* Hunk headers (@@ -x,y +a,b @@) */
+.diff-view-wrapper .diff-hunk-header {
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+  padding: 4px 12px;
+  font-style: italic;
+  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.diff-view-wrapper .diff-hunk-header-gutter {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.diff-view-wrapper .diff-hunk-header-content {
+  padding: 4px 12px;
+}
+
+/* Added lines (green) */
+.diff-view-wrapper .diff-code-insert {
+  background-color: rgba(34, 197, 94, 0.15);
+}
+
+.diff-view-wrapper .diff-gutter-insert {
+  background-color: rgba(34, 197, 94, 0.25);
+  color: #4ade80;
+}
+
+/* Removed lines (red) */
+.diff-view-wrapper .diff-code-delete {
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+.diff-view-wrapper .diff-gutter-delete {
+  background-color: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+}
+
+/* Context lines (unchanged) */
+.diff-view-wrapper .diff-code-normal {
+  background-color: transparent;
+}
+
+.diff-view-wrapper .diff-gutter-normal {
+  color: var(--text-muted);
+}
+
+/* Word-level diff highlighting */
+.diff-view-wrapper .diff-code-edit .diff-code-edit-text-insert {
+  background-color: rgba(34, 197, 94, 0.4);
+  border-radius: 2px;
+}
+
+.diff-view-wrapper .diff-code-edit .diff-code-edit-text-delete {
+  background-color: rgba(239, 68, 68, 0.4);
+  border-radius: 2px;
+  text-decoration: line-through;
+}
+
+/* Unified view specific */
+.diff-view-wrapper .diff-unified .diff-gutter {
+  width: 80px;
+}
+
+/* Split view specific */
+.diff-view-wrapper .diff-split .diff-gutter {
+  width: 50px;
+}
+
+/* Hover effects */
+.diff-view-wrapper tr:hover .diff-gutter {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.diff-view-wrapper tr:hover .diff-code {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* Scrollbar styling for diff view */
+.diff-view-wrapper ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.diff-view-wrapper ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.diff-view-wrapper ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.diff-view-wrapper ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+

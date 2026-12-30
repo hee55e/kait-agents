@@ -1,0 +1,53 @@
+:root {
+
+  /* Text hierarchy
+     Secondary is readable supporting copy. Muted is quieter metadata, while
+     tertiary preserves the palette's original low-emphasis tone. Disabled is
+     a separate interaction state and must not own normal supporting content. */
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-subtext-1);
+  --text-muted-base: var(--color-subtext-0);
+  --text-muted: var(--text-muted-base);
+  --text-tertiary: var(--text-muted-base);
+  --text-disabled: var(--color-overlay-0);
+
+  /* ========================================
+     Typography
+     ======================================== */
+  --font-sans: 'Inter', 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-family-mono: var(--font-mono);
+  --font-code: var(--font-mono);
+  --font-ui-base-size-px: 13;
+  --font-ui-scale: calc(var(--font-ui-base-size-px) / 16);
+  --font-ui-letter-spacing: -0.005em;
+  --font-ui-line-height: 1.55;
+
+  --text-3xs: calc(9px * var(--font-ui-scale));
+  --text-2xs: calc(10px * var(--font-ui-scale));
+  --text-xs: calc(12px * var(--font-ui-scale));
+  --text-sm: calc(14px * var(--font-ui-scale));
+  --text-base: calc(16px * var(--font-ui-scale));
+  --text-lg: calc(18px * var(--font-ui-scale));
+  --text-xl: calc(20px * var(--font-ui-scale));
+  --text-2xl: calc(24px * var(--font-ui-scale));
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+  --shell-grid: oklch(from var(--text-muted) l c h / 0.08);
+  --status-muted: var(--text-muted);
+}
+
+[data-theme="light"] {
+
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-subtext-1);
+  --text-muted-base: var(--color-subtext-0);
+  /* Small metadata and passive icons were reading like disabled controls in
+     daylight themes. Pull normal muted content toward the foreground without
+     changing the palette hue or promoting it to body-copy emphasis. */
+  --text-muted: color-mix(in oklab, var(--text-muted-base) 86%, var(--text-primary) 14%);
+  --text-tertiary: var(--text-muted-base);
+  --text-disabled: var(--color-overlay-0);
+}

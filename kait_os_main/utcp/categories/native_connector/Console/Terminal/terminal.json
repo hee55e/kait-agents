@@ -1,0 +1,731 @@
+{
+  "name": "terminal",
+  "display_name": "Interactive Terminal (Stateful PTY)",
+  "description": "Open and control a persistent terminal session for stateful PTY/TTY work: REPLs, curses/TUI, prompts, keys, long-running foreground programs, and preserved cwd/env. Prefer `shell` for one-off non-interactive commands. Typical lifecycle: spawn -> send/send_key/read -> export_buffer -> close.",
+  "version": "1.5.1",
+  "category": "core",
+  "tags": [
+    "terminal",
+    "shell",
+    "tty",
+    "interactive",
+    "persistent",
+    "streaming",
+    "pty",
+    "stateful"
+  ],
+  "icon_url": "/tool-icons/system/shell.svg",
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "spawn": {
+          "fields": [
+            "shell",
+            "shell_mode",
+            "drain_spawn_output",
+            "boot_wait_ms",
+            "working_directory",
+            "cols",
+            "rows",
+            "ansi_mode",
+            "response_mode"
+          ],
+          "additionalProperties": false
+        },
+        "send": {
+          "fields": [
+            "terminal_id",
+            "input",
+            "hex_input",
+            "raw_mode",
+            "add_newline",
+            "read_after_send",
+            "collect_until",
+            "offset",
+            "reset_cursor",
+            "wait_ms",
+            "ansi_mode",
+            "response_mode"
+          ],
+          "required": [
+            "terminal_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "mode": "exactly_one",
+              "field_groups": [
+                [
+                  "input"
+                ],
+                [
+                  "hex_input"
+                ]
+              ]
+            }
+          ]
+        },
+        "send_key": {
+          "fields": [
+            "terminal_id",
+            "key",
+            "repeat",
+            "read_after_send",
+            "collect_until",
+            "offset",
+            "reset_cursor",
+            "wait_ms",
+            "ansi_mode",
+            "response_mode"
+          ],
+          "required": [
+            "terminal_id",
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        "read": {
+          "fields": [
+            "terminal_id",
+            "offset",
+            "reset_cursor",
+            "wait_ms",
+            "ansi_mode",
+            "response_mode"
+          ],
+          "required": [
+            "terminal_id"
+          ],
+          "additionalProperties": false
+        },
+        "close": {
+          "fields": [
+            "terminal_id",
+            "force"
+          ],
+          "required": [
+            "terminal_id"
+          ],
+          "additionalProperties": false
+        },
+        "list": {
+          "fields": [
+            "view"
+          ],
+          "additionalProperties": false
+        },
+        "resize": {
+          "fields": [
+            "terminal_id",
+            "cols",
+            "rows"
+          ],
+          "required": [
+            "terminal_id"
+          ],
+          "additionalProperties": false
+        },
+        "export_buffer": {
+          "fields": [
+            "terminal_id",
+            "capture_path",
+            "overwrite_capture",
+            "ansi_mode",
+            "response_mode"
+          ],
+          "required": [
+            "terminal_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "usage_notes": [
+    "Choose terminal over shell only when stateful PTY semantics matter: real TTY detection, prompt navigation, keys, persistent cwd/env, REPL state, or foreground process observation.",
+    "Prefer shell for non-interactive one-shot commands, grep/search, builds/tests, and background jobs that only need logs/status/kill.",
+    "Use full response_mode when driving TUI apps; read/send may return interaction_state mode hints.",
+    "Close sessions when finished; use force=true if a foreground TUI intercepts Ctrl+C."
+  ],
+  "tool_provider": {
+    "provider_type": "terminal"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "spawn",
+          "send",
+          "send_key",
+          "read",
+          "close",
+          "list",
+          "resize",
+          "export_buffer"
+        ],
+        "description": "Terminal action. Start with spawn and keep terminal_id; use send/send_key/read for the session. For one single non-interactive command, use shell.",
+        "default": "spawn"
+      },
+      "shell": {
+        "type": "string",
+        "description": "Explicit shell path/command for custom cases. Prefer shell_mode; custom paths may conflict with non-auto shell_mode."
+      },
+      "shell_mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "powershell",
+          "command_prompt",
+          "git_bash",
+          "wsl",
+          "posix"
+        ],
+        "description": "Standard persistent PTY shell mode. Prefer over raw shell paths; connector policy may restrict modes."
+      },
+      "drain_spawn_output": {
+        "type": "boolean",
+        "description": "On spawn, consume initial banner/login output before first read."
+      },
+      "boot_wait_ms": {
+        "type": "integer",
+        "description": "Spawn drain wait window (0-300000 ms).",
+        "minimum": 0,
+        "maximum": 300000
+      },
+      "working_directory": {
+        "type": "string",
+        "description": "Initial cwd for spawn, preserved across later send/send_key interactions."
+      },
+      "cols": {
+        "type": "integer",
+        "description": "Terminal columns.",
+        "minimum": 10,
+        "maximum": 500
+      },
+      "rows": {
+        "type": "integer",
+        "description": "Terminal rows.",
+        "minimum": 5,
+        "maximum": 200
+      },
+      "ansi_mode": {
+        "type": "string",
+        "enum": [
+          "raw",
+          "interpreted",
+          "plain_text",
+          "semantic"
+        ],
+        "description": "ANSI parsing mode; plain_text is AI-readable without color codes."
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "For spawn/send/send_key/read/export_buffer: compact text-first or full structured response."
+      },
+      "terminal_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Terminal session ID for send/send_key/read/close/resize."
+      },
+      "input": {
+        "type": "string",
+        "description": "Text for send: commands, REPL code, answers to prompts, or TUI text. Schema and runtime require exactly one of input or hex_input. Large payloads are chunked internally. Inspect interaction_state before non-ASCII/TUI chat text."
+      },
+      "hex_input": {
+        "type": "string",
+        "description": "Hex raw PTY payload for send. Schema and runtime require exactly one of hex_input or input. Windows accepts supported ASCII/control bytes only."
+      },
+      "raw_mode": {
+        "type": "boolean",
+        "description": "For send: send input literally to the PTY; bypass newline normalization/cwd tracking."
+      },
+      "add_newline": {
+        "type": "boolean",
+        "description": "Add Enter after text send when raw_mode=false; TUI apps may submit instead of insert newline."
+      },
+      "read_after_send": {
+        "type": "boolean",
+        "description": "For send/send_key: return an output snapshot after input. Defaults to true when a wait/collection window is requested (for normal model calls, wait_ms > 0)."
+      },
+      "collect_until": {
+        "type": "object",
+        "description": "For send/send_key: optional output collection policy.",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "timeout",
+              "prompt_or_timeout"
+            ]
+          },
+          "prompt_regex": {
+            "type": "string",
+            "description": "Regex to detect shell prompt when mode=prompt_or_timeout."
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "description": "Collection timeout window (0-300000).",
+            "minimum": 0,
+            "maximum": 300000
+          }
+        },
+        "additionalProperties": false
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Buffer offset. read reuses session cursor when omitted; old offsets clamp unless reset_cursor=true.",
+        "minimum": 0
+      },
+      "reset_cursor": {
+        "type": "boolean",
+        "description": "Allow replay from old offsets; default false keeps incremental cursor behavior."
+      },
+      "wait_ms": {
+        "type": "integer",
+        "description": "Wait window for read/send/send_key (0-300000 ms); useful for REPLs, prompts, installers, dev servers, and TUI flows.",
+        "minimum": 0,
+        "maximum": 300000,
+        "default": 0
+      },
+      "key": {
+        "type": "string",
+        "description": "Named key/chord for send_key: arrows, tab, enter, escape, ctrl+c/d, page/function keys, and TUI/curses controls. Plain text characters must use send.input."
+      },
+      "repeat": {
+        "type": "integer",
+        "description": "Repeat count for send_key (1-1000).",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "force": {
+        "type": "boolean",
+        "description": "For close: close gracefully by default; force kills the PTY/process tree.",
+        "default": false
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "full",
+          "compact"
+        ],
+        "description": "For list: response detail level."
+      },
+      "capture_path": {
+        "type": "string",
+        "description": "For export_buffer: path for the interactive transcript itself."
+      },
+      "overwrite_capture": {
+        "type": "boolean",
+        "description": "For export_buffer: overwrite target when true."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "terminal_id": {
+        "type": "string",
+        "description": "Terminal session ID"
+      },
+      "status": {
+        "type": "string",
+        "description": "Terminal status (pending, running, exited, terminated, error)"
+      },
+      "output": {
+        "type": "string",
+        "description": "Terminal output (for read action). ANSI codes may be stripped based on ansi_mode, and unsafe control characters are removed from textual responses."
+      },
+      "overflow": {
+        "type": "object",
+        "description": "Semantic truncation metadata for read/send/send_key output snapshots when the returned output was tailed because terminal buffer/read-line limits were hit.",
+        "properties": {
+          "truncated": {
+            "type": "boolean"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "tail"
+            ]
+          },
+          "returned_lines": {
+            "type": "integer"
+          },
+          "dropped_head_lines": {
+            "type": "integer"
+          },
+          "dropped_tail_lines": {
+            "type": "integer"
+          },
+          "buffer_start_offset": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "last_known_status": {
+        "type": "string",
+        "description": "Last terminal state observed by the handler before the session disappeared."
+      },
+      "possible_reason": {
+        "type": "string",
+        "description": "Best-effort reason for terminal_not_found, for example expired_or_evicted or closed_by_user."
+      },
+      "retry_guidance": {
+        "type": "array",
+        "description": "Suggested next steps when a terminal session can no longer be found.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "capture_path": {
+        "type": "string",
+        "description": "Resolved file path for export_buffer action."
+      },
+      "bytes_written": {
+        "type": "integer",
+        "description": "UTF-8 byte count written by export_buffer."
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "True when the in-memory PTY buffer had already trimmed older output."
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Current buffer offset. Use this as offset in next read for incremental output."
+      },
+      "count": {
+        "type": "integer",
+        "description": "Number of terminal sessions returned by list."
+      },
+      "session_ttl_ms": {
+        "type": "integer",
+        "description": "Terminal session time-to-live in milliseconds when returned by spawn/list or missing-session diagnostics."
+      },
+      "expires_in_ms": {
+        "type": "integer",
+        "description": "Best-effort milliseconds until the terminal session expires."
+      },
+      "cached": {
+        "type": "boolean",
+        "description": "For full list view, true when the terminal listing matches the previous snapshot for this user."
+      },
+      "cursor": {
+        "type": "integer",
+        "description": "Absolute PTY buffer cursor position after this operation."
+      },
+      "wait_ms": {
+        "type": "integer",
+        "description": "Wait window used for this read/send/send_key call."
+      },
+      "effective_offset": {
+        "type": "integer",
+        "description": "Effective read offset actually used by backend (after session cursor resolution)."
+      },
+      "offset_outdated": {
+        "type": "boolean",
+        "description": "True when requested offset is older than current buffer start (trimmed output)."
+      },
+      "buffer_start_offset": {
+        "type": "integer",
+        "description": "Current buffer start offset when offset_outdated is true."
+      },
+      "ansi_mode": {
+        "type": "string",
+        "description": "ANSI mode used to format output."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Detected prompt line when available."
+      },
+      "interaction_state": {
+        "type": "object",
+        "description": "Best-effort interactive/TUI state detected from visible output, including active_app, interaction_mode, and mode_confidence. Use this before sending chat text to TUI apps."
+      },
+      "tokens": {
+        "type": "array",
+        "description": "Structured ANSI tokens for interpreted/semantic modes.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "detected_shell": {
+        "type": "string",
+        "description": "Resolved shell executable name/path."
+      },
+      "hints": {
+        "type": "array",
+        "description": "Actionable shell hints to avoid common command mistakes.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "meta": {
+        "type": "object",
+        "description": "Minimal execution metadata.",
+        "properties": {
+          "echo_suppressed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      },
+      "exit_code": {
+        "type": "integer",
+        "description": "Exit code (if process terminated)"
+      },
+      "is_alive": {
+        "type": "boolean",
+        "description": "Whether process is still running. Check this before sending commands."
+      },
+      "lifecycle_reminder": {
+        "type": "string",
+        "description": "Guidance on AI agent lifecycle and waiting for terminal processes"
+      },
+      "pid": {
+        "type": "integer",
+        "description": "Process ID of the terminal shell"
+      },
+      "stream_url": {
+        "type": "string",
+        "description": "SSE stream URL for real-time output"
+      },
+      "terminals": {
+        "type": "array",
+        "description": "List of terminals (for list action)",
+        "items": {
+          "type": "object",
+          "properties": {
+            "terminal_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "is_alive": {
+              "type": "boolean"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "view": {
+        "type": "string",
+        "description": "Returned list view mode (full or compact)."
+      },
+      "message": {
+        "type": "string",
+        "description": "Status message"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "input_sent": {
+        "type": "boolean",
+        "description": "True when send/send_key action successfully wrote input before output snapshot."
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Spawn terminal and run commands",
+      "description": "Create a terminal, navigate to a directory, and run a command",
+      "steps": [
+        {
+          "input": {
+            "action": "spawn",
+            "working_directory": "/home/user/project"
+          },
+          "output": {
+            "terminal_id": "abc123"
+          }
+        },
+        {
+          "input": {
+            "action": "send",
+            "terminal_id": "abc123",
+            "input": "cd backend",
+            "wait_ms": 600
+          },
+          "output": {
+            "output": ""
+          }
+        },
+        {
+          "input": {
+            "action": "send",
+            "terminal_id": "abc123",
+            "input": "npm install",
+            "wait_ms": 600
+          },
+          "output": {
+            "output": "..."
+          }
+        },
+        {
+          "input": {
+            "action": "read",
+            "terminal_id": "abc123",
+            "wait_ms": 600,
+            "ansi_mode": "plain_text"
+          },
+          "output": {
+            "output": "..."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read incremental output",
+      "input": {
+        "action": "read",
+        "terminal_id": "abc123",
+        "offset": 5432,
+        "wait_ms": 600,
+        "ansi_mode": "plain_text"
+      },
+      "output": {
+        "output": "added 124 packages in 3.2s"
+      }
+    },
+    {
+      "name": "Close terminal",
+      "input": {
+        "action": "close",
+        "terminal_id": "abc123"
+      },
+      "output": {
+        "terminal_id": "abc123"
+      }
+    },
+    {
+      "name": "Raw PTY payload injection",
+      "input": {
+        "action": "send",
+        "terminal_id": "abc123",
+        "hex_input": "1b5b41",
+        "wait_ms": 200
+      },
+      "output": {
+        "output": ""
+      }
+    },
+    {
+      "name": "Windows minimal success path",
+      "steps": [
+        {
+          "input": {
+            "action": "spawn",
+            "shell": "cmd.exe"
+          },
+          "output": {
+            "terminal_id": "win-001"
+          }
+        },
+        {
+          "input": {
+            "action": "send",
+            "terminal_id": "win-001",
+            "input": "echo UTCP_OK",
+            "wait_ms": 600
+          },
+          "output": {
+            "output": "UTCP_OK"
+          }
+        },
+        {
+          "input": {
+            "action": "send_key",
+            "terminal_id": "win-001",
+            "key": "up",
+            "wait_ms": 200
+          },
+          "output": {
+            "output": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Linux minimal success path",
+      "input": {
+        "action": "spawn",
+        "shell": "/bin/bash"
+      },
+      "output": {
+        "terminal_id": "linux-001"
+      }
+    }
+  ],
+  "permissions": {
+    "capabilities": [
+      "system_access",
+      "process_execution"
+    ]
+  },
+  "limits": {
+    "max_terminals_per_user": 5,
+    "terminal_ttl_seconds": 3600,
+    "max_input_size": 0,
+    "max_buffer_size": 2000000,
+    "max_read_lines": 10000
+  }
+}

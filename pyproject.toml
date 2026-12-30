@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools>=82", "setuptools-scm>=8,<10", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kait-os-main"
+dynamic = ["version", "dependencies"]
+description = "KAIT OS backend engine"
+readme = { file = "kait_os_main/README.md", content-type = "text/markdown" }
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "KAIT Team" }
+]
+keywords = ["ai", "backend", "agent", "orchestration", "kait"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13"
+]
+
+[project.scripts]
+kait-os-main = "kait_os_main.run:main"
+kait-ai = "kait_os_main.ai_manager_cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kait_os_main", "kait_os_main.*"]
+namespaces = true
+exclude = [
+  "kait_os_main.tests",
+  "kait_os_main.tests.*",
+  "kait_os_main.*.tests",
+  "kait_os_main.*.tests.*",
+  "kait_os_main.utcp.categories.Test",
+  "kait_os_main.utcp.categories.Test.*",
+  "kait_os_main.files",
+  "kait_os_main.files.*",
+  "kait_os_main.user_data",
+  "kait_os_main.user_data.*",
+  "kait_os_main.chroma_data",
+  "kait_os_main.chroma_data.*",
+  "kait_os_main.assets",
+  "kait_os_main.assets.*",
+  "kait_os_main.runtime",
+  "kait_os_main.runtime.*",
+  "kait_os_main.vendor",
+  "kait_os_main.vendor.*",
+  "kait_os_main.venv",
+  "kait_os_main.venv.*",
+  "kait_os_main.env",
+  "kait_os_main.env.*",
+  "kait_os_main.ENV",
+  "kait_os_main.ENV.*"
+]
+
+[tool.setuptools.package-data]
+kait_os_main = ["ai_management_schemas.json"]
+
+[tool.setuptools.exclude-package-data]
+"*" = [
+  "tests/*",
+  "tests/**/*",
+  "Test/*",
+  "Test/**/*",
+  ".gitignore",
+  "**/.gitignore",
+  "analysis_startup_cross_with_core_services.txt",
+  "files/*",
+  "files/**/*",
+  "user_data/*",
+  "user_data/**/*",
+  "chroma_data/*",
+  "chroma_data/**/*",
+  "assets/*",
+  "assets/**/*",
+  "runtime/*",
+  "runtime/**/*",
+  "venv/*",
+  "venv/**/*",
+  "env/*",
+  "env/**/*",
+  "ENV/*",
+  "ENV/**/*",
+  ".kait-runtime/*",
+  ".kait-runtime/**/*",
+  "**/__pycache__/**/*",
+  "**/*.pyc",
+  "**/*.pyo"
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "kait_os_main.__version__" }
+dependencies = { file = ["kait_os_main/requirements.txt"] }

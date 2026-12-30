@@ -1,0 +1,354 @@
+{
+  "type": "tool_call",
+  "label": "Tool Call",
+  "category": "tool",
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Standard tool call with expandable result",
+      "component": "./DefaultStyle.tsx",
+      "default": true,
+      "features": [
+        "expandable_result",
+        "status_indicator"
+      ]
+    },
+    "diff": {
+      "label": "Diff",
+      "description": "File system operations with diff visualization",
+      "component": "./DiffStyle.tsx",
+      "features": [
+        "diff_view",
+        "line_numbers",
+        "change_stats"
+      ]
+    },
+    "filesystem": {
+      "label": "Filesystem",
+      "description": "Structured file system operation view for read/list/search/manage tools",
+      "component": "./FilesystemStyle.tsx",
+      "features": [
+        "operation_summary",
+        "resource_kind_badges",
+        "structured_details"
+      ]
+    },
+    "media": {
+      "label": "Media",
+      "description": "Specialized rendering for image/video/audio outputs",
+      "component": "./MediaStyle.tsx",
+      "match": {
+        "outputType": [
+          "image",
+          "video",
+          "audio"
+        ]
+      }
+    },
+    "generate": {
+      "label": "Generate",
+      "description": "GENERATE connector execution receipt with transform, capability, binding, and generated asset previews",
+      "component": "./GenerateStyle.tsx",
+      "features": [
+        "transform_summary",
+        "capability_status",
+        "generated_asset_preview",
+        "followup_affordance",
+        "expandable_structured_payload"
+      ]
+    },
+    "artifact": {
+      "label": "Artifact",
+      "description": "AI-generated artifact (HTML, React, SVG, Mermaid, Code)",
+      "component": "./ArtifactStyle.tsx",
+      "match": {
+        "outputType": [
+          "artifact"
+        ]
+      },
+      "features": [
+        "viewport_preview",
+        "click_to_open"
+      ]
+    },
+    "app": {
+      "label": "App",
+      "description": "Interactive UI App",
+      "component": "./AppStyle.tsx",
+      "match": {
+        "outputType": [
+          "app"
+        ]
+      },
+      "features": [
+        "viewport_preview",
+        "click_to_open"
+      ]
+    },
+    "tool_app": {
+      "label": "Tool App",
+      "description": "Provider-agnostic tool app iframe host bridge renderer",
+      "component": "./ToolAppStyle.tsx",
+      "features": [
+        "iframe_host",
+        "json_rpc_bridge",
+        "resources_read"
+      ]
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "description": "Minimal display for HITL-rejected tool calls",
+      "component": "./CancelledStyle.tsx",
+      "match": {
+        "status": [
+          "cancelled"
+        ]
+      }
+    },
+    "terminal": {
+      "label": "Terminal",
+      "description": "Interactive terminal output with ANSI color support",
+      "component": "./TerminalStyle.tsx",
+      "features": [
+        "ansi_colors",
+        "exit_code",
+        "streaming"
+      ]
+    },
+    "corpus": {
+      "label": "Corpus",
+      "description": "Corpus VFS operation summary with direct workspace jump",
+      "component": "./CorpusStyle.tsx",
+      "features": [
+        "corpus_summary",
+        "hover_glow",
+        "click_to_open_corpus"
+      ]
+    },
+    "ai_profile": {
+      "label": "AI Profile",
+      "description": "Self-profile read/update in a lightweight assistant-centric style",
+      "component": "./AIProfileStyle.tsx",
+      "features": [
+        "assistant_identity_focus",
+        "expandable_profile_detail"
+      ]
+    },
+    "ai_network": {
+      "label": "AI Network",
+      "description": "Compressed AI Network action facade for lookup, delegate, and fetch_result flows",
+      "component": "./AINetworkStyle.tsx",
+      "features": [
+        "action_aware_ai_network",
+        "delegation_profile_focus",
+        "expandable_structured_payload"
+      ]
+    },
+    "delegate_task": {
+      "label": "Delegate Task",
+      "description": "Delegation handoff view with AI target profile and active skeleton",
+      "component": "./DelegateTaskStyle.tsx",
+      "features": [
+        "delegation_profile_focus",
+        "active_skeleton",
+        "expandable_structured_payload"
+      ]
+    },
+    "fetch_delegation_result": {
+      "label": "Fetch Delegation Result",
+      "description": "Delegation result synchronization view with retrieval progress skeleton",
+      "component": "./FetchDelegationResultStyle.tsx",
+      "features": [
+        "delegation_result_focus",
+        "active_skeleton",
+        "expandable_structured_payload"
+      ]
+    },
+    "scan_intelligence_network": {
+      "label": "Scan Intelligence Network",
+      "description": "Intelligence network scan view with topology skeleton and summary",
+      "component": "./ScanIntelligenceNetworkStyle.tsx",
+      "features": [
+        "network_scan_focus",
+        "active_skeleton",
+        "expandable_structured_payload"
+      ]
+    },
+    "tool_manager": {
+      "label": "Tool Manager",
+      "description": "Action-aware tool management view with compact summaries and expandable structured detail",
+      "component": "./ToolManagerStyle.tsx",
+      "features": [
+        "action_aware_summary",
+        "expandable_structured_payload",
+        "management_state_focus"
+      ]
+    },
+    "trigger": {
+      "label": "Trigger",
+      "description": "Trigger creation, update, delete, and listing receipt with schedule summary and Trigger Panel jump",
+      "component": "./TriggerStyle.tsx",
+      "features": [
+        "schedule_receipt",
+        "trigger_panel_jump",
+        "registration_status",
+        "expandable_structured_payload"
+      ]
+    },
+    "fetch": {
+      "label": "Fetch",
+      "description": "Compact fetch tool result with source metadata and markdown details",
+      "component": "./FetchStyle.tsx",
+      "features": [
+        "source_metadata",
+        "expandable_markdown_result"
+      ]
+    },
+    "browser": {
+      "label": "Browser",
+      "description": "Browser action timeline with target semantics, evidence previews, and debug payloads",
+      "component": "./BrowserStyle.tsx",
+      "features": [
+        "action_timeline",
+        "evidence_preview",
+        "debug_payload",
+        "target_semantics"
+      ]
+    },
+    "plan": {
+      "label": "Plan",
+      "description": "Task/todo/plan state view for planning tools",
+      "component": "./PlanStyle.tsx",
+      "features": [
+        "step_status",
+        "todo_status",
+        "scope_binding"
+      ]
+    },
+    "web_research": {
+      "label": "Web Research",
+      "description": "Standard web search tool results rendered in the premium inline WebResearchStyle format",
+      "component": "../native_tool_call/WebResearchStyle.tsx",
+      "features": [
+        "web_search_summary",
+        "search_queries",
+        "results_list"
+      ]
+    },
+    "skill": {
+      "label": "Skill",
+      "description": "Skill execution receipt and instruction delivery state visualization",
+      "component": "./SkillStyle.tsx",
+      "features": [
+        "skill_receipt",
+        "instruction_delivery_state"
+      ]
+    }
+  },
+  "subtype_routing": {
+    "field": "toolName",
+    "routes": {
+      "file_ops": "filesystem",
+      "discovery": "filesystem",
+      "delete_file": "filesystem",
+      "move_file": "filesystem",
+      "copy_file": "filesystem",
+      "create_directory": "filesystem",
+      "list_directory": "filesystem",
+      "list_dir": "filesystem",
+      "list_allowed_directories": "filesystem",
+      "directory_tree": "filesystem",
+      "read_file": "filesystem",
+      "read_multiple_files": "filesystem",
+      "read_media_file": "filesystem",
+      "view_file_outline": "filesystem",
+      "view_code_item": "filesystem",
+      "get_file_info": "filesystem",
+      "glob": "filesystem",
+      "glob_files": "filesystem",
+      "grep": "filesystem",
+      "grep_search": "filesystem",
+      "search_files": "filesystem",
+      "find_by_name": "filesystem",
+      "list_directory_with_sizes": "filesystem",
+      "generate_repo_map": "filesystem",
+      "workspace_snapshot": "filesystem",
+      "validate_syntax": "filesystem",
+      "terminal": "terminal",
+      "shell": "terminal",
+      "run_command": "terminal",
+      "command_status": "terminal",
+      "send_command_input": "terminal",
+      "read_terminal": "terminal",
+      "create_artifact": "artifact",
+      "update_artifact": "artifact",
+      "manage_app": "app",
+      "ui_app": "app",
+      "visualize": "app",
+      "corpus": "corpus",
+      "corpus_bulk": "corpus",
+      "corpus_list": "corpus",
+      "corpus_read": "corpus",
+      "corpus_write": "corpus",
+      "corpus_edit": "corpus",
+      "corpus_delete": "corpus",
+      "corpus_on_off": "corpus",
+      "corpus_set_active": "corpus",
+      "ai_profile": "ai_profile",
+      "delegate_task": "delegate_task",
+      "fetch_delegation_result": "fetch_delegation_result",
+      "scan_intelligence_network": "scan_intelligence_network",
+      "generate": "generate",
+      "tool_manager": "tool_manager",
+      "self_trigger": "trigger",
+      "set_my_trigger": "trigger",
+      "list_my_triggers": "trigger",
+      "edit_my_trigger": "trigger",
+      "remove_my_trigger": "trigger",
+      "browser": "browser",
+      "fetch": "fetch",
+      "plan": "plan",
+      "invoke_skill": "skill",
+      "google_search": "web_research",
+      "web_search": "web_research",
+      "web_fetch": "web_research",
+      "x_search": "web_research",
+      "collections_search": "web_research",
+      "tavily_search": "web_research",
+      "fetch_*": "fetch",
+      "*_fetch": "fetch",
+      "*_fetch_*": "fetch",
+      "*fetch*": "fetch",
+      "ai_network": "ai_network"
+    },
+    "fallback_field": "outputType",
+    "fallback_routes": {
+      "image": "media",
+      "video": "media",
+      "audio": "media",
+      "artifact": "artifact",
+      "app": "app",
+      "filesystem": "filesystem",
+      "terminal": "terminal",
+      "command": "terminal",
+      "corpus": "corpus",
+      "fetch": "fetch",
+      "planning": "plan",
+      "browser": "browser"
+    },
+    "status_routes": {
+      "cancelled": "cancelled"
+    }
+  },
+  "props": {
+    "required": [
+      "block"
+    ],
+    "optional": [
+      "expanded",
+      "setExpanded",
+      "isLast",
+      "isStreaming"
+    ]
+  }
+}

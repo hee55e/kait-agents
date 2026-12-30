@@ -1,0 +1,10 @@
+{
+  "extensions": [
+    "md", "markdown", "mdx", "txt", "log",
+    "json", "jsonl", "yaml", "yml", "toml", "ini", "csv", "tsv", "xml",
+    "html", "htm", "css", "js", "ts", "tsx", "jsx", "py", "java",
+    "c", "cpp", "h", "hpp", "go", "rs", "sql",
+    "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "bmp", "avif",
+    "pdf", "mp4", "webm", "ogg", "mp3", "wav", "flac"
+  ]
+}

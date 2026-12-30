@@ -1,0 +1,369 @@
+{
+  "name": "toolsmith_goal_loop",
+  "display_name": "Toolsmith Goal Loop",
+  "description": "goal 기반 에이전틱 루프로 UTCP 도구 JSON을 초안/정합화하고 필요 시 apply까지 연계합니다.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.2.0",
+  "icon_url": "/tool-icons/toolsmith/toolsmith.svg",
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "goal": {
+        "type": "string",
+        "description": "도구 제작 목표"
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "auto_apply"
+        ],
+        "default": "auto_apply",
+        "description": "auto_apply 또는 draft 실행 모드 선택"
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "명시 시 해당 프로세서 기본 설정 사용 (미지정 시 현재 컨텍스트 프로세서 우선)"
+      },
+      "research_mode": {
+        "type": "string",
+        "enum": [
+          "off",
+          "recommended",
+          "required"
+        ],
+        "default": "recommended",
+        "description": "외부 API/프로토콜 조사 강도"
+      },
+      "options": {
+        "type": "object",
+        "description": "세부 동작 옵션(권장). 상위 레거시 필드는 하위호환으로 계속 허용.",
+        "properties": {
+          "provider_type": {
+            "type": "string"
+          },
+          "target_category": {
+            "type": "string",
+            "default": "ai_builder/custom"
+          },
+          "directory_hint": {
+            "type": "string"
+          },
+          "max_iterations": {
+            "type": "integer",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 6
+          },
+          "candidate_limit": {
+            "type": "integer",
+            "default": 8,
+            "minimum": 1,
+            "maximum": 20
+          },
+          "max_goal_chars": {
+            "type": "integer",
+            "default": 4000,
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "json_only_output": {
+            "type": "boolean",
+            "default": true
+          },
+          "final_output_mode": {
+            "type": "string",
+            "enum": [
+              "tool_args_json",
+              "utcp_manifest"
+            ],
+            "default": "tool_args_json"
+          },
+          "llm_provider": {
+            "type": "string"
+          },
+          "llm_model": {
+            "type": "string"
+          },
+          "llm_api_key": {
+            "type": "string"
+          },
+          "llm_plan_max_tokens": {
+            "type": "integer",
+            "default": 1600,
+            "minimum": 256,
+            "maximum": 8192
+          },
+          "guide_excerpt_max_chars": {
+            "type": "integer",
+            "default": 6000,
+            "minimum": 256,
+            "maximum": 20000
+          },
+          "validate_before_finish": {
+            "type": "boolean",
+            "default": true
+          },
+          "strict_json_contract": {
+            "type": "boolean",
+            "default": true
+          },
+          "enforce_research_gate": {
+            "type": "boolean",
+            "default": false
+          },
+          "use_processor_defaults": {
+            "type": "boolean",
+            "default": true
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": true
+          },
+          "strict_required": {
+            "type": "boolean",
+            "default": true
+          },
+          "bind_to_processor": {
+            "type": "boolean",
+            "default": false
+          },
+          "smoke_test": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_apply_payload": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_text_fields": {
+            "type": "boolean",
+            "default": false
+          },
+          "mission_directive": {
+            "type": "string",
+            "description": "goal 유닛에 주입할 실행 지시문"
+          },
+          "research_bundle": {
+            "type": "object",
+            "description": "조사 근거 번들(권장)",
+            "properties": {
+              "web_search_queries": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source_urls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "api_spec_urls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "key_facts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "open_questions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "response_options": {
+        "type": "object",
+        "properties": {
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "verbose"
+            ],
+            "default": "compact"
+          },
+          "omit_null_fields": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_payload_bytes": {
+            "type": "integer",
+            "default": 2048,
+            "enum": [
+              0
+            ],
+            "minimum": 1024,
+            "maximum": 1000000
+          },
+          "include_text_fields": {
+            "type": "boolean",
+            "default": false,
+            "description": "true면 *_text 디버그 필드를 함께 반환"
+          }
+        }
+      }
+    },
+    "required": [
+      "goal"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "converged": {
+            "type": "boolean"
+          },
+          "utcp_tool_json": {
+            "type": "object"
+          },
+          "tool_args_json": {
+            "type": "object"
+          },
+          "validation": {
+            "type": "object"
+          },
+          "required_env_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocking_issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failure_detail": {
+            "type": "object"
+          },
+          "planning_trace": {
+            "type": "object"
+          },
+          "research_guideline": {
+            "type": "object"
+          },
+          "processor_resolution": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "auto_apply": {
+            "type": "object"
+          }
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.goal_loop",
+    "function": "toolsmith_goal_loop"
+  }
+}

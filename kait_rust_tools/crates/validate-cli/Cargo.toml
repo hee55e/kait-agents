@@ -1,0 +1,25 @@
+[package]
+name = "validate-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "kait-validate"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+validate-core = { path = "../validate-core" }
+validate-invariants = { path = "../validate-invariants" }
+validate-schema = { path = "../validate-schema" }
+
+[dev-dependencies]
+insta = { version = "1", features = ["json"] }
+serde_json.workspace = true
+validate-core = { path = "../validate-core" }
+validate-invariants = { path = "../validate-invariants" }

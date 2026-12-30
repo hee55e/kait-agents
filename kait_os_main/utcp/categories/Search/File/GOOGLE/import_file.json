@@ -1,0 +1,145 @@
+{
+  "name": "file_search_import_file",
+  "display_name": "Import File to Store",
+  "description": "Import an existing file (from Files API) into a File Search Store.\n\nUse cases:\n- Import files already uploaded via Files API\n- Batch import multiple files to a store\n- Reuse uploaded files across stores\n\nFeatures:\n- Import from Files API reference\n- Custom metadata support\n- Configurable chunking",
+  "version": "1.0.0",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "rag",
+    "import",
+    "files_api",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_import_file_to_rag"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "type": "string",
+        "description": "Target File Search Store ID (e.g., fileSearchStores/my-store-123)"
+      },
+      "file_name": {
+        "type": "string",
+        "description": "File name from Files API (e.g., files/abc-123)"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable)"
+      },
+      "custom_metadata": {
+        "type": "object",
+        "description": "Custom metadata key-value pairs for filtering",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "chunking_config": {
+        "type": "object",
+        "properties": {
+          "max_tokens_per_chunk": {
+            "type": "integer",
+            "default": 512,
+            "description": "Maximum tokens per chunk"
+          },
+          "overlap_tokens": {
+            "type": "integer",
+            "default": 50,
+            "description": "Overlap tokens between chunks"
+          }
+        },
+        "description": "Chunking configuration"
+      }
+    },
+    "required": [
+      "store_id",
+      "file_name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "description": "Created document ID"
+      },
+      "store_id": {
+        "type": "string",
+        "description": "Store ID"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Original file name"
+      },
+      "status": {
+        "type": "string",
+        "description": "Document status (indexed, pending, etc.)"
+      },
+      "message": {
+        "type": "string",
+        "description": "Result message"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Simple import",
+      "input": {
+        "store_id": "fileSearchStores/my-store-123",
+        "file_name": "files/abc-123"
+      }
+    },
+    {
+      "name": "Import with metadata",
+      "input": {
+        "store_id": "fileSearchStores/my-store-123",
+        "file_name": "files/abc-123",
+        "custom_metadata": {
+          "author": "John Doe",
+          "category": "technical"
+        }
+      }
+    },
+    {
+      "name": "Import with chunking config",
+      "input": {
+        "store_id": "fileSearchStores/my-store-123",
+        "file_name": "files/abc-123",
+        "chunking_config": {
+          "max_tokens_per_chunk": 200,
+          "overlap_tokens": 20
+        }
+      }
+    }
+  ],
+  "usage_notes": [
+    "File must be uploaded via Files API first",
+    "Files API uploads are temporary (48h), but imported data persists",
+    "Use custom_metadata for filtering in searches",
+    "Chunking affects retrieval quality"
+  ]
+}

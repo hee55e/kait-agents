@@ -1,0 +1,92 @@
+{
+  "name": "date_time",
+  "display_name": "Date & Time",
+  "description": "Processes and transforms dates and times. Provides the same functionality as n8n's Date & Time node.",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "utility",
+    "date",
+    "time",
+    "datetime",
+    "format"
+  ],
+  "icon_url": "/tool-icons/utility/date_time.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "format",
+          "add",
+          "subtract",
+          "diff",
+          "parse",
+          "current"
+        ],
+        "description": "Action to perform"
+      },
+      "date_field": {
+        "type": "string",
+        "description": "Date field name"
+      },
+      "format": {
+        "type": "string",
+        "description": "Date format (strftime format)",
+        "default": "%Y-%m-%d %H:%M:%S"
+      },
+      "amount": {
+        "type": "integer",
+        "description": "Amount of time to add or subtract (for add/subtract actions)"
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "seconds",
+          "minutes",
+          "hours",
+          "days",
+          "weeks",
+          "months",
+          "years"
+        ],
+        "description": "Time unit"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Timezone (e.g., Asia/Seoul)",
+        "default": "UTC"
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.utility_handler",
+    "function": "date_time"
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "Get the current time",
+        "input": {
+          "action": "current",
+          "format": "%Y-%m-%d %H:%M:%S",
+          "timezone": "Asia/Seoul"
+        }
+      },
+      {
+        "description": "Add 7 days to a date",
+        "input": {
+          "action": "add",
+          "date_field": "created_at",
+          "amount": 7,
+          "unit": "days"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,658 @@
+{
+  "name": "self_trigger",
+  "display_name": "Self Trigger",
+  "description": "Manage this AI's triggers: set/list/patch/rename/delete/delete_many. Disabling, renaming or deleting can cancel work started by that trigger, even after its last admission. Do not clean up an exhausted one-shot until its run ends. Payloads are occurrence deltas; a wake may need no action. Batch removals with delete_many.",
+  "version": "1.0.0",
+  "category": "self_trigger",
+  "tags": [
+    "self-trigger",
+    "trigger",
+    "unified",
+    "action"
+  ],
+  "icon_url": "/tool-icons/self_trigger/category.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "self_trigger"
+  },
+  "metadata": {
+    "requires_db": true,
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "lock_include_action": false,
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "set": {
+          "fields": [
+            "include_config",
+            "trigger",
+            "config",
+            "payload",
+            "session_binding"
+          ],
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false
+        },
+        "list": {
+          "fields": [
+            "include_config",
+            "trigger_type",
+            "include_disabled",
+            "options",
+            "cursor"
+          ],
+          "additionalProperties": false
+        },
+        "patch": {
+          "fields": [
+            "include_config",
+            "trigger",
+            "config",
+            "payload",
+            "session_binding"
+          ],
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false
+        },
+        "rename": {
+          "fields": [
+            "include_config",
+            "trigger_id",
+            "new_trigger_id"
+          ],
+          "required": [
+            "trigger_id",
+            "new_trigger_id"
+          ],
+          "additionalProperties": false
+        },
+        "delete": {
+          "fields": [
+            "include_config",
+            "trigger_id",
+            "ignore_missing"
+          ],
+          "required": [
+            "trigger_id"
+          ],
+          "additionalProperties": false
+        },
+        "delete_many": {
+          "fields": [
+            "include_config",
+            "trigger_ids",
+            "ignore_missing"
+          ],
+          "required": [
+            "trigger_ids"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "set",
+          "list",
+          "patch",
+          "rename",
+          "delete",
+          "delete_many"
+        ],
+        "description": "Action to execute. Provide only fields relevant to that action; keep autonomy boundaries in structured trigger settings rather than payload prose."
+      },
+      "trigger": {
+        "type": "object",
+        "description": "Trigger identity and persisted settings. Use enablement and max_invocations when an actual finite admission budget is intended; they are not a default activity quota.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Trigger identifier."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api",
+              "manual",
+              "schedule",
+              "event_bus",
+              "webhook"
+            ],
+            "description": "Trigger type. Required for set unless config has exactly one type-specific section."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "max_invocations": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "config": {
+        "type": "object",
+        "description": "Type-specific trigger transport and admission config; provide exactly one matching section.",
+        "properties": {
+          "schedule": {
+            "type": "object",
+            "description": "Schedule config: interval_seconds or cron; timezone optional.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "interval",
+                  "cron"
+                ],
+                "description": "Schedule mode. Use interval with interval_seconds, or cron with cron."
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Required when kind is interval. Number of seconds between trigger invocations."
+              },
+              "cron": {
+                "type": "string",
+                "description": "Cron expression, e.g. 0 9 * * *."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "IANA timezone, e.g. UTC or Asia/Seoul."
+              }
+            },
+            "additionalProperties": false
+          },
+          "event_bus": {
+            "type": "object",
+            "description": "Configuration for event_bus triggers.",
+            "properties": {
+              "topic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "additionalProperties": false
+          },
+          "webhook": {
+            "type": "object",
+            "description": "Configuration for webhook triggers.",
+            "properties": {
+              "secret": {
+                "type": "string"
+              },
+              "signature_header": {
+                "type": "string"
+              },
+              "signature_algorithm": {
+                "type": "string",
+                "enum": [
+                  "sha256"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "manual": {
+            "type": "object",
+            "description": "Manual/api trigger config.",
+            "properties": {
+              "start_node_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "payload": {
+        "type": "object",
+        "description": "Compact signal or source data specific to this firing. Include only what is action-necessary and otherwise unavailable from the AI profile, current goal/plan, policy, session/history, or Corpus. Do not repeat identity, standing obligations, safety rules, quotas, plans, ledgers, or lifecycle instructions here.",
+        "properties": {
+          "user_input": {
+            "type": "string",
+            "description": "Input delivered when the trigger fires."
+          }
+        },
+        "additionalProperties": false
+      },
+      "session_binding": {
+        "type": "object",
+        "description": "Optional trigger-owned session binding; bind sessions intentionally and avoid accidental parallel continuation.",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "new",
+              "explicit",
+              "named"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Required only when mode is explicit."
+          },
+          "name": {
+            "type": "string",
+            "description": "Required only when mode is named."
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "create_if_missing": {
+            "type": "boolean"
+          },
+          "reuse_policy": {
+            "type": "string",
+            "enum": [
+              "skip_if_active",
+              "allow_parallel"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "config_preset_id": {
+        "type": "string",
+        "description": "Optional Processor config preset id owned by the trigger's start-node processor. Applies to one execution only (never mutates the processor config) and is ignored for runtime wake of an already running execution."
+      },
+      "trigger_type": {
+        "type": "string",
+        "enum": [
+          "api",
+          "manual",
+          "schedule",
+          "event_bus",
+          "webhook"
+        ]
+      },
+      "include_disabled": {
+        "type": "boolean",
+        "description": "Include disabled or exhausted triggers."
+      },
+      "include_config": {
+        "type": "boolean",
+        "description": "Include each trigger's transport config (cron/interval/timezone, topic, start_node_id) in list and mutation results. Without it a listed trigger shows only its role, so the actual schedule cannot be read back."
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_results": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Maximum triggers returned in one list page."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "cursor": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Zero-based list cursor returned by the previous page."
+      },
+      "trigger_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Current trigger ID to rename."
+      },
+      "trigger_ids": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 200,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Trigger IDs to remove together in one commit and one runtime reload. Duplicates are ignored. Prefer this over repeated delete calls when removing several triggers."
+      },
+      "new_trigger_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "New trigger ID. Must not already exist for this AI."
+      },
+      "ignore_missing": {
+        "type": "boolean",
+        "description": "Treat a missing trigger as a successful no-op."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer"
+      },
+      "total_count": {
+        "type": "integer"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "triggers_enabled": {
+        "type": "boolean",
+        "description": "Owner-scoped gate for all triggers of this AI; false pauses every new trigger admission regardless of individual enabled flags."
+      },
+      "next_cursor": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "trigger_id": {
+        "type": "string"
+      },
+      "trigger": {
+        "$ref": "#/definitions/trigger_item"
+      },
+      "removed_trigger": {
+        "$ref": "#/definitions/trigger_item"
+      },
+      "trigger_ids": {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": "IDs returned by delete_many; on a no-op these are the requested IDs."
+      },
+      "removed_triggers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/trigger_item"
+        },
+        "description": "Triggers removed by delete_many, in the order they were removed."
+      },
+      "removed_count": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Number of triggers actually removed by delete_many."
+      },
+      "missing_trigger_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Requested trigger IDs that did not exist. Empty when every requested ID was removed."
+      },
+      "remaining_count": {
+        "type": "integer"
+      },
+      "triggers": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "$ref": "#/definitions/trigger_item"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "rename": {
+        "type": "object",
+        "description": "Rename identity transition, present only for rename action success.",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "runtime_sync": {
+        "type": "object",
+        "description": "Compact runtime reload/sync outcome. Transport request IDs, channels, and process internals are not exposed.",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "acknowledged": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "cancellation": {
+        "type": "object",
+        "description": "Present only when a mutation cancelled active trigger executions or dispatch tasks.",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+
+          "partial": {
+            "type": "boolean"
+          },
+          "cancelled_execution_count": {
+            "type": "integer"
+          },
+          "cancelled_session_count": {
+            "type": "integer"
+          },
+          "cancelled_dispatch_task_count": {
+            "type": "integer"
+          },
+          "notification_delivery": {
+            "type": "object",
+            "description": "Delivery receipt for cancel_requested notifications after durable execution cancellation.",
+            "properties": {
+              "success": {"type": "boolean"},
+              "attempted_count": {"type": "integer", "minimum": 0},
+              "published_count": {"type": "integer", "minimum": 0},
+              "failed_count": {"type": "integer", "minimum": 0},
+              "reason": {"type": "string"},
+              "partial": {"type": "boolean"}
+            },
+            "required": [
+              "success",
+              "attempted_count",
+              "published_count",
+              "failed_count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "definitions": {
+      "trigger_item": {
+        "type": "object",
+        "properties": {
+          "trigger_id": {"type": "string"},
+          "type": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "max_invocations": {"type": "integer", "minimum": 1},
+          "remaining_invocations": {"type": "integer", "minimum": 0},
+          "is_exhausted": {"type": "boolean"},
+          "role": {"type": "string"},
+          "config": {"type": "object", "description": "Present only when include_config is true."}
+        },
+        "required": [
+          "trigger_id",
+          "type",
+          "enabled",
+          "is_exhausted",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "examples": [
+    {
+      "name": "Create or update an interval schedule trigger",
+      "input": {
+        "action": "set",
+        "trigger": {
+          "id": "daily_summary",
+          "type": "schedule"
+        },
+        "config": {
+          "schedule": {
+            "kind": "interval",
+            "interval_seconds": 3600,
+            "timezone": "Asia/Seoul"
+          }
+        },
+        "payload": {
+          "user_input": "Summarize the last hour of activity"
+        }
+      }
+    },
+    {
+      "name": "List enabled schedule triggers",
+      "input": {
+        "action": "list",
+        "trigger_type": "schedule",
+        "include_disabled": false
+      }
+    },
+    {
+      "name": "Patch an existing trigger",
+      "input": {
+        "action": "patch",
+        "trigger": {
+          "id": "daily_summary",
+          "enabled": false
+        },
+        "config": {
+          "schedule": {
+            "kind": "interval",
+            "interval_seconds": 1800
+          }
+        },
+        "payload": {
+          "user_input": "Summarize the last 30 minutes"
+        }
+      }
+    },
+    {
+      "name": "Rename a trigger identity key",
+      "input": {
+        "action": "rename",
+        "trigger_id": "daily_summary",
+        "new_trigger_id": "daily_summary_ko"
+      }
+    },
+    {
+      "name": "Delete a trigger idempotently",
+      "input": {
+        "action": "delete",
+        "trigger_id": "daily_summary",
+        "ignore_missing": true
+      }
+    },
+    {
+      "name": "Delete several triggers in one commit and one runtime reload",
+      "input": {
+        "action": "delete_many",
+        "trigger_ids": [
+          "daily_summary",
+          "weekly_digest",
+          "stale_resume_task"
+        ],
+        "ignore_missing": true
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "notes": "The unified trigger tool only mutates triggers for the current AI instance."
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "name": "ai_profile",
+  "display_name": "AI Profile",
+  "description": "View or patch the current AI profile for identity, role, purpose, category, and routing hints. Profile fields are compact identity surfaces, not long-term operational storage.",
+  "version": "1.6.0",
+  "category": "ai_builder/ai_profile_manager",
+  "tags": [
+    "ai_profile",
+    "identity",
+    "read",
+    "update"
+  ],
+  "icon_url": "/tool-icons/profile/edit.svg",
+  "tool_provider": {
+    "provider_type": "ai_profile_manager",
+    "handler": "ai_profile_manager"
+  },
+  "metadata": {
+    "requires_db": true,
+    "serial_execution": true,
+    "serial_execution_mode": "all"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "AI name. Omit to keep existing."
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 20000,
+        "description": "AI description; empty removes it. Keep identity concise."
+      },
+      "purpose": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 8000,
+        "description": "Model-facing routing hint, not authorization. Keep it compact."
+      },
+      "category": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "AI category path; empty resets to _uncategorized."
+      },
+      "motion_avatar": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Per-activity motion slots. Omit to keep, null to clear. slots[].activity is an open string (idle, thinking, browser, corpus, anything) so new activities need no schema change. media='video' plays asset_url and should carry poster_url for mobile; media='atlas' borrows a parent atlas state row. surface defaults to 'profile'.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "petdex-atlas.v1",
+              "motion-slots.v1"
+            ]
+          },
+          "asset_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200000
+          },
+          "slots": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "activity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "media": {
+                  "type": "string",
+                  "enum": [
+                    "atlas",
+                    "video"
+                  ]
+                },
+                "surface": {
+                  "type": "string",
+                  "enum": [
+                    "profile",
+                    "overlay",
+                    "both"
+                  ]
+                },
+                "asset_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200000
+                },
+                "poster_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200000
+                },
+                "state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 120
+                },
+                "loop": {
+                  "type": "boolean"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "activity"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "fallback": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "profile_image_url": {
+        "type": [
+          "string",
+          "null",
+          "object"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image_url"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "low",
+                  "high"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Profile image URL/image_url; empty removes it."
+      },
+      "patches": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "description": "Partial text edits for name, description, or purpose. Use canonical {field, op, oldText/anchor, content}; ambiguous repeated targets require replace_all=true.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "name",
+                "description",
+                "purpose"
+              ],
+              "description": "Profile text field to patch."
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "append",
+                "prepend",
+                "remove",
+                "insert_before",
+                "insert_after"
+              ]
+            },
+            "oldText": {
+              "type": "string"
+            },
+            "anchor": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "replace_all": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "field",
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "read",
+          "update"
+        ]
+      },
+      "changed": {
+        "type": "boolean"
+      },
+      "changed_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 6
+      },
+      "profile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "profile_image_url": {
+            "type": "string"
+          },
+          "profile_image_embedded": {
+            "type": "boolean",
+            "description": "True when an embedded data image exists but its large body is intentionally omitted."
+          },
+          "motion_avatar": {
+            "type": "object",
+            "description": "Stored motion slots as authored, including the open activity keys.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "name",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "examples": [
+    {
+      "name": "View Current Profile",
+      "input": {}
+    },
+    {
+      "name": "Update Profile Fields",
+      "input": {
+        "name": "KAIT Architect",
+        "description": "Structural reasoning and execution automation specialist",
+        "category": "ai_os.hq.kait.architecture"
+      }
+    },
+    {
+      "name": "Patch Purpose Text",
+      "input": {
+        "patches": [
+          {
+            "field": "purpose",
+            "op": "replace",
+            "oldText": "old routing hint",
+            "content": "new routing hint"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set Profile Image",
+      "input": {
+        "profile_image_url": "/api/v1/image-search/assets/c02a0532-5756-4bc3-9040-fa6470e9b3bc"
+      }
+    },
+    {
+      "name": "Remove Profile Image",
+      "input": {
+        "profile_image_url": ""
+      }
+    }
+  ],
+  "context_fields": [
+    "ai_instance"
+  ]
+}

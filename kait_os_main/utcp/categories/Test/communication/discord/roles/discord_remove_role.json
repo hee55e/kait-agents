@@ -1,0 +1,62 @@
+{
+  "name": "discord_remove_role",
+  "display_name": "Discord - Remove Role from Member",
+  "description": "Discord 서버 멤버에게서 역할을 제거합니다. 봇은 Manage Roles 권한이 필요합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "역할을 제거할 사용자 ID"
+      },
+      "role_id": {
+        "type": "string",
+        "description": "제거할 역할 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id",
+      "role_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "역할 제거 성공 여부"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버에게서 역할 제거",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "role_id": "5555555555"
+        }
+      }
+    ]
+  }
+}

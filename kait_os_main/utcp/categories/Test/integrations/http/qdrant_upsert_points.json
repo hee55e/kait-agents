@@ -1,0 +1,138 @@
+{
+  "name": "qdrant_upsert_points",
+  "display_name": "Qdrant Upsert Points",
+  "description": "Upsert vector points into a Qdrant collection.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "qdrant",
+    "vector-db",
+    "upsert",
+    "embeddings"
+  ],
+  "icon_url": "/tool-icons/external/qdrant.svg",
+  "env_keys": [
+    "QDRANT_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "{scheme}://{host}:{port}/collections/{collection_name}/points",
+    "method": "PUT",
+    "headers": {
+      "api-key": "${env.QDRANT_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "points": "${inputs.points}",
+      "wait": "${inputs.wait}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "scheme": {
+        "type": "string",
+        "enum": [
+          "http",
+          "https"
+        ],
+        "default": "https",
+        "description": "Qdrant endpoint scheme"
+      },
+      "host": {
+        "type": "string",
+        "description": "Qdrant host without protocol"
+      },
+      "port": {
+        "type": "integer",
+        "default": 6333,
+        "description": "Qdrant HTTP port"
+      },
+      "collection_name": {
+        "type": "string",
+        "description": "Collection name"
+      },
+      "wait": {
+        "type": "boolean",
+        "default": true,
+        "description": "Wait for operation completion"
+      },
+      "points": {
+        "type": "array",
+        "description": "Points to insert/update",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "vector": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "id",
+            "vector"
+          ]
+        }
+      }
+    },
+    "required": [
+      "host",
+      "collection_name",
+      "points"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object"
+      },
+      "status": {
+        "type": "string"
+      },
+      "time": {
+        "type": "number"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Upsert two points",
+      "input": {
+        "host": "example.cloud.qdrant.io",
+        "collection_name": "docs",
+        "points": [
+          {
+            "id": 1,
+            "vector": [
+              0.1,
+              0.2,
+              0.3
+            ],
+            "payload": {
+              "source": "faq",
+              "text": "How to reset password"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

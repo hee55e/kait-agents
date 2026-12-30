@@ -1,0 +1,31 @@
+{
+  "provider": "mock",
+  "aliases": ["test"],
+  "entry_point": "provider.py",
+  "class_name": "MockRealtimeProvider",
+  "display_name": "Mock Realtime Provider",
+  "version": "1.0.0",
+  "description": "Contract-test provider for realtime_direct. Emits normalized transcript/session events without external network dependencies.",
+  "icon": "audio-lines",
+  "color": "#7A5AF8",
+  "supported_models": [
+    {
+      "id": "mock-realtime-1",
+      "display_name": "Mock Realtime v1",
+      "supports": [
+        "audio_input",
+        "transcript_events",
+        "interruptions",
+        "turn_detection"
+      ]
+    }
+  ],
+  "config_options": [
+    {
+      "key": "model",
+      "type": "text",
+      "label": "Model",
+      "default": "mock-realtime-1"
+    }
+  ]
+}

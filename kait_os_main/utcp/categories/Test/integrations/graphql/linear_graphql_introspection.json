@@ -1,0 +1,57 @@
+{
+  "name": "linear_graphql_introspection",
+  "display_name": "Linear GraphQL Introspection",
+  "description": "Fetch Linear GraphQL schema metadata for bulk tool generation and operation discovery.",
+  "version": "1.0.0",
+  "category": "integrations/graphql",
+  "tags": [
+    "linear",
+    "graphql",
+    "introspection",
+    "automation"
+  ],
+  "icon_url": "/tool-icons/external/linear.svg",
+  "env_keys": [
+    "LINEAR_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "graphql",
+    "url": "https://api.linear.app/graphql",
+    "query": "query IntrospectionQuery { __schema { queryType { name } mutationType { name } subscriptionType { name } directives { name description } types { name kind description } } }",
+    "auth": {
+      "auth_type": "bearer",
+      "token": "${env.LINEAR_API_KEY}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Optional custom introspection query override"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "description": "Schema metadata"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "GraphQL errors if any"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Load full schema metadata",
+      "input": {}
+    }
+  ]
+}

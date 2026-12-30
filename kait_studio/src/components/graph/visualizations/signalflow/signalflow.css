@@ -1,0 +1,460 @@
+/* ========================================
+   Signal Flow Visualization Styles
+   전자 회로 / PCB 스타일의 그래프 시각화
+   ======================================== */
+
+/* =============================================================================
+   Canvas Base
+   ============================================================================= */
+
+.signal-flow-canvas {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-primary);
+}
+
+/* =============================================================================
+   Chip Node (IC Style)
+   ============================================================================= */
+
+.chip-node {
+    position: relative;
+    min-width: 80px;
+    min-height: 60px;
+}
+
+.chip-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-default);
+    border-radius: var(--radius-md);
+    /* Texture-aware radius */
+    /* IC chips are very square but adding texture helps */
+    box-shadow: var(--shadow-md), inset 0 1px 0 oklch(from var(--text-primary) l c h / 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    /* For shimmer effect */
+    position: relative;
+}
+
+/* Subtle texture for IC body */
+.chip-body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
+    background-size: 4px 4px;
+    pointer-events: none;
+}
+
+/* Category-based chip colors */
+.chip-processor .chip-body {
+    border-color: var(--node-llm);
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, oklch(from var(--node-llm) l c h / 0.1) 100%);
+}
+
+.chip-io .chip-body {
+    border-color: var(--node-tool);
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, oklch(from var(--node-tool) l c h / 0.1) 100%);
+}
+
+.chip-logic .chip-body {
+    border-color: var(--node-api);
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, oklch(from var(--node-api) l c h / 0.1) 100%);
+}
+
+.chip-control .chip-body {
+    border-color: var(--accent-warning);
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, oklch(from var(--accent-warning) l c h / 0.1) 100%);
+}
+
+/* Chip Header (Type Label) */
+.chip-header {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 4px;
+}
+
+.chip-type-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+}
+
+/* Chip Icon */
+.chip-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    color: var(--text-primary);
+}
+
+/* Chip Label (Name) */
+.chip-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-align: center;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Status LED - SMD Component Style (Rectangular) */
+.chip-status-led {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 6px;
+    height: 3px;
+    /* Flat SMD LED */
+    border-radius: var(--radius-sm);
+    background: var(--text-muted);
+    transition: all 0.2s ease;
+    z-index: 2;
+    box-shadow: none;
+    /* Removed generic glow */
+}
+
+.led-idle {
+    background: var(--border-default);
+    opacity: 0.5;
+}
+
+.led-active {
+    background: var(--accent-success);
+    box-shadow: 0 0 4px var(--accent-success);
+    /* Tight, focused light */
+    filter: brightness(1.5);
+    /* No blinking - just ON state for stability feel */
+}
+
+.led-complete {
+    background: var(--accent-success);
+    opacity: 0.8;
+}
+
+.led-error {
+    background: var(--accent-error);
+    box-shadow: 0 0 4px var(--accent-error);
+}
+
+.led-waiting {
+    background: var(--accent-warning);
+    animation: smd-pulse 2s infinite;
+}
+
+@keyframes smd-pulse {
+
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Shimmer removed - Too organic/magical */
+.chip-active .chip-body::after {
+    display: none;
+}
+
+/* Chip Pins */
+.chip-pin {
+    width: 8px !important;
+    height: 8px !important;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-default);
+    border-radius: 1px !important;
+    /* Square pins */
+}
+
+.chip-pin-input {
+    left: -4px !important;
+}
+
+.chip-pin-output {
+    right: -4px !important;
+}
+
+/* IC Notch (orientation marker) */
+.chip-notch {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 6px;
+    background: var(--bg-primary);
+    border: 2px solid var(--accent-primary);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+}
+
+/* Selection State */
+.chip-selected .chip-body {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-primary), var(--shadow-lg);
+}
+
+/* Status States */
+/* Status States - Structural */
+.chip-active .chip-body {
+    border-color: var(--accent-success);
+    /* Bottom border thickens to indicate 'powered' state */
+    border-bottom-width: 4px;
+    padding-bottom: 6px;
+    /* Compensate for border width change to prevent layout shift */
+    background: var(--bg-secondary);
+}
+
+.chip-error .chip-body {
+    border-color: var(--accent-error);
+    border-bottom-width: 4px;
+    padding-bottom: 6px;
+    animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes shake {
+
+    10%,
+    90% {
+        transform: translate3d(-1px, 0, 0);
+    }
+
+    20%,
+    80% {
+        transform: translate3d(2px, 0, 0);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translate3d(-2px, 0, 0);
+    }
+
+    40%,
+    60% {
+        transform: translate3d(2px, 0, 0);
+    }
+}
+
+/* =============================================================================
+   Wire Edge (PCB Trace Style)
+   ============================================================================= */
+
+.wire-edge {
+    stroke: var(--edge-linear);
+    stroke-linecap: square;
+    /* PCB traces have square ends */
+    fill: none;
+    transition: stroke 0.2s ease;
+}
+
+/* Signal States */
+.wire-idle {
+    opacity: 0.6;
+}
+
+.wire-pulse {
+    opacity: 1;
+}
+
+.wire-high {
+    opacity: 1;
+    filter: brightness(1.2);
+}
+
+.wire-low {
+    opacity: 0.4;
+}
+
+.wire-error {
+    stroke: var(--accent-error) !important;
+    animation: wire-error-flash 0.3s ease-in-out infinite;
+}
+
+@keyframes wire-error-flash {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Wire Selection */
+.wire-selected {
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* Pulse Animation */
+/* Pulse Animation - Minimal & Clean */
+.wire-pulse-animation {
+    stroke-dasharray: 20 100;
+    stroke-dashoffset: 0;
+    animation: wire-pulse-flow 0.5s linear forwards;
+    opacity: 0.8;
+    /* Removed heavy drop-shadow and width increase */
+}
+
+@keyframes wire-pulse-flow {
+    from {
+        stroke-dashoffset: 120;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Bus Lines (Parallel Edge) */
+.wire-bus-line {
+    stroke-linecap: square;
+}
+
+/* Condition Label */
+.wire-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+}
+
+/* Diamond marker for conditional */
+.wire-diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--edge-conditional);
+    transform: rotate(45deg);
+}
+
+/* =============================================================================
+   Legend Panel
+   ============================================================================= */
+
+.signal-flow-legend {
+    padding: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    font-size: 11px;
+}
+
+.legend-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.legend-section {
+    margin-bottom: 8px;
+}
+
+.legend-section-title {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.legend-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 18px;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    border: 1px solid;
+    border-radius: var(--radius-xs);
+}
+
+.legend-symbol.processor {
+    border-color: var(--node-llm);
+    color: var(--node-llm);
+}
+
+.legend-symbol.io {
+    border-color: var(--node-tool);
+    color: var(--node-tool);
+}
+
+.legend-line {
+    width: 24px;
+    height: 2px;
+}
+
+.legend-line.linear {
+    background: var(--edge-linear);
+}
+
+.legend-line.parallel {
+    height: 6px;
+    background: repeating-linear-gradient(to bottom,
+            var(--edge-parallel) 0px,
+            var(--edge-parallel) 1px,
+            transparent 1px,
+            transparent 2px);
+}
+
+/* =============================================================================
+   Action Panel
+   ============================================================================= */
+
+.signal-flow-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* =============================================================================
+   Controls & MiniMap
+   ============================================================================= */
+
+.signal-flow-controls {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.signal-flow-minimap {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}

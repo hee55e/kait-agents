@@ -1,0 +1,109 @@
+{
+  "name": "sora_list_videos",
+  "display_name": "Sora - List Videos",
+  "description": "OpenAI Sora 비디오 작업 목록을 페이지네이션으로 조회합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/sora-color.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "description": "반환할 최대 작업 수",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      },
+      "after": {
+        "type": "string",
+        "description": "다음 페이지 조회를 위한 마지막 비디오 ID"
+      },
+      "order": {
+        "type": "string",
+        "description": "정렬 순서",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "default": "desc"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "object": {
+        "type": "string",
+        "description": "리스트 응답 타입"
+      },
+      "data": {
+        "type": "array",
+        "description": "비디오 작업 목록",
+        "items": {
+          "type": "object"
+        }
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "추가 페이지 존재 여부"
+      },
+      "first_id": {
+        "type": "string",
+        "description": "첫 번째 비디오 ID"
+      },
+      "last_id": {
+        "type": "string",
+        "description": "마지막 비디오 ID"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.openai.com/v1/videos",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.OPENAI_API_KEY}"
+    },
+    "query_params": {
+      "limit": "${inputs.limit}",
+      "after": "${inputs.after}",
+      "order": "${inputs.order}"
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "examples": [
+      {
+        "description": "최근 비디오 20개 조회",
+        "input": {
+          "limit": 20,
+          "order": "desc"
+        }
+      },
+      {
+        "description": "다음 페이지 조회",
+        "input": {
+          "limit": 20,
+          "after": "video_123",
+          "order": "asc"
+        }
+      }
+    ],
+    "notes": [
+      "history/dashboard/housekeeping 용도로 비디오 작업 목록을 조회할 때 사용합니다"
+    ],
+    "tags": [
+      "video",
+      "sora",
+      "openai",
+      "list",
+      "pagination"
+    ]
+  }
+}

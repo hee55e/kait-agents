@@ -1,0 +1,34 @@
+{
+    "type_name": "app",
+    "version": "1.0.0",
+    "category": "ui",
+    "description": "Interactive UI Application (React, HTML, etc)",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string"
+            },
+            "code": {
+                "type": "string"
+            },
+            "framework": {
+                "type": "string"
+            },
+            "state": {
+                "type": "object"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": true
+        },
+        "stream": {
+            "default": false
+        }
+    },
+    "style": {
+        "preset": "app_container"
+    }
+}

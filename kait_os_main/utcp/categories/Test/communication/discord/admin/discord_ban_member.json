@@ -1,0 +1,73 @@
+{
+  "name": "discord_ban_member",
+  "display_name": "Discord - Ban Member",
+  "description": "Discord 서버에서 멤버를 차단(밴)합니다. 차단된 멤버는 초대 링크로도 입장할 수 없습니다. **주의**: 봇에게 '멤버 차단' 권한이 필요하며, 봇보다 높은 순위의 멤버는 차단할 수 없습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "차단할 사용자 ID"
+      },
+      "delete_message_seconds": {
+        "type": "integer",
+        "description": "삭제할 메시지 기간 (초, 0~604800 = 0초~7일)",
+        "default": 0
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "차단 성공 여부 (204 응답 시 true)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/bans/{user_id}",
+    "http_method": "PUT",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "delete_message_seconds": "${inputs.delete_message_seconds}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 차단 (메시지 유지)",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210"
+        }
+      },
+      {
+        "description": "멤버 차단 및 최근 7일 메시지 삭제",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "delete_message_seconds": 604800
+        }
+      }
+    ]
+  }
+}

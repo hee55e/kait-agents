@@ -1,0 +1,405 @@
+{
+    "name": "wan_video_editing",
+    "display_name": "Wan - General Video Editing (VACE)",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan general video editing(VACE) API를 UTCP HTTP LRO로 래핑합니다. Multi-image reference, video repainting, local editing, video extension, frame outpainting을 하나의 도구에서 지원합니다.",
+    "category": "media/video",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.1-vace-plus"
+                ],
+                "default": "wan2.1-vace-plus",
+                "description": "DashScope Singapore region에서 지원되는 Wan unified video editing 모델"
+            },
+            "function": {
+                "type": "string",
+                "enum": [
+                    "image_reference",
+                    "video_repainting",
+                    "video_edit",
+                    "video_extension",
+                    "video_outpainting"
+                ],
+                "description": "실행할 편집 기능"
+            },
+            "prompt": {
+                "type": "string",
+                "description": "생성 또는 편집 결과를 설명하는 프롬프트. 공식 VACE 문서 기준 모든 기능에서 required입니다."
+            },
+            "ref_images_url": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                    "type": "string"
+                },
+                "description": "참조 이미지 URL 배열. image_reference에서는 1~3개, video_repainting/video_edit에서는 현재 1개만 의미 있습니다."
+            },
+            "obj_or_bg": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                    "type": "string",
+                    "enum": [
+                        "obj",
+                        "bg"
+                    ]
+                },
+                "description": "image_reference에서 각 ref_images_url의 역할을 지정합니다. ref_images_url과 길이가 같아야 하며 bg는 최대 1개만 허용됩니다."
+            },
+            "video_url": {
+                "type": "string",
+                "description": "입력 비디오 URL. video_repainting, video_edit, video_outpainting에서 필요하며, video_extension에서는 모션 가이드 비디오로 optional입니다."
+            },
+            "mask_image_url": {
+                "type": "string",
+                "description": "video_edit에서 사용할 마스크 이미지 URL. mask_video_url과 상호 대체입니다."
+            },
+            "mask_video_url": {
+                "type": "string",
+                "description": "video_edit에서 사용할 마스크 비디오 URL. mask_image_url과 상호 대체입니다."
+            },
+            "mask_frame_id": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "mask_image_url이 대응하는 프레임 ID. 기본값은 1입니다."
+            },
+            "first_frame_url": {
+                "type": "string",
+                "description": "video_extension에서 앞 방향으로 확장할 첫 프레임 이미지 URL"
+            },
+            "last_frame_url": {
+                "type": "string",
+                "description": "video_extension에서 뒤 방향으로 확장할 마지막 프레임 이미지 URL"
+            },
+            "first_clip_url": {
+                "type": "string",
+                "description": "video_extension에서 앞 방향으로 확장할 첫 비디오 클립 URL (3초 이하)"
+            },
+            "last_clip_url": {
+                "type": "string",
+                "description": "video_extension에서 뒤 방향으로 확장할 마지막 비디오 클립 URL (3초 이하)"
+            },
+            "control_condition": {
+                "type": "string",
+                "enum": [
+                    "posebodyface",
+                    "posebody",
+                    "depth",
+                    "scribble"
+                ],
+                "description": "비디오 특징 추출 방식. video_repainting은 네 값을 지원하고, video_edit/video_extension은 공식 문서 기준 posebodyface 또는 depth만 문서화됩니다."
+            },
+            "strength": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0,
+                "description": "video_repainting에서 특징 추출 강도. 높을수록 원본 동작/구도에 더 가깝습니다."
+            },
+            "mask_type": {
+                "type": "string",
+                "enum": [
+                    "tracking",
+                    "fixed"
+                ],
+                "description": "video_edit에서 마스크 영역 추적 방식"
+            },
+            "expand_ratio": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0,
+                "description": "video_edit + tracking에서 마스크 외곽 확장 비율"
+            },
+            "expand_mode": {
+                "type": "string",
+                "enum": [
+                    "hull",
+                    "bbox",
+                    "original"
+                ],
+                "description": "video_edit + tracking에서 마스크 형상 모드"
+            },
+            "top_scale": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 2.0,
+                "description": "video_outpainting 위쪽 확장 비율"
+            },
+            "bottom_scale": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 2.0,
+                "description": "video_outpainting 아래쪽 확장 비율"
+            },
+            "left_scale": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 2.0,
+                "description": "video_outpainting 왼쪽 확장 비율"
+            },
+            "right_scale": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 2.0,
+                "description": "video_outpainting 오른쪽 확장 비율"
+            },
+            "size": {
+                "type": "string",
+                "enum": [
+                    "1280*720",
+                    "720*1280",
+                    "960*960",
+                    "832*1088",
+                    "1088*832"
+                ],
+                "description": "720P 출력 해상도. 공식 문서 기준 image_reference와 video_edit에서 사용됩니다."
+            },
+            "duration": {
+                "type": "integer",
+                "enum": [
+                    5
+                ],
+                "default": 5,
+                "description": "출력 비디오 길이(초). VACE는 5초로 고정입니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅 활성화 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            }
+        },
+        "required": [
+            "function",
+            "prompt"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "description": "DashScope 비동기 작업 ID"
+            },
+            "task_status": {
+                "type": "string",
+                "description": "작업 상태"
+            },
+            "video_url": {
+                "type": "string",
+                "description": "생성된 비디오 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "function": "${inputs.function}",
+                "prompt": "${inputs.prompt}",
+                "ref_images_url": "${inputs.ref_images_url}",
+                "video_url": "${inputs.video_url}",
+                "mask_image_url": "${inputs.mask_image_url}",
+                "mask_frame_id": "${inputs.mask_frame_id}",
+                "mask_video_url": "${inputs.mask_video_url}",
+                "first_frame_url": "${inputs.first_frame_url}",
+                "last_frame_url": "${inputs.last_frame_url}",
+                "first_clip_url": "${inputs.first_clip_url}",
+                "last_clip_url": "${inputs.last_clip_url}"
+            },
+            "parameters": {
+                "obj_or_bg": "${inputs.obj_or_bg}",
+                "control_condition": "${inputs.control_condition}",
+                "strength": "${inputs.strength}",
+                "mask_type": "${inputs.mask_type}",
+                "expand_ratio": "${inputs.expand_ratio}",
+                "expand_mode": "${inputs.expand_mode}",
+                "top_scale": "${inputs.top_scale}",
+                "bottom_scale": "${inputs.bottom_scale}",
+                "left_scale": "${inputs.left_scale}",
+                "right_scale": "${inputs.right_scale}",
+                "size": "${inputs.size}",
+                "duration": "${inputs.duration}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "seed": "${inputs.seed}",
+                "watermark": "${inputs.watermark}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.ref_images_url",
+                "input.video_url",
+                "input.mask_image_url",
+                "input.mask_frame_id",
+                "input.mask_video_url",
+                "input.first_frame_url",
+                "input.last_frame_url",
+                "input.first_clip_url",
+                "input.last_clip_url",
+                "parameters.obj_or_bg",
+                "parameters.control_condition",
+                "parameters.strength",
+                "parameters.mask_type",
+                "parameters.expand_ratio",
+                "parameters.expand_mode",
+                "parameters.top_scale",
+                "parameters.bottom_scale",
+                "parameters.left_scale",
+                "parameters.right_scale",
+                "parameters.size",
+                "parameters.seed"
+            ]
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_values": [
+                "FAILED",
+                "CANCELED",
+                "UNKNOWN"
+            ],
+            "result_path": "output.video_url",
+            "poll_interval_seconds": 15,
+            "max_wait_seconds": 1200,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "video",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "video_path": "output.video_url",
+        "preview_hints": {
+            "dimensions_from_input": "size",
+            "default_dimensions": {
+                "width": 1280,
+                "height": 720
+            },
+            "duration_from_input": "duration",
+            "default_duration": 5,
+            "format": "mp4"
+        },
+        "timing_hints": {
+            "estimated_seconds": 420,
+            "progress_poll_interval": 15,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "Multi-image reference",
+                "input": {
+                    "function": "image_reference",
+                    "prompt": "In the video, a girl gracefully walks out from a misty, ancient forest. Her steps are light, and the camera captures her every nimble moment.",
+                    "ref_images_url": [
+                        "http://wanx.alicdn.com/material/20250318/image_reference_2_5_16.png",
+                        "http://wanx.alicdn.com/material/20250318/image_reference_1_5_16.png"
+                    ],
+                    "obj_or_bg": [
+                        "obj",
+                        "bg"
+                    ],
+                    "size": "1280*720",
+                    "prompt_extend": true
+                }
+            },
+            {
+                "description": "Video repainting",
+                "input": {
+                    "function": "video_repainting",
+                    "prompt": "The video shows a black steampunk-style car driven by a gentleman.",
+                    "video_url": "http://wanx.alicdn.com/material/20250318/video_repainting_1.mp4",
+                    "control_condition": "depth",
+                    "prompt_extend": false
+                }
+            },
+            {
+                "description": "Local editing",
+                "input": {
+                    "function": "video_edit",
+                    "prompt": "The video shows a Parisian-style French cafe where a lion in a suit is elegantly sipping coffee.",
+                    "video_url": "http://wanx.alicdn.com/material/20250318/video_edit_2.mp4",
+                    "mask_image_url": "http://wanx.alicdn.com/material/20250318/video_edit_1_mask.png",
+                    "mask_frame_id": 1,
+                    "mask_type": "tracking",
+                    "expand_ratio": 0.05
+                }
+            },
+            {
+                "description": "Video extension",
+                "input": {
+                    "function": "video_extension",
+                    "prompt": "A dog wearing sunglasses is skateboarding on the street, 3D cartoon.",
+                    "first_clip_url": "http://wanx.alicdn.com/material/20250318/video_extension_1.mp4",
+                    "prompt_extend": false
+                }
+            },
+            {
+                "description": "Frame outpainting",
+                "input": {
+                    "function": "video_outpainting",
+                    "prompt": "An elegant lady is passionately playing the violin, with a full symphony orchestra behind her.",
+                    "video_url": "http://wanx.alicdn.com/material/20250318/video_outpainting_1.mp4",
+                    "top_scale": 1.5,
+                    "bottom_scale": 1.5,
+                    "left_scale": 1.5,
+                    "right_scale": 1.5,
+                    "prompt_extend": false
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "모든 기능은 같은 model=wan2.1-vace-plus 와 같은 endpoint를 사용하고 input.function으로 capability를 전환합니다.",
+            "VACE 출력은 무음 비디오 전용이며 duration은 공식 API 기준 5초로 고정입니다.",
+            "image_reference는 ref_images_url 1~3개를 지원하며 obj_or_bg 길이는 ref_images_url과 같아야 합니다. bg는 최대 1개만 허용됩니다.",
+            "video_repainting는 video_url과 control_condition이 필요합니다. 공식 문서 기준 control_condition은 posebodyface, posebody, depth, scribble을 지원합니다.",
+            "video_edit는 video_url이 필요하고 mask_image_url 또는 mask_video_url 중 하나가 필요합니다. mask_image_url 사용이 권장됩니다.",
+            "video_extension는 first_clip_url, last_clip_url, first_frame_url, last_frame_url 중 최소 하나가 필요합니다. video_url을 같이 주면 모션 가이드로 사용되며 control_condition이 필요할 수 있습니다.",
+            "video_outpainting는 video_url이 필요하며 top_scale, bottom_scale, left_scale, right_scale는 각각 1.0~2.0 범위입니다.",
+            "size는 공식 문서 기준 image_reference와 video_edit에서 720P 출력 크기를 제어하는 값으로 문서화되어 있습니다.",
+            "2026-03-15 기준 공식 VACE API reference는 negative_prompt 파라미터를 문서화하지 않습니다. 이 도구는 문서화된 파라미터만 노출합니다.",
+            "입력 이미지/비디오는 공개 HTTP/HTTPS URL이어야 합니다. 이 도구는 기능별 required URL 조합이 달라 자동 첨부 주입을 하지 않습니다.",
+            "처리 시간은 보통 5~10분이며, output.video_url은 24시간 후 만료될 수 있습니다."
+        ],
+        "tags": [
+            "video",
+            "wan",
+            "dashscope",
+            "vace",
+            "video-editing",
+            "image-reference",
+            "video-repainting",
+            "video-extension",
+            "video-outpainting",
+            "async"
+        ]
+    }
+}

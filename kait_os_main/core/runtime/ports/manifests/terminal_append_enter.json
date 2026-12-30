@@ -1,0 +1,8 @@
+{
+  "type_name": "terminal_append_enter",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.terminal.input_normalizer",
+  "target_symbol": "append_terminal_enter",
+  "invoke": true
+}

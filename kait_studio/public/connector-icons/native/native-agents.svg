@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-agents-title native-agents-desc">
+  <title id="native-agents-title">Subagents</title>
+  <desc id="native-agents-desc">A caller node dispatching a detached worker that returns a single result.</desc>
+  <g fill="none" stroke="#8CA2BA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="64" cy="128" r="30" />
+    <rect x="150" y="52" width="66" height="56" rx="14" />
+    <rect x="150" y="148" width="66" height="56" rx="14" />
+    <path d="M94 116 L150 84" />
+    <path d="M94 140 L150 172" />
+    <path d="M150 172 L124 172" stroke-dasharray="6 10" />
+  </g>
+</svg>

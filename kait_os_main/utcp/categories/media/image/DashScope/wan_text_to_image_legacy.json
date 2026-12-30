@@ -1,0 +1,166 @@
+{
+    "name": "wan_text_to_image_legacy",
+    "display_name": "Wan 2.5/2.2 - Text to Image",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan 2.5/2.2 text-to-image legacy 비동기 API를 UTCP HTTP LRO로 래핑합니다. Wan 2.6 이전의 text2image 계약을 별도 경계로 유지합니다.",
+    "category": "media/image",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "생성할 이미지에 대한 상세 묘사"
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.5-t2i-preview",
+                    "wan2.2-t2i-flash"
+                ],
+                "default": "wan2.5-t2i-preview",
+                "description": "DashScope Singapore region에서 지원되는 Wan 2.x text-to-image 모델"
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "size": {
+                "type": "string",
+                "description": "출력 해상도(width*height). wan2.5는 총 픽셀/종횡비 규칙을, wan2.2는 각 변 512~1440 규칙을 따릅니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅 활성화 여부"
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            }
+        },
+        "required": [
+            "prompt"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "success": {
+                "type": "boolean"
+            },
+            "result": {
+                "type": "string",
+                "description": "생성된 이미지 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "prompt": "${inputs.prompt}",
+                "negative_prompt": "${inputs.negative_prompt}"
+            },
+            "parameters": {
+                "size": "${inputs.size}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.negative_prompt",
+                "parameters.size",
+                "parameters.seed"
+            ]
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_value": "FAILED",
+            "result_path": "output.results[0].url",
+            "poll_interval_seconds": 10,
+            "max_wait_seconds": 600,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "image",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "image_source": "url",
+        "image_path": "result",
+        "preview_hints": {
+            "default_dimensions": {
+                "width": 1280,
+                "height": 1280
+            },
+            "format": "png"
+        },
+        "timing_hints": {
+            "estimated_seconds": 60,
+            "progress_poll_interval": 10,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "Wan 2.5 미리보기 사실적 장면",
+                "input": {
+                    "prompt": "A flower shop with exquisite windows, a beautiful wooden door, and flowers on display.",
+                    "model": "wan2.5-t2i-preview",
+                    "size": "1280*1280",
+                    "prompt_extend": true,
+                    "watermark": false
+                }
+            },
+            {
+                "description": "Wan 2.2 플래시 포스터 이미지",
+                "input": {
+                    "prompt": "A vivid travel poster of a seaside train station at sunset, painterly but realistic lighting.",
+                    "model": "wan2.2-t2i-flash",
+                    "size": "1024*1024",
+                    "prompt_extend": true
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "이 도구는 Wan 2.6 이전의 legacy text2image 계약을 위한 별도 경계입니다. wan2.6-t2i는 V2 image-generation endpoint를 사용하므로 별도 도구로 분리했습니다.",
+            "공식 legacy API reference 기준 wan2.5-t2i-preview는 output.results[].url 응답 구조와 text2image/image-synthesis endpoint를 사용합니다.",
+            "wan2.5-t2i-preview의 기본 해상도는 1280*1280이며 총 픽셀 수와 종횡비 규칙을 따릅니다. wan2.2-t2i-flash는 각 변 512~1440, 최대 1440*1440 제약을 따릅니다.",
+            "공식 API는 n 파라미터(1~4)도 문서화하지만, 이 도구는 출력 계약을 단일 이미지 URL로 고정하기 위해 single-image 생성만 노출합니다.",
+            "생성된 이미지 URL은 DashScope 응답 기준 약 24시간 후 만료될 수 있으므로 즉시 다운로드해 영속 저장소로 옮기는 것이 안전합니다."
+        ],
+        "tags": [
+            "image",
+            "wan",
+            "dashscope",
+            "text-to-image",
+            "legacy",
+            "async"
+        ]
+    }
+}

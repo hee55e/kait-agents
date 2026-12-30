@@ -1,0 +1,158 @@
+@layer components {
+/* ========================================
+     Dividers
+     ======================================== */
+  .divider {
+    @apply h-px my-2;
+    background-color: var(--border-default);
+  }
+
+  .divider-vertical {
+    @apply w-px h-5 mx-2;
+    background-color: var(--border-default);
+  }
+
+  /* ========================================
+     Empty States
+     ======================================== */
+  .empty-state {
+    @apply py-12 text-center animate-fade-in;
+  }
+
+  .empty-state-icon {
+    @apply w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center;
+    background-color: var(--bg-elevated);
+  }
+
+  .empty-state-icon-gradient {
+    @apply w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent-primary) 20%, transparent),
+        color-mix(in srgb, var(--color-purple) 20%, transparent));
+  }
+
+  .empty-state-title {
+    @apply text-sm font-medium mb-1;
+    color: var(--text-primary);
+  }
+
+  .empty-state-description {
+    @apply text-xs;
+    color: var(--text-muted);
+  }
+
+  /* ========================================
+     Interactive Elements
+     ======================================== */
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full transition-colors duration-150;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .chip:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--text-muted);
+  }
+
+  .chip-active {
+    @apply chip;
+    background-color: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+    color: var(--accent-primary);
+  }
+
+  /* ========================================
+     Empty State Variants
+     ======================================== */
+
+  /* ========================================
+     Skeleton Variants
+     ======================================== */
+
+  /* ========================================
+     Tabs
+     ======================================== */
+  .tabs {
+    @apply flex gap-1 p-1 rounded-lg;
+    background-color: var(--bg-elevated);
+  }
+
+  .tab {
+    @apply px-3 py-1.5 text-sm font-medium rounded-md transition-colors;
+    color: var(--text-muted);
+  }
+
+  .tab:hover:not(.tab-active) {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+  }
+
+  /* ========================================
+     Code Block
+     ======================================== */
+  .code-block {
+    @apply rounded-lg p-3 font-mono text-sm overflow-x-auto;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .code-inline {
+    @apply px-1.5 py-0.5 rounded font-mono text-xs;
+    background-color: var(--bg-elevated);
+    color: var(--accent-primary);
+  }
+
+  /* ========================================
+     Focus Visible States
+     ======================================== */
+  .focus-ring {
+    outline: none;
+  }
+
+  .focus-ring:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ========================================
+     Interactive States
+     ======================================== */
+  .interactive {
+    @apply transition-colors duration-150 cursor-pointer;
+  }
+
+  .interactive:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .interactive:active {
+    background-color: var(--bg-active);
+  }
+
+  /* ========================================
+     Micro-interactions
+     ======================================== */
+  .hover-lift {
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hover-scale {
+    transition: transform 0.15s ease-out;
+  }
+
+  .hover-scale:hover {
+    transform: scale(1.02);
+  }
+
+/* ========================================
+     Node Indicator Bar (Left Border Accent)
+     ======================================== */
+
+}

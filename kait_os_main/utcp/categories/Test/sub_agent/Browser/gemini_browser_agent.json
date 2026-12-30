@@ -1,0 +1,116 @@
+{
+  "name": "gemini_browser_agent",
+  "description": "Browser automation agent based on Gemini Computer Use. It analyzes screenshots and directly controls the browser to perform complex web tasks. It can automate web searches, form entry, clicks, scrolling, and similar actions.",
+  "category": "agent",
+  "icon_url": "/tool-icons/agent/gemini_browser_agent.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "gemini_computer_use"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "goal": {
+        "type": "string",
+        "description": "Task goal to perform in the browser."
+      },
+      "max_steps": {
+        "type": "integer",
+        "description": "Maximum number of iterations (default: 30). Simple tasks usually need 5-7 steps, while complex tasks may need 15-20 steps. Values above 50 are not recommended.",
+        "default": 30
+      },
+      "model": {
+        "type": "string",
+        "description": "Gemini model that supports Computer Use. The default is gemini-3-flash-preview.",
+        "default": "gemini-3-flash-preview",
+        "enum": [
+          "gemini-2.5-computer-use-preview-10-2025",
+          "gemini-3-pro-preview",
+          "gemini-3-flash-preview"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "description": "Screenshot resolution (default reference: 1280x720). Gemini views the screen at this resolution and calculates coordinates from it.",
+        "default": "1440x900",
+        "enum": [
+          "1280x720",
+          "1440x900",
+          "1920x1080"
+        ]
+      },
+      "excluded_predefined_functions": {
+        "type": "array",
+        "description": "List of predefined Computer Use actions to exclude so the model does not use them. By default, this excludes drag_and_drop and hover_at, which are not directly supported by the current runtime.",
+        "items": {
+          "type": "string"
+        },
+        "default": [
+          "drag_and_drop",
+          "hover_at"
+        ]
+      },
+      "record": {
+        "type": "boolean",
+        "description": "Whether to record the browser session as video (default: false)",
+        "default": false
+      }
+    },
+    "required": [
+      "goal"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "string",
+        "description": "Task execution result"
+      },
+      "actions_performed": {
+        "type": "integer",
+        "description": "Number of actions performed"
+      },
+      "success": {
+        "type": "boolean",
+        "description": "Whether the task succeeded"
+      }
+    }
+  },
+  "examples": [
+    {
+      "input": {
+        "goal": "Search Google for 'KAIT'"
+      },
+      "description": "Search Google for the keyword KAIT"
+    },
+    {
+      "input": {
+        "goal": "Go to the Anthropic organization page on GitHub and tell me the name of the most popular repository"
+      },
+      "description": "Navigate GitHub and extract information"
+    },
+    {
+      "input": {
+        "goal": "Tell me the title and score of the top-ranked post on the first Hacker News page"
+      },
+      "description": "Read information from a webpage"
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "author": "KAIT",
+    "tags": [
+      "browser",
+      "automation",
+      "gemini",
+      "computer-use",
+      "web"
+    ],
+    "requires_extension": true,
+    "model": "gemini-3-flash-preview"
+  }
+}

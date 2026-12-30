@@ -1,0 +1,51 @@
+{
+  "name": "kait-core-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thin Electron host for the KAIT Client shell on the KAIT Core compatibility profile.",
+  "productName": "KAIT Core",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "npm run verify && electron .",
+    "verify": "node scripts/verify.mjs",
+    "smoke": "npm run verify && node scripts/smoke.mjs",
+    "build": "npm run verify",
+    "build:win": "npm run verify && node scripts/verify.mjs --require-engine && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.kait.core",
+    "productName": "KAIT Core",
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../kait_core/dist",
+        "to": "renderer"
+      },
+      {
+        "from": "../dist/core/kait_core_engine.exe",
+        "to": "engine/kait_core_engine.exe"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

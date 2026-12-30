@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "connector_id": "notion",
+  "display_name": "Notion",
+  "description": "Connect a Notion account to the official hosted MCP server with Authorization Code, PKCE, and public-client dynamic registration.",
+  "icon_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "dynamic_client_registration",
+        "application_ownership": "dynamic_registration",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "public",
+        "pkce": "s256",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official hosted MCP and OAuth/DCR metadata are source-verified, but user consent, token rotation, and authenticated MCP discovery remain provider-live unverified."
+  },
+  "authorization_url": "https://mcp.notion.com/authorize",
+  "token_url": "https://mcp.notion.com/token",
+  "oauth_issuer": "https://mcp.notion.com",
+  "oauth_resource": "https://mcp.notion.com/mcp",
+  "protected_resource_metadata_url": "https://mcp.notion.com/.well-known/oauth-protected-resource/mcp",
+  "dynamic_client_registration": {
+    "enabled": true,
+    "registration_endpoint": "https://mcp.notion.com/register",
+    "client_name": "KAIT Notion Connector",
+    "token_endpoint_auth_method": "none"
+  },
+  "token_request_auth_method": "none",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "scopes": [
+    "default"
+  ],
+  "token_env": "NOTION_ACCESS_TOKEN",
+  "access_token_env": "NOTION_ACCESS_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://mcp.notion.com/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://mcp.notion.com/mcp"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://mcp.notion.com/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "none",
+    "body_format": "form",
+    "resource": "https://mcp.notion.com/mcp",
+    "token_field_names": {
+      "access_token": "NOTION_ACCESS_TOKEN",
+      "refresh_token": "NOTION_REFRESH_TOKEN",
+      "expires_at": "NOTION_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "notion",
+    "preferred_surface": "hosted_mcp",
+    "official_mcp_url": "https://mcp.notion.com/mcp",
+    "documentation_url": "https://developers.notion.com/guides/mcp/build-mcp-client",
+    "research_note": "KAIT DOCS/source/connector_auth_application_ownership_and_hosted_mcp_matrix_2026-08-03.md",
+    "runtime_boundary": {
+      "hosted_mcp_credential": "notion_oauth_access_token",
+      "legacy_internal_integration_token_accepted": false,
+      "legacy_local_stdio_profile": "not_enabled_by_this_connector"
+    },
+    "oauth_setup": {
+      "setup_urls": {
+        "service_url": "https://mcp.notion.com/mcp",
+        "protected_resource_metadata": "https://mcp.notion.com/.well-known/oauth-protected-resource/mcp",
+        "authorization_server_metadata": "https://mcp.notion.com/.well-known/oauth-authorization-server"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "dynamic_client_registration": {
+        "enabled": true,
+        "public_client": true
+      },
+      "instructions": [
+        "Choose account connection to open the official Notion sign-in and consent flow.",
+        "KAIT registers a public OAuth client for the exact callback URI and stores only the allowed non-secret registration metadata.",
+        "After authorization, KAIT stores the access and refresh tokens in encrypted connector state and attempts hosted MCP tool synchronization."
+      ]
+    },
+    "runtime_notes": [
+      "The hosted endpoint requires its OAuth access token; Notion internal integration tokens belong to a separate legacy/self-hosted profile and are not selectable here.",
+      "Client ID Metadata Document support is provider-advertised but remains non-selectable until KAIT implements that bootstrap owner."
+    ]
+  }
+}

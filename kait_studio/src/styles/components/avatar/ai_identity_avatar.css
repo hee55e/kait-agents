@@ -1,0 +1,338 @@
+.ai-identity-avatar {
+  --ai-identity-avatar-size: 32px;
+  --ai-identity-primary: var(--color-purple);
+  --ai-identity-accent: var(--color-purple-400);
+  --ai-identity-glow: var(--accent-glow);
+  --ai-identity-rim: var(--ai-identity-contrast, var(--on-accent-fill));
+  --ai-identity-depth: oklch(from var(--ai-identity-primary) 0.16 0.02 h);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  width: var(--ai-identity-avatar-size);
+  height: var(--ai-identity-avatar-size);
+  min-width: var(--ai-identity-avatar-size);
+  flex: 0 0 var(--ai-identity-avatar-size);
+  overflow: visible;
+  vertical-align: middle;
+  color: var(--ai-identity-primary);
+  opacity: 1;
+  transition: opacity 160ms ease, filter 160ms ease;
+}
+
+
+.ai-identity-avatar[data-avatar-image-shape="circle"] {
+  border-radius: 999px;
+}
+
+.ai-identity-avatar[data-avatar-image-shape="rounded"] {
+  border-radius: 28%;
+}
+
+.ai-identity-avatar[data-avatar-image-shape="square"] {
+  border-radius: 0;
+}
+
+.ai-identity-avatar[data-avatar-inactive="true"] {
+  filter: saturate(0.58);
+  opacity: 0.7;
+}
+
+.ai-identity-avatar__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: var(--bg-tertiary);
+}
+
+.ai-identity-avatar__image--circle {
+  border-radius: 999px;
+}
+
+.ai-identity-avatar__image--rounded {
+  border-radius: 28%;
+}
+
+.ai-identity-avatar__image--square {
+  border-radius: 0;
+}
+
+.ai-identity-avatar__halo,
+.ai-identity-avatar__cap,
+.ai-identity-avatar__face,
+.ai-identity-avatar__eyes,
+.ai-identity-avatar__mark,
+.ai-identity-avatar__stream {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ai-identity-avatar__halo {
+  inset: -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-identity-glow) 46%, transparent),
+    transparent 68%
+  );
+  opacity: 0.45;
+}
+
+.ai-identity-avatar__cap {
+  inset: 6% 8% 29%;
+  overflow: hidden;
+  border-radius: 31% 31% 18% 18%;
+  background:
+    radial-gradient(circle at 22% 9%, color-mix(in oklab, var(--ai-identity-rim) 72%, transparent), transparent 23%),
+    linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--ai-identity-primary) 68%, var(--ai-identity-rim)),
+      var(--ai-identity-primary) 57%,
+      color-mix(in oklab, var(--ai-identity-primary) 64%, var(--ai-identity-depth))
+    );
+  box-shadow:
+    inset 0 1px 1px color-mix(in oklab, var(--ai-identity-rim) 62%, transparent),
+    inset 0 calc(var(--ai-identity-avatar-size) * -0.08) calc(var(--ai-identity-avatar-size) * 0.14) color-mix(in oklab, var(--ai-identity-depth) 8%, transparent);
+}
+
+.ai-identity-avatar__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 12%, color-mix(in oklab, var(--ai-identity-rim) 30%, transparent) 35%, transparent 53%);
+  transform: translateX(-105%);
+}
+
+.ai-identity-avatar__face {
+  right: 7%;
+  bottom: 5%;
+  left: 7%;
+  height: 69%;
+  overflow: hidden;
+  border: max(0.75px, calc(var(--ai-identity-avatar-size) * 0.018)) solid color-mix(in oklab, var(--ai-identity-rim) 74%, transparent);
+  border-radius: 50% 50% 31% 31% / 54% 54% 31% 31%;
+  background:
+    radial-gradient(circle at 50% 21%, color-mix(in oklab, var(--ai-identity-rim) 98%, transparent), color-mix(in oklab, var(--ai-identity-rim) 74%, transparent) 19%, transparent 44%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--ai-identity-rim) 86%, transparent),
+      color-mix(in oklab, var(--ai-identity-accent) 43%, var(--ai-identity-rim)) 47%,
+      color-mix(in oklab, var(--ai-identity-primary) 70%, var(--ai-identity-rim))
+    );
+  box-shadow:
+    inset 0 calc(var(--ai-identity-avatar-size) * 0.06) calc(var(--ai-identity-avatar-size) * 0.1) color-mix(in oklab, var(--ai-identity-rim) 60%, transparent),
+    inset 0 calc(var(--ai-identity-avatar-size) * -0.08) calc(var(--ai-identity-avatar-size) * 0.13) color-mix(in srgb, var(--ai-identity-primary) 15%, transparent);
+}
+
+.ai-identity-avatar__eyes {
+  top: 40%;
+  right: 28%;
+  left: 28%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-identity-avatar__eyes > span {
+  position: relative;
+  display: block;
+  width: 22%;
+  aspect-ratio: 0.68;
+  border-radius: 50%;
+  background: var(--ai-identity-rim);
+  box-shadow: 0 1px calc(var(--ai-identity-avatar-size) * 0.045) color-mix(in oklab, var(--ai-identity-depth) 15%, transparent);
+  transform-origin: center;
+}
+
+.ai-identity-avatar__mark {
+  top: 5%;
+  right: 5%;
+  z-index: 4;
+  width: 18%;
+  aspect-ratio: 1;
+  opacity: 0.96;
+}
+
+.ai-identity-avatar__mark::before,
+.ai-identity-avatar__mark::after {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 999px;
+  background: var(--ai-identity-rim);
+  box-shadow: 0 0 calc(var(--ai-identity-avatar-size) * 0.07) color-mix(in oklab, var(--ai-identity-primary) 60%, var(--ai-identity-rim));
+  content: "";
+}
+
+.ai-identity-avatar__mark::before {
+  width: 16%;
+  height: 100%;
+}
+
+.ai-identity-avatar__mark::after {
+  width: 100%;
+  height: 16%;
+}
+
+.ai-identity-avatar__stream {
+  bottom: -2%;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  gap: calc(var(--ai-identity-avatar-size) * 0.045);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.ai-identity-avatar__stream > span {
+  position: relative;
+  width: max(2px, calc(var(--ai-identity-avatar-size) * 0.075));
+  height: max(2px, calc(var(--ai-identity-avatar-size) * 0.075));
+  border-radius: 50%;
+  background: var(--ai-identity-primary);
+  box-shadow: 0 0 calc(var(--ai-identity-avatar-size) * 0.09) color-mix(in srgb, var(--ai-identity-glow) 56%, transparent);
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream {
+  opacity: 1;
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__face {
+  animation: ai-identity-avatar-output 1.45s ease-in-out infinite;
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__sheen {
+  animation: ai-identity-avatar-sheen 2.2s ease-in-out infinite;
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream > span {
+  animation: ai-identity-avatar-dot 1.05s ease-in-out infinite;
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream > span:nth-child(2) {
+  animation-delay: 130ms;
+}
+
+.ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream > span:nth-child(3) {
+  animation-delay: 260ms;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] {
+  filter: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__halo {
+  display: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__cap {
+  inset: 5% 7% 27%;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ai-identity-rim) 56%, transparent);
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__face {
+  right: 5%;
+  bottom: 3%;
+  left: 5%;
+  height: 71%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--ai-identity-accent) 24%, var(--ai-identity-rim)),
+    color-mix(in oklab, var(--ai-identity-primary) 64%, var(--ai-identity-rim))
+  );
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ai-identity-rim) 76%, transparent);
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__eyes {
+  top: 40%;
+  right: 25%;
+  left: 25%;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__eyes > span {
+  width: 24%;
+  min-width: 3px;
+  box-shadow: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__mark {
+  top: 4%;
+  right: 3%;
+  width: 20%;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="small"] .ai-identity-avatar__stream {
+  bottom: -4%;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__halo,
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__mark,
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__sheen,
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__stream {
+  display: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__cap {
+  inset: 4% 5% 26%;
+  box-shadow: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__face {
+  right: 3%;
+  bottom: 2%;
+  left: 3%;
+  height: 72%;
+  border-width: 0.75px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--ai-identity-accent) 20%, var(--ai-identity-rim)),
+    color-mix(in oklab, var(--ai-identity-primary) 62%, var(--ai-identity-rim))
+  );
+  box-shadow: none;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__eyes {
+  top: 39%;
+  right: 24%;
+  left: 24%;
+}
+
+.ai-identity-avatar[data-avatar-optical-size="micro"] .ai-identity-avatar__eyes > span {
+  width: 25%;
+  min-width: 2px;
+  box-shadow: none;
+}
+
+@keyframes ai-identity-avatar-output {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.2%) scale(1.018, 0.988); }
+}
+
+@keyframes ai-identity-avatar-sheen {
+  0%, 15% { transform: translateX(-105%); }
+  72%, 100% { transform: translateX(125%); }
+}
+
+@keyframes ai-identity-avatar-dot {
+  0%, 100% { transform: translateY(0) scale(0.72); opacity: 0.38; }
+  50% { transform: translateY(calc(var(--ai-identity-avatar-size) * -0.1)) scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__face,
+  .ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__sheen,
+  .ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream > span {
+    animation: none;
+  }
+
+  .ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__sheen {
+    transform: translateX(35%);
+  }
+
+  .ai-identity-avatar[data-avatar-state="streaming"] .ai-identity-avatar__stream > span {
+    opacity: 0.76;
+  }
+}

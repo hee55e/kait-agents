@@ -1,0 +1,129 @@
+{
+  "slot_type": "artifact",
+  "title": "Artifact",
+  "icon": "Sparkles",
+  "description": "AI-generated artifact renderer. Displays dynamic HTML/JS content in a sandboxed iframe. Supports React components, visualizations, and interactive widgets.",
+
+  "entry_point": "session.py",
+  "class_name": "ArtifactViewportSession",
+  "version": "1.0.0",
+  "author": "KAIT Core Team",
+
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "supports_streaming": true,
+    "sandboxed": true
+  },
+
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "artifact_id": {
+        "type": "string",
+        "description": "Unique artifact identifier"
+      },
+      "title": {
+        "type": "string",
+        "description": "Artifact display title"
+      },
+      "type": {
+        "type": "string",
+        "enum": ["html", "react", "svg", "mermaid", "code"],
+        "default": "html",
+        "description": "Artifact content type"
+      },
+      "sandbox_permissions": {
+        "type": "array",
+        "items": {"type": "string"},
+        "default": ["allow-scripts"],
+        "description": "iframe sandbox permissions"
+      }
+    }
+  },
+
+  "stream_events": [
+    "artifact_state",
+    "content_update",
+    "content_complete",
+    "render_ready",
+    "render_error",
+    "console_log"
+  ],
+
+  "actions": {
+    "set_content": {
+      "description": "Set artifact HTML/JS content",
+      "params": {"content": "string", "type": "string"}
+    },
+    "append_content": {
+      "description": "Append content (for streaming)",
+      "params": {"chunk": "string"}
+    },
+    "finalize": {
+      "description": "Mark content as complete",
+      "params": {}
+    },
+    "execute": {
+      "description": "Execute JavaScript in sandbox",
+      "params": {"code": "string"}
+    },
+    "get_screenshot": {
+      "description": "Capture artifact screenshot",
+      "params": {"format": "string"}
+    },
+    "update_props": {
+      "description": "Update React component props",
+      "params": {"props": "object"}
+    },
+    "refresh": {
+      "description": "Re-render the artifact",
+      "params": {}
+    }
+  },
+
+  "tools": [
+    "viewport_artifact_create",
+    "viewport_artifact_update",
+    "viewport_artifact_execute"
+  ],
+
+  "supported_types": {
+    "html": {
+      "description": "Raw HTML with optional CSS/JS",
+      "template": "html_wrapper"
+    },
+    "react": {
+      "description": "React component with JSX",
+      "template": "react_wrapper",
+      "dependencies": ["react", "react-dom"]
+    },
+    "svg": {
+      "description": "SVG graphics",
+      "template": "svg_wrapper"
+    },
+    "mermaid": {
+      "description": "Mermaid diagrams",
+      "template": "mermaid_wrapper",
+      "dependencies": ["mermaid"]
+    },
+    "code": {
+      "description": "Executable code visualization",
+      "template": "code_wrapper"
+    }
+  },
+
+  "security": {
+    "default_sandbox": "allow-scripts",
+    "blocked_apis": ["window.open", "fetch", "XMLHttpRequest"],
+    "max_content_size": 1048576,
+    "execution_timeout": 5000
+  },
+
+  "dependencies": {
+    "python": [],
+    "system": []
+  }
+}

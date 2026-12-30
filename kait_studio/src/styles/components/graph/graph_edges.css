@@ -1,0 +1,659 @@
+@layer components {
+
+  /* ========================================
+     Link Styles
+     ======================================== */
+  .link-category-tool-custom {
+    color: var(--category-tool-custom);
+  }
+
+  .link-category-tool-custom:hover {
+    color: color-mix(in srgb, var(--category-tool-custom) 80%, white);
+  }
+
+  /* ========================================
+     Edge Type Colors
+     ======================================== */
+  .text-edge-linear {
+    color: var(--edge-linear);
+  }
+
+  .text-edge-conditional {
+    color: var(--edge-conditional);
+  }
+
+  .text-edge-parallel {
+    color: var(--edge-parallel);
+  }
+
+  .text-edge-selective {
+    color: var(--edge-selective);
+  }
+
+  .text-edge-cyclic {
+    color: var(--edge-cyclic);
+  }
+
+  .text-edge-await {
+    color: var(--edge-await);
+  }
+
+  .bg-edge-linear-icon {
+    background-color: color-mix(in srgb, var(--edge-linear) 10%, transparent);
+  }
+
+  .bg-edge-conditional-icon {
+    background-color: color-mix(in srgb, var(--edge-conditional) 10%, transparent);
+  }
+
+  .bg-edge-parallel-icon {
+    background-color: color-mix(in srgb, var(--edge-parallel) 10%, transparent);
+  }
+
+  .bg-edge-selective-icon {
+    background-color: color-mix(in srgb, var(--edge-selective) 10%, transparent);
+  }
+
+  .bg-edge-cyclic-icon {
+    background-color: color-mix(in srgb, var(--edge-cyclic) 10%, transparent);
+  }
+
+  .bg-edge-await-icon {
+    background-color: color-mix(in srgb, var(--edge-await) 10%, transparent);
+  }
+
+  /* ========================================
+     Edge Type Cards (Dynamic)
+     ======================================== */
+  .edge-type-card {
+    --edge-type-color: var(--edge-linear);
+  }
+
+  .edge-type-card:hover {
+    background-color: color-mix(in srgb, var(--edge-type-color) 10%, transparent);
+  }
+
+  .edge-type-icon {
+    color: var(--edge-type-color);
+    background-color: color-mix(in srgb, var(--edge-type-color) 10%, transparent);
+  }
+
+  .edge-type-selected {
+    color: var(--edge-type-color);
+    background-color: color-mix(in srgb, var(--edge-type-color) 12%, transparent);
+    border-color: color-mix(in srgb, var(--edge-type-color) 30%, transparent);
+  }
+
+  /* ========================================
+     Edge Animations - Flowing Light Effect
+     ======================================== */
+  @keyframes edge-flow {
+    0% {
+      stroke-dashoffset: 24;
+    }
+
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes edge-activity-pulse {
+    0%, 100% {
+      opacity: 0.58;
+      stroke-width: 2.75px;
+    }
+
+    45% {
+      opacity: 1;
+      stroke-width: 4px;
+    }
+  }
+
+  .react-flow__edge-path--animated {
+    stroke-dasharray: 8 4;
+    animation: edge-flow 1s linear infinite;
+  }
+
+  /* Conditional Edge - Dashed */
+  .react-flow__edge-path--conditional {
+    stroke-dasharray: 5 5;
+  }
+
+  /* Parallel Edge - Double line effect */
+  .react-flow__edge-path--parallel {
+    stroke-width: 2;
+  }
+
+  /* ========================================
+     Handle Connection Visual Feedback
+     ======================================== */
+
+  /* Handle with active connection - subtle glow */
+  .handle--connected {
+    box-shadow: 0 0 6px var(--color-purple);
+  }
+
+  .react-flow__handle-bottom.handle--connected,
+  .react-flow__handle-right.handle--connected {
+    box-shadow: 0 0 6px var(--color-green);
+  }
+
+  /* Handle with multiple connections - orange glow */
+  .handle--multi {
+    box-shadow: 0 0 10px var(--color-orange) !important;
+  }
+
+  /* Connection count badge via ::after pseudo-element */
+  .handle--multi::after {
+    content: attr(data-connection-count);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    font-size: 9px;
+    font-weight: 600;
+    color: white;
+    background: var(--color-orange);
+    border-radius: 7px;
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Badge positioning based on handle position */
+  .handle--multi-top::after {
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .handle--multi-bottom::after {
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .handle--multi-left::after {
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .handle--multi-right::after {
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* ========================================
+     Connection Mode - 클릭 기반 엣지 연결
+     ======================================== */
+
+  /* 소스 핸들 (연결 시작점) - 펄스 애니메이션 */
+  .connection-mode-source {
+    animation: connection-pulse 1.5s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--accent-primary), 0 0 16px var(--accent-primary) !important;
+    z-index: 10;
+  }
+
+  @keyframes connection-pulse {
+
+    0%,
+    100% {
+      box-shadow: 0 0 4px var(--accent-primary), 0 0 8px var(--accent-primary);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: 0 0 8px var(--accent-primary), 0 0 20px var(--accent-primary);
+      transform: scale(1.3);
+    }
+  }
+
+  /* 타겟 핸들 (연결 가능한 대상) - 호버 효과 강화 */
+  .connection-mode-target {
+    cursor: pointer !important;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 4px var(--accent-success) !important;
+  }
+
+  .connection-mode-target:hover {
+    transform: scale(1.5);
+    box-shadow: 0 0 8px var(--accent-success), 0 0 16px var(--accent-success) !important;
+  }
+
+  /* 선택된 타겟 (parallel/conditional) */
+  .connection-mode-selected {
+    background-color: var(--accent-success) !important;
+    box-shadow: 0 0 8px var(--accent-success), 0 0 16px var(--accent-success) !important;
+    transform: scale(1.3);
+  }
+
+  /* 연결 모드 툴바 슬라이드 업 애니메이션 */
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.2s ease-out;
+  }
+
+  /* ========================================
+     Edge Labels - HTML-based chip
+     Uses EdgeLabelRenderer
+     ======================================== */
+
+  .glass-edge-label {
+    --edge-label-scale: 1;
+    --edge-label-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--text-primary) 12%);
+    --edge-label-accent: var(--text-muted);
+    --edge-label-border: color-mix(in oklab, var(--border-strong) 62%, var(--edge-label-accent) 38%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-xl);
+    /* Opaque owner surface: labels must not borrow canvas transparency in dark graph mode. */
+    background: color-mix(in oklab, var(--edge-label-surface) 94%, var(--edge-label-accent) 6%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 94%, var(--edge-label-accent) 6%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--edge-label-border);
+    isolation: isolate;
+    /* Soft drop shadow instead of box shadow */
+    box-shadow:
+      0 2px 8px oklch(0 0 0 / 0.12),
+      inset 0 0.5px 0 oklch(1 0 0 / 0.08);
+    /* Smooth transitions - removed transform to fix drag lag */
+    transition:
+      box-shadow var(--duration-fast) var(--ease-out-quart),
+      background-color var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart);
+    cursor: pointer;
+    /* z-index removed to prevent overlapping node content */
+  }
+
+  html[data-theme="dark"] .glass-edge-label,
+  :root:not([data-theme="light"]) .glass-edge-label {
+    --edge-label-surface: color-mix(in oklab, var(--color-surface-0) 84%, var(--color-surface-2) 16%);
+    --edge-label-border: color-mix(in oklab, var(--color-surface-2) 72%, var(--edge-label-accent) 28%);
+  }
+
+  .glass-edge-label:hover {
+    --edge-label-scale: 1.05;
+    box-shadow:
+      0 4px 12px oklch(0 0 0 / 0.18),
+      inset 0 0.5px 0 oklch(1 0 0 / 0.12);
+  }
+
+  .glass-edge-label--selected {
+    box-shadow:
+      0 0 0 2px var(--accent-primary),
+      0 4px 12px oklch(0 0 0 / 0.2);
+  }
+
+  .glass-edge-label-text {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+
+  /* Type-specific glass labels with synchronized colors */
+
+  /* Conditional - Yellow/Amber */
+  .glass-edge-label--conditional {
+    --edge-label-accent: var(--edge-conditional);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--conditional .glass-edge-label-text {
+    color: var(--edge-conditional);
+  }
+
+  .glass-edge-label--conditional-default {
+    --edge-label-accent: var(--edge-conditional-default);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 48%, var(--edge-label-border) 52%);
+  }
+
+  .glass-edge-label--conditional-default .glass-edge-label-text {
+    color: var(--edge-conditional-default);
+  }
+
+  .glass-edge-label--conditional:hover,
+  .glass-edge-label--conditional-default:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--edge-conditional) l c h / 0.2),
+      0 0 16px oklch(from var(--edge-conditional) l c h / 0.1);
+  }
+
+  /* Parallel - Green */
+  .glass-edge-label--parallel {
+    --edge-label-accent: var(--edge-parallel);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--parallel .glass-edge-label-text {
+    color: var(--edge-parallel);
+  }
+
+  .glass-edge-label--parallel:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--edge-parallel) l c h / 0.2),
+      0 0 16px oklch(from var(--edge-parallel) l c h / 0.1);
+  }
+
+  /* Selective - Purple */
+  .glass-edge-label--selective {
+    --edge-label-accent: var(--edge-selective);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--selective .glass-edge-label-text {
+    color: var(--edge-selective);
+  }
+
+  .glass-edge-label--selective:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--edge-selective) l c h / 0.2),
+      0 0 16px oklch(from var(--edge-selective) l c h / 0.1);
+  }
+
+  /* Cyclic - Orange */
+  .glass-edge-label--cyclic {
+    --edge-label-accent: var(--edge-cyclic);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--cyclic .glass-edge-label-text {
+    color: var(--edge-cyclic);
+  }
+
+  .glass-edge-label--cyclic:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--edge-cyclic) l c h / 0.2),
+      0 0 16px oklch(from var(--edge-cyclic) l c h / 0.1);
+  }
+
+  /* Await - Teal */
+  .glass-edge-label--await {
+    --edge-label-accent: var(--edge-await);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--await .glass-edge-label-text {
+    color: var(--edge-await);
+  }
+
+  .glass-edge-label--await:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--edge-await) l c h / 0.2),
+      0 0 16px oklch(from var(--edge-await) l c h / 0.1);
+  }
+
+  /* Error - Red */
+  .glass-edge-label--error {
+    --edge-label-accent: var(--color-red);
+    background: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 88%, var(--edge-label-accent) 12%);
+    border-color: color-mix(in oklab, var(--edge-label-accent) 46%, var(--edge-label-border) 54%);
+  }
+
+  .glass-edge-label--error .glass-edge-label-text {
+    color: var(--color-red);
+  }
+
+  .glass-edge-label--error:hover {
+    box-shadow:
+      0 4px 12px oklch(from var(--color-red) l c h / 0.2),
+      0 0 16px oklch(from var(--color-red) l c h / 0.1);
+  }
+
+  /* Linear - Neutral */
+  .glass-edge-label--linear {
+    --edge-label-accent: var(--text-muted);
+    background: color-mix(in oklab, var(--edge-label-surface) 94%, var(--edge-label-accent) 6%);
+    background-color: color-mix(in oklab, var(--edge-label-surface) 94%, var(--edge-label-accent) 6%);
+    border-color: var(--edge-label-border);
+  }
+
+  .glass-edge-label--linear .glass-edge-label-text {
+    color: var(--text-muted);
+  }
+
+  /* ========================================
+     React Flow Edge Overrides (Moved from input_controls.css)
+     ======================================== */
+
+  /* React Flow Edges */
+  .react-flow__edge-path {
+    stroke: var(--edge-linear) !important;
+  }
+
+  .react-flow__edge.selected .react-flow__edge-path {
+    stroke: var(--color-purple) !important;
+  }
+
+  /* ========================================
+     Edge Labels - Glass Chip Style (SVG based)
+     Pill shape, semi-transparent, color-synchronized
+     ======================================== */
+
+  /* Base edge label background - Glass Chip */
+  .react-flow__edge-textbg {
+    fill: oklch(from var(--panel-bg) l c h / 0.75) !important;
+    rx: var(--radius-xl) !important;
+    ry: var(--radius-xl) !important;
+    stroke: oklch(1 0 0 / 0.08) !important;
+    stroke-width: 0.5px !important;
+    filter: drop-shadow(0 1px 2px oklch(0 0 0 / 0.15));
+  }
+
+  /* Edge label text - inherits edge color */
+  .react-flow__edge-text {
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  /* Edge type specific label colors - Synchronized with edge stroke */
+
+  /* Conditional - Yellow/Amber */
+  .react-flow__edge.edge-type-conditional .react-flow__edge-textbg {
+    fill: oklch(from var(--edge-conditional) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--edge-conditional) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-conditional .react-flow__edge-text {
+    fill: var(--edge-conditional) !important;
+  }
+
+  /* Conditional Default - Red */
+  .react-flow__edge.edge-type-conditional-default .react-flow__edge-textbg {
+    fill: oklch(from var(--color-red) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--color-red) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-conditional-default .react-flow__edge-text {
+    fill: var(--color-red) !important;
+  }
+
+  /* Parallel - Green */
+  .react-flow__edge.edge-type-parallel .react-flow__edge-textbg {
+    fill: oklch(from var(--edge-parallel) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--edge-parallel) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-parallel .react-flow__edge-text {
+    fill: var(--edge-parallel) !important;
+  }
+
+  /* Selective - Purple */
+  .react-flow__edge.edge-type-selective .react-flow__edge-textbg {
+    fill: oklch(from var(--edge-selective) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--edge-selective) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-selective .react-flow__edge-text {
+    fill: var(--edge-selective) !important;
+  }
+
+  /* Cyclic - Orange */
+  .react-flow__edge.edge-type-cyclic .react-flow__edge-textbg {
+    fill: oklch(from var(--edge-cyclic) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--edge-cyclic) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-cyclic .react-flow__edge-text {
+    fill: var(--edge-cyclic) !important;
+  }
+
+  /* Await - Teal */
+  .react-flow__edge.edge-type-await .react-flow__edge-textbg {
+    fill: oklch(from var(--edge-await) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--edge-await) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-await .react-flow__edge-text {
+    fill: var(--edge-await) !important;
+  }
+
+  /* Error - Red */
+  .react-flow__edge.edge-type-error .react-flow__edge-textbg {
+    fill: oklch(from var(--color-red) l 0.02 h / 0.85) !important;
+    stroke: oklch(from var(--color-red) l c h / 0.3) !important;
+  }
+
+  .react-flow__edge.edge-type-error .react-flow__edge-text {
+    fill: var(--color-red) !important;
+  }
+
+  /* Linear edge - subtle default */
+  .react-flow__edge.edge-type-linear .react-flow__edge-textbg {
+    fill: oklch(from var(--panel-bg) l c h / 0.8) !important;
+    stroke: oklch(1 0 0 / 0.1) !important;
+  }
+
+  .react-flow__edge.edge-type-linear .react-flow__edge-text {
+    fill: var(--text-secondary) !important;
+  }
+
+  /* Hover state - subtle glow */
+  .react-flow__edge:hover .react-flow__edge-textbg {
+    filter: drop-shadow(0 2px 4px oklch(0 0 0 / 0.2));
+  }
+
+  /* Active edge label glow effect */
+  .react-flow__edge.edge--active .react-flow__edge-textbg {
+    filter: drop-shadow(0 0 6px oklch(from var(--edge-linear) l c h / 0.5));
+    stroke: var(--accent-success) !important;
+    fill: oklch(from var(--accent-success) l 0.05 h / 0.9) !important;
+  }
+
+  .react-flow__edge.edge--active .glass-edge-label {
+    box-shadow: 0 0 0 2px var(--accent-success), 0 4px 12px oklch(from var(--accent-success) l c h / 0.2) !important;
+    background: color-mix(in oklab, var(--edge-label-surface) 78%, var(--accent-success) 22%) !important;
+    background-color: color-mix(in oklab, var(--edge-label-surface) 78%, var(--accent-success) 22%) !important;
+    border-color: color-mix(in oklab, var(--accent-success) 56%, var(--edge-label-border) 44%) !important;
+  }
+
+  .react-flow__edge.edge--active .glass-edge-label-text {
+    color: var(--accent-success) !important;
+  }
+
+  /* Active Edge Pulse Animation (The Line Itself) */
+  .react-flow__edge.edge--active .react-flow__edge-path {
+    stroke: var(--accent-success) !important;
+    stroke-width: 3px;
+    stroke-dasharray: none !important;
+    animation: edge-activity-pulse 1.15s var(--ease-out-quart) infinite !important;
+    filter: none !important;
+    opacity: 1;
+    stroke-linecap: round;
+  }
+
+  .react-flow__edge-path.edge-activity-pulse {
+    stroke: var(--accent-success) !important;
+    stroke-width: 3px;
+    stroke-dasharray: none !important;
+    animation: edge-activity-pulse 1.15s var(--ease-out-quart) infinite !important;
+    filter: none !important;
+    opacity: 1;
+    pointer-events: none;
+    stroke-linecap: round;
+  }
+
+  /* ========================================
+     Internal Active State Support (Optimization)
+     Allows applying edge--active directly to path/label components
+     to avoid parent re-renders.
+     ======================================== */
+
+  .react-flow__edge-path.edge--active {
+    stroke: var(--accent-success) !important;
+    stroke-width: 3px;
+    stroke-dasharray: none !important;
+    animation: edge-activity-pulse 1.15s var(--ease-out-quart) infinite !important;
+    filter: none !important;
+    opacity: 1;
+    stroke-linecap: round;
+  }
+
+  .glass-edge-label.edge--active {
+    box-shadow: 0 0 0 2px var(--accent-success), 0 4px 12px oklch(from var(--accent-success) l c h / 0.2) !important;
+    background: color-mix(in oklab, var(--edge-label-surface) 78%, var(--accent-success) 22%) !important;
+    background-color: color-mix(in oklab, var(--edge-label-surface) 78%, var(--accent-success) 22%) !important;
+    border-color: color-mix(in oklab, var(--accent-success) 56%, var(--edge-label-border) 44%) !important;
+  }
+
+  .glass-edge-label.edge--active .glass-edge-label-text {
+    color: var(--accent-success) !important;
+  }
+
+  /* =====================================================
+     Interaction Quality Guard
+     Keep geometry intact, but remove expensive paint effects
+     while panning/dragging the graph viewport.
+     ===================================================== */
+  .graph-canvas-bg--interaction .glass-edge-label {
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  .graph-canvas-bg--interaction .react-flow__edge:hover .react-flow__edge-textbg,
+  .graph-canvas-bg--interaction .react-flow__edge.edge--active .react-flow__edge-textbg {
+    filter: none !important;
+  }
+
+  .graph-canvas-bg--interaction .react-flow__edge.edge--active .react-flow__edge-path,
+  .graph-canvas-bg--interaction .react-flow__edge-path.edge--active,
+  .graph-canvas-bg--interaction .react-flow__edge-path.edge-activity-pulse {
+    animation: none !important;
+    filter: none !important;
+    stroke-dasharray: none !important;
+  }
+}

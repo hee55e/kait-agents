@@ -1,0 +1,7 @@
+{
+  "type_name": "video",
+  "entry_point": "parser.py",
+  "class_name": "VideoParser",
+  "display_name": "Video",
+  "description": "비디오 입력 파서"
+}

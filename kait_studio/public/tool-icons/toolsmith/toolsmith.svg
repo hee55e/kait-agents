@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-label="toolsmith unified">
+  <g stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 16.5l4.2-4.2 2.3 2.3L18 9" />
+    <path d="M6 8h3.5" />
+    <path d="M6 11h2.5" />
+    <path d="M6 14h2" />
+    <path d="M16.2 17.8l1.2.3.3 1.2.3-1.2 1.2-.3-1.2-.3-.3-1.2-.3 1.2z" />
+  </g>
+</svg>

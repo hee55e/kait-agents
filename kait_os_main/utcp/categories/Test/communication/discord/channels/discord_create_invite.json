@@ -1,0 +1,101 @@
+{
+  "name": "discord_create_invite",
+  "display_name": "Discord - Create Invite",
+  "description": "Discord 채널에 초대 링크를 생성합니다. 만료 시간, 최대 사용 횟수 등을 설정할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "초대 링크를 생성할 채널 ID"
+      },
+      "max_age": {
+        "type": "integer",
+        "description": "초대 링크 만료 시간 (초, 0=무제한, 기본값: 86400 = 24시간)",
+        "default": 86400
+      },
+      "max_uses": {
+        "type": "integer",
+        "description": "최대 사용 횟수 (0=무제한, 기본값: 0)",
+        "default": 0
+      },
+      "temporary": {
+        "type": "boolean",
+        "description": "임시 멤버십 여부 (true면 연결 해제 시 추방)",
+        "default": false
+      },
+      "unique": {
+        "type": "boolean",
+        "description": "매번 고유한 초대 코드 생성 여부",
+        "default": false
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "초대 코드"
+      },
+      "url": {
+        "type": "string",
+        "description": "전체 초대 URL (discord.gg/code)"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "만료 시간"
+      },
+      "max_uses": {
+        "type": "integer",
+        "description": "최대 사용 횟수"
+      },
+      "uses": {
+        "type": "integer",
+        "description": "현재 사용 횟수"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/invites",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "max_age": "${inputs.max_age}",
+      "max_uses": "${inputs.max_uses}",
+      "temporary": "${inputs.temporary}",
+      "unique": "${inputs.unique}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "24시간 유효 초대 링크 생성",
+        "input": {
+          "channel_id": "1234567890"
+        }
+      },
+      {
+        "description": "1회용 무제한 초대 링크 생성",
+        "input": {
+          "channel_id": "1234567890",
+          "max_age": 0,
+          "max_uses": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "name": "google_generate_image",
+  "display_name": "Google - Generate Image with Imagen 4",
+  "description": "Generate high-fidelity images from English text prompts using Google's Imagen 4 Gemini API models. Uses the official Imagen predict endpoint and returns materialized image URLs. Generated images include SynthID watermark.",
+  "category": "media/image",
+  "env_keys": [
+    "GOOGLE_API_KEY",
+    "GEMINI_API_KEY"
+  ],
+  "version": "0.2.0",
+  "icon_url": "/tool-icons/external/google.svg",
+  "metadata": {
+    "connector_id": "google",
+    "connector_type": "native",
+    "connector_display_name": "Google",
+    "output_type": "image",
+    "provider_identity": "google",
+    "image_source": "imagen_predict_base64_predictions",
+    "api_surface": "gemini_imagen_predict",
+    "official_endpoint": "v1beta/models/{model}:predict",
+    "sdk_method": "models.generateImages",
+    "default_model": "imagen-4.0-generate-001",
+    "supported_models": [
+      "imagen-4.0-generate-001",
+      "imagen-4.0-ultra-generate-001",
+      "imagen-4.0-fast-generate-001"
+    ],
+    "schema_validation_mode": "strict",
+    "tags": [
+      "google",
+      "gemini",
+      "imagen",
+      "imagen-4",
+      "image",
+      "text-to-image",
+      "generate",
+      "predict",
+      "synthid"
+    ],
+    "examples": [
+      {
+        "description": "Generate one Imagen 4 image of a robot holding a skateboard",
+        "input": {
+          "prompt": "Robot holding a red skateboard",
+          "options": {
+            "model": "imagen-4.0-generate-001",
+            "aspect_ratio": "1:1",
+            "number_of_images": 1,
+            "person_generation": "allow_adult",
+            "register_asset": true
+          }
+        }
+      },
+      {
+        "description": "Generate a 2K Standard/Ultra image",
+        "input": {
+          "prompt": "A professional studio photo of a ceramic teapot on a wooden table, dramatic lighting",
+          "options": {
+            "model": "imagen-4.0-ultra-generate-001",
+            "image_size": "2K",
+            "number_of_images": 1,
+            "aspect_ratio": "4:3"
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Imagen 4 supports English-only prompts with a 480-token prompt limit.",
+      "REST calls use v1beta/models/{model}:predict with instances[].prompt and parameters.sampleCount/aspectRatio/personGeneration/imageSize.",
+      "number_of_images maps to REST parameters.sampleCount and must be between 1 and 4. The default is 1 to avoid unintended quota/cost amplification; request 2-4 only when explicitly needed.",
+      "image_size accepts 1K or 2K and is supported only for imagen-4.0-generate-001 and imagen-4.0-ultra-generate-001.",
+      "person_generation=allow_all may be restricted in EU, UK, CH, and MENA locations.",
+      "Imagen 3 has been shut down and is not exposed by this tool."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.google_images",
+    "function": "google_generate_image"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "English text prompt for Imagen image generation. Official prompt limit is 480 tokens."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional Google Imagen 4 predict settings.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "imagen-4.0-generate-001",
+              "imagen-4.0-ultra-generate-001",
+              "imagen-4.0-fast-generate-001"
+            ],
+            "default": "imagen-4.0-generate-001",
+            "description": "Imagen 4 model version. Imagen 3 is shut down and not supported."
+          },
+          "number_of_images": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1,
+            "description": "Number of images to generate. Maps to REST parameters.sampleCount. Defaults to 1; set 2-4 explicitly only when multiple candidates are intended."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "1:1",
+              "3:4",
+              "4:3",
+              "9:16",
+              "16:9"
+            ],
+            "default": "1:1",
+            "description": "Aspect ratio of generated images. Maps to REST parameters.aspectRatio."
+          },
+          "image_size": {
+            "type": "string",
+            "enum": [
+              "1K",
+              "2K"
+            ],
+            "description": "Generated image size. Supported only for Standard and Ultra Imagen 4 models. Omit for the model default."
+          },
+          "person_generation": {
+            "type": "string",
+            "enum": [
+              "dont_allow",
+              "allow_adult",
+              "allow_all"
+            ],
+            "default": "allow_adult",
+            "description": "Control generation of people. allow_all may be unavailable in EU, UK, CH, and MENA locations."
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true,
+            "description": "Materialize generated image bytes into KAIT image asset storage and return retrievable image URLs."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 4
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 4
+          },
+          "parameters": {
+            "type": "object"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

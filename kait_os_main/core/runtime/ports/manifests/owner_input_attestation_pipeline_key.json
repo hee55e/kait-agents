@@ -1,0 +1,8 @@
+{
+  "type_name": "owner_input_attestation_pipeline_key",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.owner_input_attestation",
+  "target_symbol": "OWNER_INPUT_ATTESTATION_PIPELINE_KEY",
+  "invoke": false
+}

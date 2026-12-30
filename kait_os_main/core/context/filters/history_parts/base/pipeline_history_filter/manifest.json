@@ -1,0 +1,101 @@
+{
+  "name": "Pipeline History Filter",
+  "author": "KAIT System",
+  "version": "2.0.0",
+  "description": "Graph 파이프라인의 실행 히스토리를 LLM 컨텍스트에 주입합니다. 이전 노드들의 출력과 실행 순서를 추적합니다.",
+  "entry_point": "pipeline_history_filter.py",
+  "class_name": "PipelineHistoryFilter",
+  "filter_type": "pipeline_history",
+  "processor_config_key": "pipeline_history_config",
+  "output_type": "history_parts",
+  "icon": "git-branch",
+  "tags": [
+    "pipeline",
+    "graph",
+    "execution",
+    "nodes",
+    "multimodal"
+  ],
+  "features": [
+    "노드별 실행 결과 추적",
+    "멀티모달 출력 지원",
+    "도구 노드 결과 포함 옵션",
+    "실행 메타데이터 포함 옵션",
+    "최대 스텝 수 제한"
+  ],
+  "config": {
+    "enabled": true,
+    "include_tool_nodes": true,
+    "include_metadata": false,
+    "max_steps": 0
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "파이프라인 히스토리 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "파이프라인 히스토리 필터 활성화 여부",
+        "default": true
+      },
+      "include_tool_nodes": {
+        "type": "boolean",
+        "label": "도구 노드 포함",
+        "description": "도구 노드의 실행 결과를 히스토리에 포함",
+        "default": true
+      },
+      "include_metadata": {
+        "type": "boolean",
+        "label": "메타데이터 포함",
+        "description": "노드 실행 시간, ID 등 메타데이터 포함",
+        "default": false
+      },
+      "max_steps": {
+        "type": "integer",
+        "label": "최대 스텝 수",
+        "description": "포함할 최대 파이프라인 스텝 수 (0 = 무제한)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100,
+        "helper": "최근 N개의 노드 출력만 포함합니다"
+      }
+    }
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "pipeline_history_config": {
+        "enabled": true,
+        "include_tool_nodes": true,
+        "include_metadata": false,
+        "max_steps": 10
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

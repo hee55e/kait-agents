@@ -1,0 +1,61 @@
+{
+  "name": "Trigger Catalog Filter",
+  "author": "KAIT System",
+  "version": "0.1.0",
+  "description": "현재 AIInstance.cognitive_pipeline.triggers에 저장된 트리거 정의를 read-only catalog로 시스템 컨텍스트에 노출합니다. Runtime registration truth로 사용하지 않습니다.",
+  "entry_point": "trigger_catalog_filter.py",
+  "class_name": "TriggerCatalogFilter",
+  "filter_type": "trigger_catalog",
+  "processor_config_key": "trigger_catalog",
+  "output_type": "system_prompt_parts",
+  "icon": "bell-ring",
+  "tags": ["triggers", "catalog", "automation", "read-only", "ai-instance-binding"],
+  "features": [
+    "AIInstance.cognitive_pipeline.triggers persisted SSOT 기반 노출",
+    "parse_trigger_definitions 기반 normalization",
+    "enabled/disabled/exhausted 상태 요약",
+    "schedule/event_bus/webhook/api type-specific compact rendering",
+    "secret-like config redaction",
+    "runtime registration/dispatch/mutation 금지"
+  ],
+  "config": {
+    "enabled": false
+  },
+  "dependencies": [],
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "ai_instance_id",
+      "user_id",
+      "request_metadata"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "apply_signature": {
+    "type": "custom",
+    "params": ["db_session", "ai_instance_id", "user_id", "pipeline_state"]
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Registers the read-only trigger catalog filter. Enable via perception_pipeline or processor trigger_catalog config; it is intentionally not in DEFAULT_FILTER_ORDER.",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "recommended_tool_categories": ["Trigger"]
+}

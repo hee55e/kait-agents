@@ -1,0 +1,57 @@
+{
+  "name": "mcp_bridge",
+  "description": "Bridge to access MCP (Model Context Protocol) tools through UTCP",
+  "icon_url": "/tool-icons/system/status.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "mcp_server": {
+        "type": "string",
+        "description": "Name of the MCP server to connect to"
+      },
+      "tool_name": {
+        "type": "string",
+        "description": "Name of the MCP tool to execute"
+      },
+      "tool_args": {
+        "type": "object",
+        "description": "Arguments for the MCP tool",
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "tool_name",
+      "tool_args"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "mcp",
+    "config": {
+      "mcpServers": {
+        "local_mcp": {
+          "transport": "stdio",
+          "command": "python",
+          "args": [
+            "kait_os_main/mcp_server.py"
+          ],
+          "env": {
+            "MCP_USER_ID": "${MCP_USER_ID}"
+          }
+        },
+        "fastmcp_server": {
+          "transport": "http",
+          "url": "http://localhost:8001/mcp/stream"
+        }
+      }
+    }
+  },
+  "post_processor": {
+    "type": "mcp_result_formatter"
+  },
+  "category": "core"
+}

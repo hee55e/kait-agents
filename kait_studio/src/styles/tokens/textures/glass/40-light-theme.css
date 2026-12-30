@@ -1,0 +1,140 @@
+/* Light-theme overrides for glass tokens and glass-owned component finishes. */
+
+[data-theme="light"][data-texture="glass"] {
+  --kait-bg-base: color-mix(in oklab, white 90%, var(--color-base) 10%);
+  --kait-bg-panel: color-mix(in oklab, white 86%, var(--color-crust) 14%);
+  --kait-bg-card: color-mix(in oklab, white 82%, var(--color-surface-0) 18%);
+  --workspace-canvas-bg: color-mix(in oklab, white 94%, var(--color-base) 6%);
+  --bg-secondary: color-mix(in oklab, white 94%, var(--color-base) 6%);
+  --bg-tertiary: color-mix(in oklab, white 92%, var(--color-base) 8%);
+  --bg-elevated: color-mix(in oklab, white 96%, var(--color-base) 4%);
+  --bg-hover: color-mix(in oklab, white 90%, var(--accent-primary) 10%);
+  --bg-active: color-mix(in oklab, white 84%, var(--accent-primary) 16%);
+
+  /* Light theme glass: lower alpha for clarity, relying on heavy blur */
+  --glass-bg-panel: oklch(
+    from var(--color-crust)
+    calc(l + 0.03)
+    calc(c * 0.3)
+    h / 0.12
+  );
+  --glass-bg-floating: oklch(
+    from var(--color-mantle)
+    calc(l + 0.05)
+    calc(c * 0.4)
+    h / 0.15
+  );
+  --glass-bg-floating-strong: oklch(
+    from var(--color-surface-0)
+    calc(l + 0.06)
+    calc(c * 0.5)
+    h / 0.18
+  );
+  --glass-border-color: oklch(0 0 0 / calc(var(--texture-glass-border-alpha, 0.12) * 0.32 + 0.018));
+  --glass-border-strong-color: oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.24) + 0.48));
+  --glass-divider: oklch(0 0 0 / calc(var(--texture-glass-border-alpha, 0.12) * 0.18 + 0.01));
+
+  /* Lighter, wider shadows for bright surfaces */
+  --glass-shadow:
+    0 var(--texture-glass-shadow-y, 22px)
+      calc(var(--texture-glass-shadow-blur, 74px) * 0.62)
+      oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.22) * 0.56)),
+    0 calc(var(--texture-glass-shadow-y, 22px) * 0.2)
+      calc(var(--texture-glass-shadow-blur, 74px) * 0.16)
+      oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.22) * 0.28));
+  --glass-shadow-soft:
+    0 calc(var(--texture-glass-shadow-y, 22px) * 0.36)
+      calc(var(--texture-glass-shadow-blur, 74px) * 0.28)
+      oklch(0 0 0 / calc(var(--texture-glass-shadow-opacity, 0.22) * 0.32)),
+    0 1px 3px oklch(0 0 0 / 0.08);
+  --glass-top-highlight: inset 0 1.5px 1px
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.24) + 0.62));
+  --glass-bottom-shade: inset 0 -2px 6px oklch(0 0 0 / 0.24);
+
+  /* Light theme uses the same frosted-tonal model with slightly brighter edges. */
+  --glass-surface-sheen:
+    linear-gradient(180deg, transparent 0%, transparent 100%);
+  --glass-surface-reflection:
+    linear-gradient(180deg, transparent 0%, transparent 100%);
+  --glass-surface-tint: none;
+
+  --control-bg: color-mix(in oklab, white 84%, var(--glass-bg-floating) 16%);
+  --control-bg-hover: color-mix(in oklab, white 76%, var(--glass-bg-floating) 24%);
+  --control-bg-active: color-mix(in oklab, white 78%, var(--accent-primary) 22%);
+
+  --kait-border-edge: var(--glass-border-color);
+  --kait-border-docked: color-mix(in srgb, var(--glass-border-color) 82%, transparent);
+  --kait-overlay-dimmer: oklch(0 0 0 / 0.12);
+  --kait-overlay-dimmer-heavy: oklch(0 0 0 / 0.18);
+  --kait-surface-popup-solid: var(--glass-bg-floating-strong);
+  --kait-surface-modal-solid: var(--glass-bg-floating-strong);
+  --kait-surface-tooltip: color-mix(in oklab, white 90%, var(--glass-bg-floating) 10%);
+  --kait-text-shadow-elevated: none;
+
+  /* Deeper, more expansive shadows for Liquid Glass feel */
+  --shadow-sm:
+    0 12px 24px oklch(0 0 0 / 0.24),
+    0 0 0 1px oklch(1 0 0 / 0.88);
+  --shadow-md:
+    0 24px 48px oklch(0 0 0 / 0.36),
+    0 0 0 1px oklch(1 0 0 / 0.94);
+  --shadow-lg:
+    0 36px 72px oklch(0 0 0 / 0.48),
+    0 0 0 1.5px oklch(1 0 0 / 0.98);
+  --shadow-xl:
+    0 48px 96px oklch(0 0 0 / 0.6),
+    0 0 0 2px oklch(1 0 0 / 1);
+
+  --shell-accent-1: color-mix(in oklab, var(--texture-glass-accent-soft) 32%, transparent);
+  --shell-accent-2: oklch(1 0 0 / 0.18);
+  --shell-spotlight: transparent;
+  --grid-lines: oklch(0 0 0 / calc(var(--texture-glass-grid-line-opacity, 0.01) * 0.72 + 0.01));
+  --grid-dots: oklch(0 0 0 / calc(var(--texture-glass-grid-dot-opacity, 0.014) * 0.78 + 0.012));
+
+  --kait-accent-interactive-fg: color-mix(in oklab, var(--text-primary) 78%, white 22%);
+  --kait-accent-interactive-shadow:
+    0 10px 22px oklch(0 0 0 / 0.08),
+    0 0 0 1px oklch(
+      from var(--texture-glass-accent-fill)
+      l
+      calc(c * 0.22)
+      h / 0.14
+    ),
+    inset 0 1px 0 oklch(1 0 0 / 0.9);
+  --kait-accent-interactive-shadow-strong:
+    0 12px 26px oklch(0 0 0 / 0.1),
+    0 0 0 1px oklch(
+      from var(--texture-glass-accent-fill)
+      l
+      calc(c * 0.26)
+      h / 0.16
+    ),
+    inset 0 1px 0 oklch(1 0 0 / 0.94);
+
+  --viewport-surface: color-mix(in oklab, white 84%, var(--glass-bg-panel) 16%);
+  --viewport-chrome: color-mix(in oklab, white 88%, var(--glass-bg-floating) 12%);
+  --viewport-muted-surface: color-mix(in oklab, white 90%, var(--glass-bg-floating) 10%);
+  --viewport-divider: var(--glass-divider);
+  --viewport-hover: var(--control-bg-hover);
+  --viewport-statusbar-bg: color-mix(in oklab, var(--accent-primary) 10%, white 90%);
+  --viewport-statusbar-fg: var(--text-primary);
+  --viewport-drop-overlay: color-mix(in oklab, var(--accent-primary) 12%, transparent);
+
+  /* Light theme specific glass finish: Reusing the unified structural engine */
+  --glass-edge-background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.02) 0%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.24) * 0.46 + 0.24)) 18%,
+    oklch(1 0 0 / calc(var(--texture-glass-highlight-alpha, 0.24) * 0.12 + 0.08)) 58%,
+    oklch(0 0 0 / 0.01) 100%
+  );
+  --glass-edge-blend-mode: normal;
+}
+
+/* Redundant component-specific structures DELETED. 
+   Now inheriting shared logic from 30-backdrop-effects.css */
+
+/* ========================================
+   Accessibility: Reduced Transparency
+   OS-level "reduce transparency" => solid surfaces, no blur.
+   ======================================== */

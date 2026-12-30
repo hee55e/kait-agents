@@ -1,0 +1,62 @@
+{
+  "provider": "chutes",
+  "formatter": "openai",
+  "display_name": "Chutes (OAuth)",
+  "version": "1.0.0",
+  "description": "Chutes OAuth (PKCE). Hidden from new selection until live /v1/models discovery replaces the non-callable static default model placeholder.",
+  "hidden": true,
+  "deprecated": true,
+  "deprecated_reason": "The OAuth transport is real, but Chutes requires a current model ID from GET /v1/models. The static 'default' model is not an admitted callable model; keep existing configs loadable while hiding this profile from new selection.",
+  "icon": "server",
+  "color": "#0EA5E9",
+  "default_base_url": "https://llm.chutes.ai/v1",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "CHUTES_API_KEY"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://api.chutes.ai/idp/authorize",
+    "token_url": "https://api.chutes.ai/idp/token",
+    "scopes": [
+      "openid",
+      "profile",
+      "chutes:invoke"
+    ],
+    "client_id_env": "CHUTES_CLIENT_ID",
+    "client_secret_env": "CHUTES_CLIENT_SECRET",
+    "redirect_uri_env": "CHUTES_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "supported_models": [
+    {
+      "id": "default",
+      "display_name": "Chutes Default",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192
+    }
+  ],
+  "base_provider": "custom"
+}

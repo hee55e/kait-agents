@@ -1,0 +1,217 @@
+{
+  "name": "sora_generate_video",
+  "display_name": "Sora - Generate Video",
+  "description": "OpenAI Sora 2를 사용하여 텍스트 프롬프트로부터 고품질 비디오를 생성합니다. 현재 REST API 기준 길이는 4, 8, 12초를 지원하며 sora-2-pro는 더 높은 해상도 옵션을 제공합니다. 이미지가 첨부된 경우 Image-to-Video로 동작하며, 이미지 해상도가 size 파라미터와 정확히 일치해야 합니다.",
+  "category": "media/video",
+  "env_keys": [
+    "OPENAI_API_KEY"
+  ],
+  "version": "1.2.0",
+  "icon_url": "/tool-icons/external/sora-color.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "비디오 생성을 위한 텍스트 프롬프트. 샷 타입, 주제, 액션, 배경, 조명을 구체적으로 설명하세요. 이미지가 첨부된 경우 해당 이미지를 첫 프레임으로 사용하여 비디오를 생성합니다."
+      },
+      "model": {
+        "type": "string",
+        "description": "사용할 Sora 모델",
+        "enum": [
+          "sora-2",
+          "sora-2-pro"
+        ],
+        "default": "sora-2"
+      },
+      "size": {
+        "type": "string",
+        "description": "비디오 해상도. Image-to-Video 사용 시 첨부 이미지의 해상도와 정확히 일치해야 합니다.",
+        "enum": [
+          "1792x1024",
+          "1024x1792",
+          "1280x720",
+          "720x1280"
+        ],
+        "default": "1280x720"
+      },
+      "seconds": {
+        "type": "string",
+        "description": "비디오 길이(초). OpenAI Videos API create 기준 4, 8, 12 중 하나를 문자열로 전달합니다.",
+        "enum": [
+          "4",
+          "8",
+          "12"
+        ],
+        "default": "8"
+      },
+      "remix_video_id": {
+        "type": "string",
+        "description": "완료된 기존 Sora 비디오 ID. 지정하면 새 장면을 처음부터 생성하지 않고 해당 비디오를 리믹스합니다."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Image-to-Video에 사용할 첨부 이미지 파일명/URL. 지정 시 해당 첨부가 우선 참조됩니다."
+      },
+      "reference_filenames": {
+        "type": "array",
+        "description": "참조 우선순위를 지정할 첨부 파일명 목록(첫 번째 매칭 파일 사용).",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 3
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "저장된 비디오 ID"
+      },
+      "url": {
+        "type": "string",
+        "description": "비디오 URL"
+      },
+      "duration_seconds": {
+        "type": "number",
+        "description": "비디오 길이"
+      },
+      "resolution": {
+        "type": "string",
+        "description": "비디오 해상도"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.openai.com/v1/videos",
+    "http_method": "POST",
+    "content_type": "multipart/form-data",
+    "headers": {
+      "Authorization": "Bearer ${env.OPENAI_API_KEY}"
+    },
+    "body_template": {
+      "model": "${inputs.model}",
+      "prompt": "${inputs.prompt}",
+      "size": "${inputs.size}",
+      "seconds": "${inputs.seconds}",
+      "remix_video_id": "${inputs.remix_video_id}",
+      "input_reference": "${attachments.images[0].base64}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "remix_video_id",
+        "input_reference"
+      ]
+    },
+    "multipart_file_fields": {
+      "input_reference": {
+        "filename": "reference_image",
+        "mime_field": "${attachments.images[0].mime}",
+        "decode_base64": true
+      }
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api.openai.com/v1/videos/${operation_name}",
+      "operation_path": "id",
+      "completion_field": "status",
+      "completion_value": "completed",
+      "failure_value": "failed",
+      "poll_interval_seconds": 15,
+      "max_wait_seconds": 600,
+      "download_result": true,
+      "download_url_template": "https://api.openai.com/v1/videos/${operation_name}/content"
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "auto_inject_attachments": {
+      "enabled": true,
+      "file_field": "input_reference",
+      "base64_key": "base64",
+      "mime_key": "mime"
+    },
+    "preview_hints": {
+      "dimensions_from_input": "size",
+      "duration_from_input": "seconds",
+      "default_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "default_duration": 8,
+      "format": "mp4"
+    },
+    "timing_hints": {
+      "estimated_seconds": 180,
+      "progress_poll_interval": 15,
+      "show_progress_bar": true
+    },
+    "download_auth": {
+      "header_name": "Authorization",
+      "env_key": "OPENAI_API_KEY",
+      "prefix": "Bearer "
+    },
+    "examples": [
+      {
+        "description": "영화적 장면 생성 (Text-to-Video)",
+        "input": {
+          "prompt": "Wide shot of a child flying a red kite in a grassy park, golden hour sunlight, camera slowly pans upward.",
+          "model": "sora-2-pro",
+          "size": "1792x1024",
+          "seconds": "8"
+        }
+      },
+      {
+        "description": "제품 데모 영상 (Text-to-Video)",
+        "input": {
+          "prompt": "Close-up of a steaming coffee cup on a wooden table, morning light through blinds, soft depth of field, camera slowly circles around the cup.",
+          "model": "sora-2",
+          "size": "1280x720",
+          "seconds": "8"
+        }
+      },
+      {
+        "description": "이미지에서 비디오 생성 (Image-to-Video) - 1280x720 이미지 첨부 필요",
+        "input": {
+          "prompt": "She turns around and smiles, then slowly walks out of the frame.",
+          "model": "sora-2-pro",
+          "size": "1280x720",
+          "seconds": "8"
+        }
+      }
+    ],
+    "notes": [
+      "sora-2는 빠른 생성에 적합, sora-2-pro는 더 높은 해상도 옵션이 필요한 작업에 적합",
+      "비디오 생성에 수 분이 소요될 수 있습니다",
+      "다운로드 URL은 생성 후 1시간 동안만 유효합니다",
+      "저작권 캐릭터, 음악, 실제 인물은 생성 불가",
+      "18세 미만 적합 콘텐츠만 생성 가능",
+      "이미지가 첨부되면 자동으로 Image-to-Video 모드로 전환됩니다",
+      "remix_video_id를 지정하면 완료된 기존 비디오를 기반으로 단일 변경 위주의 리믹스 생성이 가능합니다",
+      "Image-to-Video: 첨부 이미지 해상도가 size 파라미터와 정확히 일치해야 합니다",
+      "지원 이미지 형식: JPEG, PNG, WebP",
+      "지원 길이: 4, 8, 12초. 지원 해상도는 모델별로 다르며 sora-2-pro에서 1024x1792/1792x1024까지 사용 가능합니다."
+    ],
+    "tags": [
+      "video",
+      "generation",
+      "ai",
+      "sora",
+      "openai",
+      "creative",
+      "image-to-video"
+    ],
+    "rate_limits": {
+      "sora-2": "Variable based on tier",
+      "sora-2-pro": "Variable based on tier"
+    }
+  }
+}

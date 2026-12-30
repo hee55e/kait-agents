@@ -1,0 +1,81 @@
+{
+  "name": "discord_move_member_voice",
+  "display_name": "Discord - Move Member to Voice Channel",
+  "description": "Discord 멤버를 다른 음성 채널로 이동시킵니다. 멤버가 이미 음성 채널에 접속해 있어야 합니다. **주의**: 봇에게 'Move Members' 권한이 필요합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "이동시킬 사용자 ID"
+      },
+      "channel_id": {
+        "type": "string",
+        "description": "이동할 음성 채널 ID (null이면 음성 채널에서 연결 해제)"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id",
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "channel_id": "${inputs.channel_id}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버를 다른 음성 채널로 이동",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "channel_id": "5555555555"
+        }
+      },
+      {
+        "description": "멤버를 음성 채널에서 연결 해제",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "channel_id": null
+        }
+      }
+    ]
+  }
+}

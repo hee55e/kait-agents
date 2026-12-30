@@ -1,0 +1,412 @@
+{
+  "name": "kling_image_to_video",
+  "display_name": "Kling - Image to Video",
+  "description": "Kling Image-to-Video API(/v1/videos/image2video)를 UTCP HTTP LRO로 래핑합니다. 시작/끝 프레임, multi-shot, element, voice, motion brush, camera control 기반 비디오 생성을 지원합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "model_name": {
+        "type": "string",
+        "enum": [
+          "kling-v1",
+          "kling-v1-5",
+          "kling-v1-6",
+          "kling-v2-master",
+          "kling-v2-1",
+          "kling-v2-1-master",
+          "kling-v2-5-turbo",
+          "kling-v2-6",
+          "kling-v3"
+        ],
+        "default": "kling-v1",
+        "description": "Kling image-to-video model version"
+      },
+      "image": {
+        "type": "string",
+        "description": "Start-frame reference image. If omitted, the first attached image is used."
+      },
+      "image_tail": {
+        "type": "string",
+        "description": "End-frame reference image. If omitted, the second attached image is used when available."
+      },
+      "multi_shot": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to generate multi-shot video"
+      },
+      "shot_type": {
+        "type": "string",
+        "enum": [
+          "customize",
+          "intelligence"
+        ],
+        "description": "Storyboard method. Required when multi_shot=true."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Positive prompt. Required for single-shot generation and intelligence multi-shot."
+      },
+      "multi_prompt": {
+        "type": "array",
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "duration": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15"
+              ]
+            }
+          },
+          "required": [
+            "index",
+            "prompt",
+            "duration"
+          ]
+        },
+        "description": "Storyboard prompts and durations for custom multi-shot generation"
+      },
+      "negative_prompt": {
+        "type": "string",
+        "description": "Optional negative prompt"
+      },
+      "element_list": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "object",
+          "properties": {
+            "element_id": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "element_id"
+          ]
+        },
+        "description": "Reference element list"
+      },
+      "voice_list": {
+        "type": "array",
+        "maxItems": 2,
+        "items": {
+          "type": "object",
+          "properties": {
+            "voice_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "voice_id"
+          ]
+        },
+        "description": "Reference voice list"
+      },
+      "sound": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off"
+        ],
+        "default": "off",
+        "description": "Whether to generate sound simultaneously"
+      },
+      "cfg_scale": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Generation freedom scale. Kling v2.x models do not support this parameter."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "std",
+          "pro"
+        ],
+        "default": "std",
+        "description": "Video generation mode"
+      },
+      "static_mask": {
+        "type": "string",
+        "description": "Static brush mask image"
+      },
+      "dynamic_masks": {
+        "type": "array",
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "mask": {
+              "type": "string"
+            },
+            "trajectories": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer"
+                  },
+                  "y": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            }
+          },
+          "required": [
+            "mask",
+            "trajectories"
+          ]
+        },
+        "description": "Dynamic brush masks and trajectories"
+      },
+      "camera_control": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "down_back",
+              "forward_up",
+              "right_turn_forward",
+              "left_turn_forward"
+            ]
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "horizontal": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "vertical": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "pan": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "roll": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              }
+            }
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "description": "Camera movement controls for supported models"
+      },
+      "duration": {
+        "type": "string",
+        "enum": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "default": "5",
+        "description": "Video duration in seconds"
+      },
+      "watermark_enabled": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to request watermarked results"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      },
+      "filename": {
+        "type": "string",
+        "description": "우선 참조할 첨부 파일명/URL"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/image2video",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "model_name": "${inputs.model_name}",
+      "image": "${inputs.image}",
+      "image_tail": "${inputs.image_tail}",
+      "multi_shot": "${inputs.multi_shot}",
+      "shot_type": "${inputs.shot_type}",
+      "prompt": "${inputs.prompt}",
+      "multi_prompt": "${inputs.multi_prompt}",
+      "negative_prompt": "${inputs.negative_prompt}",
+      "element_list": "${inputs.element_list}",
+      "voice_list": "${inputs.voice_list}",
+      "sound": "${inputs.sound}",
+      "cfg_scale": "${inputs.cfg_scale}",
+      "mode": "${inputs.mode}",
+      "static_mask": "${inputs.static_mask}",
+      "dynamic_masks": "${inputs.dynamic_masks}",
+      "camera_control": "${inputs.camera_control}",
+      "duration": "${inputs.duration}",
+      "watermark_info": {
+        "enabled": "${inputs.watermark_enabled}"
+      },
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "attachment_based_defaults": {
+      "default": {
+        "image": "${attachments.images[0].base64}",
+        "image_tail": "${attachments.images[1].base64}"
+      }
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "image",
+        "image_tail",
+        "shot_type",
+        "prompt",
+        "negative_prompt",
+        "element_list",
+        "voice_list",
+        "static_mask",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/videos/image2video/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "video",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "duration_from_input": "duration",
+      "format": "mp4"
+    },
+    "timing_hints": {
+      "estimated_seconds": 90,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "Kling는 HTTP 200에서도 JSON code/message로 실패를 반환할 수 있으므로 json_error_contract를 함께 사용합니다.",
+      "완료 응답의 data.task_result.videos 배열은 media/video 후처리가 재귀적으로 수집합니다.",
+      "첫 번째 첨부 이미지는 image, 두 번째 첨부 이미지는 image_tail 기본값으로 주입됩니다.",
+      "cfg_scale은 문서상 기본값이 0.5지만 모델별 지원 범위가 달라 자동 기본 주입은 하지 않습니다."
+    ],
+    "tags": [
+      "video",
+      "generation",
+      "kling",
+      "image-to-video",
+      "async"
+    ]
+  }
+}

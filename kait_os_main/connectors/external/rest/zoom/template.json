@@ -1,0 +1,211 @@
+{
+  "connector_id": "zoom",
+  "display_name": "Zoom",
+  "description": "Zoom 회의를 조회하고 예약하는 워크플로우를 자동화합니다.",
+  "base_url": "https://api.zoom.us/v2",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "zoom_list_meetings",
+      "display_name": "Zoom - 회의 목록",
+      "description": "예정된 회의 목록을 조회합니다.",
+      "endpoint": "/users/me/meetings",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["scheduled", "live", "upcoming"],
+            "description": "회의 유형",
+            "default": "upcoming"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "반환할 회의 수",
+            "default": 30
+          }
+        }
+      },
+      "response_path": "$.meetings"
+    },
+    {
+      "name": "zoom_get_meeting",
+      "display_name": "Zoom - 회의 상세",
+      "description": "특정 회의의 상세 정보를 조회합니다.",
+      "endpoint": "/meetings/${meeting_id}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "meeting_id": {
+            "type": "string",
+            "description": "회의 ID"
+          }
+        },
+        "required": ["meeting_id"]
+      }
+    },
+    {
+      "name": "zoom_create_meeting",
+      "display_name": "Zoom - 회의 생성",
+      "description": "새 Zoom 회의를 예약합니다.",
+      "endpoint": "/users/me/meetings",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "회의 제목"
+          },
+          "type": {
+            "type": "integer",
+            "enum": [1, 2, 3, 8],
+            "description": "회의 유형 (1: 즉시, 2: 예약, 3: 반복, 8: 웨비나)",
+            "default": 2
+          },
+          "start_time": {
+            "type": "string",
+            "description": "시작 시간 (ISO 8601 형식)"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "회의 시간 (분)",
+            "default": 60
+          },
+          "timezone": {
+            "type": "string",
+            "description": "시간대",
+            "default": "Asia/Seoul"
+          },
+          "agenda": {
+            "type": "string",
+            "description": "회의 안건/설명"
+          },
+          "password": {
+            "type": "string",
+            "description": "회의 비밀번호 (자동 생성 시 생략)"
+          },
+          "waiting_room": {
+            "type": "boolean",
+            "description": "대기실 활성화 여부",
+            "default": true
+          }
+        },
+        "required": ["topic"]
+      },
+      "body_template": {
+        "topic": "${topic}",
+        "type": "${type}",
+        "start_time": "${start_time}",
+        "duration": "${duration}",
+        "timezone": "${timezone}",
+        "agenda": "${agenda}",
+        "password": "${password}",
+        "settings": {
+          "waiting_room": "${waiting_room}",
+          "join_before_host": false,
+          "mute_upon_entry": true
+        }
+      }
+    },
+    {
+      "name": "zoom_update_meeting",
+      "display_name": "Zoom - 회의 수정",
+      "description": "기존 회의 정보를 수정합니다.",
+      "endpoint": "/meetings/${meeting_id}",
+      "method": "PATCH",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "meeting_id": {
+            "type": "string",
+            "description": "수정할 회의 ID"
+          },
+          "topic": {
+            "type": "string",
+            "description": "회의 제목"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "시작 시간"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "회의 시간 (분)"
+          },
+          "agenda": {
+            "type": "string",
+            "description": "회의 안건"
+          }
+        },
+        "required": ["meeting_id"]
+      },
+      "body_template": {
+        "topic": "${topic}",
+        "start_time": "${start_time}",
+        "duration": "${duration}",
+        "agenda": "${agenda}"
+      }
+    },
+    {
+      "name": "zoom_delete_meeting",
+      "display_name": "Zoom - 회의 삭제",
+      "description": "예약된 회의를 삭제합니다.",
+      "endpoint": "/meetings/${meeting_id}",
+      "method": "DELETE",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "meeting_id": {
+            "type": "string",
+            "description": "삭제할 회의 ID"
+          }
+        },
+        "required": ["meeting_id"]
+      }
+    },
+    {
+      "name": "zoom_get_user",
+      "display_name": "Zoom - 사용자 정보",
+      "description": "현재 사용자 정보를 조회합니다.",
+      "endpoint": "/users/me",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "zoom_list_recordings",
+      "display_name": "Zoom - 녹화 목록",
+      "description": "클라우드 녹화 목록을 조회합니다.",
+      "endpoint": "/users/me/recordings",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "시작 날짜 (YYYY-MM-DD)"
+          },
+          "to": {
+            "type": "string",
+            "description": "종료 날짜 (YYYY-MM-DD)"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "반환할 녹화 수",
+            "default": 30
+          }
+        }
+      },
+      "response_path": "$.meetings"
+    }
+  ]
+}

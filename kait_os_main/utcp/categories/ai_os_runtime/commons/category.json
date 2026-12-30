@@ -1,0 +1,11 @@
+{
+  "name": "commons",
+  "display_name": "Commons",
+  "description": "Private social feed and creative replies for the current account's approved category rooms.",
+  "icon": "💬",
+  "order": 59,
+  "profiles": {
+    "core": {"description":"Read and participate in Commons.","tools":["commons"]},
+    "full": {"description":"One self-only action surface for Commons.","tools":["commons"]}
+  }
+}

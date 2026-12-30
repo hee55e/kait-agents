@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Pure Black
+   Uncompromised true-black palette. Zero chroma everywhere; the base is
+   actual black and depth comes only from neutral gray steps and borders.
+   ======================================== */
+
+[data-theme="dark"][data-color-style="pureBlack"] {
+  --color-base: oklch(0 0 0);
+  --color-mantle: oklch(0.055 0 0);
+  --color-crust: oklch(0.105 0 0);
+  --color-surface-0: oklch(0.155 0 0);
+  --color-surface-1: oklch(0.200 0 0);
+  --color-surface-2: oklch(0.248 0 0);
+  --color-panel-border: oklch(0.345 0 0);
+  --color-overlay-0: oklch(0.560 0 0);
+  --color-overlay-1: oklch(0.760 0 0);
+  --color-text: oklch(0.985 0 0);
+  --color-subtext-0: oklch(0.715 0 0);
+  --color-subtext-1: oklch(0.600 0 0);
+  --shell-spotlight: oklch(1 0 0 / 0.015);
+  --panel-ambient-shadow: 0 18px 48px oklch(0 0 0 / 0.45);
+}

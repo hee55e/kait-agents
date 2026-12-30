@@ -1,0 +1,8 @@
+{
+  "type_name": "durable_transition_validator",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.durable_transition_barrier",
+  "target_symbol": "validate_transition_receipt",
+  "invoke": true
+}

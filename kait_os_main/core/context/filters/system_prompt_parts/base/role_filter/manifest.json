@@ -1,0 +1,81 @@
+{
+  "name": "Role Filter",
+  "author": "KAIT System",
+  "version": "2.1.0",
+  "description": "현재 단계가 intermediate인지 final인지 판정하고, 오케스트레이션 역할 계약(핸드오프/최종응답 규칙)을 주입합니다.",
+  "entry_point": "role_filter.py",
+  "class_name": "RoleFilter",
+  "filter_type": "role",
+  "output_type": "system_prompt_parts",
+  "icon": "target",
+  "tags": [
+    "role",
+    "pipeline",
+    "routing",
+    "orchestration",
+    "core"
+  ],
+  "features": [
+    "파이프라인 위치 인식 (Step N of M)",
+    "중간 처리 단계와 최종 응답 단계의 역할 계약 분리",
+    "핸드오프 품질 규칙(중간 단계 산출물 품질) 강제",
+    "최종 응답 단계 통합 규칙(내부 용어 비노출) 강제",
+    "파이프라인 개요 제공",
+    "SelectiveEdge 라우팅 옵션 주입",
+    "단일/다중 스텝 파이프라인 지원"
+  ],
+  "config": {
+    "enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "역할 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "역할 필터 활성화 여부",
+        "default": true,
+        "helper": "비활성화하면 LLM이 파이프라인에서의 자신의 위치와 역할을 인식하지 못합니다"
+      }
+    }
+  },
+  "note": "이 필터는 오케스트레이션 역할(어느 단계에서 어떤 발화 권한을 가지는지)만 담당합니다. 모듈 정체성과 실행 제약은 processor_unit_filter가 담당합니다.",
+  "pipeline_roles": {
+    "intermediate": "중간 처리 단계 - 사용자 직접 응답 금지, 다음 단계 전달 가능한 산출물 생성",
+    "final": "최종 응답 단계 - 이전 단계 출력 통합 및 사용자 응답 완결"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "role_filter": {
+        "enabled": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

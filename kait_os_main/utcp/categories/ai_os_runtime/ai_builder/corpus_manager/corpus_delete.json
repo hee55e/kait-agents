@@ -1,0 +1,144 @@
+{
+  "name": "corpus_delete",
+  "display_name": "Corpus Delete",
+  "description": "[Caution] Provide only corpus_delete-specific parameters. Mixing in arguments for other actions is blocked by validation. Deletes a corpus item from the currently active processor. Uses path-first lookup and supports dry_run/expected_version. When dry_run=true, it does not change state and returns only would_delete.",
+  "version": "1.2.0",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "delete",
+    "dry_run",
+    "versioning"
+  ],
+  "icon_url": "/tool-icons/corpus/delete.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string",
+        "description": "VFS path of the corpus item to delete"
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": true
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false
+      },
+      "expected_version": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "delete"
+        ]
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint. slot=corpus, state(view_mode, processor_id, focus_path)"
+      },
+      "dry_run": {
+        "type": "boolean"
+      },
+      "would_delete": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "recursive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "recursive": {
+        "type": "boolean"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "deleted_imprint_id": {
+        "type": "string"
+      },
+      "deleted_path": {
+        "type": "string"
+      },
+      "deleted_name": {
+        "type": "string"
+      },
+      "orphans_cleaned": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  }
+}

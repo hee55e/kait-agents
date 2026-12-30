@@ -1,0 +1,164 @@
+{
+  "type_name": "claude_harness",
+  "display_name": "Claude Harness (Claude Agent SDK)",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "Delegate the agent loop to the Claude Agent SDK (Claude Code binary): built-in tools, permissions, sessions and hooks run inside the harness. KAIT context filters, UTCP tool binding and compaction do not run for this node.",
+  "entry_point": "claude_harness.py",
+  "class_name": "ClaudeHarnessProcessorType",
+  "category": "builtin",
+  "icon": "terminal",
+  "color": "#D97757",
+  "tags": [
+    "ai",
+    "harness",
+    "claude",
+    "agent-sdk"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "tools": true,
+    "multimodal": false,
+    "recursion": false,
+    "context_filters": false
+  },
+  "capture_defaults": {
+    "thinking": true,
+    "content": true,
+    "tool": true,
+    "tool_output": true
+  },
+  "config_schema": {
+    "type": "object",
+    "required": [
+      "cwd"
+    ],
+    "properties": {
+      "cwd": {
+        "type": "string",
+        "description": "Working directory the harness runs in"
+      },
+      "model": {
+        "type": "string",
+        "description": "Claude model id or alias; omitted keeps the CLI default"
+      },
+      "fallback_model": {
+        "type": "string"
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Claude Code built-in tools the harness may use at all (e.g. Read, Edit, Bash)"
+      },
+      "allowed_tools": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Claude Code tool names auto-approved without a permission prompt"
+      },
+      "disallowed_tools": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "permission_mode": {
+        "type": "string",
+        "enum": ["default", "acceptEdits", "plan", "bypassPermissions", "dontAsk", "auto"],
+        "default": "default"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Custom system prompt; replaces the Claude Code preset"
+      },
+      "append_system_prompt": {
+        "type": "string",
+        "description": "Extra instruction appended to the Claude Code preset"
+      },
+      "resume": {
+        "type": "string",
+        "description": "Claude Agent SDK session id to resume"
+      },
+      "continue_conversation": {
+        "type": "boolean",
+        "default": false
+      },
+      "max_turns": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "max_budget_usd": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "setting_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["user", "project", "local"]
+        },
+        "default": []
+      },
+      "strict_mcp_config": {
+        "type": "boolean",
+        "default": true
+      },
+      "sdk_skills": {
+        "oneOf": [
+          {"type": "array", "items": {"type": "string"}},
+          {"const": "all"}
+        ]
+      },
+      "include_partial_messages": {
+        "type": "boolean",
+        "default": true
+      },
+      "max_buffer_size": {
+        "type": "integer",
+        "minimum": 1024
+      },
+      "cli_path": {
+        "type": "string"
+      },
+      "add_dirs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "api_key_env": {
+        "type": "string",
+        "default": "ANTHROPIC_API_KEY",
+        "description": "Owner-scoped environment key holding the Anthropic API key (never the key itself)"
+      },
+      "timeout": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Whole-run deadline in seconds; 0 or omitted means no deadline"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": true,
+    "db_access": false,
+    "max_execution_time_seconds": 600
+  },
+  "dependencies": {
+    "handlers": [],
+    "mixins": [],
+    "providers": [
+      "anthropic"
+    ],
+    "packages": [
+      "claude-agent-sdk"
+    ]
+  },
+  "is_system": true,
+  "is_extensible": true
+}

@@ -1,0 +1,315 @@
+{
+  "schema": "kait.rich_media_surface.v1",
+  "language": "kait-media",
+  "maxPayloadBytes": 65536,
+  "urlMaxLength": 8192,
+  "maxItems": 12,
+  "legacyLayouts": [
+    "list",
+    "gallery",
+    "figure"
+  ],
+  "ratios": [
+    "1:1",
+    "3:4",
+    "4:3",
+    "16:9",
+    "9:16",
+    "3:2",
+    "2:3"
+  ],
+  "itemKeys": [
+    "image",
+    "title",
+    "alt",
+    "description",
+    "meta",
+    "badge",
+    "source"
+  ],
+  "requiredItemKeys": [
+    "image"
+  ],
+  "itemFieldTypes": {
+    "image": "string",
+    "video": "string",
+    "audio": "string",
+    "title": "string",
+    "alt": "string",
+    "description": "string",
+    "meta": "string[]",
+    "badge": "string",
+    "source": "object",
+    "label": "string"
+  },
+  "sourceKeys": [
+    "label",
+    "url"
+  ],
+  "requiredSourceKeys": [
+    "url"
+  ],
+  "sourceFieldTypes": {
+    "label": "string",
+    "url": "string"
+  },
+  "v2BlockKeys": [
+    "version",
+    "layout",
+    "title",
+    "items",
+    "ratio",
+    "divider",
+    "focus"
+  ],
+  "baseSchemaKeys": [
+    "version",
+    "layout",
+    "title",
+    "items"
+  ],
+  "requiredBlockKeys": [
+    "version",
+    "layout",
+    "items"
+  ],
+  "blockFieldTypes": {
+    "version": 2,
+    "layout": "string",
+    "title": "string",
+    "items": "array"
+  },
+  "itemFieldLimits": {
+    "title": 200,
+    "alt": 500,
+    "description": 3000,
+    "badge": 80,
+    "label": 200,
+    "sourceLabel": 200
+  },
+  "blockTitleMaxLength": 200,
+  "metaLimits": {
+    "maxEntries": 6,
+    "maxLength": 200
+  },
+  "specLimits": {
+    "minRows": 1,
+    "maxRows": 12,
+    "kMaxLength": 200,
+    "vMaxLength": 500
+  },
+  "pointLimits": {
+    "minPoints": 1,
+    "maxPoints": 12,
+    "textMaxLength": 500,
+    "nMin": 1,
+    "nMax": 99,
+    "coordinateMin": 0,
+    "coordinateMax": 1
+  },
+  "itemRowShapes": {
+    "specs": {
+      "keys": [
+        "k",
+        "v",
+        "accent"
+      ],
+      "requiredKeys": [
+        "k",
+        "v"
+      ],
+      "types": {
+        "k": "string",
+        "v": "string",
+        "accent": "bool"
+      },
+      "rowNoun": "rows"
+    },
+    "points": {
+      "keys": [
+        "x",
+        "y",
+        "n",
+        "text"
+      ],
+      "requiredKeys": [
+        "x",
+        "y",
+        "text"
+      ],
+      "types": {
+        "x": "number",
+        "y": "number",
+        "n": "int",
+        "text": "string"
+      },
+      "rowNoun": ""
+    }
+  },
+  "imageRefSchemes": [
+    "HTTP(S)",
+    "/files/",
+    "/api/v1/"
+  ],
+  "imageRefAssetScheme": "assets://",
+  "layouts": [
+    {
+      "layout": "list",
+      "purpose": "Numbered ordered list of image cards.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count} items ({shortPurpose})",
+      "shortPurpose": "thumbnail + copy",
+      "introducedInVersion": 1,
+      "minItems": 1,
+      "maxItems": 12,
+      "extraItemKeys": [],
+      "requiredItemField": null,
+      "requiresItemTitle": false,
+      "allowsRatio": true,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "gallery",
+      "purpose": "Unnumbered grid of image cards for a peer set.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count} items ({shortPurpose})",
+      "shortPurpose": "grid",
+      "introducedInVersion": 1,
+      "minItems": 1,
+      "maxItems": 12,
+      "extraItemKeys": [],
+      "requiredItemField": null,
+      "requiresItemTitle": false,
+      "allowsRatio": true,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "figure",
+      "purpose": "Exactly one image at its natural aspect ratio, with a caption.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count}, {tail}",
+      "tail": "natural ratio",
+      "introducedInVersion": 1,
+      "minItems": 1,
+      "maxItems": 1,
+      "extraItemKeys": [],
+      "requiredItemField": null,
+      "requiresItemTitle": false,
+      "allowsRatio": false,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "compare",
+      "purpose": "Exactly two labelled images shown side by side, optionally divided.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count} items, each requires {field}:{fieldType}",
+      "introducedInVersion": 2,
+      "minItems": 2,
+      "maxItems": 2,
+      "extraItemKeys": [
+        "label"
+      ],
+      "requiredItemField": "label",
+      "requiresItemTitle": false,
+      "allowsRatio": true,
+      "allowsFocus": false,
+      "allowsDivider": true,
+      "dividerDefault": true
+    },
+    {
+      "layout": "sequence",
+      "purpose": "Ordered steps numbered 01, 02, ... with at most one emphasized step.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count} items{qualifier}, each requires {field}:{fieldType}",
+      "qualifier": " in order",
+      "introducedInVersion": 2,
+      "minItems": 2,
+      "maxItems": 12,
+      "extraItemKeys": [],
+      "requiredItemField": null,
+      "requiresItemTitle": true,
+      "allowsRatio": true,
+      "allowsFocus": true,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "spec",
+      "purpose": "Cards that each carry a key/value specification table, with an optional image.",
+      "requiresItemImage": false,
+      "promptTemplate": "{count} items, each requires {field}:{rowCount} {rowShape}",
+      "introducedInVersion": 2,
+      "minItems": 1,
+      "maxItems": 12,
+      "extraItemKeys": [
+        "specs"
+      ],
+      "requiredItemField": "specs",
+      "requiresItemTitle": false,
+      "allowsRatio": true,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "annotate",
+      "purpose": "Exactly one image carrying numbered pins and a matching legend.",
+      "requiresItemImage": true,
+      "promptTemplate": "{count} item with {field}:{rowCount} {rowShape}",
+      "introducedInVersion": 2,
+      "minItems": 1,
+      "maxItems": 1,
+      "extraItemKeys": [
+        "points"
+      ],
+      "requiredItemField": "points",
+      "requiresItemTitle": false,
+      "allowsRatio": false,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "video",
+      "purpose": "Cards that each play a video, with optional copy.",
+      "requiresItemImage": false,
+      "promptTemplate": "{count} items, each requires {field}:{fieldType} (a direct video URL, /files/ path or assets:// ref)",
+      "introducedInVersion": 2,
+      "minItems": 1,
+      "maxItems": 12,
+      "extraItemKeys": [
+        "video"
+      ],
+      "requiredItemField": "video",
+      "requiresItemTitle": false,
+      "allowsRatio": false,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    },
+    {
+      "layout": "audio",
+      "purpose": "Cards that each play an audio track, with optional copy.",
+      "requiresItemImage": false,
+      "promptTemplate": "{count} items, each requires {field}:{fieldType} (a direct audio URL, /files/ path or assets:// ref)",
+      "introducedInVersion": 2,
+      "minItems": 1,
+      "maxItems": 12,
+      "extraItemKeys": [
+        "audio"
+      ],
+      "requiredItemField": "audio",
+      "requiresItemTitle": false,
+      "allowsRatio": false,
+      "allowsFocus": false,
+      "allowsDivider": false,
+      "dividerDefault": false
+    }
+  ]
+}

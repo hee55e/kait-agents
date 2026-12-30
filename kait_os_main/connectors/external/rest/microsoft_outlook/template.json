@@ -1,0 +1,268 @@
+{
+  "connector_id": "microsoft_outlook",
+  "display_name": "Microsoft Outlook",
+  "description": "Outlook 메일과 캘린더 데이터를 읽고 작성합니다.",
+  "base_url": "https://graph.microsoft.com/v1.0",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "outlook_list_messages",
+      "display_name": "Outlook - 메일 목록",
+      "description": "받은 편지함의 메일 목록을 조회합니다.",
+      "endpoint": "/me/messages",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "integer",
+            "description": "반환할 메일 수",
+            "default": 20
+          },
+          "filter": {
+            "type": "string",
+            "description": "OData 필터 (예: isRead eq false)"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "정렬 기준 (예: receivedDateTime desc)",
+            "default": "receivedDateTime desc"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드들 (콤마 구분)",
+            "default": "id,subject,from,receivedDateTime,isRead,bodyPreview"
+          }
+        }
+      },
+      "response_path": "$.value"
+    },
+    {
+      "name": "outlook_get_message",
+      "display_name": "Outlook - 메일 상세",
+      "description": "특정 메일의 상세 내용을 조회합니다.",
+      "endpoint": "/me/messages/${message_id}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "메일 ID"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "id,subject,from,toRecipients,body,receivedDateTime"
+          }
+        },
+        "required": ["message_id"]
+      }
+    },
+    {
+      "name": "outlook_send_mail",
+      "display_name": "Outlook - 메일 발송",
+      "description": "새 이메일을 작성하고 발송합니다.",
+      "endpoint": "/me/sendMail",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "description": "수신자 이메일 주소 목록",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string",
+            "description": "메일 제목"
+          },
+          "body": {
+            "type": "string",
+            "description": "메일 본문 (HTML 또는 텍스트)"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": ["Text", "HTML"],
+            "default": "Text",
+            "description": "본문 형식"
+          },
+          "cc": {
+            "type": "array",
+            "description": "참조 수신자",
+            "items": {
+              "type": "string"
+            }
+          },
+          "save_to_sent": {
+            "type": "boolean",
+            "description": "보낸 편지함에 저장 여부",
+            "default": true
+          }
+        },
+        "required": ["to", "subject", "body"]
+      },
+      "body_template": {
+        "message": {
+          "subject": "${subject}",
+          "body": {
+            "contentType": "${content_type}",
+            "content": "${body}"
+          },
+          "toRecipients": "${to}",
+          "ccRecipients": "${cc}"
+        },
+        "saveToSentItems": "${save_to_sent}"
+      }
+    },
+    {
+      "name": "outlook_reply_mail",
+      "display_name": "Outlook - 메일 답장",
+      "description": "메일에 답장합니다.",
+      "endpoint": "/me/messages/${message_id}/reply",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "원본 메일 ID"
+          },
+          "comment": {
+            "type": "string",
+            "description": "답장 내용"
+          }
+        },
+        "required": ["message_id", "comment"]
+      },
+      "body_template": {
+        "comment": "${comment}"
+      }
+    },
+    {
+      "name": "outlook_list_events",
+      "display_name": "Outlook - 일정 목록",
+      "description": "캘린더 일정을 조회합니다.",
+      "endpoint": "/me/events",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "integer",
+            "description": "반환할 일정 수",
+            "default": 20
+          },
+          "filter": {
+            "type": "string",
+            "description": "OData 필터"
+          },
+          "orderby": {
+            "type": "string",
+            "description": "정렬 기준",
+            "default": "start/dateTime"
+          },
+          "select": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "id,subject,start,end,location,organizer"
+          }
+        }
+      },
+      "response_path": "$.value"
+    },
+    {
+      "name": "outlook_create_event",
+      "display_name": "Outlook - 일정 생성",
+      "description": "새 캘린더 일정을 생성합니다.",
+      "endpoint": "/me/events",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "일정 제목"
+          },
+          "start_datetime": {
+            "type": "string",
+            "description": "시작 시간 (ISO 8601 형식)"
+          },
+          "end_datetime": {
+            "type": "string",
+            "description": "종료 시간 (ISO 8601 형식)"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "시간대",
+            "default": "Asia/Seoul"
+          },
+          "location": {
+            "type": "string",
+            "description": "장소"
+          },
+          "body": {
+            "type": "string",
+            "description": "일정 설명"
+          },
+          "attendees": {
+            "type": "array",
+            "description": "참석자 이메일 목록",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["subject", "start_datetime", "end_datetime"]
+      },
+      "body_template": {
+        "subject": "${subject}",
+        "start": {
+          "dateTime": "${start_datetime}",
+          "timeZone": "${timezone}"
+        },
+        "end": {
+          "dateTime": "${end_datetime}",
+          "timeZone": "${timezone}"
+        },
+        "location": {
+          "displayName": "${location}"
+        },
+        "body": {
+          "contentType": "Text",
+          "content": "${body}"
+        },
+        "attendees": "${attendees}"
+      }
+    },
+    {
+      "name": "outlook_search_mail",
+      "display_name": "Outlook - 메일 검색",
+      "description": "메일을 검색합니다.",
+      "endpoint": "/me/messages",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "검색어 ($search 쿼리)"
+          },
+          "top": {
+            "type": "integer",
+            "description": "반환할 결과 수",
+            "default": 20
+          }
+        },
+        "required": ["search"]
+      },
+      "response_path": "$.value"
+    }
+  ]
+}

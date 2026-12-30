@@ -1,0 +1,109 @@
+{
+  "name": "discord_edit_message",
+  "display_name": "Discord - Edit Message",
+  "description": "Discord 메시지를 수정합니다. 봇이 전송한 메시지의 내용이나 임베드를 변경할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "메시지가 있는 채널 ID"
+      },
+      "message_id": {
+        "type": "string",
+        "description": "수정할 메시지 ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "새로운 메시지 내용 (최대 2000자)"
+      },
+      "embeds": {
+        "type": "array",
+        "description": "새로운 임베드 메시지 배열 (선택사항)",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "integer"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "inline": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "description": "수정된 메시지 ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "수정된 메시지 내용"
+      },
+      "edited_timestamp": {
+        "type": "string",
+        "description": "수정 시간 (ISO 8601)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "content": "${inputs.content}",
+      "embeds": "${inputs.embeds}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "메시지 내용 수정",
+        "input": {
+          "channel_id": "1234567890",
+          "message_id": "9876543210",
+          "content": "수정된 메시지 내용입니다."
+        }
+      }
+    ]
+  }
+}

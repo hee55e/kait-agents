@@ -1,0 +1,99 @@
+{
+  "name": "gitlab_list_merge_requests",
+  "display_name": "GitLab List Merge Requests",
+  "description": "List merge requests in a GitLab project.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "gitlab",
+    "merge-request",
+    "review",
+    "devops"
+  ],
+  "icon_url": "/tool-icons/external/gitlab.svg",
+  "env_keys": [
+    "GITLAB_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://gitlab.com/api/v4/projects/{project_id}/merge_requests",
+    "method": "GET",
+    "headers": {
+      "PRIVATE-TOKEN": "${env.GITLAB_TOKEN}"
+    },
+    "query_params": {
+      "state": "${inputs.state}",
+      "search": "${inputs.search}",
+      "scope": "${inputs.scope}",
+      "per_page": "${inputs.per_page}",
+      "page": "${inputs.page}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project ID or URL-encoded path"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "opened",
+          "closed",
+          "locked",
+          "merged",
+          "all"
+        ],
+        "default": "opened",
+        "description": "Merge request state filter"
+      },
+      "search": {
+        "type": "string",
+        "description": "Search keyword"
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "created_by_me",
+          "assigned_to_me",
+          "all"
+        ],
+        "default": "all",
+        "description": "Scope filter"
+      },
+      "per_page": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Items per page"
+      },
+      "page": {
+        "type": "integer",
+        "default": 1,
+        "minimum": 1,
+        "description": "Page number"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "name": "List opened MRs",
+      "input": {
+        "project_id": "12345678",
+        "state": "opened",
+        "per_page": 20
+      }
+    }
+  ]
+}

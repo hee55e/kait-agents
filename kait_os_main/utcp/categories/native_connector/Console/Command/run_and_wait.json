@@ -1,0 +1,407 @@
+{
+  "name": "run_and_wait",
+  "display_name": "Run And Wait",
+  "description": "Execute a command or bounded one-off script and wait for completed stdout/stderr, exit-code, or timeout evidence. Use available libraries to analyze data or dependencies, implement and compare algorithms, simulate cases, reproduce bugs, test invariants, run regressions, or verify generated work. Prefer targeted read-only probes; clean up only temporary artifacts you created and preserve user files, source, and decisive evidence. Uses the same runtime as `shell`; intentionally long work belongs in run_command/background, and timeout does not silently promote. This call blocks the conversation until it returns, so it is for work expected to finish within seconds: a large timeout does not make long work safe, it only hides the block.",
+  "version": "1.2.0",
+  "category": "system",
+  "tags": [
+    "shell",
+    "command",
+    "verification",
+    "capture",
+    "analysis",
+    "algorithm",
+    "debugging",
+    "simulation"
+  ],
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0
+  },
+  "icon_url": "/tool-icons/system/shell.svg",
+  "tool_provider": {
+    "provider_type": "shell"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string",
+        "description": "Command to execute. Provide `command` or `script_text`."
+      },
+      "script_text": {
+        "type": "string",
+        "description": "One-shot script source for bounded analysis, simulation, algorithm comparison, bug reproduction, or invariant checks without shell-specific heredoc syntax. Use available libraries, print decisive evidence markers, and clean up only temporary artifacts you created."
+      },
+      "stdin_text": {
+        "type": "string",
+        "description": "One-shot stdin payload written before execution continues. The tool closes stdin after writing. Can be combined with script_text; then script_text is executed from a temporary script file and this value is delivered as process stdin."
+      },
+      "script_language": {
+        "type": "string",
+        "description": "Script language for `script_text` such as python, powershell, bash, or sh. Do not combine with command; implicit bash/sh on Windows requires an explicit interpreter/profile."
+      },
+      "interpreter": {
+        "type": "string",
+        "description": "Optional interpreter command for `script_text`, for example `python`, `py -3`, `pwsh`, or `bash`. Do not combine with command."
+      },
+      "cwd": {
+        "type": "string",
+        "description": "Working directory",
+        "default": "."
+      },
+      "timeout": {
+        "type": "integer",
+        "description": "Timeout in seconds. Execution deadline for foreground run_and_wait work; if the process exceeds this deadline, return a timeout result.",
+        "default": 60
+      },
+      "env": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "env_overlay": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "inherit_env": {
+        "type": "boolean",
+        "default": true
+      },
+      "env_policy": {
+        "type": "object",
+        "properties": {
+          "reject_empty_path": {
+            "type": "boolean",
+            "default": true
+          },
+          "allow_explicit_env_reset": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "profile": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "win_utf8",
+          "win_cmd",
+          "win_powershell",
+          "posix"
+        ],
+        "default": "auto"
+      },
+      "encoding": {
+        "type": "string",
+        "default": "auto"
+      },
+      "capture_path": {
+        "type": "string",
+        "description": "Optional transcript file path."
+      },
+      "capture_streams": {
+        "type": "string",
+        "enum": [
+          "combined",
+          "stdout",
+          "stderr"
+        ],
+        "default": "combined"
+      },
+      "overwrite_capture": {
+        "type": "boolean",
+        "default": true
+      },
+      "return_logs_tail": {
+        "type": "integer",
+        "description": "Tail size per stream in characters. Truncated output is persisted and returned through persisted_output_path for recovery.",
+        "default": 4000,
+        "minimum": 0,
+        "maximum": 200000
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Normalized shell action that produced this result."
+      },
+      "action_outcome": {
+        "type": "object",
+        "description": "Compact control-action outcome summary. For kill, this reports whether the kill request itself was applied separately from the subprocess exit outcome.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auto_background": {
+        "type": "boolean",
+        "description": "True when the command was auto-promoted to background after the foreground threshold."
+      },
+      "capture_error": {
+        "type": "string",
+        "description": "Capture file failure detail when capture_path could not be written."
+      },
+      "capture_path": {
+        "type": "string"
+      },
+      "command_id": {
+        "type": "string",
+        "description": "Background command ID returned only for compatibility/internal explicit-yield cases where run_and_wait returned a background handle instead of a final foreground result."
+      },
+      "command_success": {
+        "type": "boolean",
+        "description": "Terminal business outcome for completed/failed/terminated foreground results. In compatibility/internal explicit-yield cases where a background handle is returned, false means the command is still pending and follow-up status/logs polling is required, not that the command failed."
+      },
+      "durability_mode": {
+        "type": "string",
+        "description": "Background command durability mode, such as ledger or memory_compat."
+      },
+      "durability_warning": {
+        "type": "string",
+        "description": "Background command durability warning when ledger recovery degraded."
+      },
+      "duration_ms": {
+        "type": "integer"
+      },
+      "started_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution started."
+      },
+      "completed_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution reached a terminal state. Omitted while still running."
+      },
+      "dependency_recovery": {
+        "type": "object",
+        "description": "Diagnostic-only guidance for a failed Python command's final stderr import exception. No interpreter probes, installations, or command retries are performed. Any install or rerun requires a separate explicit invocation subject to normal tool policy; interpreter references are not verified executables.",
+        "properties": {
+          "kind": {"type": "string", "enum": ["python_missing_module"]},
+          "import_name": {"type": "string"},
+          "package_name": {"type": "string"},
+          "automatic_install": {"type": "boolean", "const": false},
+          "recommended_action": {"type": "string", "const": "inspect_project_environment"},
+          "next_step": {"type": "string", "description": "Read-only recovery to try first. The installation recommendation applies only if installation is still needed."},
+          "environment_mismatch": {"type": "boolean"},
+          "package_name_status": {"type": "string", "enum": ["resolved", "unresolved"]},
+          "environment": {"type": "object", "additionalProperties": true}
+        },
+        "required": ["kind", "import_name", "automatic_install", "recommended_action", "environment_mismatch", "package_name_status", "environment"],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "execution_contract": {
+        "type": "string",
+        "enum": [
+          "foreground_command",
+          "background_command_start",
+          "background_command_status",
+          "background_command_logs",
+          "background_command_input",
+          "background_command_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "High-level execution/result contract shape. Separates foreground command output, background polling projections, input/control receipts, and tool errors."
+      },
+      "exit_code": {
+        "type": "integer"
+      },
+      "heartbeat": {
+        "type": "object",
+        "description": "Compact runtime heartbeat when foreground execution is promoted to background or full runtime metadata is returned.",
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      },
+      "output_preview_chars": {
+        "type": "integer",
+        "description": "Returned inline preview/tail character budget for this call when raw output is persisted."
+      },
+      "persisted_output_error": {
+        "type": "string",
+        "description": "Persistence failure detail when large output could not be materialized."
+      },
+      "persisted_output_path": {
+        "type": "string",
+        "description": "Workspace path containing the full large-output transcript."
+      },
+      "persisted_output_size": {
+        "type": "integer",
+        "description": "Character count of the full combined persisted shell output before persistence truncation."
+      },
+      "persisted_output_truncated": {
+        "type": "boolean",
+        "description": "True when output exceeded the runtime persisted-artifact cap and the persisted file itself contains a head/tail truncation marker."
+      },
+      "process_outcome": {
+        "type": "object",
+        "description": "Compact subprocess outcome summary for control actions such as kill.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "exit_reason": {
+            "type": "string"
+          },
+          "terminated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "process_supervision": {
+        "type": "object",
+        "description": "Compact supervision summary, including escaped/detached child detection after foreground command exit.",
+        "additionalProperties": true
+      },
+      "process_tree": {
+        "type": "object",
+        "description": "Full process-tree supervision evidence returned with view=full. Compact responses use process_supervision instead.",
+        "additionalProperties": true
+      },
+      "interpreter_executable": {
+        "type": "string",
+        "description": "Resolved Python executable used by script_text/stdin Python execution. Present when the interpreter could be verified."
+      },
+      "profile": {
+        "type": "string",
+        "description": "Resolved shell profile this command actually ran under (e.g. powershell, win_cmd, git_bash, wsl, posix). Ground truth for shell idioms - trust this over any assumption, especially with the auto profile."
+      },
+      "raw_output_available": {
+        "type": "boolean",
+        "description": "True when large raw output is available through persisted_output_path."
+      },
+      "resolved_cwd": {
+        "type": "string",
+        "description": "Final working directory actually used after relative-path, mount, sandbox, and policy resolution."
+      },
+      "shell_result_kind": {
+        "type": "string",
+        "enum": [
+          "foreground_result",
+          "background_start",
+          "background_status",
+          "background_logs",
+          "background_input",
+          "background_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "Stable result discriminator for shell consumers. Use this before inferring from action/status/command_id."
+      },
+      "status": {
+        "type": "string"
+      },
+      "stderr_tail": {
+        "type": "string"
+      },
+      "stderr_truncated": {
+        "type": "boolean"
+      },
+      "stdout_tail": {
+        "type": "string"
+      },
+      "stdout_truncated": {
+        "type": "boolean"
+      },
+      "supervision_warning": {
+        "type": "string",
+        "description": "Warning when process supervision detects residual escaped children or related best-effort findings."
+      },
+      "timeout": {
+        "type": "boolean",
+        "description": "True when execution timed out before the command completed."
+      },
+      "tool_error": {
+        "type": "string"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "wait_ms_before_async": {
+        "type": "integer",
+        "description": "Auto-background threshold that triggered promotion; default is 15000 (15 seconds)."
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Run test suite and keep transcript",
+      "input": {
+        "command": "pytest -q",
+        "cwd": ".",
+        "capture_path": "artifacts/pytest.log",
+        "return_logs_tail": 6000
+      }
+    }
+  ]
+}

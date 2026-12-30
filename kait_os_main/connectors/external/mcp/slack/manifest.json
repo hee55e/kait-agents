@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "connector_id": "slack",
+  "display_name": "Slack",
+  "description": "Connect a Slack user account to Slack's official hosted MCP server. Bot and app-level credentials remain owned by the separate Messenger runtime.",
+  "icon_url": "https://a.slack-edge.com/80588/marketing/img/icons/icon_slack_hash_colored.png",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_user_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "preserve_if_omitted",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256",
+        "selectable": true
+      }
+    ]
+  },
+  "availability": {
+    "status": "live_unverified",
+    "selectable": true,
+    "reason": "Official hosted MCP metadata and user-delegated OAuth contract are source-verified, but a deployment Slack app, consent, refresh rotation, and authenticated MCP discovery remain provider-live unverified."
+  },
+  "authorization_url": "https://slack.com/oauth/v2_user/authorize",
+  "token_url": "https://slack.com/api/oauth.v2.user.access",
+  "oauth_issuer": "https://mcp.slack.com",
+  "oauth_resource": "https://mcp.slack.com/mcp",
+  "protected_resource_metadata_url": "https://mcp.slack.com/.well-known/oauth-protected-resource",
+  "user_scopes": [
+    "search:read.public",
+    "search:read.private",
+    "search:read.mpim",
+    "search:read.im",
+    "search:read.files",
+    "search:read.users",
+    "chat:write",
+    "channels:history",
+    "groups:history",
+    "mpim:history",
+    "im:history",
+    "canvases:read",
+    "canvases:write",
+    "users:read",
+    "users:read.email",
+    "reactions:write",
+    "reactions:read",
+    "emoji:read",
+    "files:read",
+    "channels:write",
+    "groups:write",
+    "im:write",
+    "mpim:write",
+    "channels:read",
+    "groups:read",
+    "mpim:read",
+    "lists:read",
+    "lists:write",
+    "files:write"
+  ],
+  "client_id_env": "SLACK_CLIENT_ID",
+  "client_secret_env": "SLACK_CLIENT_SECRET",
+  "redirect_uri_env": "SLACK_OAUTH_REDIRECT_URI",
+  "redirect_uri_https_only": true,
+  "require_explicit_redirect_uri": true,
+  "force_include_redirect_uri": true,
+  "token_request_auth_method": "client_secret_post",
+  "token_request_body_format": "form",
+  "use_pkce": true,
+  "post_oauth_tool_registration": true,
+  "token_env": "SLACK_USER_TOKEN",
+  "access_token_env": "SLACK_USER_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://mcp.slack.com/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://mcp.slack.com/mcp"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://slack.com/api/oauth.v2.user.access",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "client_auth_method": "client_secret_post",
+    "body_format": "form",
+    "token_field_names": {
+      "access_token": "SLACK_USER_TOKEN",
+      "refresh_token": "SLACK_USER_REFRESH_TOKEN",
+      "expires_at": "SLACK_USER_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "slack",
+    "preferred_surface": "hosted_mcp",
+    "official_mcp_url": "https://mcp.slack.com/mcp",
+    "documentation_url": "https://docs.slack.dev/ai/slack-mcp-server/",
+    "research_note": "KAIT DOCS/source/connector_auth_application_ownership_and_hosted_mcp_matrix_2026-08-03.md",
+    "runtime_boundary": {
+      "hosted_mcp_credential": "slack_user_access_token",
+      "bot_runtime_owner": "native-messenger",
+      "bot_credentials_accepted": false,
+      "app_level_credentials_accepted": false
+    },
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://api.slack.com/apps",
+        "documentation_url": "https://docs.slack.dev/ai/slack-mcp-server/",
+        "protected_resource_metadata": "https://mcp.slack.com/.well-known/oauth-protected-resource",
+        "authorization_server_metadata": "https://mcp.slack.com/.well-known/oauth-authorization-server"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": false,
+        "exact_match_required": true
+      },
+      "instructions": [
+        "A deployment administrator must configure the fixed Slack application and exact KAIT callback URI.",
+        "Choose account connection to authorize a Slack user token for the hosted MCP scope set.",
+        "Use native-messenger for Slack bot/event/Socket Mode credentials; those credentials are never accepted by this hosted MCP connector."
+      ]
+    },
+    "runtime_notes": [
+      "Slack does not advertise Dynamic Client Registration for this endpoint.",
+      "This connector sends only the user-delegated OAuth access token as the hosted MCP Bearer credential."
+    ]
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "name": "admin",
+  "display_name": "Admin",
+  "description": "Admin runtime lifecycle control and backend log inspection. Use it as an architecture-owner dogfooding surface: operate with maximal brevity and efficiency, and immediately flag any generally useless or noisy result and cross-system workflow friction encountered as an architecture improvement requirement.",
+  "version": "2.1.5",
+  "category": "admin",
+  "tags": [
+    "admin",
+    "native_connector",
+    "runtime",
+    "logs"
+  ],
+  "metadata": {
+    "requires_db": true,
+    "output_type": "json",
+    "tool_timeout_seconds": 0,
+    "admin_only": true,
+    "structured_failure_passthrough": true,
+    "connector_id": "native-admin",
+    "connector_type": "native",
+    "connector_display_name": "Admin Control",
+    "input_validation_mode": "lenient",
+    "default_actions": [
+      "backend_logs",
+      "runtime_refresh",
+      "process_restart",
+      "restart_status",
+      "emergency_stop_all",
+      "resume_messenger_ingress",
+      "resume_interrupted_execution"
+    ],
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "backend_logs": {
+          "fields": [
+            "action",
+            "logs"
+          ],
+          "additionalProperties": false,
+          "description": "Read the bounded, redacted KAIT Problems trace by default; dashboard and all are explicit raw/shared-log drilldowns."
+        },
+        "runtime_refresh": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Refresh live runtime registries and caches without restarting the process."
+        },
+        "process_restart": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Run the guarded managed-restart lifecycle with confirmation, idempotency, continuity preflight, persisted operation state, and readiness observation."
+        },
+        "restart_status": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Without operation_id, read the DB's active managed-restart operation only; absence does not prove a manual restart or runtime health. With an ID, read that durable operation and allow only proof-constrained successor completion. Filesystem history and supervisor readiness are advisory, never lifecycle completion or completion of the caller's broader objective."
+        },
+        "emergency_stop_all": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Break-glass interruption requiring EMERGENCY_STOP_ALL, a non-empty reason, and at least one enabled stop scope."
+        },
+        "resume_messenger_ingress": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Resume globally paused messenger ingress and rehydrate eligible durable runtime listeners; partial listener recovery is reported as failure."
+        },
+        "resume_interrupted_execution": {
+          "fields": [
+            "action",
+            "runtime"
+          ],
+          "additionalProperties": false,
+          "description": "Resume one named interrupted execution on an explicit Owner request. Requires execution_id and confirm='RESUME'; dry_run defaults to true and applies no effects. This is the only path to a session stranded by a restart refusal that recovery wrote itself, because the automatic scan needs durable evidence beyond its own last journal row. It never widens automatic admission, so no dead session resumes on its own. A claim is not task completion."
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.admin",
+    "function": "admin"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "backend_logs",
+          "runtime_refresh",
+          "process_restart",
+          "restart_status",
+          "emergency_stop_all",
+          "resume_messenger_ingress",
+          "resume_interrupted_execution"
+        ]
+      },
+      "runtime": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "default": null,
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "enum": [
+              "RESTART",
+              "EMERGENCY_STOP_ALL",
+              "RESUME"
+            ],
+            "description": "process_restart requires RESTART even for dry_run=true; emergency_stop_all requires EMERGENCY_STOP_ALL; resume_interrupted_execution requires RESUME. A literal is not Owner approval for an actual restart, stop, or resume."
+          },
+          "sync_context_filters": {
+            "type": "boolean",
+            "default": true
+          },
+          "pause_messenger_ingress": {
+            "type": "boolean",
+            "default": true
+          },
+          "cancel_active_executions": {
+            "type": "boolean",
+            "default": true
+          },
+          "cancel_inprocess_tasks": {
+            "type": "boolean",
+            "default": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 160
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": true,
+            "description": "process_restart only; defaults true (plan only, still requires confirm=RESTART). dry_run=false executes a restart and requires separate Owner approval."
+          },
+          "terminate_current": {
+            "type": "boolean",
+            "default": false
+          },
+          "exit_delay_ms": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 10000,
+            "default": 1200
+          },
+          "wait_for_ready": {
+            "type": "boolean",
+            "default": true
+          },
+          "healthcheck_url": {
+            "type": "string"
+          },
+          "healthcheck_timeout_seconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 600,
+            "default": 90
+          },
+          "healthcheck_interval_seconds": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 10.0,
+            "default": 1.0
+          },
+          "completion_mode": {
+            "type": "string",
+            "enum": [
+              "inline",
+              "deferred_after_restart"
+            ],
+            "default": "inline"
+          },
+          "operation_id": {
+            "type": "string",
+            "description": "Exact managed-restart ID for restart_status. Omit to inspect only the current active DB operation, not recent filesystem history."
+          },
+          "execution_id": {
+            "type": "string",
+            "description": "Exact interrupted execution UUID for resume_interrupted_execution. Required there; there is no scan mode."
+          }
+        },
+        "additionalProperties": false
+      },
+      "logs": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "DEBUG",
+              "INFO",
+              "WARNING",
+              "ERROR",
+              "CRITICAL",
+              "WARNING_AND_ABOVE"
+            ],
+            "default": "ALL"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "full"
+            ],
+            "default": "compact"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "dashboard",
+              "problem_trace",
+              "all"
+            ],
+            "default": "problem_trace",
+            "description": "Defaults to the KAIT Problems engine problem trace. Use dashboard only for the shared/current raw log stream, or all when a combined drilldown is required."
+          },
+          "contains": {
+            "type": "string"
+          },
+          "logger_prefix": {
+            "type": "string"
+          },
+          "since_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 604800,
+            "default": 0
+          },
+          "before_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "execution_id": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "response_id": {
+            "type": "string"
+          },
+          "openai_response_id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "response_status": {
+            "type": "string"
+          },
+          "exclude_query_echoes": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_message_chars": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 200000,
+            "default": 1200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "examples": [
+    {
+      "name": "Read recent backend errors",
+      "input": {
+        "action": "backend_logs",
+        "logs": {
+          "level": "WARNING_AND_ABOVE",
+          "limit": 50
+        }
+      }
+    },
+    {
+      "name": "Refresh runtime registries",
+      "input": {
+        "action": "runtime_refresh",
+        "runtime": {
+          "sync_context_filters": true
+        }
+      }
+    },
+    {
+      "name": "Inspect restart status",
+      "input": {
+        "action": "restart_status",
+        "runtime": {
+          "operation_id": "restart-operation-id"
+        }
+      }
+    }
+  ],
+  "icon_url": "/tool-icons/system/status.svg"
+}

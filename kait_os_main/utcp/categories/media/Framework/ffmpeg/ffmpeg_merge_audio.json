@@ -1,0 +1,87 @@
+{
+  "name": "ffmpeg_merge_audio",
+  "display_name": "FFmpeg Merge Audio to Video",
+  "description": "Replace or add audio track to video file.\n\nCan replace existing audio or add as additional track.\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "audio",
+    "merge",
+    "combine",
+    "replace"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {video_input} -i {audio_input} -c:v copy -c:a aac -map 0:v:0 -map 1:a:0 {extra_args} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "audio_input": {
+        "type": "string",
+        "description": "Input audio file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      },
+      "extra_args": {
+        "type": "string",
+        "description": "Additional arguments (e.g., -shortest to match shorter duration)",
+        "default": "-shortest"
+      }
+    },
+    "required": [
+      "video_input",
+      "audio_input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Replace audio in video",
+      "input": {
+        "video_input": "C:/Videos/silent_video.mp4",
+        "audio_input": "C:/Audio/music.mp3",
+        "output": "C:/Videos/video_with_music.mp4"
+      }
+    },
+    {
+      "name": "Add voiceover to video",
+      "input": {
+        "video_input": "C:/Videos/presentation.mp4",
+        "audio_input": "C:/Audio/voiceover.wav",
+        "output": "C:/Videos/presentation_narrated.mp4",
+        "extra_args": ""
+      }
+    }
+  ]
+}

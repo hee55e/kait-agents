@@ -1,0 +1,90 @@
+@layer components {
+/* ========================================
+     Gradient Elements
+     ======================================== */
+
+  /* Nebula drift background - animated cosmic gradient */
+  .nebula-drift {
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 30%, oklch(0.35 0.15 280 / 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 40% at 80% 70%, oklch(0.30 0.12 220 / 0.3) 0%, transparent 50%),
+      radial-gradient(ellipse 100% 80% at 50% 50%, oklch(0.25 0.10 250 / 0.2) 0%, transparent 60%);
+    background-size: 200% 200%;
+    animation: nebulaDrift 20s ease-in-out infinite;
+  }
+
+  @keyframes nebulaDrift {
+
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* ========================================
+     Glass Components - Premium UI
+     Uses token system: no hardcoded blur/color values.
+     ======================================== */
+  .glass-panel {
+    background-color: var(--glass-bg);
+    backdrop-filter: var(--kait-surface-blur);
+    -webkit-backdrop-filter: var(--kait-surface-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Floating Island - iOS-style tool palette */
+  .floating-island {
+    background: var(--glass-bg-heavy);
+    backdrop-filter: var(--kait-surface-blur-heavy);
+    -webkit-backdrop-filter: var(--kait-surface-blur-heavy);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-md),
+      0 0 0 1px oklch(1 0 0 / 0.03) inset;
+  }
+
+  /* ========================================
+     Gradient Text & Elements
+     ======================================== */
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-purple-blue {
+    background: var(--gradient-purple-blue);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .border-gradient {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--bg-primary), var(--bg-primary)) padding-box,
+      var(--gradient-primary) border-box;
+    border-radius: var(--radius-card);
+  }
+
+  /* ========================================
+     Glow Elements
+     ======================================== */
+  .glow-purple {
+    box-shadow: var(--glow-purple);
+  }
+
+  .glow-green {
+    box-shadow: var(--glow-green);
+  }
+
+  /* ========================================
+     Selection & Active States with Glow
+     ======================================== */
+
+}

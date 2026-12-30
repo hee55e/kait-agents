@@ -1,0 +1,138 @@
+{
+  "name": "Context Assembly Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "이번 턴 컨텍스트가 어떻게 조립되었는지를 자기서술합니다. 유효 필터 순서, 각 필터의 활성화 계보, 캐시 경계, 조립 프로세스와 코드 신선도를 유효값 기준으로 주입합니다. 진단용이며 자기 관측 한계를 명시합니다.",
+  "entry_point": "context_assembly_filter.py",
+  "class_name": "ContextAssemblyFilter",
+  "filter_type": "context_assembly",
+  "recommended": false,
+
+  "selection_policy": "selectable",
+  "output_type": "system_prompt_parts",
+  "icon": "layers",
+  "tags": [
+    "context",
+    "assembly",
+    "introspection",
+    "diagnostic",
+    "activation-trace",
+    "cache"
+  ],
+  "features": [
+    "유효 필터 순서와 위치를 activation trace 기준으로 주입",
+    "각 필터의 output_type·cacheable·cache_scope를 manifest에서 조회해 주입",
+    "dirty 필터와 자기 자신을 flags로 표시",
+    "활성화 계보(activation_kind/reason/source/action) 주입",
+    "캐시 경계(stable/volatile) 분류 주입",
+    "조립 프로세스 이름·pid·시작시각·모듈 mtime·code_staleness 주입",
+    "자기 관측 한계를 boundary 규칙으로 명시",
+    "max_chars 초과 시 XML을 자르지 않고 블록 단위로 축약"
+  ],
+  "config": {
+    "enabled": true,
+    "show_order": true,
+    "show_activation": true,
+    "show_cache": true,
+    "show_process": true,
+    "show_boundary": true,
+    "max_chars": 2400
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "컨텍스트 조립 자기서술 필터 구성. 진단용이므로 필요한 AI에만 선택적으로 바인딩합니다.",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "컨텍스트 조립 정보 주입 여부",
+        "default": true,
+        "helper": "비활성화하면 AI가 자기 인지의 조립 구조를 볼 수 없습니다"
+      },
+      "show_order": {
+        "type": "boolean",
+        "label": "유효 필터 순서",
+        "description": "activation trace의 effective_filter_order와 각 필터의 output_type·캐시 속성",
+        "default": true
+      },
+      "show_activation": {
+        "type": "boolean",
+        "label": "활성화 계보",
+        "description": "각 필터가 어떤 경로로 선택되었는지(activation_kind/reason/source)",
+        "default": true,
+        "helper": "이벤트가 0건이면 정규화나 자동 활성화 없이 저장된 선택 그대로라는 뜻입니다"
+      },
+      "show_cache": {
+        "type": "boolean",
+        "label": "캐시 경계",
+        "description": "stable/volatile 분류와 dirty 필터, latency/dispatch 샘플 수",
+        "default": true
+      },
+      "show_process": {
+        "type": "boolean",
+        "label": "조립 프로세스",
+        "description": "프로세스 이름·pid·시작시각·모듈 mtime·code_staleness",
+        "default": true,
+        "helper": "code_staleness는 소스가 프로세스보다 새로운지만 비교하며 핫리로드 여부를 증명하지 않습니다"
+      },
+      "show_boundary": {
+        "type": "boolean",
+        "label": "관측 한계 선언",
+        "description": "이 필터가 볼 수 없는 것(이후 필터 출력, 최종 프롬프트, 토큰 수)을 명시",
+        "default": true,
+        "helper": "끄지 않는 것을 권장합니다. 한계를 숨기면 이 필터 자체가 오판의 원인이 됩니다"
+      },
+      "max_chars": {
+        "type": "integer",
+        "label": "최대 문자 수",
+        "description": "렌더 상한. 초과 시 XML을 자르지 않고 블록 단위로 축약합니다",
+        "default": 2400,
+        "minimum": 600,
+        "maximum": 8000
+      }
+    }
+  },
+  "output_format": {
+    "description": "이번 턴의 컨텍스트 조립 구조를 XML 블록으로 제공. 순서·활성화 계보·캐시 경계·프로세스·관측 한계를 담습니다.",
+    "example": "<context_assembly schema=\"kait.context_assembly.v1\" position=\"4\" total=\"8\" trace=\"present\"><order source=\"activation_trace\" count=\"8\"><filter position=\"1\" type=\"chat_history\" output=\"history_parts\" cacheable=\"false\" cache_scope=\"volatile_runtime\"/></order><activation events=\"1\"><event filter=\"llm_config\" kind=\"owner_selected\" reason=\"perception_pipeline\"/></activation><cache stable=\"ai_profile,corpus\" volatile=\"chat_history,user_prompt\"/><process name=\"graph_worker_1\" pid=\"33352\" code_staleness=\"loaded_matches_disk\"/><boundary><rule>Filters after position 4 have not run yet when this filter executes.</rule></boundary></context_assembly>"
+  },
+  "note": "이 필터는 '내 인지가 어떻게 조립되었는가'를 정의합니다. processor_unit(무엇인가), llm_config(무엇을 요청하는가), ai_active_work_index(다른 세션이 무엇을 하는가)와 모두 직교합니다. 진단용이므로 recommended=false이며 기본 파이프라인에 넣지 말고 아키텍처 논의나 자기 진단이 필요한 AI에만 선택적으로 바인딩하십시오. cacheable=false이므로 매턴 토큰을 소비합니다.",
+  "usage_example": {
+    "config": {
+      "context_assembly_filter": {
+        "enabled": true,
+        "show_order": true,
+        "show_activation": true,
+        "show_cache": true,
+        "show_process": true,
+        "show_boundary": true,
+        "max_chars": 2400
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

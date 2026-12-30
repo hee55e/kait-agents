@@ -1,0 +1,79 @@
+{
+  "node_type": "processor",
+  "entry_point": "processor_node.py",
+  "class_name": "ProcessorNodeExecutor",
+  "display_name": "Processor Node",
+  "description": "저장된 ProcessorUnit을 참조하여 실행하는 노드",
+  "icon": "cpu",
+  "color": "#6B7280",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력. ProcessorUnit의 타입에 따라 처리됩니다."
+    },
+    "output": {
+      "type": "any",
+      "description": "ProcessorUnit의 실행 결과. processor_type(llm, utcp, chain, custom)에 따라 출력 타입이 달라집니다.",
+      "_dynamic_note": "ProcessorUnit의 processor_type을 확인하여 실제 스키마를 결정해야 합니다."
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "fixed",
+      "handles": [
+        {
+          "id": "default",
+          "position": "top"
+        },
+        {
+          "id": "left",
+          "position": "left"
+        }
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {
+          "id": "default",
+          "position": "bottom"
+        },
+        {
+          "id": "right",
+          "position": "right"
+        }
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "processor_id",
+      "type": "processor_selector",
+      "label": "프로세서 선택",
+      "description": "실행할 저장된 ProcessorUnit",
+      "required": true
+    },
+    {
+      "key": "response_segments",
+      "type": "dynamic_nested_config",
+      "label": "Response Segments",
+      "description": "출력 세그먼트 캡처 및 저장 설정",
+      "dynamic_source": {
+        "type": "processor_type_manifest",
+        "path": "capture_defaults",
+        "depends_on": "processor_id"
+      },
+      "ui_hint": "선택된 ProcessorUnit의 타입(llm, utcp, chain, custom 등)에 따라 옵션이 동적으로 변경됩니다."
+    }
+  ],
+  "behavior_info": {
+    "title": "동작 방식",
+    "description": "Processor 노드는 저장된 ProcessorUnit의 설정을 그대로 사용합니다",
+    "steps": [
+      "1. processor_id로 ProcessorUnit을 조회",
+      "2. ProcessorUnit의 processor_type에 따라 실행 (llm, utcp, chain, custom)",
+      "3. ProcessorUnit의 config, perception_pipeline 등 설정 적용",
+      "4. 결과를 다음 노드로 전달"
+    ]
+  }
+}

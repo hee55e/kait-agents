@@ -1,0 +1,251 @@
+{
+  "name": "search_files",
+  "display_name": "Search Files (Name & Content)",
+  "description": "Hybrid search returning files that match filename pattern and/or content pattern. Use for broad candidate discovery; use grep for precise line-level evidence.",
+  "version": "2.0.1",
+  "category": "filesystem",
+  "tags": [
+    "search",
+    "find",
+    "content",
+    "grep",
+    "pattern"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "icon_url": "/tool-icons/filesystem/search.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "search_files"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Directory to search in (default: current directory)",
+        "default": "."
+      },
+      "pattern": {
+        "type": "string",
+        "description": "Filename glob pattern (e.g. '*.py'). Put structured values in 'pattern'/'content_pattern', not in 'description'."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional call-intent memo. Ignored unless it can be normalized into structured params."
+      },
+      "content_pattern": {
+        "type": "string",
+        "description": "Text to find inside files (simple string match, not regex)"
+      },
+      "case_sensitive": {
+        "type": "boolean",
+        "description": "Case-sensitive content search",
+        "default": true
+      },
+      "search_preset": {
+        "type": "string",
+        "enum": [
+          "quick",
+          "balanced",
+          "deep"
+        ],
+        "description": "Search strategy preset. quick=low-latency, balanced=default, deep=high recall with longer budgets.",
+        "default": "balanced"
+      },
+      "allow_root_search": {
+        "type": "boolean",
+        "description": "Allow searching filesystem/drive root paths. Default false for safety and latency guardrail.",
+        "default": false
+      },
+      "heartbeat_interval_ms": {
+        "type": "integer",
+        "description": "Progress heartbeat interval in milliseconds (2000-3000).",
+        "minimum": 2000,
+        "maximum": 3000,
+        "default": 2500
+      },
+      "max_results": {
+        "type": "integer",
+        "default": 100,
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "max_file_size_bytes": {
+        "type": "integer",
+        "description": "Skip files larger than this size (bytes)",
+        "default": 5242880
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Additional patterns to exclude (directories or file globs like '*.pyc')"
+      },
+      "include_all": {
+        "type": "boolean",
+        "description": "If true, search ALL files including venv, node_modules, .git, __pycache__",
+        "default": false
+      },
+
+      "max_depth": {
+        "type": "integer",
+        "description": "Maximum descendant depth to search; root children are depth 1.",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "max_nodes": {
+        "type": "integer",
+        "description": "Maximum logical nodes/entries to process before truncation.",
+        "minimum": 1
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "description": "Maximum output bytes budget before truncation.",
+        "minimum": 1
+      },
+      "time_budget_ms": {
+        "type": "integer",
+        "description": "Maximum processing budget in milliseconds before truncation.",
+        "minimum": 1,
+        "maximum": 300000
+      },
+      "view": {
+        "type": "string",
+        "description": "Response verbosity view. compact returns minimal payload, full returns detailed metadata fields.",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "default": "compact"
+      },
+      "include_normalized_size": {
+        "type": "boolean",
+        "description": "When view=compact, include size_bytes_normalized_utf8 in addition to size_bytes.",
+        "default": false
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Find Python files with 'API' in content",
+      "input": {
+        "path": "src",
+        "pattern": "*.py",
+        "content_pattern": "API"
+      }
+    }
+  ]
+}

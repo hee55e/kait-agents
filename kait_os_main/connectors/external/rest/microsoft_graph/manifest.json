@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "connector_id": "microsoft_graph",
+  "display_name": "Microsoft Graph",
+  "description": "Microsoft Graph API v1.0로 메일·일정·연락처·사용자 정보를 통합 조회·관리합니다.",
+  "icon_url": "/connector-icons/microsoft-graph.svg",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2",
+    "token"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "rotating_must_replace",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256",
+        "selectable": true
+      },
+      {
+        "id": "token",
+        "legacy_alias": "token",
+        "protocol": "static_token",
+        "flow": "manual_credential",
+        "provisioning": "manual",
+        "application_ownership": "user_byo",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "none",
+        "implementation_status": "compatibility_only",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_token_router",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+  "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "client_secret_post",
+      "request_encoding": "form",
+      "use_pkce": true
+    },
+    "refresh": {
+      "client_auth_method": "client_secret_post",
+      "request_encoding": "form",
+      "include_client_id": true,
+      "refresh_token_policy": "rotating_must_replace"
+    }
+  },
+  "scopes": [
+    "offline_access",
+    "https://graph.microsoft.com/Mail.ReadWrite",
+    "https://graph.microsoft.com/Mail.Send",
+    "https://graph.microsoft.com/Calendars.ReadWrite",
+    "https://graph.microsoft.com/People.Read",
+    "https://graph.microsoft.com/User.Read"
+  ],
+  "client_id_env": "MICROSOFT_GRAPH_CLIENT_ID",
+  "client_secret_env": "MICROSOFT_GRAPH_CLIENT_SECRET",
+  "extra_params": {
+    "response_mode": "query"
+  },
+  "token_env": "MICROSOFT_GRAPH_ACCESS_TOKEN",
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "MICROSOFT_GRAPH_ACCESS_TOKEN",
+      "refresh_token": "MICROSOFT_GRAPH_REFRESH_TOKEN",
+      "expires_at": "MICROSOFT_GRAPH_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "official_url": "https://learn.microsoft.com/en-us/graph/overview",
+    "documentation_url": "https://learn.microsoft.com/en-us/graph/api/overview?view=graph-rest-1.0",
+    "oauth_guide_url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+    "api_family": "Microsoft Graph REST API v1.0",
+    "oauth_provider": "Microsoft identity platform v2.0",
+    "base_url": "https://graph.microsoft.com/v1.0",
+    "capabilities": [
+      "mail",
+      "calendar",
+      "people",
+      "profile"
+    ],
+    "capability_docs": {
+      "mail": "https://learn.microsoft.com/en-us/graph/outlook-mail-concept-overview",
+      "calendar": "https://learn.microsoft.com/en-us/graph/outlook-calendar-concept-overview"
+    },
+    "notes": "Microsoft Graph는 Microsoft 365와 Microsoft Entra 데이터를 단일 REST 엔드포인트로 제공하며, 이 커넥터는 메일·일정·연락처·사람·프로필 조회/작성을 중심으로 구성됩니다.",
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+        "documentation_url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "callback_path": "/api/v1/connectors/auth/universal-callback",
+        "requires_https_redirect": true,
+        "localhost_allowed": true,
+        "exact_match_required": true,
+        "notes": [
+          "Configure a Web platform redirect URI in Microsoft Entra app registrations. Microsoft generally requires HTTPS except documented localhost development redirects."
+        ]
+      },
+      "instructions": [
+        "Register or open an application in Microsoft Entra ID app registrations.",
+        "Add a Web redirect URI using the KAIT callback URL for this backend deployment.",
+        "Copy the application client ID and client secret into KAIT (MICROSOFT_GRAPH_CLIENT_ID / MICROSOFT_GRAPH_CLIENT_SECRET)."
+      ]
+    },
+    "research_note": "KAIT DOCS/source/connector_oauth_first_rest_leaf_implementation_handoff_2026-08-03.md"
+  }
+}

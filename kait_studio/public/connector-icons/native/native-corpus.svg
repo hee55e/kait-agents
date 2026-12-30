@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-corpus-title native-corpus-desc">
+  <title id="native-corpus-title">Corpus</title>
+  <desc id="native-corpus-desc">Knowledge book with a neural memory circuit on a violet app tile.</desc>
+  <defs>
+    <linearGradient id="native-corpus-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A88BFA"/>
+      <stop offset="1" stop-color="#7B52EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-corpus-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="56" y="36" width="144" height="184" rx="20" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-width="14"/>
+    <path d="M92 40v176" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <path d="M122 128l24-42M122 128l24 42" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/>
+    <path d="M146 86l32 42-32 42" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="122" cy="128" r="8" fill="#FFFFFF" fill-opacity=".6"/>
+    <circle cx="146" cy="86" r="10" fill="#FFFFFF"/>
+    <circle cx="178" cy="128" r="10" fill="#FFFFFF"/>
+    <circle cx="146" cy="170" r="10" fill="#FFFFFF"/>
+  </g>
+</svg>

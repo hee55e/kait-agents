@@ -1,0 +1,71 @@
+{
+  "node_type": "input_node",
+  "entry_point": "input_node.py",
+  "class_name": "InputNodeExecutor",
+  "display_name": "Input Node",
+  "description": "그래프 실행 시 사용자 입력 또는 기본값을 주입하는 노드",
+  "icon": "input",
+  "color": "#F59E0B",
+  "data_schema": {
+    "input": {
+      "type": "none",
+      "description": "입력 없음 (그래프 시작점에서 사용)"
+    },
+    "output": {
+      "type": "any",
+      "description": "사용자 입력 또는 기본값"
+    }
+  },
+  "config_options": [
+    {
+      "key": "label",
+      "type": "text",
+      "label": "라벨",
+      "description": "입력 필드의 이름",
+      "placeholder": "파라미터 이름"
+    },
+    {
+      "key": "description",
+      "type": "text",
+      "label": "설명",
+      "description": "입력 설명 텍스트"
+    },
+    {
+      "key": "default_value",
+      "type": "text",
+      "label": "기본값",
+      "description": "기본값 (없으면 입력 대기)",
+      "placeholder": "예: hello"
+    },
+    {
+      "key": "prompt_at_runtime",
+      "type": "boolean",
+      "label": "실행 시 입력 대기",
+      "description": "true면 실행 중 사용자 입력을 요청"
+    },
+    {
+      "key": "input_type",
+      "type": "select",
+      "label": "입력 타입",
+      "description": "런타임 입력 타입",
+      "default": "text",
+      "options": [
+        {"value": "text", "label": "텍스트"},
+        {"value": "choice", "label": "선택"},
+        {"value": "number", "label": "숫자"}
+      ]
+    },
+    {
+      "key": "choices",
+      "type": "text_list",
+      "label": "선택 옵션",
+      "description": "choice 타입일 때 옵션 목록"
+    },
+    {
+      "key": "required",
+      "type": "boolean",
+      "label": "필수 입력",
+      "description": "기본값이 없으면 필수 입력 처리"
+    }
+  ]
+}

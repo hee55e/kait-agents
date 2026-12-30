@@ -1,0 +1,287 @@
+{
+  "name": "list_directory",
+  "display_name": "List Directory",
+  "description": "List one directory with pagination and lightweight metadata. Use for controlled local exploration; use directory_tree for recursive hierarchy and glob/grep for pattern search. Results are point-in-time best-effort and are not snapshot-isolated against concurrent move/write/delete activity. total_size_bytes aggregates filtered file entries before pagination; directories contribute 0 bytes.",
+  "version": "2.0.0",
+  "category": "filesystem",
+  "tags": [
+    "directory",
+    "list",
+    "files",
+    "explore"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "icon_url": "/tool-icons/filesystem/list_directory.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "list_directory"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "Directory path to list. Must be absolute path from allowed directories.",
+        "default": "."
+      },
+      "include_hidden": {
+        "type": "boolean",
+        "description": "Include hidden files/directories.",
+        "default": false
+      },
+      "recursive": {
+        "type": "boolean",
+        "description": "Recursively list subdirectories",
+        "default": false
+      },
+
+      "max_depth": {
+        "type": "integer",
+        "description": "Maximum descendant depth when recursive=true; root children are depth 1.",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "pattern": {
+        "type": "string",
+        "description": "Glob pattern to filter names (e.g., '*.py')"
+      },
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "files",
+          "directories"
+        ],
+        "description": "Filter by type",
+        "default": "all"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "name",
+          "size",
+          "modified"
+        ],
+        "description": "Sort order",
+        "default": "name"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort direction",
+        "default": "asc"
+      },
+      "group_directories": {
+        "type": "boolean",
+        "description": "Keep directories grouped before files",
+        "default": true
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Max number of items to return",
+        "minimum": 1
+      },
+      "offset": {
+        "type": "integer",
+        "description": "Start offset for pagination",
+        "default": 0,
+        "minimum": 0
+      },
+      "page": {
+        "type": "integer",
+        "description": "1-based page number (overrides offset)",
+        "minimum": 1
+      },
+      "page_size": {
+        "type": "integer",
+        "description": "Page size when page is set",
+        "default": 50,
+        "minimum": 1
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "description": "Optional fnmatch patterns to exclude from recursive traversal (e.g., ['node_modules', '.git']).",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "max_nodes": {
+        "type": "integer",
+        "description": "Maximum filesystem entries to scan before truncating.",
+        "minimum": 1
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "description": "Maximum estimated output bytes before truncating.",
+        "minimum": 1
+      },
+      "time_budget_ms": {
+        "type": "integer",
+        "description": "Maximum scan time budget in milliseconds before returning a partial result.",
+        "minimum": 1,
+        "maximum": 300000
+      },
+      "max_results": {
+        "type": "integer",
+        "description": "Maximum number of entries to collect before truncating.",
+        "minimum": 1
+      },
+      "profile": {
+        "type": "string",
+        "description": "Guardrail profile preset (quick|balanced|deep) for max_nodes/max_total_bytes/time_budget_ms/max_results defaults.",
+        "enum": [
+          "quick",
+          "balanced",
+          "deep"
+        ],
+        "default": "balanced"
+      },
+      "view": {
+        "type": "string",
+        "description": "Response verbosity view. compact returns minimal payload, full returns detailed metadata fields.",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "default": "compact"
+      },
+      "include_normalized_size": {
+        "type": "boolean",
+        "description": "When view=compact, include size_bytes_normalized_utf8 in addition to size_bytes.",
+        "default": false
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure). This payload reflects a point-in-time best-effort directory view, not a multi-call snapshot isolated from concurrent mutations.",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "List project root",
+      "input": {
+        "path": "."
+      }
+    },
+    {
+      "name": "List only Python files",
+      "input": {
+        "path": "src",
+        "filter_type": "files",
+        "pattern": "*.py"
+      }
+    }
+  ]
+}

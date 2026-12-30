@@ -1,0 +1,57 @@
+{
+  "schema": "kait.choice_surface.v1",
+  "language": "kait-choice",
+  "wireVersion": 1,
+  "maxPayloadBytes": 16384,
+  "minOptions": 1,
+  "maxOptions": 8,
+  "blockKeys": [
+    "version",
+    "title",
+    "multi_select",
+    "submit_label",
+    "options"
+  ],
+  "requiredBlockKeys": [
+    "version",
+    "options"
+  ],
+  "blockFieldTypes": {
+    "version": "int",
+    "title": "string",
+    "multi_select": "bool",
+    "submit_label": "string",
+    "options": "array"
+  },
+  "optionKeys": [
+    "label",
+    "description",
+    "icon",
+    "meta",
+    "recommended"
+  ],
+  "requiredOptionKeys": [
+    "label"
+  ],
+  "optionFieldTypes": {
+    "label": "string",
+    "description": "string",
+    "icon": "string",
+    "meta": "string",
+    "recommended": "bool"
+  },
+  "limits": {
+    "title": 200,
+    "label": 200,
+    "description": 500,
+    "icon": 8,
+    "meta": 80,
+    "submitLabel": 40
+  },
+  "defaultSubmitLabel": {
+    "ko": "완료",
+    "en": "Done"
+  },
+  "multiSelectSeparator": ", ",
+  "maxRecommended": 1
+}

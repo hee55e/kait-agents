@@ -1,0 +1,8 @@
+{
+  "type_name": "event_bus",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.events.event_bus",
+  "target_symbol": "get_event_bus",
+  "invoke": true
+}

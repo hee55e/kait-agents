@@ -1,0 +1,316 @@
+{
+  "name": "google_lyria_generate_music",
+  "display_name": "Google - Generate Music with Lyria 3",
+  "description": "Generate high-fidelity 44.1 kHz stereo music with Google's Lyria 3 Gemini API models from a text prompt and optional image references. Uses Gemini generateContent and returns a materialized audio_url plus generated text or lyrics parts.",
+  "category": "media/audio",
+  "env_keys": [
+    "GOOGLE_API_KEY",
+    "GEMINI_API_KEY"
+  ],
+  "version": "0.2.0",
+  "icon_url": "/tool-icons/external/google.svg",
+  "metadata": {
+    "connector_id": "google",
+    "connector_type": "native",
+    "connector_display_name": "Google",
+    "output_type": "audio",
+    "provider_identity": "google",
+    "api_surface": "gemini_generate_content",
+    "official_endpoint": "v1beta/models/{model}:generateContent",
+    "default_model": "lyria-3-clip-preview",
+    "supported_models": [
+      "lyria-3-clip-preview",
+      "lyria-3-pro-preview"
+    ],
+    "max_image_count": 10,
+    "schema_validation_mode": "strict",
+    "tags": [
+      "google",
+      "gemini",
+      "lyria",
+      "lyria-3",
+      "audio",
+      "music",
+      "text-to-audio",
+      "image-to-audio",
+      "generateContent"
+    ],
+    "examples": [
+      {
+        "description": "Generate a 30-second Lyria 3 Clip preview",
+        "input": {
+          "prompt": "Create a 30-second cheerful acoustic folk song with guitar and harmonica.",
+          "options": {
+            "model": "lyria-3-clip-preview",
+            "response_mime_type": "audio/mpeg",
+            "register_asset": true
+          }
+        }
+      },
+      {
+        "description": "Generate a Pro WAV song from a visual reference",
+        "input": {
+          "prompt": "Create a two-minute atmospheric ambient track inspired by the colors and mood of this image.",
+          "options": {
+            "model": "lyria-3-pro-preview",
+            "response_mime_type": "audio/wav",
+            "images": [
+              {
+                "kind": "runtime_asset_url",
+                "value": "/api/v1/image-search/assets/source-img-1"
+              }
+            ],
+            "register_asset": true
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Lyria 3 Clip always generates a 30-second MP3 clip.",
+      "Lyria 3 Pro can generate longer songs; request duration, structure, and timing in the prompt or duration_seconds helper.",
+      "WAV output is supported only for lyria-3-pro-preview through generationConfig.responseFormat.audio.mimeType.",
+      "The response may contain text and audio parts in any order; the handler iterates all parts and preserves text_parts/lyrics.",
+      "Up to 10 image inputs are accepted and embedded as inline_data parts."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.google_lyria",
+    "function": "google_lyria_generate_music"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000,
+        "description": "Music prompt describing genre, mood, instruments, vocals, lyrics, structure, timing, language, and duration."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional Lyria 3 generateContent settings.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "lyria-3-clip-preview",
+              "lyria-3-pro-preview"
+            ],
+            "default": "lyria-3-clip-preview",
+            "description": "Lyria 3 model. Clip is fixed at 30 seconds and MP3; Pro supports longer songs and WAV output."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "description": "Target duration helper. For Clip this must be 30 if provided; for Pro it is added to the prompt as a target duration."
+          },
+          "lyrics": {
+            "type": "string",
+            "maxLength": 8000,
+            "description": "Optional custom lyrics appended under a Lyrics: section. Use section tags such as [Verse], [Chorus], and [Bridge] when helpful."
+          },
+          "instruments": {
+            "type": "array",
+            "description": "Optional instrument names to prioritize in the composed prompt.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32
+          },
+          "images": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Optional image references that Lyria 3 should use as visual inspiration. Accepts data URLs, /files URLs, runtime asset URLs, workspace paths, http URLs, or source descriptors.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "attachment_url",
+                        "runtime_asset_url",
+                        "files_url",
+                        "workspace_path",
+                        "http_url",
+                        "data_url",
+                        "local_path"
+                      ]
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "target_type": {
+                      "type": "string"
+                    }
+                  },
+                  "anyOf": [
+                    {"required": ["value"]},
+                    {"required": ["url"]},
+                    {"required": ["source"]}
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "response_mime_type": {
+            "type": "string",
+            "enum": [
+              "audio/mpeg",
+              "audio/wav"
+            ],
+            "default": "audio/mpeg",
+            "description": "Requested audio MIME type. audio/wav is valid only with lyria-3-pro-preview."
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true,
+            "description": "Accepted for compatibility. The handler still materializes generated bytes so the result has a retrievable audio_url."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "audio_url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "text_parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lyrics": {
+            "type": "string"
+          },
+          "image_count": {
+            "type": "integer"
+          },
+          "duration_seconds": {
+            "type": "integer"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

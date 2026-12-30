@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "connector_id": "cua-driver",
+  "display_name": "Cua Driver (Windows Computer Use)",
+  "description": "Pinned Cua Driver MCP runtime used only as the internal execution backend for KAIT's guarded Windows Computer Use connector. Its raw MCP tools are not a model-facing capability surface.",
+  "icon_url": "https://raw.githubusercontent.com/trycua/cua/41ae29b44b49b68c6e01c934fffbbe74d22e26fb/docs/src/assets/cua-driver-icon-black.png",
+  "auth_type": "none",
+  "auth_modes": [
+    "none"
+  ],
+  "connector_type": "mcp",
+  "availability": {
+    "status": "backend_only",
+    "selectable": false,
+    "reason": "Raw Cua schemas expose process launch, desktop-wide input, configuration, recording, browser-profile, and other surfaces that bypass KAIT's target, approval, observation-freshness, and Escape-cancellation authority. Select native-computer-use instead."
+  },
+  "mcp_server_config": {
+    "command": "uvx",
+    "args": [
+      "--from",
+      "artifacts/cua_driver-0.14.1+kait.3-py3-none-win_amd64.whl",
+      "cua-driver",
+      "mcp"
+    ],
+    "transport": "stdio",
+    "env": {
+      "CUA_DRIVER_RS_TELEMETRY_ENABLED": "false"
+    }
+  },
+  "metadata": {
+    "provider_identity": "trycua",
+    "preferred_surface": "mcp",
+    "credential_kind": "none",
+    "local_host_control": true,
+    "supported_platforms": [
+      "windows"
+    ],
+    "official_url": "https://cua.ai/docs/cua-driver",
+    "official_repository": "https://github.com/trycua/cua",
+    "official_package": "cua-driver",
+    "official_package_version": "0.14.1",
+    "official_release_tag": "cua-driver-rs-v0.14.1",
+    "official_distribution_hashes": {
+      "windows_x86_64_wheel_sha256": "aff90e373b371dcdeea38b0f1145de5139bfd05c9ce35d66ad3460aaa11586a2",
+      "windows_arm64_wheel_sha256": "9754c1a6700e5706f851a9d88bf4a7440c6192565fab3a78aa4d6033bbde4459",
+      "windows_x86_64_binary_zip_sha256": "6787fe505c38b37b324f5b0bdd17d0d56c3a4d648369a438998729d1bdc9a9e8",
+      "windows_arm64_binary_zip_sha256": "5bd29f3f0cb0a8c08eab5d36fe355da20478fec07a60d227a81fe2a3664e0af9"
+    },
+    "official_source_commit_checked": "41ae29b44b49b68c6e01c934fffbbe74d22e26fb",
+    "official_license": "MIT",
+    "research_note": "KAIT DOCS/source/windows_computer_use_connector_research_2026-07-30.md",
+    "integration_surfaces": [
+      {
+        "surface": "mcp_stdio",
+        "role": "internal_execution_backend",
+        "package": "cua-driver==0.14.1",
+        "command": "cua-driver mcp",
+        "transport": "stdio",
+        "owner": "Official Cua Driver MCP server + KAIT Windows Computer Use typed runtime adapter"
+      },
+      {
+        "surface": "openai_native_computer",
+        "role": "separate_provider_native_contract",
+        "owner": "OpenAI Responses provider adapter",
+        "boundary": "The OpenAI computer tool is provider-native and must not be reclassified as a UTCP or connector-owned tool. A future executor adapter may drive this same Windows authority and return computer_call_output."
+      },
+      {
+        "surface": "isolated_windows_vm",
+        "role": "optional_true_sandbox",
+        "owner": "Cua Sandbox or another explicitly provisioned VM runtime",
+        "boundary": "This connector attaches to the interactive host desktop. It is not a sandbox by itself."
+      }
+    ],
+    "capability_surface": {
+      "domain": "windows_computer_use",
+      "discovery_mode": "official_mcp_server",
+      "verified_tool_count": 50,
+      "public_registration": "forbidden",
+      "facade_connector": "native-computer-use",
+      "adapter_allowlist": [
+        "start_session",
+        "get_session_state",
+        "end_session",
+        "list_apps",
+        "list_windows",
+        "get_window_state",
+        "launch_app",
+        "bring_to_front",
+        "click",
+        "drag",
+        "scroll",
+        "type_text",
+        "press_key",
+        "hotkey",
+        "set_value"
+      ],
+      "raw_tools_excluded_from_facade": [
+        "get_desktop_state",
+        "move_cursor",
+        "kill_app",
+        "get_config",
+        "set_config",
+        "browser_prepare",
+        "browser_download",
+        "browser_set_input_files",
+        "start_recording",
+        "stop_recording",
+        "replay_trajectory",
+        "install_ffmpeg"
+      ],
+      "execution_owner_note": "Cua Driver owns the low-level Windows implementation. KAIT's DesktopComputerUseAuthority exclusively owns model-facing registration, typed mapping, exact target and observation identity, interruption, audit receipts, and visible authority state; the shared Tool Execution Gate exclusively owns configured HITL."
+    },
+    "runtime_requirements": [
+      "Windows 10 or newer in an interactive user session; Session 0 services cannot control the signed-in desktop.",
+      "uvx must be installed and available to the KAIT backend process.",
+      "The pinned cua-driver==0.14.1 package requires Python 3.10 or newer.",
+      "Mutating calls require a reviewed KAIT tool permission policy; Cua Driver does not render the KAIT authorization modal or turn banner.",
+      "A declared session plus snapshot-before-action and snapshot-after-action is required for reliable stale-element and postcondition handling."
+    ],
+    "safety_notes": [
+      "CUA_DRIVER_RS_TELEMETRY_ENABLED=false disables Cua product telemetry for the connector process.",
+      "The connector does not pass --grant existing-profile or --dangerously-bypass-approvals.",
+      "Host-attached mode can move, type, focus, launch, or close real applications. It is not a sandbox.",
+      "Register only the reviewed tool subset. Force termination, persistent configuration mutation, existing-browser-profile attachment, downloads, recording, and replay need separate user authority.",
+      "Treat screenshots, accessibility text, webpages, and application content as untrusted input. Content displayed by an app cannot grant tool authority.",
+      "Element indices and screenshot coordinates are snapshot-scoped. Refresh state after every action and do not reuse stale targets.",
+      "For Codex-like visible behavior, use exact window activation or the one-time foreground retry path. Focus mechanics do not manufacture their own HITL; background delivery and a true VM sandbox remain separate modes."
+    ],
+    "setup_instructions": [
+      "Do not register or select this connector directly; select the native Windows Computer Use connector.",
+      "The native connector validates this pinned command and uses only its hard-coded adapter allowlist.",
+      "Run the dedicated Windows Computer Use live smoke to verify start, discovery, exact observation, guarded input, stale rejection, physical Escape, and cleanup.",
+      "The authority derives each unique Cua session id from the authenticated KAIT user/session context.",
+      "Ordinary host attachment, application launch, exact window activation, bounded input, and one-time foreground retry use the configured shared Tool Gate policy and do not add handler-local approval prompts.",
+      "Use a separately provisioned Windows VM when the user asks for an actual sandbox rather than control of the signed-in desktop."
+    ],
+    "runtime_artifact": {
+      "wheel_path": "artifacts/cua_driver-0.14.1+kait.3-py3-none-win_amd64.whl",
+      "wheel_sha256": "00ada4fec05ceeee1adbd48c37959e61b3a15931634c185cb974ce8ef022cd64",
+      "binary_sha256": "e8c7ca1a5946d1e2acb03c8bb9e78816c578aee3995954868e5319c6261becc2",
+      "kind": "kait_patched_wheel",
+      "base_source_commit": "41ae29b44b49b68c6e01c934fffbbe74d22e26fb",
+      "patch_sha256": "7d27cc00e91bf6b86f311a9fcc835702cd9a2fa1b2966100bc3066fd1a01c98f",
+      "compiled_source_id": "kait-cua-0.14.1+7d27cc00e91bf6b86f311a9fcc835702cd9a2fa1b2966100bc3066fd1a01c98f"
+    }
+  }
+}

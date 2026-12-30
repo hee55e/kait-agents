@@ -1,0 +1,74 @@
+{
+  "name": "visualize",
+  "display_name": "Visualize",
+  "description": "Render one self-contained HTML document or fragment immediately as an inline visual. Use it for meaningful progress, understanding, or intermediate results during multi-step tool work; do not use it as decoration for ordinary replies.",
+  "version": "1.0.0",
+  "category": "ui_app",
+  "tags": ["ui", "html", "visual", "inline", "native_connector"],
+  "metadata": {
+    "output_type": "app",
+    "hide_tool_call": true,
+    "break_recursion": false,
+    "connector_id": "native-ui-app",
+    "connector_type": "native",
+    "connector_display_name": "UI App",
+    "ephemeral": true,
+    "registry_policy": "delete_after_visual_block",
+    "authority": "ui_app_renderer"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.viewport.app.visualize",
+    "function": "visualize"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Self-contained HTML document, HTML fragment, or SVG fragment to render immediately. The preview runs in the existing sandboxed UI App renderer."
+      }
+    },
+    "required": ["html"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Present as false only on structured failure."
+      },
+      "status": {
+        "type": "string",
+        "enum": ["rendered", "error"]
+      },
+      "warnings": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {"type": "string"}
+      },
+      "__visual_block__": {
+        "type": "object",
+        "description": "Frontend inline render payload produced by the existing UI App pipeline."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "hint": {"type": "string"},
+          "type": {"type": "string"},
+          "retryable": {"type": "boolean"},
+          "retry_after_ms": {"type": "integer", "minimum": 0},
+          "details": {"type": ["object", "array", "string", "number", "boolean"]}
+        },
+        "required": ["message"],
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": true
+  },
+  "icon_url": "/tool-icons/viewport/manage_app.svg"
+}

@@ -1,0 +1,29 @@
+[package]
+name = "validate-invariants"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+json5 = "1.0.0"
+regex.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true
+rustpython-ast = { version = "0.4", features = ["visitor"] }
+rustpython-parser = "0.4"
+serde_yaml = "0.9.34"
+syn = { version = "2", features = ["full", "visit"] }
+swc_common = "21.0.1"
+swc_ecma_ast = "23.0.0"
+swc_ecma_parser = { version = "39.0.0", features = ["typescript"] }
+swc_ecma_visit = "23.0.0"
+toml = "1.1.2"
+validate-core = { path = "../validate-core" }
+validate-schema = { path = "../validate-schema" }
+
+[build-dependencies]
+serde.workspace = true
+serde_json.workspace = true

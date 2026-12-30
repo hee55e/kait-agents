@@ -1,0 +1,21 @@
+{
+  "name": "ask",
+  "display_name": "Ask",
+  "description": "Ask the owner a structured multiple-choice question and receive the selected answer as the tool result, without ending the turn.",
+  "icon": "?",
+  "order": 41,
+  "profiles": {
+    "core": {
+      "description": "Blocking owner question with fixed options.",
+      "tools": [
+        "ask"
+      ]
+    },
+    "full": {
+      "description": "Blocking owner question with fixed options, multi-select, and free-text fallback.",
+      "tools": [
+        "ask"
+      ]
+    }
+  }
+}

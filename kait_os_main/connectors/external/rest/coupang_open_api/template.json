@@ -1,0 +1,408 @@
+{
+  "contract_version": 1,
+  "connector_id": "coupang_open_api",
+  "display_name": "Coupang Open API",
+  "description": "Coupang Wing seller Open API의 공식 C8/C9/C13/C16/C21 읽기 endpoint를 credential-derived vendor path와 exact-byte CEA HMAC 전송 경계로 호출합니다.",
+  "base_url": "https://api-gateway.coupang.com",
+  "allowed_origins": [
+    "https://api-gateway.coupang.com"
+  ],
+  "authorization_strategy": "coupang_cea_hmac",
+  "env_keys": [
+    "COUPANG_VENDOR_ID",
+    "COUPANG_ACCESS_KEY",
+    "COUPANG_SECRET_KEY"
+  ],
+  "tools": [
+    {
+      "name": "coupang_list_order_sheets",
+      "display_name": "Coupang 주문서 분 단위 조회",
+      "description": "C8 공식 v5 endpoint에서 최대 24시간 범위의 주문서를 분 단위로 조회합니다. searchType=timeFrame을 고정하고 문서에 없는 요청 pagination parameter는 노출하지 않습니다. 응답에는 수취인·주소 등 PII가 포함될 수 있습니다.",
+      "endpoint": "/v2/providers/openapi/apis/api/v5/vendors/{vendorId}/ordersheets",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "created_at_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+            "description": "조회 시작 시각. 예: 2026-07-22T00:00+09:00"
+          },
+          "created_at_to": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+            "description": "조회 종료 시각. 시작 시각부터 최대 24시간 이내여야 합니다."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "INSTRUCT",
+              "DEPARTURE",
+              "DELIVERING",
+              "FINAL_DELIVERY",
+              "NONE_TRACKING"
+            ],
+            "description": "공식 주문 상태"
+          }
+        },
+        "required": [
+          "created_at_from",
+          "created_at_to",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "createdAtFrom": "${inputs.created_at_from}",
+        "createdAtTo": "${inputs.created_at_to}",
+        "searchType": "timeFrame",
+        "status": "${inputs.status}"
+      },
+      "query_order": [
+        "createdAtFrom",
+        "createdAtTo",
+        "searchType",
+        "status"
+      ],
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "extract",
+        "response_path": "$.data",
+        "max_items": 500,
+        "max_chars": 2000000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "code",
+          "message_path": "message",
+          "success_values": [
+            200,
+            "200"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "coupang_get_order_sheet",
+      "display_name": "Coupang 주문서 단건 조회",
+      "description": "C9 공식 v5 endpoint에서 numeric shipmentBoxId로 주문서 한 건을 조회합니다. vendorId는 저장된 credential record에서만 유도되며 응답에는 주문·수취 PII가 포함될 수 있습니다.",
+      "endpoint": "/v2/providers/openapi/apis/api/v5/vendors/{vendorId}/ordersheets/{shipment_box_id}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "shipment_box_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Coupang shipmentBoxId 숫자 값"
+          }
+        },
+        "required": [
+          "shipment_box_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {},
+      "query_order": [],
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "extract",
+        "response_path": "$.data",
+        "max_chars": 1000000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "code",
+          "message_path": "message",
+          "success_values": [
+            200,
+            "200"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "coupang_list_return_cancellation_requests",
+      "display_name": "Coupang 반품·취소 요청 목록",
+      "description": "C13 공식 v6 결합 endpoint에서 최대 31일 범위의 반품 또는 취소 요청을 timeFrame 모드로 조회합니다. cancelType=CANCEL일 때 status는 허용되지 않으며 timeFrame 모드의 paging/orderId 입력은 노출하지 않습니다.",
+      "endpoint": "/v2/providers/openapi/apis/api/v6/vendors/{vendorId}/returnRequests",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "created_at_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$",
+            "description": "조회 시작 시각. yyyy-MM-ddTHH:mm"
+          },
+          "created_at_to": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$",
+            "description": "조회 종료 시각. 시작 시각부터 최대 31일 이내여야 합니다."
+          },
+          "cancel_type": {
+            "type": "string",
+            "enum": [
+              "RETURN",
+              "CANCEL"
+            ],
+            "description": "RETURN은 반품, CANCEL은 결제완료 단계 취소 조회"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RU",
+              "UC",
+              "CC",
+              "PR"
+            ],
+            "description": "RETURN 조회에서 선택 가능한 공식 short status. CANCEL 조회에는 전달하지 마세요."
+          }
+        },
+        "required": [
+          "created_at_from",
+          "created_at_to",
+          "cancel_type"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "cancel_type": {
+                  "const": "CANCEL"
+                }
+              },
+              "required": [
+                "cancel_type"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "query": {
+        "searchType": "timeFrame",
+        "createdAtFrom": "${inputs.created_at_from}",
+        "createdAtTo": "${inputs.created_at_to}",
+        "status": "${inputs.status}",
+        "cancelType": "${inputs.cancel_type}"
+      },
+      "query_order": [
+        "searchType",
+        "createdAtFrom",
+        "createdAtTo",
+        "status",
+        "cancelType"
+      ],
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "extract",
+        "response_path": "$.data",
+        "max_items": 500,
+        "max_chars": 2000000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "code",
+          "message_path": "message",
+          "success_values": [
+            200,
+            "200"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "coupang_get_return_request",
+      "display_name": "Coupang 반품 요청 단건 조회",
+      "description": "C16 공식 v6 endpoint에서 numeric return receiptId로 반품 요청 한 건을 조회합니다. 취소 번호는 이 endpoint에서 지원되지 않습니다.",
+      "endpoint": "/v2/providers/openapi/apis/api/v6/vendors/{vendorId}/returnRequests/{receipt_id}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "receipt_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "반품 요청 목록에서 확인한 numeric return receiptId"
+          }
+        },
+        "required": [
+          "receipt_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {},
+      "query_order": [],
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "extract",
+        "response_path": "$.data",
+        "max_items": 1,
+        "max_chars": 1000000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "code",
+          "message_path": "message",
+          "success_values": [
+            200,
+            "200"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "coupang_list_exchange_requests",
+      "display_name": "Coupang 교환 요청 목록",
+      "description": "C21 공식 v4 endpoint에서 최대 7일 범위의 교환 요청을 조회합니다. opaque nextToken을 그대로 이어갈 수 있으며 maxPerPage의 공식 기본값은 10이고 문서에 없는 maximum은 강제하지 않습니다.",
+      "endpoint": "/v2/providers/openapi/apis/api/v4/vendors/{vendorId}/exchangeRequests",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "created_at_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "조회 시작 시각. yyyy-MM-ddTHH:mm:ss"
+          },
+          "created_at_to": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "description": "조회 종료 시각. 시작 시각부터 최대 7일 이내여야 합니다."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIPT",
+              "PROGRESS",
+              "SUCCESS",
+              "REJECT",
+              "CANCEL"
+            ],
+            "description": "선택: 공식 교환 진행 status"
+          },
+          "order_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "선택: Coupang orderId"
+          },
+          "next_token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "선택: 이전 응답의 opaque nextToken"
+          },
+          "max_per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 10,
+            "description": "페이지 요청 수. 공식 기본값은 10이며 공개 문서에서 maximum은 확인되지 않았습니다."
+          }
+        },
+        "required": [
+          "created_at_from",
+          "created_at_to"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "createdAtFrom": "${inputs.created_at_from}",
+        "createdAtTo": "${inputs.created_at_to}",
+        "status": "${inputs.status}",
+        "orderId": "${inputs.order_id}",
+        "nextToken": "${inputs.next_token}",
+        "maxPerPage": "${inputs.max_per_page}"
+      },
+      "query_order": [
+        "createdAtFrom",
+        "createdAtTo",
+        "status",
+        "orderId",
+        "nextToken",
+        "maxPerPage"
+      ],
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "extract",
+        "response_path": "$.data",
+        "max_items": 500,
+        "max_chars": 2000000
+      },
+      "error": {
+        "mode": "json_contract",
+        "json_error_contract": {
+          "code_path": "code",
+          "message_path": "message",
+          "success_values": [
+            200,
+            "200"
+          ],
+          "default_status": 400
+        }
+      },
+      "pagination": {
+        "mode": "token",
+        "items_path": "$.data",
+        "next_token_path": "$.nextToken"
+      }
+    }
+  ]
+}

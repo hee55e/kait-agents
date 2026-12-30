@@ -1,0 +1,21 @@
+{
+  "name": "kait_docs",
+  "display_name": "KAIT Docs",
+  "description": "KAIT documentation window: search, list, fetch, owner routing, and contract validation over the repository documentation surfaces.",
+  "icon": "📖",
+  "order": 58,
+  "profiles": {
+    "core": {
+      "description": "Read-only KAIT documentation lookup and code-path owner routing.",
+      "tools": [
+        "kait_docs"
+      ]
+    },
+    "full": {
+      "description": "Read-only KAIT documentation lookup, owner routing, and documentation contract validation.",
+      "tools": [
+        "kait_docs"
+      ]
+    }
+  }
+}

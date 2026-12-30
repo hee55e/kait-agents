@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Secondary -->
+  <path d="M14 2H6.5C5.11929 2 4 3.11929 4 4.5V19.5C4 20.8807 5.11929 22 6.5 22H17.5C18.8807 22 20 20.8807 20 19.5V8H14V2Z" fill="currentColor" fill-opacity="0.4" />
+  <!-- Primary (Folded corner) -->
+  <path d="M14 2V6.5C14 7.32843 14.6716 8 15.5 8H20L14 2Z" fill="currentColor" />
+  <!-- Primary (Trash indicator) -->
+  <path d="M9 12H15V17C15 17.5523 14.5523 18 14 18H10C9.44772 18 9 17.5523 9 17V12Z" fill="currentColor" />
+  <path d="M8 11H16V12H8V11Z" fill="currentColor" />
+  <path d="M11 9H13V10H11V9Z" fill="currentColor" />
+</svg>

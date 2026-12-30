@@ -1,0 +1,8 @@
+{
+  "type_name": "request_execution_log",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution_logs.request_scoped_service",
+  "target_symbol": "RequestScopedExecutionLog",
+  "invoke": true
+}

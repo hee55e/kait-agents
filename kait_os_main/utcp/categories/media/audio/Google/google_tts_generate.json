@@ -1,0 +1,191 @@
+{
+  "name": "google_tts_generate",
+  "display_name": "Google - Text to Speech",
+  "description": "Generate high-quality single-speaker or multi-speaker controllable spoken audio from text using Google's Gemini TTS models. Natural language prompts and transcript audio tags are supported.",
+  "category": "media/audio",
+  "env_keys": [
+    "GOOGLE_API_KEY"
+  ],
+  "version": "0.1.0",
+  "icon_url": "/tool-icons/external/google.svg",
+  "metadata": {
+    "connector_id": "google",
+    "connector_type": "native",
+    "connector_display_name": "Google",
+    "output_type": "audio",
+    "provider_identity": "google",
+    "audio_source": "audio_bytes_list_from_generation",
+    "api_surface": "models.generate_speech",
+    "official_endpoint": "models.generate_speech",
+    "default_model": "gemini-3.1-flash-tts-preview",
+    "schema_validation_mode": "strict",
+    "tags": [
+      "google",
+      "tts",
+      "speech",
+      "audio",
+      "text-to-speech",
+      "generate"
+    ],
+    "examples": [
+      {
+        "description": "Synthesize a cheerful single speaker voice greeting",
+        "input": {
+          "prompt": "Say cheerfully: Have a wonderful day!",
+          "options": {
+            "model": "gemini-3.1-flash-tts-preview",
+            "voice_name": "Kore",
+            "register_asset": true
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Google's Gemini TTS supports advanced natural language direction for vocal styles, tones, and accents.",
+      "Inline transcript tags like [whispers], [laughs], or [excitedly] can be used to control regional emphasis.",
+      "Generated WAV audio outputs are automatically registered/materialized into KAIT asset storage."
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.google_tts",
+    "function": "google_tts_generate"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3000,
+        "description": "Text transcript to synthesize. Style directions or transcript tags can be included natively."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional Google Gemini TTS API voice settings.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "gemini-3.1-flash-tts-preview",
+            "description": "TTS model version. Supported: gemini-3.1-flash-tts-preview, gemini-2.5-flash-preview-tts."
+          },
+          "voice_name": {
+            "type": "string",
+            "default": "Kore",
+            "description": "Voice option for single-speaker TTS. Supported options include Puck, Kore, rasalgethi, etc."
+          },
+          "register_asset": {
+            "type": "boolean",
+            "default": true,
+            "description": "Register/materialize returned audios with KAIT asset storage."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "audio_url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

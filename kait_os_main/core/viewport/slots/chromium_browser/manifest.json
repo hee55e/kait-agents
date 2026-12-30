@@ -1,0 +1,19 @@
+{
+  "slot_type": "chromium_browser",
+  "title": "Chromium Browser",
+  "icon": "Globe",
+  "description": "Desktop-attached Chromium browser runtime.",
+  "entry_point": "session.py",
+  "class_name": "ChromiumBrowserViewportSession",
+  "version": "1.0.0",
+  "author": "KAIT Core Team",
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "supports_vision": true,
+    "supports_keyboard": true,
+    "supports_mouse": true
+  }
+}

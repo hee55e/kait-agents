@@ -1,0 +1,18 @@
+{
+  "type_name": "ephemeral",
+  "entry_point": "ephemeral_session.py",
+  "class_name": "EphemeralSession",
+  "description": "Ephemeral session for testing/debugging - no DB persistence",
+  "features": {
+    "db_required": false,
+    "ttl_support": true,
+    "max_messages": 100,
+    "default_ttl_seconds": 1800
+  },
+  "use_cases": [
+    "kait_studio Run (graph testing)",
+    "API single execution (debugging)",
+    "AI assistant testing (Claude Code)",
+    "Processor unit isolated testing"
+  ]
+}

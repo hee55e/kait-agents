@@ -1,0 +1,8 @@
+{
+  "type_name": "bound_execution_process_identity_resolver",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.process_identity",
+  "target_symbol": "get_bound_execution_process_identity",
+  "invoke": true
+}

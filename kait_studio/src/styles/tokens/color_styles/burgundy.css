@@ -1,0 +1,49 @@
+/* ========================================
+   Color Style: Burgundy
+   Velvet wine dark palette with plum depth.
+   Wine tone is reserved and tactile, not a global red wash.
+   ======================================== */
+
+[data-theme="dark"][data-color-style="burgundy"] {
+  --color-base: oklch(0.145 0.024 10);
+  --color-mantle: oklch(0.178 0.028 8);
+  --color-crust: oklch(0.214 0.032 6);
+  --color-surface-0: oklch(0.260 0.038 4);
+  --color-surface-1: oklch(0.306 0.044 2);
+  --color-surface-2: oklch(0.358 0.050 0);
+  --color-panel-border: oklch(0.462 0.050 2);
+  --color-overlay-0: oklch(0.620 0.050 4);
+  --color-overlay-1: oklch(0.810 0.040 6);
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 20%;
+  --color-style-gradient-focus-a-stop: 40%;
+  --color-style-gradient-focus-a-feather-stop: 22%;
+  --color-style-gradient-focus-a-color: rgb(173 72 111 / 0.18);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 14%;
+  --color-style-gradient-focus-b-stop: 32%;
+  --color-style-gradient-focus-b-feather-stop: 18%;
+  --color-style-gradient-focus-b-color: rgb(245 221 230 / 0.09);
+  --color-style-gradient-focus-core-blend: 44%;
+  --color-style-gradient-focus-feather-blend: 18%;
+  --color-style-gradient-ambient-soft-blend: 14%;
+  --color-style-gradient-ambient-blend: 22%;
+  --color-style-gradient-ambient-strong-blend: 14%;
+  --color-style-gradient-canvas-angle: 194deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.145 0.024 10);
+  --color-style-gradient-canvas-mid: oklch(0.205 0.034 6);
+  --color-style-gradient-canvas-end: oklch(0.300 0.048 2);
+  --color-style-gradient-panel-angle: 156deg;
+  --color-style-gradient-panel-mid-stop: 46%;
+  --color-style-gradient-panel-start: rgb(23 11 17 / 0.94);
+  --color-style-gradient-panel-mid: rgb(39 18 29 / 0.955);
+  --color-style-gradient-panel-end: rgb(69 34 51 / 0.965);
+  --color-style-gradient-chrome-angle: 138deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: rgb(24 11 18 / 0.955);
+  --color-style-gradient-chrome-mid: rgb(45 21 33 / 0.970);
+  --color-style-gradient-chrome-end: rgb(80 42 59 / 0.980);
+  --shell-spotlight: oklch(from var(--color-red) l calc(c * 0.14) h / 0.026);
+  --panel-ambient-shadow: 0 18px 46px oklch(0 0 0 / 0.26);
+}

@@ -1,0 +1,90 @@
+@layer components {
+  /* ========================================
+     Workspace regions
+     Flex behaviour of the shell regions addressed by `data-bento-region`.
+     ======================================== */
+
+  .app-shell {
+    --sidebar-width: 256px;
+    --chat-left-width: 384px;
+    --right-panel-width: 384px;
+  }
+
+  [data-bento-region] {
+    flex-shrink: 0;
+    transition:
+      color var(--duration-normal) var(--ease-out-quart),
+      border-color var(--duration-normal) var(--ease-out-quart),
+      background-color var(--duration-normal) var(--ease-out-quart);
+  }
+
+  /* Canvas should shrink first but maintain minimum */
+  [data-bento-region="canvas"] {
+    flex-shrink: 1;
+    min-width: 400px;
+  }
+
+  /* Side panels maintain their width but can be collapsed */
+  [data-bento-region="sidebar"],
+  [data-bento-region="inspector"],
+  [data-bento-region="copilot"] {
+    flex-shrink: 0;
+  }
+
+  [data-bento-region="sidebar"] {
+    width: var(--sidebar-width);
+  }
+
+  [data-bento-region="panel-chat-left"] {
+    width: var(--chat-left-width);
+  }
+
+  [data-bento-region="right-sidebar"] {
+    width: var(--right-panel-width);
+  }
+
+  /* Responsive: Auto-collapse low-priority panels on narrow screens */
+  @media (max-width: 1400px) {
+    [data-bento-region="copilot"] {
+      max-width: 320px;
+    }
+
+    [data-bento-region="inspector"] {
+      max-width: 320px;
+    }
+  }
+
+  @media (max-width: 1200px) {
+
+    [data-bento-region="copilot"],
+    [data-bento-region="trigger"],
+    [data-bento-region="debug"],
+    [data-bento-region="mcp"] {
+      position: fixed;
+      right: 0;
+      top: var(--titlebar-height);
+      bottom: 0;
+      z-index: var(--z-overlay);
+      box-shadow:
+        -8px 0 32px var(--overlay-bg),
+        -2px 0 8px var(--overlay-bg-light);
+    }
+  }
+
+  @media (max-width: 900px) {
+    [data-bento-region="inspector"] {
+      position: fixed;
+      right: 0;
+      top: var(--titlebar-height);
+      bottom: 0;
+      z-index: var(--z-overlay);
+      box-shadow:
+        -8px 0 32px var(--overlay-bg),
+        -2px 0 8px var(--overlay-bg-light);
+    }
+
+    [data-bento-region="sidebar"] {
+      max-width: 240px;
+    }
+  }
+}

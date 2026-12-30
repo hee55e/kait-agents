@@ -1,0 +1,96 @@
+{
+  "name": "update_focus_paths",
+  "display_name": "Update Focus Paths",
+  "description": "워크스페이스 필터의 포커스 경로를 추가, 제거, 또는 설정합니다.\n\n사용 시나리오:\n- AI가 분석에 필요한 파일을 컨텍스트에 추가할 때\n- 더 이상 필요없는 파일을 컨텍스트에서 제거할 때\n- 작업 전환 시 포커스 파일 전체 교체\n\n포커스된 파일은 다음 LLM 호출 시 컨텍스트에 포함됩니다.\n\n[v1.2.0] processor_id 생략 시 현재 실행 중인 프로세서가 사용됩니다.",
+  "version": "1.2.0",
+  "category": "ai_builder/workspace_manager",
+  "tags": ["focus", "context", "add", "remove", "update"],
+  "icon_url": "/tool-icons/ai_builder/update_focus_paths.svg",
+  "tool_provider": {
+    "provider_type": "workspace_manager",
+    "handler": "workspace_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "const": "update_focus_paths",
+        "description": "액션 타입 (자동 설정됨)"
+      },
+      "processor_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "업데이트할 프로세서의 ID. 생략 시 현재 실행 중인 프로세서가 사용됩니다."
+      },
+      "operation": {
+        "type": "string",
+        "enum": ["add", "remove", "set"],
+        "description": "수행할 작업: add(추가), remove(제거), set(전체 교체)",
+        "default": "add"
+      },
+      "paths": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "추가/제거/설정할 파일 경로 목록 (root_path 기준 상대 경로)"
+      }
+    },
+    "required": ["paths"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "성공 여부"
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "업데이트된 프로세서 ID"
+      },
+      "operation": {
+        "type": "string",
+        "description": "수행된 작업"
+      },
+      "updated_focus": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "업데이트 후 전체 포커스 경로 목록"
+      },
+      "message": {
+        "type": "string",
+        "description": "결과 메시지"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "파일 추가 (현재 프로세서)",
+      "description": "현재 프로세서의 컨텍스트에 파일 추가 (processor_id 생략)",
+      "input": {
+        "action": "update_focus_paths",
+        "operation": "add",
+        "paths": ["src/main.py", "config/settings.json"]
+      }
+    },
+    {
+      "name": "파일 제거",
+      "description": "더 이상 필요없는 파일을 컨텍스트에서 제거",
+      "input": {
+        "action": "update_focus_paths",
+        "operation": "remove",
+        "paths": ["old_module.py"]
+      }
+    },
+    {
+      "name": "특정 프로세서에 파일 추가",
+      "description": "다른 프로세서의 포커스에 파일 추가 (processor_id 명시)",
+      "input": {
+        "action": "update_focus_paths",
+        "processor_id": "550e8400-e29b-41d4-a716-446655440000",
+        "operation": "add",
+        "paths": ["tests/test_api.py", "src/api/endpoints.py"]
+      }
+    }
+  ]
+}

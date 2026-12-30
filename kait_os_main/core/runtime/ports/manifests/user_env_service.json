@@ -1,0 +1,8 @@
+{
+  "type_name": "user_env_service",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.system.user_env_service",
+  "target_symbol": "get_user_env_service",
+  "invoke": true
+}

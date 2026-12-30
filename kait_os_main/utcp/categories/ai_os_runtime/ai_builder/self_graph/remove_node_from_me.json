@@ -1,0 +1,92 @@
+{
+  "name": "remove_node_from_me",
+  "display_name": "Remove Node From Me",
+  "description": "현재 AI Instance에서 노드를 제거합니다. 불필요한 처리 단계를 제거하거나 파이프라인을 단순화할 때 사용합니다.\n\n주의:\n- entry_node는 제거할 수 없습니다\n- 연결된 엣지도 함께 제거됩니다\n- 샌드박스에서 테스트 후 적용됩니다",
+  "version": "1.0.0",
+  "category": "self_graph",
+  "tags": [
+    "self-modify",
+    "node",
+    "remove",
+    "graph"
+  ],
+  "icon_url": "/tool-icons/self_graph/remove_node_from_me.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "self_modify"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "제거할 노드 ID"
+      },
+      "reconnect_edges": {
+        "type": "boolean",
+        "default": true,
+        "description": "제거된 노드의 앞뒤 노드를 자동으로 연결할지 여부"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "제거 이유"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "node_id",
+      "reason"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "modification_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "edges_removed": {
+        "type": "integer",
+        "description": "함께 제거된 엣지 수"
+      },
+      "edges_reconnected": {
+        "type": "integer",
+        "description": "재연결된 엣지 수"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "불필요한 노드 제거",
+      "input": {
+        "node_id": "deprecated_processor",
+        "reason": "더 이상 사용되지 않는 처리 단계 제거"
+      }
+    },
+    {
+      "name": "노드 제거 (재연결 없이)",
+      "input": {
+        "node_id": "optional_filter",
+        "reconnect_edges": false,
+        "reason": "선택적 필터 제거, 수동으로 엣지 재구성 예정"
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "blocked_operations": [
+      "remove_entry_node"
+    ],
+    "notes": "entry_node_id와 같은 노드는 제거할 수 없습니다."
+  }
+}

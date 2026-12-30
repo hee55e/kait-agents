@@ -1,0 +1,20 @@
+{
+  "type": "parallel_container",
+  "label": "Parallel Stream",
+  "category": "layout",
+
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Parallel streaming slots container",
+      "component": "./ParallelContainer.tsx",
+      "default": true,
+      "features": ["slotting", "responsive", "streaming"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["isLast", "isStreaming"]
+  }
+}

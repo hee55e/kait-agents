@@ -1,0 +1,106 @@
+{
+  "name": "Previous Node Output Filter",
+  "author": "KAIT System",
+  "version": "2.1.0",
+  "description": "Graph 파이프라인에서 current_input/previous_output 기반 입력을 User Prompt 위치에 삽입합니다. 템플릿 표현식(${...})과 :multimodal을 지원합니다.",
+  "entry_point": "previous_node_output_filter.py",
+  "class_name": "PreviousNodeOutputFilter",
+  "filter_type": "previous_node_output",
+  "processor_config_key": "previous_node_output_filter",
+  "output_type": "user_prompt_parts",
+  "icon": "arrow-left",
+  "tags": [
+    "pipeline",
+    "graph",
+    "node-output",
+    "multimodal",
+    "chain"
+  ],
+  "features": [
+    "pipeline_state.current_input 우선 입력",
+    "previous_output 폴백 입력",
+    "source_mode 기반 입력 소스 선택",
+    "템플릿 표현식(${...}) 지원",
+    ":multimodal 표현식 지원"
+  ],
+  "config": {
+    "enabled": true,
+    "source_mode": "current_input_then_previous_output",
+    "user_prompt": ""
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "직전 노드 출력 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "직전 노드 출력 필터 활성화 여부",
+        "default": true
+      },
+      "source_mode": {
+        "type": "string",
+        "label": "입력 소스 모드",
+        "description": "current_input/previous_output 중 어떤 값을 우선으로 사용할지 결정",
+        "default": "current_input_then_previous_output",
+        "enum": [
+          "current_input_then_previous_output",
+          "previous_output_then_current_input",
+          "current_input_only",
+          "previous_output_only"
+        ],
+        "helper": "Graph LLM node와 동일한 템플릿 계약을 사용하려면 current_input 우선 모드를 권장"
+      },
+      "user_prompt": {
+        "type": "string",
+        "label": "User Prompt Template",
+        "description": "표현식 기반 템플릿. 예: 입력 요약: ${input}, 노드 참조: ${node_a.result}, 멀티모달: ${input:multimodal}",
+        "default": "",
+        "placeholder": "예: 분석 대상 ${input:multimodal} / 점수 ${previous_output.score:0}",
+        "helper": "비워두면 선택된 source_mode의 원본 데이터를 그대로 전달"
+      }
+    }
+  },
+  "usage": "Graph 중간 노드에서 이전 단계 결과를 다음 LLM 입력으로 전달할 때 사용. User Prompt Template을 통해 표현식 기반 조합 가능.",
+  "use_cases": [
+    "Graph 중간 노드: 이전 노드 출력만 필요 (맥락 불필요)",
+    "순차 처리 체인: A → B → C (각각 직전 결과만 처리)",
+    "멀티모달 파이프라인: 이미지 생성 → 분석 → 편집"
+  ],
+  "comparison": {
+    "vs_pipeline_history_filter": "Pipeline History는 시스템 프롬프트 히스토리 중심, 이 필터는 User Prompt 위치의 현재 입력/직전 출력 중심"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "previous_node_output_filter": {
+        "enabled": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-fs",
+  "display_name": "FileSystem",
+  "description": "Manage local file access policies",
+  "icon_url": "/connector-icons/native/native-fs.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "filesystem",
+    "utcp_categories": [
+      "filesystem"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "granular_first_action_first",
+      "summary": "Filesystem keeps granular manuals available while exposing Discovery and File ops as the primary action tools.",
+      "actions": [
+        {
+          "id": "discovery",
+          "tool": "discovery",
+          "label": "Discovery",
+          "description": "Browse roots, list directories, search names/content/regex, and map workspace structure.",
+          "risk": "low",
+          "presentation": "primary"
+        },
+        {
+          "id": "file_ops",
+          "tool": "file_ops",
+          "label": "File ops",
+          "description": "Unified read, write, edit, move, copy, delete, mkdir, and stat filesystem action surface.",
+          "risk": "medium",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "core",
+          "label": "Core granular tools",
+          "collapsed": true,
+          "tools": [
+            "glob",
+            "grep",
+            "list_allowed_directories",
+            "list_directory",
+            "read_file",
+            "read_multiple_files",
+            "edit_file",
+            "write_file",
+            "move_file",
+            "generate_repo_map"
+          ],
+          "description": "Focused single-purpose filesystem manuals that back the action tools."
+        },
+        {
+          "id": "sub",
+          "label": "Sub / advanced tools",
+          "collapsed": true,
+          "tools": [
+            "bulk_edit_files",
+            "copy_file",
+            "create_directory",
+            "delete_file",
+            "directory_tree",
+            "export_attachment_to_workspace",
+            "get_file_info",
+            "patch_tx",
+            "read_media_file",
+            "search_files",
+            "validate_syntax",
+            "view_code_item",
+            "view_file_outline",
+            "workspace_snapshot"
+          ],
+          "description": "Advanced, recovery, media, and bulk-operation manuals kept as collapsed detail."
+        }
+      ],
+      "policy_surfaces": [
+        "filesystem.read_only",
+        "filesystem.unrestricted",
+        "filesystem.allowed_paths",
+        "filesystem.dangerous_action_policy"
+      ]
+    }
+  }
+}

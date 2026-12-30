@@ -1,0 +1,110 @@
+{
+  "node_type": "tool_node",
+  "entry_point": "tool_node.py",
+  "class_name": "ToolNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "utcp",
+    "name_keys": ["name", "tool_name"],
+    "config_keys": ["tool_config"],
+    "name_fallback_prefix": "Tool"
+  },
+  "display_name": "Tool Node",
+  "description": "UTCP 도구를 직접 실행하는 노드",
+  "icon": "wrench",
+  "color": "#10B981",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력. tool_config 내에서 ${input}으로 참조됩니다."
+    },
+    "output": {
+      "type": "object",
+      "description": "도구 실행 결과",
+      "fields": {
+        "stdout": {
+          "type": "string",
+          "description": "표준 출력 (있는 경우)"
+        },
+        "output": {
+          "type": "any",
+          "description": "도구의 실제 반환값"
+        }
+      }
+    }
+  },
+  "handle_schema": {
+    "inputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "top"},
+        {"id": "left", "position": "left"}
+      ]
+    },
+    "outputs": {
+      "mode": "fixed",
+      "handles": [
+        {"id": "default", "position": "bottom"},
+        {"id": "right", "position": "right"}
+      ]
+    }
+  },
+  "config_options": [
+    {
+      "key": "tool_name",
+      "type": "tool_selector_single",
+      "label": "도구 선택",
+      "description": "실행할 UTCP 도구",
+      "required": true
+    },
+    {
+      "key": "tool_config",
+      "type": "dynamic_tool_inputs",
+      "label": "도구 입력값",
+      "description": "선택한 도구의 입력 파라미터",
+      "helper": "Expression 사용 가능: ${input}, ${user_input}"
+    }
+  ],
+  "segment_config": {
+    "segment_type": "tool_output",
+    "default_persist": true,
+    "default_stream": true,
+    "response_segments": [
+      {
+        "key": "content",
+        "type": "boolean",
+        "label": "세션 저장",
+        "description": "도구 실행 결과를 세션 히스토리에 저장하는 DB 게이트입니다. 활성화 시 AI가 이전 도구 결과를 참조할 수 있습니다.",
+        "default": true
+      },
+      {
+        "key": "stream",
+        "type": "boolean",
+        "label": "실시간 스트리밍",
+        "description": "실행 결과를 클라이언트에 실시간으로 전송",
+        "default": true
+      }
+    ]
+  },
+  "expression_guide": {
+    "title": "Expression System",
+    "description": "도구 입력값에서 동적 값을 사용할 수 있습니다",
+    "expressions": [
+      {
+        "pattern": "${input}",
+        "description": "이전 노드의 전체 출력"
+      },
+      {
+        "pattern": "${input.field}",
+        "description": "이전 노드 출력의 특정 필드"
+      },
+      {
+        "pattern": "${user_input}",
+        "description": "사용자의 최초 입력"
+      },
+      {
+        "pattern": "${nodes.node_id}",
+        "description": "특정 노드의 출력"
+      }
+    ]
+  }
+}

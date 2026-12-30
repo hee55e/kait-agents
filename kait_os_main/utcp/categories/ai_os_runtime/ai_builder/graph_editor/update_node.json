@@ -1,0 +1,132 @@
+{
+  "name": "update_node",
+  "display_name": "Update Graph Node",
+  "description": "기존 노드의 설정을 업데이트합니다. 위치, 설정, 라벨 등을 변경할 수 있습니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "node",
+    "edit",
+    "update",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/update_node.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_update_node",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_update_node"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "description": "업데이트할 노드 ID"
+      },
+      "changes": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          },
+          "config": {
+            "type": "object",
+            "description": "노드 설정 변경 (병합됨)",
+            "properties": {
+              "provider": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "system_prompt": {
+                "type": "string"
+              },
+              "tool_name": {
+                "type": "string"
+              },
+              "processor_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "변경할 속성들"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "node_id",
+      "changes"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "node_id": {
+        "type": "string"
+      },
+      "updated_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "노드 위치 변경",
+      "input": {
+        "node_id": "analyzer",
+        "changes": {
+          "position": {
+            "x": 300,
+            "y": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "LLM 설정 변경",
+      "input": {
+        "node_id": "analyzer",
+        "changes": {
+          "config": {
+            "model": "gpt-4o-mini",
+            "temperature": 0.7
+          }
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ],
+    "emits_sse_event": "graph_node_updated"
+  }
+}

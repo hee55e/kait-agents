@@ -1,0 +1,92 @@
+{
+  "name": "hubspot_create_contact",
+  "display_name": "HubSpot Create Contact",
+  "description": "Create a contact record in HubSpot CRM.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "hubspot",
+    "crm",
+    "contact",
+    "sales"
+  ],
+  "icon_url": "https://www.hubspot.com/favicon.ico",
+  "env_keys": [
+    "HUBSPOT_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.HUBSPOT_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "properties": {
+        "email": "${inputs.email}",
+        "firstname": "${inputs.first_name}",
+        "lastname": "${inputs.last_name}",
+        "phone": "${inputs.phone}",
+        "company": "${inputs.company}",
+        "jobtitle": "${inputs.job_title}"
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Contact email"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last name"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone number"
+      },
+      "company": {
+        "type": "string",
+        "description": "Company"
+      },
+      "job_title": {
+        "type": "string",
+        "description": "Job title"
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "properties": {
+        "type": "object"
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create lead contact",
+      "input": {
+        "email": "lead@example.com",
+        "first_name": "Alex",
+        "last_name": "Kim"
+      }
+    }
+  ]
+}

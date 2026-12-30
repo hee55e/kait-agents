@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "connector_id": "todoist",
+  "display_name": "Todoist",
+  "description": "Todoist 태스크를 조회/생성/수정합니다.",
+  "icon_url": "https://todoist.com/static/favicon.ico",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "TODOIST_API_KEY",
+  "connector_type": "rest",
+  "is_ready": true
+}

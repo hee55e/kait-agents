@@ -1,0 +1,126 @@
+{
+  "type_name": "codex_harness",
+  "display_name": "Codex Harness (Codex App Server)",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "Delegate the agent loop to codex app-server (JSON-RPC over stdio): built-in tools, sandbox and sessions run inside Codex. KAIT context filters, UTCP tool binding and compaction do not run for this node; hard-bound KAIT tools are exposed as Codex dynamic tools and still execute through KAIT's tool gate.",
+  "entry_point": "codex_harness.py",
+  "class_name": "CodexHarnessProcessorType",
+  "category": "builtin",
+  "icon": "terminal",
+  "color": "#10A37F",
+  "tags": [
+    "ai",
+    "harness",
+    "codex",
+    "app-server"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "tools": true,
+    "multimodal": false,
+    "recursion": false,
+    "context_filters": false
+  },
+  "capture_defaults": {
+    "thinking": true,
+    "content": true,
+    "tool": true,
+    "tool_output": true
+  },
+  "config_schema": {
+    "type": "object",
+    "required": [
+      "cwd"
+    ],
+    "properties": {
+      "cwd": {
+        "type": "string",
+        "description": "Working directory the harness runs in"
+      },
+      "model": {
+        "type": "string",
+        "description": "Codex model id; omitted keeps the app-server default"
+      },
+      "model_provider": {
+        "type": "string",
+        "default": "kait_openai",
+        "description": "Model provider declared in the isolated CODEX_HOME config.toml"
+      },
+      "provider_base_url": {
+        "type": "string",
+        "default": "https://api.openai.com/v1"
+      },
+      "approval_policy": {
+        "type": "string",
+        "enum": ["untrusted", "on-request", "never"],
+        "default": "never",
+        "description": "Codex built-in tool approval policy (KAIT tools are governed by KAIT's gate)"
+      },
+      "sandbox": {
+        "type": "string",
+        "enum": ["read-only", "workspace-write"],
+        "default": "read-only"
+      },
+      "ephemeral": {
+        "type": "boolean",
+        "default": false,
+        "description": "Ephemeral threads leave no rollout and cannot be resumed; a persisted thread is remembered per session"
+      },
+      "resume_thread_id": {
+        "type": "string",
+        "description": "Persisted Codex thread id to resume; requires ephemeral=false"
+      },
+      "developer_instructions": {
+        "type": "string"
+      },
+      "base_instructions": {
+        "type": "string"
+      },
+      "reasoning_effort": {
+        "type": "string",
+        "description": "Reasoning effort advertised by the model (turn/start.effort)"
+      },
+      "service_tier": {
+        "type": "string"
+      },
+      "cli_path": {
+        "type": "string",
+        "description": "Path to the codex CLI binary; omitted resolves PATH, then the installed Codex app package"
+      },
+      "codex_home": {
+        "type": "string",
+        "description": "CODEX_HOME directory; omitted uses a temporary isolated home removed after the run"
+      },
+      "api_key_env": {
+        "type": "string",
+        "default": "OPENAI_API_KEY",
+        "description": "Owner-scoped environment key holding the OpenAI API key (never the key itself)"
+      },
+      "timeout": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Whole-run deadline in seconds; 0 or omitted means no deadline"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": true,
+    "db_access": false,
+    "max_execution_time_seconds": 600
+  },
+  "dependencies": {
+    "handlers": [],
+    "mixins": [],
+    "providers": [
+      "openai"
+    ],
+    "packages": [
+      "codex-cli"
+    ]
+  },
+  "is_system": true,
+  "is_extensible": true
+}

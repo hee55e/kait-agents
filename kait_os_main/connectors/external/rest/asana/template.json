@@ -1,0 +1,297 @@
+{
+  "connector_id": "asana",
+  "display_name": "Asana",
+  "description": "Asana 프로젝트와 태스크를 동기화합니다.",
+  "base_url": "https://app.asana.com/api/1.0",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "asana_list_workspaces",
+      "display_name": "Asana - 워크스페이스 목록",
+      "description": "사용자가 속한 모든 워크스페이스를 조회합니다.",
+      "endpoint": "/workspaces",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "반환할 워크스페이스 수",
+            "default": 50
+          }
+        }
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_list_projects",
+      "display_name": "Asana - 프로젝트 목록",
+      "description": "워크스페이스의 프로젝트 목록을 조회합니다.",
+      "endpoint": "/workspaces/${workspace_gid}/projects",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "workspace_gid": {
+            "type": "string",
+            "description": "워크스페이스 ID"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "보관된 프로젝트 포함 여부",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "description": "반환할 프로젝트 수",
+            "default": 50
+          }
+        },
+        "required": ["workspace_gid"]
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_get_project",
+      "display_name": "Asana - 프로젝트 상세",
+      "description": "프로젝트의 상세 정보를 조회합니다.",
+      "endpoint": "/projects/${project_gid}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_gid": {
+            "type": "string",
+            "description": "프로젝트 ID"
+          },
+          "opt_fields": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "name,notes,owner,due_date,created_at,modified_at"
+          }
+        },
+        "required": ["project_gid"]
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_list_tasks",
+      "display_name": "Asana - 태스크 목록",
+      "description": "프로젝트의 태스크 목록을 조회합니다.",
+      "endpoint": "/projects/${project_gid}/tasks",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "project_gid": {
+            "type": "string",
+            "description": "프로젝트 ID"
+          },
+          "completed_since": {
+            "type": "string",
+            "description": "이 날짜 이후 완료된 태스크만 포함 (ISO 8601)"
+          },
+          "opt_fields": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "name,completed,due_on,assignee,notes"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "반환할 태스크 수",
+            "default": 50
+          }
+        },
+        "required": ["project_gid"]
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_get_task",
+      "display_name": "Asana - 태스크 상세",
+      "description": "태스크의 상세 정보를 조회합니다.",
+      "endpoint": "/tasks/${task_gid}",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "task_gid": {
+            "type": "string",
+            "description": "태스크 ID"
+          },
+          "opt_fields": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "name,notes,completed,due_on,assignee,projects,tags"
+          }
+        },
+        "required": ["task_gid"]
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_create_task",
+      "display_name": "Asana - 태스크 생성",
+      "description": "새 태스크를 생성합니다.",
+      "endpoint": "/tasks",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "태스크 이름"
+          },
+          "projects": {
+            "type": "array",
+            "description": "프로젝트 ID 목록",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspace": {
+            "type": "string",
+            "description": "워크스페이스 ID (프로젝트 없을 때 필수)"
+          },
+          "notes": {
+            "type": "string",
+            "description": "태스크 설명"
+          },
+          "due_on": {
+            "type": "string",
+            "description": "마감일 (YYYY-MM-DD)"
+          },
+          "assignee": {
+            "type": "string",
+            "description": "담당자 ID 또는 이메일"
+          }
+        },
+        "required": ["name"]
+      },
+      "body_template": {
+        "data": {
+          "name": "${name}",
+          "projects": "${projects}",
+          "workspace": "${workspace}",
+          "notes": "${notes}",
+          "due_on": "${due_on}",
+          "assignee": "${assignee}"
+        }
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_update_task",
+      "display_name": "Asana - 태스크 수정",
+      "description": "기존 태스크를 수정합니다.",
+      "endpoint": "/tasks/${task_gid}",
+      "method": "PUT",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "task_gid": {
+            "type": "string",
+            "description": "태스크 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "태스크 이름"
+          },
+          "notes": {
+            "type": "string",
+            "description": "태스크 설명"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "완료 여부"
+          },
+          "due_on": {
+            "type": "string",
+            "description": "마감일 (YYYY-MM-DD)"
+          },
+          "assignee": {
+            "type": "string",
+            "description": "담당자 ID"
+          }
+        },
+        "required": ["task_gid"]
+      },
+      "body_template": {
+        "data": {
+          "name": "${name}",
+          "notes": "${notes}",
+          "completed": "${completed}",
+          "due_on": "${due_on}",
+          "assignee": "${assignee}"
+        }
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_search_tasks",
+      "display_name": "Asana - 태스크 검색",
+      "description": "워크스페이스에서 태스크를 검색합니다.",
+      "endpoint": "/workspaces/${workspace_gid}/tasks/search",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "workspace_gid": {
+            "type": "string",
+            "description": "워크스페이스 ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "검색어"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "완료 여부 필터"
+          },
+          "assignee.any": {
+            "type": "string",
+            "description": "담당자 필터 (ID, 콤마 구분)"
+          },
+          "opt_fields": {
+            "type": "string",
+            "description": "반환할 필드들",
+            "default": "name,completed,due_on,assignee"
+          }
+        },
+        "required": ["workspace_gid"]
+      },
+      "response_path": "$.data"
+    },
+    {
+      "name": "asana_add_comment",
+      "display_name": "Asana - 코멘트 추가",
+      "description": "태스크에 코멘트를 추가합니다.",
+      "endpoint": "/tasks/${task_gid}/stories",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "task_gid": {
+            "type": "string",
+            "description": "태스크 ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "코멘트 내용"
+          }
+        },
+        "required": ["task_gid", "text"]
+      },
+      "body_template": {
+        "data": {
+          "text": "${text}"
+        }
+      },
+      "response_path": "$.data"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "audio_generation",
+  "label": "Audio",
+  "category": "media",
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Default view for Audio",
+      "component": "./DefaultStyle.tsx",
+      "default": true
+    }
+  },
+  "props": {
+    "required": [
+      "block"
+    ]
+  }
+}

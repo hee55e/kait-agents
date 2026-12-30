@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-messenger-title native-messenger-desc">
+  <title id="native-messenger-title">Messenger Bridge</title>
+  <desc id="native-messenger-desc">Two chat bubbles bridged between messenger and KAIT on an emerald app tile.</desc>
+  <defs>
+    <linearGradient id="native-messenger-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3ED598"/>
+      <stop offset="1" stop-color="#12A96E"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-messenger-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M60 56h56a26 26 0 0 1 26 26v28a26 26 0 0 1-26 26H88l-30 26 4-26h-2a26 26 0 0 1-26-26V82a26 26 0 0 1 26-26z" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+    <circle cx="66" cy="96" r="7" fill="#FFFFFF"/>
+    <circle cx="88" cy="96" r="7" fill="#FFFFFF"/>
+    <circle cx="110" cy="96" r="7" fill="#FFFFFF"/>
+    <path d="M140 112h56a26 26 0 0 1 26 26v28a26 26 0 0 1-26 26h-6l4 26-30-26h-24a26 26 0 0 1-26-26v-28a26 26 0 0 1 26-26z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M136 142h60M136 166h40" stroke="#12A96E" stroke-opacity=".75" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

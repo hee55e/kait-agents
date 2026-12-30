@@ -1,0 +1,42 @@
+{
+  "name": "image_carousel",
+  "version": "1.0",
+  "description": "Displays a horizontal list of images with navigation and lightbox support.",
+  "usage": "Use for search results, multiple generated images, or any collection of visual resources.",
+  "schema": {
+    "items": {
+      "type": "array",
+      "description": "Array of VisualResource objects",
+      "items": {
+        "type": "object",
+        "required": ["kind", "ref_type", "value"],
+        "properties": {
+          "kind": {"const": "visual_resource"},
+          "ref_type": {"enum": ["url", "asset_id", "base64", "tool_result_ref"]},
+          "value": {"type": "string"},
+          "meta": {
+            "type": "object",
+            "properties": {
+              "alt": {"type": "string"},
+              "source_label": {"type": "string"},
+              "width": {"type": "integer"},
+              "height": {"type": "integer"},
+              "mime_type": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "enum": ["1:1", "16:9", "4:3"],
+      "default": "16:9"
+    }
+  },
+  "render_contract": {
+    "min_items": 1,
+    "max_items": 50,
+    "supports_streaming": true,
+    "supports_interaction": true
+  }
+}

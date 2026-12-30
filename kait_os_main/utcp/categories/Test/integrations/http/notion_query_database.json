@@ -1,0 +1,80 @@
+{
+  "name": "notion_query_database",
+  "display_name": "Notion Query Database",
+  "description": "Query rows from a Notion database.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "notion",
+    "database",
+    "query",
+    "records"
+  ],
+  "icon_url": "/tool-icons/external/notion.svg",
+  "env_keys": [
+    "NOTION_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.notion.com/v1/databases/{database_id}/query",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.NOTION_API_KEY}",
+      "Notion-Version": "2022-06-28",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "page_size": "${inputs.page_size}",
+      "start_cursor": "${inputs.start_cursor}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "type": "string",
+        "description": "Notion database ID"
+      },
+      "page_size": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Rows per page"
+      },
+      "start_cursor": {
+        "type": "string",
+        "description": "Pagination cursor"
+      }
+    },
+    "required": [
+      "database_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "next_cursor": {
+        "type": "string"
+      },
+      "has_more": {
+        "type": "boolean"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Query first 20 rows",
+      "input": {
+        "database_id": "a1b2c3d4e5f64718a9b0cdef12345678",
+        "page_size": 20
+      }
+    }
+  ]
+}

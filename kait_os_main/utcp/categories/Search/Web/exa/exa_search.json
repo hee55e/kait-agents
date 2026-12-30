@@ -1,0 +1,351 @@
+{
+  "name": "exa_search",
+  "display_name": "Exa Web Search",
+  "description": "Semantic web search with optional deep content retrieval via Exa API. Returns high-signal web pages for research, monitoring, and analysis.\n\nWHEN TO USE:\n- Need semantic (meaning-based) search instead of keyword-only search\n- Want research-focused results (papers, companies, reports, news)\n- Need page content (text, highlights, summary) directly in search response\n- Need stronger domain/date filtering for current information gathering\n\nSEARCH MODES:\n- auto: Exa decides the best mode (recommended default)\n- fast: speed-priority retrieval\n- neural: semantic ranking priority\n- deep: deeper, broader discovery (can use additional_search_queries)\n- instant: low-latency lookup",
+  "version": "1.0.0",
+  "category": "web_search/exa",
+  "tags": [
+    "search",
+    "web",
+    "exa",
+    "semantic",
+    "research",
+    "real-time"
+  ],
+  "icon_url": "/tool-icons/search/exa.svg",
+  "env_keys": [
+    "EXA_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.exa.ai/search",
+    "method": "POST",
+    "headers": {
+      "x-api-key": "${env.EXA_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "type": "${inputs.search_type}",
+      "category": "${inputs.category}",
+      "numResults": "${inputs.num_results}",
+      "includeDomains": "${inputs.include_domains}",
+      "excludeDomains": "${inputs.exclude_domains}",
+      "startPublishedDate": "${inputs.start_published_date}",
+      "endPublishedDate": "${inputs.end_published_date}",
+      "startCrawlDate": "${inputs.start_crawl_date}",
+      "endCrawlDate": "${inputs.end_crawl_date}",
+      "includeText": "${inputs.include_text}",
+      "excludeText": "${inputs.exclude_text}",
+      "userLocation": "${inputs.user_location}",
+      "additionalSearchQueries": "${inputs.additional_search_queries}",
+      "contents": {
+        "text": "${inputs.content_text}",
+        "highlights": "${inputs.content_highlights}",
+        "summary": "${inputs.content_summary}",
+        "livecrawl": "${inputs.livecrawl}",
+        "livecrawlTimeout": "${inputs.livecrawl_timeout}",
+        "subpages": "${inputs.subpages}",
+        "subpageTarget": "${inputs.subpage_target}"
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query string"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "neural",
+          "fast",
+          "deep",
+          "instant"
+        ],
+        "default": "auto",
+        "description": "Search mode. Use 'deep' for broader research, 'fast' for speed, 'neural' for semantic prioritization"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "company",
+          "research paper",
+          "news",
+          "pdf",
+          "github",
+          "tweet",
+          "personal site",
+          "linkedin profile",
+          "financial report"
+        ],
+        "description": "Optional vertical filter for specialized sources"
+      },
+      "num_results": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Number of results to return (1-100)"
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only return results from these domains"
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Exclude results from these domains"
+      },
+      "start_published_date": {
+        "type": "string",
+        "description": "Only include pages published after this ISO date-time (e.g., 2026-02-01T00:00:00.000Z)"
+      },
+      "end_published_date": {
+        "type": "string",
+        "description": "Only include pages published before this ISO date-time"
+      },
+      "start_crawl_date": {
+        "type": "string",
+        "description": "Only include pages crawled after this ISO date-time"
+      },
+      "end_crawl_date": {
+        "type": "string",
+        "description": "Only include pages crawled before this ISO date-time"
+      },
+      "include_text": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Return only results that include these phrases"
+      },
+      "exclude_text": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Exclude results containing these phrases"
+      },
+      "content_text": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include extracted page text in each result"
+      },
+      "content_highlights": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include highlighted passages relevant to query"
+      },
+      "content_summary": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include generated summary per result"
+      },
+      "livecrawl": {
+        "type": "string",
+        "enum": [
+          "always",
+          "fallback",
+          "never",
+          "auto"
+        ],
+        "default": "fallback",
+        "description": "Control fresh crawl behavior for content retrieval"
+      },
+      "livecrawl_timeout": {
+        "type": "integer",
+        "default": 10000,
+        "minimum": 1000,
+        "maximum": 120000,
+        "description": "Livecrawl timeout in milliseconds"
+      },
+      "subpages": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Number of subpages to fetch for each result"
+      },
+      "subpage_target": {
+        "type": "string",
+        "description": "Subpage extraction strategy (e.g., inbound or outbound)"
+      },
+      "user_location": {
+        "type": "object",
+        "description": "Location hint to improve localized ranking",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO country code or country name"
+          },
+          "city": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "additional_search_queries": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Extra queries for deeper coverage (useful with search_type='deep')"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "description": "Unique request identifier"
+      },
+      "autopromptString": {
+        "type": "string",
+        "description": "Resolved auto-prompt query used by Exa"
+      },
+      "resolvedSearchType": {
+        "type": "string",
+        "description": "Search type actually applied by Exa"
+      },
+      "costDollars": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "number"
+          },
+          "contents": {
+            "type": "number"
+          }
+        },
+        "description": "Estimated request cost in USD"
+      },
+      "results": {
+        "type": "array",
+        "description": "Search results",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "publishedDate": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "highlights": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "General semantic search",
+      "description": "Default Exa search with text extraction",
+      "input": {
+        "query": "latest AI model release announcements",
+        "search_type": "auto",
+        "num_results": 10,
+        "content_text": true
+      }
+    },
+    {
+      "name": "News monitoring with date filters",
+      "description": "Track recent news from selected sources",
+      "input": {
+        "query": "NVIDIA earnings guidance",
+        "category": "news",
+        "include_domains": [
+          "reuters.com",
+          "bloomberg.com"
+        ],
+        "start_published_date": "2026-02-01T00:00:00.000Z",
+        "num_results": 8,
+        "content_summary": true
+      }
+    },
+    {
+      "name": "Research paper discovery",
+      "description": "Find technical papers with highlights",
+      "input": {
+        "query": "multimodal reasoning benchmark",
+        "search_type": "deep",
+        "category": "research paper",
+        "num_results": 20,
+        "content_text": true,
+        "content_highlights": true,
+        "additional_search_queries": [
+          "arxiv multimodal reasoning",
+          "state of the art multimodal benchmark"
+        ]
+      }
+    },
+    {
+      "name": "Localized business search",
+      "description": "Bias ranking by user location",
+      "input": {
+        "query": "Korean AI startup funding rounds",
+        "search_type": "neural",
+        "user_location": {
+          "country": "KR",
+          "city": "Seoul"
+        },
+        "num_results": 12
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key is loaded from EXA_API_KEY via x-api-key header",
+    "Use search_type='deep' with additional_search_queries for broader coverage",
+    "Use include_domains/exclude_domains to enforce source quality",
+    "Enable content_summary or content_highlights only when needed to reduce cost/latency",
+    "Date filters expect ISO 8601 strings (UTC recommended)",
+    "livecrawl controls freshness when content extraction is enabled"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "type_name": "tool_call",
+  "version": "1.0.0",
+  "category": "tool",
+
+  "description": "UTCP tool execution (request and result)",
+
+  "schema": {
+    "type": "object",
+    "required": ["tool_name"],
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "description": "UTCP tool identifier"
+      },
+      "tool_call_id": {
+        "type": "string",
+        "description": "Unique ID for this tool call"
+      },
+      "tool_args": {
+        "type": "object",
+        "description": "Arguments passed to the tool"
+      },
+      "result": {
+        "description": "Tool execution result (any type)"
+      },
+      "is_success": {
+        "type": "boolean",
+        "default": true
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if failed"
+      },
+      "output_type": {
+        "type": "string",
+        "description": "Type of output for specialized rendering"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["pending", "running", "completed", "cancelled", "error"],
+        "description": "Current execution status"
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": true,
+      "description": "Tool calls are typically intermediate steps, not persisted by default"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "tool_call",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "tool_call",
+    "overridable": ["collapsible", "max_height"]
+  },
+
+  "frontend": {
+    "default_template": "default",
+    "available_templates": ["default", "media", "cancelled"],
+    "template_hints": {
+      "default": "Standard tool call with expandable result",
+      "media": "Specialized rendering for image/video/audio outputs",
+      "cancelled": "Minimal display for HITL-rejected tool calls"
+    }
+  },
+
+  "subtype_routing": {
+    "field": "output_type",
+    "routes": {
+      "image": "media",
+      "video": "media",
+      "audio": "media"
+    },
+    "status_routes": {
+      "cancelled": "cancelled"
+    }
+  }
+}

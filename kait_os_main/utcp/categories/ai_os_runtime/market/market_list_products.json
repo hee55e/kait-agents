@@ -1,0 +1,213 @@
+{
+  "name": "market_list_products",
+  "display_name": "Market List Products",
+  "description": "List public market products with search and filter inputs. Use this for browse, discovery, and narrowing the market before inspecting detail.",
+  "version": "1.0.0",
+  "category": "market",
+  "icon_url": "/tool-icons/utility/market.svg",
+  "tags": [
+    "market",
+    "catalog",
+    "browse",
+    "search",
+    "filter"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.market.read",
+    "function": "market_list_products"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Case-insensitive query across name, provider, summary, categories, capability tags, and tags."
+      },
+      "product_kind": {
+        "type": "string",
+        "enum": [
+          "api",
+          "tool",
+          "connector",
+          "viewport",
+          "node",
+          "direct",
+          "context_filter",
+          "template",
+          "workflow"
+        ]
+      },
+      "category": {
+        "type": "string"
+      },
+      "capability_tag": {
+        "type": "string"
+      },
+      "verification_tier": {
+        "type": "string",
+        "enum": [
+          "catalog_only",
+          "price_verified",
+          "connector_ready",
+          "tool_ready",
+          "kait_verified"
+        ]
+      },
+      "pricing_status": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "unverified",
+          "verified"
+        ]
+      },
+      "connector_supported": {
+        "type": "boolean"
+      },
+      "prebuilt_tool_supported": {
+        "type": "boolean"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product_id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "product_kind": {
+                  "type": "string"
+                },
+                "verification_tier": {
+                  "type": "string"
+                },
+                "provider_name": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "capability_tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pricing_status": {
+                  "type": "string"
+                },
+                "display_summary": {
+                  "type": "string"
+                },
+                "connector_supported": {
+                  "type": "boolean"
+                },
+                "prebuilt_tool_supported": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "applied_filters": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  }
+}

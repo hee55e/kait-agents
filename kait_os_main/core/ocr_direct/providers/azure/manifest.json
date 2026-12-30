@@ -1,0 +1,24 @@
+{
+    "provider": "azure",
+    "entry_point": "provider.py",
+    "class_name": "AzureOCRProvider",
+    "display_name": "Azure Computer Vision",
+    "version": "1.0.0",
+    "description": "Microsoft Azure Computer Vision Read API",
+    "icon": "microsoft",
+    "color": "#0078D4",
+    "config_options": [
+        {
+            "key": "api_key_env",
+            "type": "text",
+            "label": "API Key Env",
+            "placeholder": "AZURE_CV_KEY"
+        },
+        {
+            "key": "endpoint",
+            "type": "text",
+            "label": "Endpoint URL",
+            "placeholder": "https://<your-resource>.cognitiveservices.azure.com/"
+        }
+    ]
+}

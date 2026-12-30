@@ -1,0 +1,111 @@
+{
+  "name": "file_search_create_store",
+  "display_name": "Create File Search Store",
+  "description": "Create a new file search store for document storage and semantic search.\n\nUse cases:\n- Create knowledge bases for RAG applications\n- Set up document collections for search\n- Organize files by topic or project\n\nFeatures:\n- Managed vector storage\n- Automatic document processing\n- Metadata support for filtering",
+  "version": "1.0.0",
+  "category": "rag/google_file_search",
+  "tags": [
+    "file_search",
+    "rag",
+    "vector_store",
+    "knowledge_base",
+    "gemini"
+  ],
+  "icon_url": "/tool-icons/external/google.svg",
+  "env_keys": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.core.rag_direct.service",
+    "function": "utcp_create_rag_store"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Display name for the store"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "gemini"
+        ],
+        "default": "gemini",
+        "description": "File search provider"
+      },
+      "api_key": {
+        "type": "string",
+        "default": "${env.GEMINI_API_KEY}",
+        "description": "Provider API key (auto-filled from env variable if not provided)"
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Optional metadata for the store",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "type": "string",
+        "description": "Unique store identifier"
+      },
+      "name": {
+        "type": "string",
+        "description": "Store display name"
+      },
+      "status": {
+        "type": "string",
+        "description": "Store status (creating, active, etc.)"
+      },
+      "provider": {
+        "type": "string",
+        "description": "Provider name"
+      },
+      "message": {
+        "type": "string",
+        "description": "Result message"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create a knowledge base (using env variable)",
+      "input": {
+        "name": "Product Documentation",
+        "provider": "gemini"
+      }
+    },
+    {
+      "name": "Create with metadata",
+      "input": {
+        "name": "Research Papers 2024",
+        "metadata": {
+          "project": "ai-research",
+          "team": "ml-ops"
+        }
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key auto-filled from GEMINI_API_KEY or GOOGLE_API_KEY env variable",
+    "Store names should be descriptive",
+    "Metadata can be used for organization"
+  ]
+}

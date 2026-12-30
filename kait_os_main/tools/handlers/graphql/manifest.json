@@ -1,0 +1,22 @@
+{
+  "handler_name": "graphql",
+  "provider_types": [
+    "graphql"
+  ],
+  "entry_point": "graphql_handler.py",
+  "class_name": "GraphQLHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "GraphQL Handler",
+  "description": "GraphQL query execution",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": [
+      "httpx"
+    ]
+  }
+}

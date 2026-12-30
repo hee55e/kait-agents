@@ -1,0 +1,183 @@
+{
+  "name": "park",
+  "display_name": "Park",
+  "description": "Suspend this turn on one exact tool occurrence and resume later, instead of ending the turn or spinning. Use it when the right next step is waiting for someone else to move: an invitation the other side has not accepted yet, a page or endpoint that has not changed, or a decision only the Owner can make. Two shapes are the same wait: pass condition + interval_seconds to have the park watcher poll a JSON endpoint and wake the turn when it changes, or pass neither and the Owner's next message is the evidence. deadline_seconds is mandatory and is the only thing that keeps an unwatched park from becoming a zombie; there is no unbounded park. This call does not return a tool result on the parking path: the turn is committed as parked and later resumed by the watcher, the Owner, or the deadline. Do not use it to avoid work you can finish now, and do not use it as a sleep or a retry timer.",
+  "version": "1.0.0",
+  "category": "park",
+  "tags": [
+    "runtime",
+    "wait",
+    "park",
+    "resume",
+    "autonomy"
+  ],
+  "icon_url": "/tool-icons/park/park.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "park",
+    "module": "kait_os_main.tools.handlers.park.handler",
+    "function": "park"
+  },
+  "metadata": {
+    "requires_db": false,
+    "requires_context": true,
+    "context_fields": [
+      "execution_id",
+      "session_id",
+      "user_id",
+      "tool_call_id",
+      "recursion_id",
+      "iteration"
+    ],
+    "output_type": "json",
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "wait": {
+          "fields": [
+            "action",
+            "deadline_seconds",
+            "condition",
+            "interval_seconds"
+          ],
+          "required": [
+            "action",
+            "deadline_seconds"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "wait"
+        ],
+        "description": "The only park shape: wait. The tool is named park; the action value is wait so the committed wait can prove which call suspended it."
+      },
+      "deadline_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600,
+        "description": "How long this wait may stay parked before the deadline settles it as timed_out. Mandatory: this kind has no authority that expires the wait on its own."
+      },
+      "condition": {
+        "type": "object",
+        "description": "Optional server-side condition the park watcher polls. Requires interval_seconds. Omit both to make the Owner's next message the evidence.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "http_json"
+            ],
+            "description": "The only supported condition kind."
+          },
+          "url": {
+            "type": "string",
+            "description": "HTTPS endpoint the watcher polls. Must be reachable without credentials in the URL."
+          },
+          "json_path": {
+            "type": "string",
+            "description": "Dotted path to the value inside the JSON response, for example status.turn or players.1.ready."
+          },
+          "changed_from": {
+            "type": "string",
+            "description": "Wake when the value is no longer this. Exactly one of changed_from or equals is required."
+          },
+          "equals": {
+            "type": "string",
+            "description": "Wake when the value becomes this. Exactly one of changed_from or equals is required."
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "json_path"
+        ],
+        "additionalProperties": false
+      },
+      "interval_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "description": "Polling interval for condition. Required with condition, forbidden without it."
+      }
+    },
+    "required": [
+      "action",
+      "deadline_seconds"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "success",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "examples": [
+    {
+      "name": "Wait for the other side to accept an invitation",
+      "input": {
+        "action": "wait",
+        "deadline_seconds": 900,
+        "condition": {
+          "kind": "http_json",
+          "url": "https://example.com/game/room/abc123",
+          "json_path": "players.1.joined",
+          "equals": "true"
+        },
+        "interval_seconds": 5
+      }
+    },
+    {
+      "name": "Wait for the Owner to answer, with only a deadline",
+      "input": {
+        "action": "wait",
+        "deadline_seconds": 600
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "requires_context": true,
+    "notes": "A park suspends only the calling turn of the calling execution. The occurrence is identified by execution_id, tool_call_id, recursion_id and iteration from the tool context, so a park cannot suspend another turn. Any AI may call it; that is not a surface restriction, only the identity of what gets suspended."
+  }
+}

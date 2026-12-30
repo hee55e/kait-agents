@@ -1,0 +1,228 @@
+{
+  "name": "tasks_list",
+  "display_name": "Tasks List",
+  "description": "List Todoist tasks via API v1 filter endpoint.",
+  "version": "1.0.0",
+  "category": "work_assistant/tasks",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "TODOIST_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url_template": "https://api.todoist.com/api/v1/tasks/filter",
+    "headers": {
+      "Authorization": "Bearer ${env.TODOIST_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "query": {
+      "query": "${inputs.filter}",
+      "limit": "${inputs.limit}",
+      "cursor": "${inputs.cursor}"
+    }
+  },
+  "post_processor": {
+    "type": "structured_envelope",
+    "item_paths": [
+      "data",
+      "tasks",
+      "results",
+      "items"
+    ],
+    "item_mapping": {
+      "id": {
+        "paths": [
+          "id",
+          "task_id"
+        ],
+        "transform": "string",
+        "fallback": "index_id"
+      },
+      "content": {
+        "paths": [
+          "content",
+          "title"
+        ],
+        "transform": "string",
+        "default": ""
+      },
+      "due_date": {
+        "paths": [
+          "due",
+          "due_date",
+          "due_iso"
+        ],
+        "transform": "due_date"
+      },
+      "priority": {
+        "paths": [
+          "priority"
+        ],
+        "transform": "int",
+        "default": 1
+      },
+      "status": {
+        "paths": [
+          "status",
+          "is_completed",
+          "checked"
+        ],
+        "transform": "status_open_completed",
+        "default": "open"
+      }
+    },
+    "meta": {
+      "include_has_more": false,
+      "next_cursor_paths": [
+        "next_cursor",
+        "data.next_cursor",
+        "meta.next_cursor"
+      ]
+    },
+    "error_hints": {
+      "missing_env": "Set TODOIST_API_KEY in user env and retry.",
+      "http_401": "Check TODOIST_API_KEY validity and workspace permission.",
+      "http_403": "Check TODOIST_API_KEY scope and workspace permission.",
+      "execution_error": "Inspect provider response and network connectivity."
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "filter": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^.*\\S.*$",
+        "default": "all",
+        "description": "Todoist v1 filter query (e.g. today & #Work). Whitespace-only input is invalid; use 'all' for full list."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Todoist API v1 pagination cursor"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "due_date": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "integer"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "completed"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "content",
+            "priority",
+            "status"
+          ]
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "ok",
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "todoist"
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "name": "video_edit",
+  "display_name": "Video Edit",
+  "description": "Edit videos from transcripts through one guarded workflow. Use create_project for layout, inventory for source discovery, transcribe/transcribe_batch for speech-to-text, pack for phrase indexes, draft_edl for edit plans, timeline_view for visual review, plan_overlays/generate_overlays/execute_overlay_workers for overlays, render for final output, self_eval for evidence checks, and full_pipeline for the confirmation-gated end-to-end flow. Provide only fields relevant to the selected action; put advanced or action-specific knobs under options.",
+  "version": "0.1.1",
+  "category": "video_editing",
+  "tags": [
+    "video",
+    "editing",
+    "ffmpeg",
+    "transcript",
+    "edl",
+    "action"
+  ],
+  "metadata": {
+    "output_type": "multimedia",
+    "tool_timeout_seconds": 0,
+    "connector_id": "native-video-editing",
+    "connector_type": "native",
+    "source_reference": "External sources/Opensorce/repos/video-use",
+    "required_env_by_action": {
+      "transcribe": [
+        "ELEVENLABS_API_KEY"
+      ],
+      "transcribe_batch": [
+        "ELEVENLABS_API_KEY"
+      ]
+    }
+  },
+  "policy": {
+    "policy_domain": "filesystem",
+    "activation_gate": "video_editing_filesystem"
+  },
+  "icon_url": "/tool-icons/video/default.svg",
+  "env_keys": [
+    "ELEVENLABS_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.video_editing",
+    "function": "video_edit"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "create_project",
+          "inventory",
+          "transcribe",
+          "transcribe_batch",
+          "pack",
+          "timeline_view",
+          "draft_edl",
+          "plan_overlays",
+          "generate_overlays",
+          "execute_overlay_workers",
+          "submit_overlay_workers",
+          "overlay_worker_status",
+          "render",
+          "self_eval",
+          "full_pipeline"
+        ],
+        "description": "Video editing action to run. Typical flow: create_project -> inventory -> transcribe_batch or cached transcripts -> pack -> draft_edl -> review -> render -> self_eval."
+      },
+      "project_dir": {
+        "type": "string",
+        "description": "Project workspace. If omitted, one is derived from source_dir or project_id."
+      },
+      "source_dir": {
+        "type": "string",
+        "description": "Directory containing source videos."
+      },
+      "source": {
+        "type": "string",
+        "description": "Single source video path."
+      },
+      "output": {
+        "type": "string",
+        "description": "Output path for actions that write a primary artifact."
+      },
+      "options": {
+        "type": "object",
+        "description": "Advanced or action-specific settings. Values are flattened when the same root field is absent.",
+        "additionalProperties": true,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "Optional project id used when deriving a project directory."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit video paths or source objects."
+          },
+          "transcript": {
+            "type": "string",
+            "description": "Transcript JSON path for timeline view."
+          },
+          "transcripts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Transcript JSON paths for pack."
+          },
+          "start": {
+            "type": "number",
+            "description": "Timeline/range start seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "Timeline/range end seconds."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Duration seconds when end is omitted."
+          },
+          "n_frames": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "timeline_view filmstrip frame count."
+          },
+          "silence_threshold": {
+            "type": "number",
+            "default": 0.5
+          },
+          "phrase_index": {
+            "type": "string",
+            "description": "Phrase index JSON path."
+          },
+          "edl": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Inline EDL object."
+          },
+          "edl_path": {
+            "type": "string",
+            "description": "EDL JSON path."
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "full_pipeline confirmation gate."
+          },
+          "transcribe": {
+            "type": "boolean",
+            "description": "full_pipeline: run transcription before pack when true."
+          },
+          "language": {
+            "type": "string"
+          },
+          "num_speakers": {
+            "type": "integer"
+          },
+          "api_key": {
+            "type": "string"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "fail_fast": {
+            "type": "boolean"
+          },
+          "recursive": {
+            "type": "boolean"
+          },
+          "target_duration": {
+            "type": "number"
+          },
+          "max_duration": {
+            "type": "number"
+          },
+          "pad_before": {
+            "type": "number",
+            "minimum": 0.03,
+            "maximum": 0.2
+          },
+          "pad_after": {
+            "type": "number",
+            "minimum": 0.03,
+            "maximum": 0.2
+          },
+          "grade": {
+            "type": "string"
+          },
+          "subtitles": {
+            "type": "boolean"
+          },
+          "overlays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "pil",
+              "manim",
+              "remotion"
+            ]
+          },
+          "overlay_engine": {
+            "type": "string",
+            "enum": [
+              "pil",
+              "manim",
+              "remotion"
+            ]
+          },
+          "overlay_slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "merge_into_edl": {
+            "type": "boolean",
+            "default": true
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_slots": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "slot_manifest_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "manifests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "generated_overlay_slots_path": {
+            "type": "string"
+          },
+          "job_id": {
+            "type": "string"
+          },
+
+          "force_local": {
+            "type": "boolean"
+          },
+          "queue_backend": {
+            "type": "string"
+          },
+          "auto_ingest_assets": {
+            "type": "boolean"
+          },
+          "auto_provision_assets": {
+            "type": "boolean"
+          },
+          "max_boundaries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_overlay_views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "style": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "result_view": {
+            "type": "string",
+            "enum": [
+              "full",
+              "compact"
+            ],
+            "description": "full_pipeline response shape."
+          },
+          "compact_result": {
+            "type": "boolean"
+          },
+          "include_stage_details": {
+            "type": "boolean"
+          },
+          "probe": {
+            "type": "boolean",
+            "description": "inventory: run ffprobe when true."
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rendered_video": {
+            "type": "string"
+          },
+          "edit_dir": {
+            "type": "string"
+          },
+          "videos_dir": {
+            "type": "string"
+          },
+          "strict_cut_validation": {
+            "type": "boolean",
+            "default": true,
+            "description": "When true, render rejects EDL cut edges that fall inside transcript word timings."
+          }
+        }
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": true
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "summary": {
+        "type": "string"
+      },
+      "meta": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

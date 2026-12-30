@@ -1,0 +1,220 @@
+{
+    "name": "wan_first_last_frame_video",
+    "display_name": "Wan - First & Last Frame Video",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan first-and-last-frame Image-to-Video API를 UTCP HTTP LRO로 래핑합니다. 첫 프레임과 마지막 프레임 사이를 자연스럽게 연결하는 5초 무음 비디오를 생성합니다.",
+    "category": "media/video",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.2-kf2v-flash",
+                    "wan2.1-kf2v-plus"
+                ],
+                "default": "wan2.2-kf2v-flash",
+                "description": "DashScope Singapore region에서 지원되는 Wan first-and-last-frame 모델"
+            },
+            "prompt": {
+                "type": "string",
+                "description": "비디오 전개를 제어하는 선택 프롬프트. 첫 프레임과 마지막 프레임 사이의 카메라/피사체 변화를 구체적으로 설명하면 도움이 됩니다."
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "first_frame_url": {
+                "type": "string",
+                "description": "첫 프레임 이미지의 공개 URL. 비우면 첫 번째 첨부 이미지의 URL을 사용합니다."
+            },
+            "last_frame_url": {
+                "type": "string",
+                "description": "마지막 프레임 이미지의 공개 URL. 비우면 두 번째 첨부 이미지의 URL을 사용합니다."
+            },
+            "resolution": {
+                "type": "string",
+                "enum": [
+                    "480P",
+                    "720P",
+                    "1080P"
+                ],
+                "default": "720P",
+                "description": "비디오 해상도 티어. 종횡비는 첫 프레임 이미지를 기준으로 유지됩니다."
+            },
+            "duration": {
+                "type": "integer",
+                "enum": [
+                    5
+                ],
+                "default": 5,
+                "description": "비디오 길이(초). 현재 5초로 고정입니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅을 활성화합니다."
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            }
+        }
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "description": "DashScope 비동기 작업 ID"
+            },
+            "task_status": {
+                "type": "string",
+                "description": "작업 상태"
+            },
+            "video_url": {
+                "type": "string",
+                "description": "생성된 비디오 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/image2video/video-synthesis",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "prompt": "${inputs.prompt}",
+                "negative_prompt": "${inputs.negative_prompt}",
+                "first_frame_url": "${inputs.first_frame_url}",
+                "last_frame_url": "${inputs.last_frame_url}"
+            },
+            "parameters": {
+                "resolution": "${inputs.resolution}",
+                "duration": "${inputs.duration}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}"
+            }
+        },
+        "attachment_based_defaults": {
+            "if_images_attached": {
+                "first_frame_url": "${attachments.images[0].url}",
+                "last_frame_url": "${attachments.images[1].url}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.prompt",
+                "input.negative_prompt",
+                "input.first_frame_url",
+                "input.last_frame_url",
+                "parameters.resolution"
+            ]
+        },
+        "model_specific_overrides": {
+            "wan2.1-kf2v-plus": {
+                "remove_fields": [
+                    "parameters.resolution"
+                ]
+            }
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_value": "FAILED",
+            "result_path": "output.video_url",
+            "poll_interval_seconds": 15,
+            "max_wait_seconds": 900,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "video",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "video_path": "output.video_url",
+        "preview_hints": {
+            "default_dimensions": {
+                "width": 1280,
+                "height": 720
+            },
+            "default_duration": 5,
+            "format": "mp4"
+        },
+        "timing_hints": {
+            "estimated_seconds": 240,
+            "progress_poll_interval": 15,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "wan2.2 첫/끝 프레임 비디오",
+                "input": {
+                    "model": "wan2.2-kf2v-flash",
+                    "prompt": "A cute blue monster with a slightly sad expression stands in the rain. The camera slowly zooms in and stops on the moment it looks up at the sky.",
+                    "first_frame_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260126/ixdxvt/wan-kf2v-blue-1.png",
+                    "last_frame_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260126/nhtdrc/wan-kf2v-blue-2.png",
+                    "resolution": "720P",
+                    "duration": 5,
+                    "prompt_extend": true,
+                    "watermark": true
+                }
+            },
+            {
+                "description": "wan2.1 부정 프롬프트 사용",
+                "input": {
+                    "model": "wan2.1-kf2v-plus",
+                    "prompt": "Realistic style. A curious black kitten looks up at the sky.",
+                    "negative_prompt": "people",
+                    "first_frame_url": "https://wanx.alicdn.com/material/20250318/first_frame.png",
+                    "last_frame_url": "https://wanx.alicdn.com/material/20250318/last_frame.png",
+                    "duration": 5,
+                    "prompt_extend": true
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "이 도구는 별도 DashScope endpoint(/services/aigc/image2video/video-synthesis)를 사용하므로 일반 wan_video와 분리되어 있습니다.",
+            "first_frame_url과 last_frame_url은 모두 필요합니다. 직접 지정하지 않으면 첫 번째와 두 번째 첨부 이미지의 URL을 사용합니다.",
+            "첨부 이미지 기본값은 persisted public URL이 있을 때만 안전합니다. URL이 없는 첨부라면 first_frame_url과 last_frame_url을 직접 지정하세요.",
+            "프롬프트는 optional이지만, 두 프레임 사이의 카메라/피사체 전환을 설명하면 결과가 더 안정적입니다.",
+            "출력 비율은 first_frame_url 이미지를 기준으로 유지되며 width/height는 16의 배수로 보정될 수 있습니다.",
+            "오디오는 지원되지 않는 무음 비디오 전용 모델입니다.",
+            "duration은 현재 5초로 고정입니다.",
+            "wan2.1-kf2v-plus는 720P만 지원하므로 resolution 입력은 런타임에서 제거되어 기본 720P로 요청됩니다.",
+            "video_url은 DashScope 응답 기준 24시간 후 만료될 수 있습니다."
+        ],
+        "tags": [
+            "video",
+            "wan",
+            "dashscope",
+            "kf2v",
+            "first-frame",
+            "last-frame",
+            "silent-video",
+            "async"
+        ]
+    }
+}

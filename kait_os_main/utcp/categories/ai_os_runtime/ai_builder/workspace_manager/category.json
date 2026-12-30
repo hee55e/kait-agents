@@ -1,0 +1,7 @@
+{
+  "name": "workspace_manager",
+  "display_name": "Workspace Manager",
+  "description": "AI가 워크스페이스 필터의 포커스 경로를 자율적으로 관리할 수 있게 하는 도구 모음. 디렉토리 스캔, 포커스 파일 추가/제거, 워크스페이스 정보 조회 기능을 제공합니다.",
+  "icon_url": "folder-tree",
+  "tags": ["workspace", "context", "files", "focus", "perception"]
+}

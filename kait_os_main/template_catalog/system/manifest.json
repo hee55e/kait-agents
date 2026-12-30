@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "families": [
+    "ai_blueprint",
+    "ai_profile",
+    "context_filter_combo",
+    "tool_combo",
+    "llm_config",
+    "corpus_bundle",
+    "trigger"
+  ]
+}

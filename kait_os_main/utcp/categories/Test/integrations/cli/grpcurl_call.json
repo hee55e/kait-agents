@@ -1,0 +1,74 @@
+{
+  "name": "grpcurl_call",
+  "display_name": "gRPCurl Call",
+  "description": "Invoke gRPC methods using grpcurl CLI for protobuf/gRPC service automation.",
+  "version": "1.0.0",
+  "category": "integrations/cli",
+  "tags": [
+    "grpc",
+    "grpcurl",
+    "cli",
+    "protobuf"
+  ],
+  "icon_url": "https://grpc.io/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "grpcurl",
+    "param_style": "template",
+    "output_format": "json",
+    "command_template": "{options} -d {data_json} {host_port} {service_method}"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "options": {
+        "type": "string",
+        "default": "-plaintext",
+        "description": "Additional grpcurl flags (e.g., -plaintext, -H 'authorization: Bearer ...')"
+      },
+      "data_json": {
+        "type": "string",
+        "default": "{}",
+        "description": "Request message JSON string"
+      },
+      "host_port": {
+        "type": "string",
+        "description": "Target gRPC host:port"
+      },
+      "service_method": {
+        "type": "string",
+        "description": "Fully qualified service method (e.g., package.Service/Method)"
+      }
+    },
+    "required": [
+      "host_port",
+      "service_method"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "object",
+        "description": "Parsed grpcurl JSON output"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List services",
+      "input": {
+        "options": "-plaintext",
+        "data_json": "{}",
+        "host_port": "localhost:50051",
+        "service_method": "grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo"
+      }
+    }
+  ]
+}

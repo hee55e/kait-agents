@@ -1,0 +1,34 @@
+{
+  "provider": "typesafe",
+  "display_name": "TypeSafe System One",
+  "version": "1.0.0",
+  "description": "Single-shot typed Choice, Score and Noul evaluation, not LLM chat.",
+  "default_model": "jev-latest",
+  "auth_methods": [
+    {
+      "id": "api_key",
+      "kind": "api_key",
+      "label": "TypeSafe API Key",
+      "env_key": "TYPESAFE_API_KEY"
+    }
+  ],
+  "supported_models": [
+    {
+      "id": "jev-latest",
+      "name": "Jev latest",
+      "supports": {
+        "text_input": true,
+        "streaming": false,
+        "image_input": false,
+        "audio_input": false,
+        "video_input": false
+      }
+    },
+    {
+      "id": "jev-preview",
+      "name": "Jev preview"
+    }
+  ],
+  "allow_custom_model": true,
+  "documentation_url": "https://docs.typesafe.ai/models"
+}

@@ -1,0 +1,993 @@
+{
+  "name": "corpus",
+  "display_name": "Corpus",
+  "description": "Search/read before claims. Reconcile verified conflicts in-task: patch the durable owner, or delete if no history/lesson value. Keep writes compact.",
+  "version": "2.16.5",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "knowledge",
+    "memory",
+    "unified",
+    "action"
+  ],
+  "icon_url": "/tool-icons/corpus/category.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "list",
+          "search",
+          "read",
+          "write",
+          "patch",
+          "move",
+          "delete",
+          "context_projection",
+          "audit"
+        ]
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "view": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "full"
+                ],
+                "default": "compact"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "path",
+                    "kind",
+                    "context_projection",
+                    "is_dir",
+                    "name",
+                    "version",
+                    "folder",
+                    "tags",
+                    "score",
+                    "reasons",
+                    "snippet",
+                    "read",
+                    "asset_contract",
+                    "type",
+                    "severity"
+                  ]
+                },
+                "minItems": 1,
+                "description": "List/search/read/audit only. Projection: view only. Search: snippet/read. Read aliases content; audit keeps type/severity."
+              },
+              "include_dirs": {
+                "type": "boolean"
+              },
+              "max_chars": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200000,
+                "description": "Read/audit bound."
+              },
+              "cursor": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "search": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "knowledge",
+                  "memory",
+                  "other"
+                ]
+              },
+              "path_prefix": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string",
+                "description": "Natural scope anchor: kind or path prefix."
+              },
+              "projection_scope": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "content",
+                  "index",
+                  "none",
+                  "visible",
+                  "hidden"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "lexical",
+                  "semantic",
+                  "hybrid"
+                ]
+              },
+              "include_tags": {
+                "type": "boolean"
+              },
+              "snippet_chars": {
+                "type": "integer",
+                "minimum": 80,
+                "maximum": 2000,
+                "default": 120,
+                "description": "Bound includes ellipses; compact search omits snippets unless requested."
+              }
+            },
+            "additionalProperties": false
+          },
+          "guardrails": {
+            "type": "object",
+            "properties": {
+              "max_results": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "List 1000/search 100/audit 500; search defaults to 8."
+              }
+            },
+            "additionalProperties": false
+          },
+          "page": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Meaning-based memory search; path is canonical read address."
+      },
+      "path": {
+        "type": "string",
+        "description": "Reusable VFS path; extension optional."
+      },
+      "new_path": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string",
+        "description": "Compact durable body."
+      },
+      "asset_contract": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "kait.corpus.asset_contract.v1"
+            ]
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "active",
+              "quarantined",
+              "superseded",
+              "archived"
+            ]
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "verified",
+              "rejected"
+            ]
+          },
+          "freshness": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "current",
+              "stale",
+              "expired"
+            ]
+          },
+          "authority": {
+            "type": "string",
+            "enum": [
+              "informational",
+              "advisory",
+              "authoritative"
+            ]
+          },
+          "lifecycle_reason": {
+            "type": "string"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "review_due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "task_route": {
+            "additionalProperties": false,
+            "description": "No authority grant. Observations: source_references; decisions: verification_references.",
+            "properties": {
+              "selection": {
+                "enum": [
+                  "candidate",
+                  "selected"
+                ],
+                "type": "string"
+              },
+              "applies_when": {
+                "items": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 1,
+                "type": "array"
+              },
+              "default_route": {
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              },
+              "switch_when": {
+                "items": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 1,
+                "type": "array"
+              },
+              "assumptions": {
+                "items": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              "review_when": {
+                "items": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 1,
+                "type": "array"
+              },
+              "exclusions": {
+                "items": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              "observation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": {
+                        "enum": [
+                          "pass",
+                          "fail",
+                          "inconclusive",
+                          "invalid"
+                        ],
+                        "type": "string"
+                      },
+                      "scope": {
+                        "maxLength": 600,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "failure_kind": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "capability",
+                              "tool_permission",
+                              "transient_infra",
+                              "missing_input",
+                              "evaluator_limit",
+                              "unclear_goal",
+                              "unknown"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "cause_hypothesis": {
+                        "anyOf": [
+                          {
+                            "maxLength": 600,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "outcome",
+                      "scope"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "applies_when",
+              "default_route",
+              "switch_when",
+              "review_when"
+            ],
+            "type": "object"
+          },
+          "superseded_by": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "corpus_imprint",
+                  "corpus_path",
+                  "revision_event",
+                  "url",
+                  "repository_path",
+                  "test_command",
+                  "live_audit",
+                  "external"
+                ]
+              },
+              "locator": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "locator"
+            ],
+            "additionalProperties": false
+          },
+          "source_references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "corpus_imprint",
+                    "corpus_path",
+                    "revision_event",
+                    "url",
+                    "repository_path",
+                    "test_command",
+                    "live_audit",
+                    "external"
+                  ]
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "locator"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "verification_references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "corpus_imprint",
+                    "corpus_path",
+                    "revision_event",
+                    "url",
+                    "repository_path",
+                    "test_command",
+                    "live_audit",
+                    "external"
+                  ]
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "locator"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false,
+        "description": "References require type+locator; label/version optional. Locators: revision_event UUID; external Owner/human input; corpus_imprint corpus://UUID/UUID; corpus_path canonical; url HTTP(S); repository_path/test_command/live_audit literal. verified/rejected needs verification_references. Omit verified_at (auto) and lifecycle_changed_at (runtime)."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "knowledge",
+          "memory"
+        ],
+        "description": "Rootless namespace: /knowledge or /memory."
+      },
+      "overwrite": {
+        "type": "boolean"
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false
+      },
+      "context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Future placement: content=recurring body; index=path/name hook; none=intentionally hidden/search-only, not undecided. Prefer index if unsure. New-write omission uses processor policy (default index); overwrite/patch omission preserves placement. Folders stay index. Not visibility."
+      },
+      "patches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "append",
+                "insert_before",
+                "insert_after",
+                "remove"
+              ],
+              "description": "append=end/after target; inserts need target."
+            },
+            "target": {
+              "type": "string",
+              "description": "Text/Markdown heading; required except append. Whole body: content, body, or document."
+            },
+            "content": {
+              "type": "string"
+            },
+            "match": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "section",
+                "text",
+                "flexible"
+              ],
+              "description": "section expects a Markdown heading target; includes descendants."
+            },
+            "section_line": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Heading line from section_candidates; use expected_version."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "description": "Needs path/path_prefix/paths; target selects document text."
+      },
+      "recursive": {
+        "type": "boolean",
+        "description": "Defaults: list true; directory projection false; legacy delete true."
+      },
+      "paths": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "object"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "description": "Batch string or {path,expected_version}; directories folder-only unless recursive."
+      },
+      "atomic": {
+        "type": "boolean",
+        "default": false,
+        "description": "Projection only: true prevalidates and rolls back authoritative apply failures."
+      },
+      "fuzzy": {
+        "type": "boolean"
+      },
+      "path_prefix": {
+        "type": "string"
+      },
+      "expected_version": {
+        "type": "string",
+        "description": "Read version token; batch item may override."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Mutation audit reason."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string"
+      },
+      "atomic": {
+        "type": "boolean",
+        "description": "For context_projection, true indicates all-or-nothing authoritative mutation semantics; omitted/false preserves best-effort compatibility."
+      },
+      "execution_mode": {
+        "type": "string",
+        "enum": [
+          "best_effort",
+          "atomic"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial_success",
+          "failed",
+          "dry_run",
+          "clean",
+          "findings",
+          "partial"
+        ],
+        "description": "Action status. Audit uses clean/findings/partial; mutation actions use success/partial_success/failed/dry_run."
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 1000,
+        "description": "Compact result rows for list/search/context_projection responses.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "count": {
+        "type": "integer"
+      },
+      "path": {
+        "type": "string",
+        "description": "Immediately reusable public Corpus address."
+      },
+      "old_path": {
+        "type": "string",
+        "description": "Previous VFS path for action=move."
+      },
+      "new_path": {
+        "type": "string",
+        "description": "Destination VFS path for action=move."
+      },
+      "moved_descendants": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Number of descendant VFS nodes moved with a folder."
+      },
+      "kind": {
+        "type": "string"
+      },
+      "context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Current cognitive placement of the entry; semantics defined on the input context_projection field."
+      },
+      "version": {
+        "type": "string",
+        "description": "Authoritative token for this item; reusable as expected_version."
+      },
+      "content": {
+        "type": "string"
+      },
+      "asset_contract": {
+        "type": "object",
+        "description": "Bounded Asset Contract summary for explicit read/search results. Read may include reference arrays; search returns counts and lifecycle/verification/freshness/authority only."
+      },
+      "content_range": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          },
+          "total_chars": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "next_cursor": {
+        "type": "string"
+      },
+      "next_page_token": {
+        "type": "string"
+      },
+      "has_more": {
+        "type": "boolean"
+      },
+      "dry_run": {
+        "type": "boolean"
+      },
+      "would_delete": {
+        "type": "object"
+      },
+      "changed": {
+        "type": "boolean"
+      },
+      "before_context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Cognitive placement before the mutation."
+      },
+      "after_context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Cognitive placement after the mutation."
+      },
+      "mutation_diff": {
+        "type": "object",
+        "description": "Compact mutation receipt or diff summary when a write/patch/move/delete/context_projection action changes Corpus state."
+      },
+      "receipt": {
+        "type": "object",
+        "description": "Mutation receipt; path is the addressed public target and new_version is authoritative."
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint, included only when requested."
+      },
+      "hygiene": {
+        "type": "object",
+        "description": "Optional non-fatal Corpus hygiene warnings such as possible duplicates, stale/current conflicts, or patch-preferred owner candidates."
+      },
+      "coverage": {
+        "type": "object",
+        "description": "For action=audit: bounded scan coverage and exhaustive/partial evidence by surface."
+      },
+      "summary": {
+        "type": "object",
+        "description": "For action=audit: finding counts and derived projection health."
+      },
+      "findings": {
+        "type": "array",
+        "maxItems": 500,
+        "description": "For action=audit: bounded read-only findings; never automatic cleanup instructions.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "removal_readiness": {
+        "type": "object",
+        "description": "For action=audit: evidence gates and rollback conditions for is_on, legacy action aliases, and legacy tag artifacts."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": true
+  },
+  "metadata": {
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "list": {
+          "fields": [
+            "path",
+            "recursive",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        "search": {
+          "fields": [
+            "query",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        "read": {
+          "fields": [
+            "path",
+            "paths",
+            "kind",
+            "options"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "path"
+            ],
+            [
+              "paths"
+            ]
+          ]
+        },
+        "audit": {
+          "fields": [
+            "path_prefix",
+            "options"
+          ],
+          "additionalProperties": false,
+          "description": "Read-only hygiene report. It never mutates Corpus, so it takes no dry_run; the response always reports read_only and dry_run true."
+        },
+        "write": {
+          "fields": [
+            "path",
+            "content",
+            "kind",
+            "overwrite",
+            "dry_run",
+            "context_projection",
+            "asset_contract",
+            "expected_version",
+            "reason",
+            "options"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "patch": {
+          "fields": [
+            "path",
+            "paths",
+            "path_prefix",
+            "kind",
+            "patches",
+            "dry_run",
+            "context_projection",
+            "asset_contract",
+            "content",
+            "expected_version",
+            "reason",
+            "options"
+          ],
+          "required": [],
+          "description": "Requires at least one real mutation among patches, asset_contract, content, or context_projection; handler validation rejects an empty patch request.",
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "path"
+            ],
+            [
+              "paths"
+            ],
+            [
+              "path_prefix"
+            ]
+          ]
+        },
+        "move": {
+          "fields": [
+            "path",
+            "new_path",
+            "kind",
+            "expected_version",
+            "reason",
+            "dry_run",
+            "options"
+          ],
+          "required": [
+            "path",
+            "new_path"
+          ],
+          "additionalProperties": false
+        },
+        "delete": {
+          "fields": [
+            "kind",
+            "recursive",
+            "expected_version",
+            "reason",
+            "dry_run",
+            "options",
+            "path",
+            "paths"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "path"
+            ],
+            [
+              "paths"
+            ]
+          ]
+        },
+        "context_projection": {
+          "fields": [
+            "context_projection",
+            "recursive",
+            "atomic",
+            "expected_version",
+            "reason",
+            "fuzzy",
+            "dry_run",
+            "options",
+            "path",
+            "paths",
+            "path_prefix"
+          ],
+          "required": [
+            "context_projection"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "path"
+            ],
+            [
+              "paths"
+            ],
+            [
+              "path_prefix"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

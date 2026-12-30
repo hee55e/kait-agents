@@ -1,0 +1,50 @@
+{
+  "name": "discord_typing_indicator",
+  "display_name": "Discord - Trigger Typing Indicator",
+  "description": "Discord 채널에서 '입력 중...' 표시를 트리거합니다. 약 10초간 표시되며, 메시지 전송 시 사라집니다. 긴 작업 전 사용자에게 피드백을 주기 위해 사용합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "입력 중 표시를 할 채널 ID"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "트리거 성공 여부 (204 응답 시 true)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/typing",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "입력 중 표시 트리거",
+        "input": {
+          "channel_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

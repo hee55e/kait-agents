@@ -1,0 +1,69 @@
+{
+  "name": "validate",
+  "display_name": "Validate",
+  "description": "Validate a file and return a compact recovery payload centered on the highest-priority active blocker, suggested steps, and rerun directive. Structural analysis covers Python, Rust, TypeScript, and JavaScript. Relative paths resolve from the current working tree; the CLI narrows analysis repo root to the nearest target-ancestor project marker when present. Directory targets are not supported yet and missing/invalid targets fail early.",
+  "version": "0.1.0",
+  "category": "engineering",
+  "tags": [
+    "validation",
+    "invariants",
+    "structure",
+    "rust"
+  ],
+  "metadata": {
+    "output_type": "json",
+    "read_only": true,
+    "execution_contract": "compact_recovery_payload",
+    "result_schema": "validate.result.v0",
+    "integration_mode": "cli_json_wrapped",
+    "rerun_required_after_fix": true
+  },
+  "icon_url": "/tool-icons/engineering/validate.svg",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "kait-validate",
+    "param_style": "json_stdin",
+    "output_format": "json",
+    "env_vars": {
+      "RUST_LOG": "warn"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string",
+        "description": "File path to validate. Relative paths resolve from the current working tree; analysis repo root is auto-narrowed to the nearest target-ancestor project marker when present."
+      },
+      "include_previews": {
+        "type": "boolean",
+        "default": false,
+        "description": "When true, include verbose next-gate and plan/apply preview payloads. Default output is pruned for agent recovery-loop context economy."
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "object",
+        "description": "Canonical validate.result.v0 payload produced by kait-validate. Default output keeps dominant_blocker, suggested_steps, rerun_directive, and compact campaign/proof metadata; verbose next-gate, action/pressure, and plan/apply previews are included only when include_previews=true."
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "stdout",
+      "exit_code"
+    ],
+    "additionalProperties": false
+  }
+}

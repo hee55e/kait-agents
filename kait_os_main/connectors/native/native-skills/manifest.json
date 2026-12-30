@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-skills",
+  "display_name": "Skills",
+  "description": "Discover, author, register and explicitly bind reusable Skills to selected AI processors. Tool access and individual Skill approval are separate: skill_search discovers Skills; skill_manage manages the library; invoke_skill loads an approved workflow. Skill Creator is optional guidance, not the source of tool access.",
+  "icon_url": "/connector-icons/native/native-skills.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": ["skill_search", "skill_manage", "invoke_skill"],
+    "capabilities": ["skills.search", "skills.manage", "skills.invoke"],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "explicit_tool_binding",
+      "summary": "Choose tools in Actions and individual workflows in Skills. Review the exact version in the Skill browser separately. New bindings take effect on the next refreshed request.",
+      "actions": [
+        {
+          "id": "skill_search",
+          "tool": "skill_search",
+          "label": "Search Skills",
+          "description": "Search Skill metadata without installing, approving or invoking Skills. Tool binding applies on the next refreshed request.",
+          "presentation": "primary"
+        },
+        {
+          "id": "skill_manage",
+          "tool": "skill_manage",
+          "label": "Manage Skills",
+          "description": "Discover, author, bind and evaluate Skills. External packages can only be deposited as inert text in quarantine after inspection and explicit approval; this never enables a workflow.",
+          "presentation": "primary"
+        },
+        {
+          "id": "invoke_skill",
+          "tool": "invoke_skill",
+          "label": "Invoke Skill",
+          "description": "Load an individually approved Skill workflow. Binding this tool does not approve any Skill or enable access to tools mentioned in its body.",
+          "presentation": "primary"
+        }
+      ],
+      "owner_controls": {
+        "tool_binding": "ProcessorUnit.allowed_tools owns tool exposure and execution authorization; connector action toggles write this binding.",
+        "skill_binding": "ProcessorUnit.config.skills owns enabled and allowed_skills. Individual Skill binding does not grant tools; skill_manage.bind/unbind and processor Skill settings update this profile.",
+        "authorship": "Authorship identifies provenance, not trust. An owner reviews the exact source and revision separately. External deposits never become callable automatically.",
+        "refresh": "New bindings take effect in a fresh request. An existing execution cannot acquire new authority mid-turn."
+      }
+    },
+    "skill_surface": {
+      "contract_version": 1,
+      "summary": "Optional guidance for producing tested Skills. This is separate from access to management and invocation tools.",
+      "associations": [
+        {
+          "skill": "skill-creator",
+          "relationship": "recommended",
+          "description": "Guidance for authoring and evaluating Skills; optional, not a prerequisite for management tool access."
+        }
+      ],
+      "execution_owner_note": "Skill bindings remain processor-owned and do not change the processor's tool permissions."
+    }
+  }
+}

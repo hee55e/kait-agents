@@ -1,0 +1,89 @@
+{
+  "name": "ffmpeg_thumbnail",
+  "display_name": "FFmpeg Thumbnail",
+  "description": "Generate thumbnail/screenshot from video at specified time.\n\nSupports output formats: jpg, png, bmp, webp\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "thumbnail",
+    "screenshot",
+    "image",
+    "frame"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -ss {timestamp} -i {input} -vframes 1 -q:v {quality} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output image file path (e.g., thumb.jpg)"
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "Time position (HH:MM:SS or seconds)",
+        "default": "00:00:01"
+      },
+      "quality": {
+        "type": "integer",
+        "description": "JPEG quality (1-31, lower = better)",
+        "default": 2,
+        "minimum": 1,
+        "maximum": 31
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Thumbnail at 10 seconds",
+      "input": {
+        "input": "C:/Videos/movie.mp4",
+        "output": "C:/Thumbnails/movie_thumb.jpg",
+        "timestamp": "00:00:10"
+      }
+    },
+    {
+      "name": "High quality PNG at 1 minute",
+      "input": {
+        "input": "C:/Videos/video.mp4",
+        "output": "C:/Thumbnails/screenshot.png",
+        "timestamp": "00:01:00",
+        "quality": 1
+      }
+    }
+  ]
+}

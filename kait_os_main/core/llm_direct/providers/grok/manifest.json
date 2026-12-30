@@ -1,0 +1,887 @@
+{
+  "provider": "grok",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "GrokProvider",
+  "display_name": "xAI Grok",
+  "version": "1.7.0",
+  "description": "xAI Grok Responses API + xAI Image API 기반 구현. Grok 4.7, Grok 4.6, Grok 4.5, Grok 4.3, Grok Build, Grok 4.20, Grok Imagine",
+  "icon": "grok",
+  "color": "#1DA1F2",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (xAI Grok)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "XAI_API_KEY"
+    }
+  ],
+  "auth_default": "api_key",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://auth.x.ai/oauth2/authorize",
+    "token_url": "https://auth.x.ai/oauth2/token",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "grok-cli:access",
+      "api:access"
+    ],
+    "client_id": "b1a00492-073a-47ea-816f-4c329264a828",
+    "client_id_env": "XAI_OAUTH_CLIENT_ID",
+    "redirect_uri": "http://127.0.0.1:56121/callback",
+    "redirect_uri_env": "XAI_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "include_nonce": true,
+    "include_code_challenge_in_token_request": true,
+    "auth_params": {
+      "plan": "generic",
+      "referrer": "kait"
+    },
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type",
+      "scope": "scope",
+      "id_token": "id_token"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "oauth_storage_provider_by_auth_mode": {
+    "oauth": "xai"
+  },
+  "supported_models": [
+    {
+      "id": "grok-4.7",
+      "display_name": "Grok 4.7",
+      "description": "xAI frontier model for coding, agentic tasks, and knowledge work.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 500000,
+      "max_output_tokens": null,
+      "notes": "Frontier model with May 2026 knowledge cutoff. reasoning.effort supports low/medium/high/xhigh (default high; none 미지원 — 설정 시 low로 클램프). Responses + Chat Completions 지원. prompt_cache_key 설정을 강력 권장. Text output limit 없음. Responses에서 encrypted reasoning은 include 없이도 항상 반환되며, 다음 input에 reasoning item을 변경 없이 통과한다. Fast 변형과 grok-4.7-latest alias는 공개 API Direct에 없다."
+    },
+    {
+      "id": "grok-4.6",
+      "display_name": "Grok 4.6",
+      "description": "xAI frontier model for coding, agentic tasks, and knowledge work.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 500000,
+      "max_output_tokens": null,
+      "notes": "Frontier model with February 1, 2026 knowledge cutoff. reasoning.effort supports low/medium/high/xhigh (default high; none 미지원 — 설정 시 low로 클램프). Responses + Chat Completions 지원. prompt_cache_key 설정을 강력 권장. Text output limit 없음. 공식 alias는 명시되지 않음."
+    },
+    {
+      "id": "grok-4.5",
+      "display_name": "Grok 4.5",
+      "description": "xAI frontier model for coding, agentic tasks, and knowledge work.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 500000,
+      "max_output_tokens": 100000,
+      "notes": "New frontier model. reasoning.effort supports low/medium/high (default high; none 미지원 — 설정 시 low로 클램프). Responses + Chat Completions 지원. prompt_cache_key 설정을 강력 권장 (미설정 시 cache-cold 서버로 라우팅되어 full input price 가능). context 500k (공식 pricing 페이지 기준), output 한도는 미공개로 grok-4.3 값 승계. Alias: grok-4.5-latest."
+    },
+    {
+      "id": "grok-4.3",
+      "display_name": "Grok 4.3",
+      "description": "xAI previous flagship chat model. Configurable reasoning effort and strong agentic tool calling.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 100000,
+      "notes": "Previous flagship retained for compatibility. reasoning.effort supports none/low/medium/high; aliases include grok-4.3-latest and grok-latest."
+    },
+    {
+      "id": "grok-build-0.1",
+      "display_name": "Grok Build 0.1",
+      "description": "xAI agentic coding model for Grok Build workflows.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 256000,
+      "max_output_tokens": 64000,
+      "notes": "Current coding model for Grok Build workflows. Alias: grok-code-fast."
+    },
+    {
+      "id": "grok-4.20-0309-reasoning",
+      "display_name": "Grok 4.20 (0309 Reasoning)",
+      "description": "Canonical dated Grok 4.20 reasoning model.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 100000,
+      "notes": "Canonical slug for the Grok 4.20 reasoning family. Aliases include grok-4.20, grok-4.20-reasoning, and grok-4.20-reasoning-latest. reasoning.effort is not supported on this non-multi-agent 4.20 model."
+    },
+    {
+      "id": "grok-4.20-0309-non-reasoning",
+      "display_name": "Grok 4.20 (0309 Non-Reasoning)",
+      "description": "Canonical dated Grok 4.20 non-reasoning model for low-latency workloads.",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 100000,
+      "notes": "Canonical slug for the Grok 4.20 non-reasoning family. Aliases include grok-4.20-non-reasoning and grok-4.20-non-reasoning-latest."
+    },
+    {
+      "id": "grok-4.20-multi-agent-0309",
+      "display_name": "Grok 4.20 Multi-Agent (0309)",
+      "description": "Realtime multi-agent research model. Multiple agents collaborate in parallel for deep research tasks.",
+      "supports": [
+        "text",
+        "vision",
+        "reasoning",
+        "tools",
+        "structured_outputs"
+      ],
+      "context_window": 2000000,
+      "max_output_tokens": 100000,
+      "notes": "Canonical slug for Grok 4.20 Multi-Agent Beta with 2M context. Alias: grok-4.20-multi-agent. reasoning.effort controls agent count, not thinking depth. Client-side tools may require xAI beta access."
+    },
+    {
+      "id": "grok-imagine-image-2.0",
+      "display_name": "Grok Imagine Image 2.0",
+      "description": "xAI current top-tier image generation/editing model and KAIT canonical default.",
+      "supports": [
+        "image_generation"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Uses the xAI /images/generations and /images/edits JSON endpoints. Image 2 generation and editing support quality low/medium/auto. Vendor omission defaults to auto; KAIT intentionally retains medium unless explicitly configured. Image 2 additionally supports 21:9 and 5:2 and up to five edit inputs. stream is not supported."
+    },
+    {
+      "id": "grok-imagine-image",
+      "display_name": "Grok Imagine Image",
+      "description": "xAI default image generation/editing model.",
+      "supports": [
+        "image_generation"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Uses the xAI /images/generations and /images/edits JSON endpoints. stream is not supported."
+    },
+    {
+      "id": "grok-imagine-image-quality",
+      "display_name": "Grok Imagine Image Quality",
+      "description": "xAI higher-fidelity image generation/editing model.",
+      "supports": [
+        "image_generation"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "Replacement for retired grok-imagine-image-pro. Uses the xAI /images/generations and /images/edits JSON endpoints. On 2026-11-02 the slug redirects to Image 2 at quality low and continues resolving; this is not a hard shutdown. Image 1.0 is unaffected.",
+      "redirect_date": "2026-11-02",
+      "redirect_model": "grok-imagine-image-2.0",
+      "redirect_quality": "low"
+    }
+  ],
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "type": "text",
+      "label": "API Key 환경변수",
+      "description": "API Key가 비어있을 때 참조할 시스템 환경변수 이름",
+      "placeholder": "XAI_API_KEY",
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    },
+    {
+      "key": "service_tier",
+      "type": "select",
+      "label": "Service Tier (Priority Processing)",
+      "description": "요청 스케줄링 우선순위. priority는 프리미엄 토큰 단가로 TTFT/ITL을 개선합니다.",
+      "default": "default",
+      "options": [
+        {
+          "value": "default",
+          "label": "기본",
+          "helper": "표준 처리. 필드 생략과 동일 (전송하지 않음)"
+        },
+        {
+          "value": "priority",
+          "label": "Priority",
+          "helper": "고수요 시간대에 우선 스케줄링. 응답의 service_tier가 priority를 확인했을 때만 프리미엄 과금되며, 확인 값은 response metadata에 노출됩니다. 캐시 할인은 승수 적용 전에 반영"
+        }
+      ]
+    },
+    {
+      "key": "responses",
+      "type": "nested_config",
+      "label": "Responses API",
+      "expanded_by_default": false,
+      "description": "xAI Responses API의 서버 저장/연속성 옵션",
+      "nested_options": [
+        {
+          "key": "store",
+          "type": "boolean",
+          "label": "서버에 응답 저장",
+          "default": true,
+          "description": "xAI 서버에 응답을 저장해 previous_response_id 연속성을 유지합니다."
+        },
+        {
+          "key": "prompt_cache_key",
+          "type": "text",
+          "label": "Prompt Cache Key",
+          "description": "xAI Responses API prompt cache key. Sent as request body field prompt_cache_key to route equivalent prompt prefixes for cache reuse.",
+          "helper": "grok-4.7, grok-4.6, grok-4.5에서 강력 권장: 대화 요청을 같은 서버로 라우팅해 캐시 히트를 안정화합니다. 미설정 시 cache-cold 서버에서 full input price를 낼 수 있습니다."
+        },
+        {
+          "key": "max_turns",
+          "type": "number",
+          "label": "최대 agent turn 수",
+          "description": "한 요청에서 assistant/tool-call 루프가 수행할 최대 turn 수를 제한합니다."
+        },
+        {
+          "key": "enable_previous_response_id_optimization",
+          "type": "boolean",
+          "label": "previous_response_id 재사용",
+          "default": true,
+          "description": "저장된 응답 ID를 이용해 서버 측 대화 연속성을 우선 사용합니다."
+        },
+        {
+          "key": "use_encrypted_content",
+          "type": "boolean",
+          "label": "암호화된 추론 반환",
+          "default": false,
+          "description": "Grok 4 계열 reasoning 응답에 include=[\"reasoning.encrypted_content\"]를 자동 추가합니다. grok-4.7은 include 없이도 encrypted reasoning을 항상 반환합니다.",
+          "applies_to_capabilities": [
+            "reasoning"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 설정 (Grok 4.7)",
+      "expanded_by_default": false,
+      "description": "grok-4.7의 reasoning.effort 제어. 공식 기본값은 high",
+      "applies_to_models": [
+        "grok-4.7"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "high",
+          "options": [
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "빠른 agentic/tool 작업 (none은 미지원 — none 설정 시 low로 클램프)"
+            },
+            {
+              "value": "medium",
+              "label": "중간",
+              "helper": "복잡한 분석/긴 컨텍스트"
+            },
+            {
+              "value": "high",
+              "label": "높음 (기본)",
+              "helper": "공식 기본값. 깊은 추론, 어려운 문제"
+            },
+            {
+              "value": "xhigh",
+              "label": "매우 높음",
+              "helper": "최대 추론 강도. Grok 4.7에서 실제 지원"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론 과정 표시",
+          "default": true,
+          "description": "reasoning summary/usage metadata를 UI에 표시"
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 설정 (Grok 4.6)",
+      "expanded_by_default": false,
+      "description": "grok-4.6의 reasoning.effort 제어. 공식 기본값은 high",
+      "applies_to_models": [
+        "grok-4.6"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "high",
+          "options": [
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "빠른 agentic/tool 작업 (none은 미지원 — none 설정 시 low로 클램프)"
+            },
+            {
+              "value": "medium",
+              "label": "중간",
+              "helper": "복잡한 분석/긴 컨텍스트"
+            },
+            {
+              "value": "high",
+              "label": "높음 (기본)",
+              "helper": "공식 기본값. 깊은 추론, 어려운 문제"
+            },
+            {
+              "value": "xhigh",
+              "label": "매우 높음",
+              "helper": "최대 추론 강도. Grok 4.6에서 실제 지원"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론 과정 표시",
+          "default": true,
+          "description": "reasoning summary/usage metadata를 UI에 표시"
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 설정 (Grok 4.5)",
+      "expanded_by_default": false,
+      "description": "grok-4.5의 reasoning.effort 제어. 공식 기본값은 high",
+      "applies_to_models": [
+        "grok-4.5"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "high",
+          "options": [
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "빠른 agentic/tool 작업 (none은 미지원 — none 설정 시 low로 클램프)"
+            },
+            {
+              "value": "medium",
+              "label": "중간",
+              "helper": "복잡한 분석/긴 컨텍스트"
+            },
+            {
+              "value": "high",
+              "label": "높음 (기본)",
+              "helper": "공식 기본값. 깊은 추론, 어려운 문제"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론 과정 표시",
+          "default": true,
+          "description": "reasoning summary/usage metadata를 UI에 표시"
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 설정 (Grok 4.3)",
+      "expanded_by_default": false,
+      "description": "grok-4.3의 reasoning.effort 제어",
+      "applies_to_models": [
+        "grok-4.3"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "low",
+          "options": [
+            {
+              "value": "none",
+              "label": "없음",
+              "helper": "추론 비활성화, 빠른 응답"
+            },
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "기본값, 빠른 agentic/tool 작업"
+            },
+            {
+              "value": "medium",
+              "label": "중간",
+              "helper": "복잡한 분석/긴 컨텍스트"
+            },
+            {
+              "value": "high",
+              "label": "높음",
+              "helper": "깊은 추론, 어려운 문제"
+            }
+          ]
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론 과정 표시",
+          "default": true,
+          "description": "reasoning summary/usage metadata를 UI에 표시"
+        }
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "Agent count (Grok 4.20 Multi-Agent 0309)",
+      "expanded_by_default": false,
+      "description": "grok-4.20-multi-agent-0309의 reasoning.effort는 thinking 강도가 아니라 협업 agent 수를 제어합니다.",
+      "applies_to_models": [
+        "grok-4.20-multi-agent-0309"
+      ],
+      "nested_options": [
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "Agent count",
+          "default": "medium",
+          "options": [
+            {
+              "value": "low",
+              "label": "4 agents",
+              "helper": "빠른 research, focused query"
+            },
+            {
+              "value": "medium",
+              "label": "4 agents",
+              "helper": "빠른 research, focused query"
+            },
+            {
+              "value": "high",
+              "label": "16 agents",
+              "helper": "깊은 research, 복합 주제"
+            },
+            {
+              "value": "xhigh",
+              "label": "16 agents",
+              "helper": "깊은 research, 복합 주제"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "response_format",
+      "type": "select",
+      "label": "이미지 응답 형식",
+      "description": "KAIT 기본값은 b64_json입니다. URL은 임시 링크이므로 빠르게 후처리해야 합니다.",
+      "applies_to_models": [
+        "grok-imagine-image-2.0",
+        "grok-imagine-image",
+        "grok-imagine-image-quality"
+      ],
+      "options": [
+        {
+          "value": "b64_json",
+          "label": "Base64",
+          "helper": "영구 저장/임베드에 유리한 기본값"
+        },
+        {
+          "value": "url",
+          "label": "임시 URL",
+          "helper": "xAI 임시 URL 반환"
+        }
+      ]
+    },
+    {
+      "key": "aspect_ratio",
+      "type": "select",
+      "label": "이미지 비율",
+      "description": "단일 이미지 편집에서는 입력 이미지 비율이 우선됩니다. 21:9와 5:2는 Image 2에서만 지원됩니다.",
+      "applies_to_models": [
+        "grok-imagine-image-2.0",
+        "grok-imagine-image",
+        "grok-imagine-image-quality"
+      ],
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동"
+        },
+        {
+          "value": "1:1",
+          "label": "1:1"
+        },
+        {
+          "value": "16:9",
+          "label": "16:9"
+        },
+        {
+          "value": "9:16",
+          "label": "9:16"
+        },
+        {
+          "value": "4:3",
+          "label": "4:3"
+        },
+        {
+          "value": "3:4",
+          "label": "3:4"
+        },
+        {
+          "value": "3:2",
+          "label": "3:2"
+        },
+        {
+          "value": "2:3",
+          "label": "2:3"
+        },
+        {
+          "value": "2:1",
+          "label": "2:1"
+        },
+        {
+          "value": "1:2",
+          "label": "1:2"
+        },
+        {
+          "value": "19.5:9",
+          "label": "19.5:9"
+        },
+        {
+          "value": "9:19.5",
+          "label": "9:19.5"
+        },
+        {
+          "value": "20:9",
+          "label": "20:9"
+        },
+        {
+          "value": "9:20",
+          "label": "9:20"
+        },
+        {
+          "value": "21:9",
+          "label": "21:9 (Image 2 only)"
+        },
+        {
+          "value": "5:2",
+          "label": "5:2 (Image 2 only)"
+        }
+      ]
+    },
+    {
+      "key": "resolution",
+      "type": "select",
+      "label": "이미지 해상도",
+      "applies_to_models": [
+        "grok-imagine-image-2.0",
+        "grok-imagine-image",
+        "grok-imagine-image-quality"
+      ],
+      "options": [
+        {
+          "value": "1k",
+          "label": "1K",
+          "helper": "기본 해상도"
+        },
+        {
+          "value": "2k",
+          "label": "2K",
+          "helper": "고해상도 출력"
+        }
+      ]
+    },
+    {
+      "key": "quality",
+      "type": "select",
+      "label": "이미지 생성·편집 품질",
+      "default": "medium",
+      "description": "grok-imagine-image-2.0 생성·편집 전용. xAI 생략 기본값은 auto이며 KAIT는 기존 medium 기본값을 유지합니다.",
+      "applies_to_models": [
+        "grok-imagine-image-2.0"
+      ],
+      "options": [
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "medium",
+          "label": "Medium",
+          "helper": "KAIT 기본값"
+        },
+        {
+          "value": "auto",
+          "label": "Auto",
+          "helper": "명시적 auto를 그대로 전송"
+        }
+      ]
+    },
+    {
+      "key": "n",
+      "type": "number",
+      "label": "생성 개수",
+      "default": 1,
+      "description": "동일 프롬프트 변형 수. 텍스트만 있는 생성 요청에서만 적용됩니다.",
+      "applies_to_models": [
+        "grok-imagine-image-2.0",
+        "grok-imagine-image",
+        "grok-imagine-image-quality"
+      ]
+    },
+    {
+      "key": "storage_options",
+      "type": "nested_config",
+      "label": "Files 저장 (storage_options)",
+      "expanded_by_default": false,
+      "description": "생성 결과를 xAI Files 저장소에 영속화합니다. 임시(ephemeral) 생성 URL은 항상 함께 반환됩니다.",
+      "applies_to_models": [
+        "grok-imagine-image-2.0",
+        "grok-imagine-image",
+        "grok-imagine-image-quality"
+      ],
+      "helper": "filename이 필수입니다. public_url은 boolean 또는 {\"expires_after\":초} 객체를 받으며, expires_after 범위는 3600~2592000초(1시간~30일)입니다. 응답의 file_output(file_id/filename/public_url 등)은 image metadata에 보존되고, 저장된 file_id는 이후 편집/비디오 입력에 {\"file_id\":...}로 재참조할 수 있습니다.",
+      "nested_options": [
+        {
+          "key": "filename",
+          "type": "text",
+          "label": "파일명 (필수)",
+          "placeholder": "skyline.jpg",
+          "description": "Files 저장소에 저장할 파일명. 비어 있으면 storage_options 전체가 전송되지 않습니다."
+        },
+        {
+          "key": "expires_after",
+          "type": "number",
+          "label": "파일 만료 (초)",
+          "description": "저장 파일의 TTL. 3600~2592000초. 생략 시 만료 없음.",
+          "min": 3600,
+          "max": 2592000,
+          "step": 1
+        },
+        {
+          "key": "public_url",
+          "type": "boolean",
+          "label": "공개 URL 생성",
+          "default": false,
+          "description": "저장과 동시에 xAI CDN 공개 URL을 만듭니다. 만료를 따로 주려면 raw config에서 {\"expires_after\":초} 객체 사용."
+        }
+      ]
+    }
+  ],
+  "native_tools": [
+    {
+      "type": "web_search",
+      "display_name": "Web Search",
+      "description": "실시간 웹 검색 (Agent Tools API)",
+      "applies_to_models": [
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.5",
+        "grok-4.3",
+        "grok-build-0.1",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-multi-agent-0309"
+      ],
+      "required_params": [],
+      "activation_config_key": "use_web_search",
+      "optional_params": [
+        {
+          "key": "web_search_allowed_domains",
+          "type": "array",
+          "item_type": "string",
+          "label": "Allowed Domains",
+          "description": "검색/브라우징을 특정 도메인으로만 제한합니다. 최대 5개. raw JSON에서는 web_search.filters.allowed_domains 지원"
+        },
+        {
+          "key": "web_search_excluded_domains",
+          "type": "array",
+          "item_type": "string",
+          "label": "Excluded Domains",
+          "description": "지정한 도메인을 검색/브라우징에서 제외합니다. 최대 5개. allowed_domains와 동시 사용 불가"
+        },
+        {
+          "key": "web_search_enable_image_understanding",
+          "type": "boolean",
+          "label": "Enable Image Understanding",
+          "description": "검색 중 만난 이미지를 추가로 분석할 수 있게 합니다. raw JSON에서는 web_search.enable_image_understanding 지원"
+        }
+      ]
+    },
+    {
+      "type": "x_search",
+      "display_name": "X (Twitter) Search",
+      "description": "X 실시간 데이터 검색",
+      "applies_to_models": [
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.5",
+        "grok-4.3",
+        "grok-build-0.1",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-multi-agent-0309"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "x_search_allowed_x_handles",
+          "type": "array",
+          "item_type": "string",
+          "label": "Allowed X Handles",
+          "description": "특정 X 핸들의 게시물만 고려합니다. 최대 10개. raw JSON에서는 x_search.allowed_x_handles 지원"
+        },
+        {
+          "key": "x_search_excluded_x_handles",
+          "type": "array",
+          "item_type": "string",
+          "label": "Excluded X Handles",
+          "description": "지정한 X 핸들의 게시물을 제외합니다. 최대 10개. allowed_x_handles와 동시 사용 불가"
+        },
+        {
+          "key": "x_search_from_date",
+          "type": "string",
+          "label": "From Date",
+          "description": "검색 시작 날짜. YYYY-MM-DD ISO8601 형식. raw JSON에서는 x_search.from_date 지원"
+        },
+        {
+          "key": "x_search_to_date",
+          "type": "string",
+          "label": "To Date",
+          "description": "검색 종료 날짜. YYYY-MM-DD ISO8601 형식. raw JSON에서는 x_search.to_date 지원"
+        },
+        {
+          "key": "x_search_enable_image_understanding",
+          "type": "boolean",
+          "label": "Enable Image Understanding",
+          "description": "X 게시물 내 이미지를 추가로 분석할 수 있게 합니다. raw JSON에서는 x_search.enable_image_understanding 지원"
+        },
+        {
+          "key": "x_search_enable_video_understanding",
+          "type": "boolean",
+          "label": "Enable Video Understanding",
+          "description": "X 게시물 내 비디오를 추가로 분석할 수 있게 합니다. raw JSON에서는 x_search.enable_video_understanding 지원"
+        }
+      ],
+      "notes": "xAI 인프라에서 실행. 실시간 트윗/트렌드 접근"
+    },
+    {
+      "type": "code_execution",
+      "display_name": "Code Execution",
+      "description": "원격 코드 실행 (샌드박스)",
+      "applies_to_models": [
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.5",
+        "grok-4.3",
+        "grok-build-0.1",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-multi-agent-0309"
+      ],
+      "required_params": [],
+      "notes": "xAI 인프라에서 안전하게 코드 실행. OpenAI-compatible Responses wire type은 code_interpreter이며, KAIT 내부 canonical은 code_execution입니다."
+    },
+    {
+      "type": "collections_search",
+      "display_name": "Collections Search",
+      "description": "사전 정의된 컬렉션에서 검색",
+      "applies_to_models": [
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.5",
+        "grok-4.3",
+        "grok-build-0.1",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-multi-agent-0309"
+      ],
+      "required_params": [
+        {
+          "key": "collections",
+          "type": "array",
+          "item_type": "string",
+          "label": "Collection IDs",
+          "description": "검색할 컬렉션 ID 목록"
+        }
+      ],
+      "notes": "xAI SDK canonical은 collections_search(collections)입니다. OpenAI-compatible Responses alias로는 file_search(vector_store_ids, max_num_results)를 함께 지원합니다."
+    },
+    {
+      "type": "mcp",
+      "display_name": "MCP Integration",
+      "description": "Model Context Protocol 서버 연동",
+      "applies_to_models": [
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.5",
+        "grok-4.3",
+        "grok-build-0.1",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-multi-agent-0309"
+      ],
+      "required_params": [],
+      "optional_params": [
+        {
+          "key": "mcp_config",
+          "type": "object",
+          "label": "MCP 설정",
+          "description": "xAI Remote MCP server 설정 객체",
+          "helper": "예: {\"server_url\":\"https://mcp.deepwiki.com/mcp\",\"server_label\":\"deepwiki\",\"allowed_tool_names\":[\"ask_question\"],\"extra_headers\":{\"X-Trace\":\"1\"}}"
+        }
+      ],
+      "notes": "xAI Remote MCP는 server_url 기반 remote server만 지원합니다. OpenAI-compatible Responses 경로에서도 connector_id와 require_approval은 지원하지 않습니다. legacy allowed_tools/headers 입력은 allowed_tool_names/extra_headers로 정규화합니다."
+    }
+  ],
+  "api_endpoint": "https://api.x.ai/v1",
+  "default_base_url": "https://api.x.ai/v1",
+  "auth_type": "bearer_token",
+  "documentation_url": "https://docs.x.ai/docs"
+}

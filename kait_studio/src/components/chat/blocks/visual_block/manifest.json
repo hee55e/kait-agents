@@ -1,0 +1,20 @@
+{
+  "type": "visual_block",
+  "label": "Visual Block",
+  "category": "media",
+
+  "templates": {
+    "uvip": {
+      "label": "UVIP",
+      "description": "UVIP Visual Block Renderer with component registry",
+      "component": "./UVIPStyle.tsx",
+      "default": true,
+      "features": ["component_registry", "data_table", "chart", "image_carousel"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": []
+  }
+}

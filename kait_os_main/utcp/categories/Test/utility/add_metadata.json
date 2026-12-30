@@ -1,0 +1,70 @@
+{
+  "name": "add_metadata",
+  "display_name": "Add Metadata",
+  "description": "Add metadata fields to any data object. Useful for tracking, timestamping, and documentation.\n\nUse cases:\n- Add timestamp to collected data\n- Tag data with source information\n- Include execution metadata in results",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "metadata",
+    "timestamp",
+    "tracking",
+    "documentation"
+  ],
+  "icon_url": "/tool-icons/utility/add_metadata.svg",
+  "implementation": {
+    "type": "python",
+    "code": "from datetime import datetime, timezone\nimport json\n\ndef execute(data, **metadata_fields):\n    \"\"\"\n    Wrap data with metadata.\n    \n    Args:\n        data: The actual data to wrap\n        **metadata_fields: Any additional metadata fields\n    \n    Returns:\n        Dict with 'metadata' and 'data' keys\n    \"\"\"\n    # Parse data if it's a JSON string\n    if isinstance(data, str):\n        try:\n            data = json.loads(data)\n        except (json.JSONDecodeError, ValueError):\n            pass\n    \n    # Build metadata\n    metadata = {\n        'timestamp': datetime.now(timezone.utc).isoformat(),\n        'success': True\n    }\n    \n    # Add custom metadata fields (filter out internals)\n    exclude = {'handler', 'manifest', 'implementation', 'executor'}\n    for key, value in metadata_fields.items():\n        if key not in exclude and key != 'data':\n            metadata[key] = value\n    \n    return {\n        'metadata': metadata,\n        'data': data\n    }"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "description": "The data to wrap with metadata"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": true
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "metadata": {
+        "type": "object",
+        "description": "Metadata object with timestamp and custom fields"
+      },
+      "data": {
+        "description": "The original data"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Add timestamp and source",
+      "input": {
+        "data": {
+          "result": "some data"
+        },
+        "challenge": "data_collector",
+        "source": "api",
+        "version": "1.0"
+      },
+      "expected_output": {
+        "metadata": {
+          "timestamp": "2025-11-12T10:30:00Z",
+          "success": true,
+          "challenge": "data_collector",
+          "source": "api",
+          "version": "1.0"
+        },
+        "data": {
+          "result": "some data"
+        }
+      }
+    }
+  ],
+  "tool_provider": {
+    "provider_type": "native"
+  }
+}

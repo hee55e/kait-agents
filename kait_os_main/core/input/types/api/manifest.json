@@ -1,0 +1,7 @@
+{
+  "type_name": "api",
+  "entry_point": "parser.py",
+  "class_name": "APIParser",
+  "display_name": "API",
+  "description": "API/JSON 입력 파서"
+}

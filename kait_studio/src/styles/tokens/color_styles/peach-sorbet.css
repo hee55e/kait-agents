@@ -1,0 +1,42 @@
+/* Color Style: Peach Sorbet — warm apricot-cast white where apricot (top-left)
+   and coral (top-right) spread like a sunset. Light theme; the substrate ramp
+   stays near-neutral so colour lives only in the gradient focus blobs. */
+[data-theme="light"][data-color-style="peachSorbet"] {
+  --color-base: oklch(0.992 0.008 50);
+  --color-mantle: oklch(0.972 0.014 50);
+  --color-crust: oklch(0.948 0.020 50);
+  --color-surface-0: oklch(0.915 0.026 50);
+  --color-surface-1: oklch(0.878 0.032 50);
+  --color-surface-2: oklch(0.834 0.038 50);
+  --color-panel-border: oklch(0.770 0.040 50);
+  --color-overlay-0: oklch(0.560 0.042 48);
+  --color-overlay-1: oklch(0.432 0.040 46);
+  --color-text: oklch(0.248 0.032 45);
+  --color-subtext-0: oklch(0.528 0.036 46);
+  --color-subtext-1: oklch(0.420 0.038 46);
+  --color-style-gradient-focus-a-x: 18%;
+  --color-style-gradient-focus-a-y: 16%;
+  --color-style-gradient-focus-a-stop: 40%;
+  --color-style-gradient-focus-a-color: rgb(255 219 191 / 0.62);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 14%;
+  --color-style-gradient-focus-b-stop: 34%;
+  --color-style-gradient-focus-b-color: rgb(255 205 195 / 0.55);
+  --color-style-gradient-canvas-angle: 162deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.996 0.006 50);
+  --color-style-gradient-canvas-mid: oklch(0.974 0.016 52);
+  --color-style-gradient-canvas-end: oklch(0.922 0.032 48);
+  --color-style-gradient-panel-angle: 146deg;
+  --color-style-gradient-panel-mid-stop: 48%;
+  --color-style-gradient-panel-start: rgb(255 255 255 / 0.84);
+  --color-style-gradient-panel-mid: rgb(255 245 236 / 0.86);
+  --color-style-gradient-panel-end: rgb(252 229 212 / 0.86);
+  --color-style-gradient-chrome-angle: 124deg;
+  --color-style-gradient-chrome-mid-stop: 42%;
+  --color-style-gradient-chrome-start: rgb(255 255 255 / 0.88);
+  --color-style-gradient-chrome-mid: rgb(255 243 234 / 0.88);
+  --color-style-gradient-chrome-end: rgb(250 230 214 / 0.88);
+  --shell-spotlight: oklch(0.965 0.030 52 / 0.060);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.360 0.028 45 / 0.076);
+}

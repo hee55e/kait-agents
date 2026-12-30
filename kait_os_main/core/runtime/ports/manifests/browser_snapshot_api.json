@@ -1,0 +1,8 @@
+{
+  "type_name": "browser_snapshot_api",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.runtime.port_adapters",
+  "target_symbol": "get_browser_snapshot_api",
+  "invoke": true
+}

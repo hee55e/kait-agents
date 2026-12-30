@@ -1,0 +1,633 @@
+:root {
+  /* ========================================
+     KAIT Native Tonal Material
+     Role-generated material ontology for product UI.
+     ======================================== */
+
+  /* Foundation and workspace roles */
+  --surface-foundation: var(--bg-primary);
+  --on-surface-foundation: var(--text-primary);
+  --on-surface-foundation-muted: var(--text-muted);
+
+  --material-rim-highlight: var(--bg-primary);
+
+  --surface-workspace: var(--workspace-canvas-bg);
+  --on-surface-workspace: var(--text-primary);
+  --on-surface-workspace-muted: var(--text-muted);
+
+  /* Shell and panel roles */
+  /* Tonal layer ladder. This is KAIT's native answer to Material tonal
+     elevation and HIG material hierarchy: role-owned tone first, edge second,
+     shadow only as low-cost positional evidence. */
+  --surface-layer-0: var(--bg-primary);
+  --surface-layer-1: color-mix(in oklab, var(--bg-secondary) 92%, var(--bg-primary) 8%);
+  --surface-layer-2: color-mix(in oklab, var(--panel-bg) 88%, var(--accent-primary) 3%);
+  --surface-layer-3: color-mix(in oklab, var(--panel-bg-elevated) 90%, var(--accent-primary) 5%);
+  --surface-layer-4: color-mix(in oklab, var(--panel-bg-elevated) 84%, color-mix(in oklab, var(--bg-primary) 62.5%, var(--accent-primary) 37.5%) 16%);
+  --surface-layer-5: color-mix(in oklab, var(--surface-transient) 92%, var(--accent-primary) 8%);
+  --surface-layer-inset: color-mix(in oklab, var(--bg-primary) 74%, var(--panel-bg) 26%);
+  --on-surface-layer: var(--text-primary);
+  --on-surface-layer-muted: var(--text-muted);
+
+  --surface-shell: var(--surface-layer-1);
+  --on-surface-shell: var(--text-primary);
+  --on-surface-shell-muted: var(--text-muted);
+
+  --surface-dock: color-mix(in oklab, var(--surface-layer-1) 84%, var(--surface-layer-0) 16%);
+  --on-surface-dock: var(--text-primary);
+  --on-surface-dock-muted: var(--text-muted);
+
+  --surface-panel: var(--surface-layer-2);
+  --on-surface-panel: var(--text-primary);
+  --on-surface-panel-muted: var(--text-muted);
+
+  --surface-panel-raised: var(--surface-layer-3);
+  --on-surface-panel-raised: var(--text-primary);
+  --on-surface-panel-raised-muted: var(--text-muted);
+
+  --surface-viewport: color-mix(in oklab, var(--viewport-surface) 92%, var(--surface-layer-0) 8%);
+  --on-surface-viewport: var(--text-primary);
+  --on-surface-viewport-muted: var(--text-muted);
+  --surface-viewport-chrome: color-mix(in oklab, var(--viewport-chrome) 90%, color-mix(in oklab, var(--accent-primary) 50%, var(--surface-layer-0) 50%) 10%);
+  --on-surface-viewport-chrome: var(--text-primary);
+  --on-surface-viewport-chrome-muted: var(--text-muted);
+
+
+  /* Conversation role aliases. Components consume these roles; the canonical
+     source values live in the profile families below. Immersive atmosphere
+     remains optional and is admitted by the TypeScript scene contract. */
+  --surface-chat-stage: var(--chat-profile-standard-stage);
+  --on-surface-chat-stage: var(--on-surface-foundation);
+  --on-surface-chat-stage-muted: var(--on-surface-foundation-muted);
+  --surface-chat-chrome: var(--chat-profile-standard-chrome);
+  --on-surface-chat-chrome: var(--on-surface-panel);
+  --surface-chat-execution: var(--chat-profile-standard-execution);
+  --on-surface-chat-execution: var(--on-surface-panel);
+  --surface-chat-composer: var(--chat-profile-standard-composer);
+  --surface-chat-composer-solid: var(--chat-profile-standard-composer-solid);
+  --surface-chat-overlay-solid: var(--chat-profile-standard-overlay-solid);
+  --on-surface-chat-composer: var(--on-surface-panel-raised);
+  --surface-chat-inset: var(--chat-profile-standard-inset);
+  --on-surface-chat-inset: var(--on-surface-control-inset);
+  --surface-chat-user-message: var(--chat-profile-standard-user-message);
+  --on-surface-chat-user-message: var(--text-primary);
+  --edge-chat-divider: var(--chat-profile-standard-divider-edge);
+  --edge-chat-user-message: var(--chat-profile-standard-user-message-edge);
+  --edge-chat-composer: var(--chat-profile-standard-composer-edge);
+  --edge-chat-composer-focus: var(--chat-profile-standard-composer-focus-edge);
+  --elevation-chat-composer: var(--chat-profile-standard-composer-elevation);
+  --elevation-chat-composer-focus: var(--chat-profile-standard-composer-focus-elevation);
+  --elevation-chat-user-message: var(--chat-profile-standard-user-message-elevation);
+
+  --elevation-chat-message-list: var(--chat-profile-standard-message-list-elevation);
+
+  --paint-chat-message-list: var(--chat-profile-standard-message-list-paint);
+  --paint-chat-user-message: var(--chat-profile-standard-user-message-paint);
+  --paint-chat-composer: var(--chat-profile-standard-composer-paint);
+  --paint-chat-bottom-overlay: var(--chat-profile-standard-bottom-overlay-paint);
+  --paint-chat-stage-layer: var(--chat-profile-standard-stage-paint);
+  --paint-chat-canvas-layer: none;
+  --paint-chat-chrome-layer: none;
+  --opacity-chat-canvas-layer: 0;
+  --opacity-chat-chrome-layer: 0;
+
+  /* Canonical atmospheric paint. The renderer owns geometry; these roles own
+     resolved paint and phase emphasis. Idle atmosphere remains neutral, while
+     the warning role is admitted only by the attention phase selector. */
+  --paint-chat-scene-light:
+    radial-gradient(
+      ellipse at 50% 30%,
+      color-mix(in oklab, var(--surface-chat-chrome) 22%, var(--surface-chat-stage) 78%) 0%,
+      color-mix(in oklab, var(--on-surface-chat-stage-muted) 5%, transparent) 42%,
+      transparent 72%
+    );
+  --edge-chat-scene-near: color-mix(in oklab, var(--on-surface-chat-stage) 9%, transparent);
+  --edge-chat-scene-far: color-mix(in oklab, var(--edge-chat-divider) 64%, transparent);
+  --edge-chat-scene-attention: color-mix(in oklab, var(--accent-warning) 34%, transparent);
+  --paint-chat-scene-vignette:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--surface-chat-stage) 4%, transparent) 0%,
+      transparent 30%,
+      transparent 66%,
+      color-mix(in oklab, var(--surface-chat-stage) 82%, transparent) 100%
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 42%,
+      color-mix(in oklab, var(--surface-chat-stage) 36%, transparent) 100%
+    );
+  --opacity-chat-scene-vignette: 0.82;
+  --opacity-chat-scene-idle-light: 0.72;
+  --opacity-chat-scene-idle-near: 0.34;
+  --opacity-chat-scene-idle-far: 0.22;
+  --opacity-chat-scene-assembling-light: 0.82;
+  --opacity-chat-scene-assembling-near: 0.42;
+  --opacity-chat-scene-assembling-far: 0.28;
+  --opacity-chat-scene-streaming-light: 0.88;
+  --opacity-chat-scene-streaming-near: 0.46;
+  --opacity-chat-scene-streaming-far: 0.3;
+  --opacity-chat-scene-attention-light: 0.76;
+  --opacity-chat-scene-attention-near: 0.38;
+  --opacity-chat-scene-attention-far: 0.24;
+
+  /* Canonical conversation material profiles. Keep color generation here so
+     shell/component CSS only selects a profile and renders structure. Every
+     color-mix in this block is deliberately two-source for Electron validity. */
+  --chat-profile-standard-stage: var(--surface-foundation);
+  --chat-profile-standard-chrome: var(--surface-panel);
+  --chat-profile-standard-execution: var(--surface-panel);
+  --chat-profile-standard-composer: var(--surface-panel-raised);
+  --chat-profile-standard-composer-solid: var(--chat-profile-standard-composer);
+  --chat-profile-standard-overlay-solid: var(--chat-profile-standard-stage);
+  --chat-profile-standard-inset: var(--surface-control-inset);
+  --chat-profile-standard-user-message: color-mix(in oklab, var(--chat-profile-standard-chrome) 90%, var(--accent-primary) 10%);
+  --chat-profile-standard-divider-edge: color-mix(in oklab, var(--edge-hairline) 72%, transparent);
+  --chat-profile-standard-user-message-edge: color-mix(in oklab, var(--accent-primary) 14%, var(--edge-subtle) 86%);
+  --chat-profile-standard-composer-edge: color-mix(in oklab, var(--accent-primary) 10%, var(--edge-subtle) 90%);
+  --chat-profile-standard-composer-focus-edge: color-mix(in oklab, var(--edge-selected) 38%, var(--chat-profile-standard-composer-edge) 62%);
+  --chat-profile-standard-composer-elevation: var(--elevation-raised);
+  --chat-profile-standard-composer-focus-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-control) 9%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--accent-primary) 8%, transparent),
+    0 2px 7px -5px color-mix(in oklab, var(--accent-primary) 22%, transparent),
+    0 22px 52px -36px color-mix(in oklab, var(--text-primary) 38%, transparent);
+  --chat-profile-standard-user-message-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent),
+    0 12px 24px -22px color-mix(in oklab, var(--text-primary) 28%, transparent);
+
+  --chat-profile-standard-message-list-paint: var(--chat-profile-standard-stage);
+  --chat-profile-standard-user-message-paint: var(--chat-profile-standard-user-message);
+  --chat-profile-standard-composer-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-standard-composer) 92%, var(--text-primary) 8%) 0%,
+      color-mix(in oklab, var(--chat-profile-standard-composer) 94%, var(--chat-profile-standard-inset) 6%) 100%
+    );
+  --chat-profile-standard-bottom-overlay-paint: none;
+  --chat-profile-standard-stage-paint: var(--chat-profile-standard-stage);
+
+  --chat-profile-standard-message-list-elevation: none;
+
+  --chat-profile-compact-stage: var(--kait-mobile-surface-page);
+  --chat-profile-compact-chrome: color-mix(in oklab, var(--kait-mobile-surface-shell) 72%, var(--chat-profile-compact-stage) 28%);
+  --chat-profile-compact-execution: color-mix(in oklab, var(--kait-mobile-surface-card) 76%, var(--chat-profile-compact-stage) 24%);
+  --chat-profile-compact-composer: color-mix(in oklab, var(--kait-mobile-surface-card-strong) 82%, var(--chat-profile-compact-execution) 18%);
+  --chat-profile-compact-composer-solid: var(--chat-profile-compact-composer);
+  --chat-profile-compact-overlay-solid: var(--chat-profile-compact-stage);
+  --chat-profile-compact-inset: color-mix(in oklab, var(--kait-mobile-surface-search) 70%, var(--chat-profile-compact-stage) 30%);
+  --chat-profile-compact-user-message: color-mix(in oklab, var(--chat-profile-compact-chrome) 90%, var(--accent-primary) 10%);
+  --chat-profile-compact-divider-edge: color-mix(in oklab, var(--kait-mobile-divider) 58%, transparent);
+  --chat-profile-compact-user-message-edge: color-mix(in oklab, var(--accent-primary) 14%, var(--kait-mobile-edge-soft) 86%);
+  --chat-profile-compact-composer-edge: var(--chat-profile-standard-composer-edge);
+  --chat-profile-compact-composer-focus-edge: var(--chat-profile-standard-composer-focus-edge);
+  --chat-profile-compact-composer-elevation: var(--chat-profile-standard-composer-elevation);
+  --chat-profile-compact-composer-focus-elevation: var(--chat-profile-standard-composer-focus-elevation);
+  --chat-profile-compact-user-message-elevation: var(--chat-profile-standard-user-message-elevation);
+  --chat-profile-compact-canvas-layer: var(--color-style-canvas-gradient);
+  --chat-profile-compact-chrome-layer: var(--color-style-chrome-gradient);
+  --chat-profile-compact-canvas-opacity: 0.28;
+  --chat-profile-compact-chrome-opacity: 0.38;
+
+  --chat-profile-compact-message-list-paint: var(--chat-profile-compact-stage);
+  --chat-profile-compact-user-message-paint: var(--chat-profile-compact-user-message);
+  --chat-profile-compact-composer-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-compact-composer) 92%, var(--text-primary) 8%) 0%,
+      color-mix(in oklab, var(--chat-profile-compact-composer) 94%, var(--chat-profile-compact-inset) 6%) 100%
+    );
+  --chat-profile-compact-bottom-overlay-paint: none;
+  --chat-profile-compact-stage-paint: var(--chat-profile-compact-stage);
+
+  --chat-profile-compact-message-list-elevation: none;
+
+  --chat-profile-wide-stage: var(--chat-profile-standard-stage);
+  --chat-profile-wide-chrome: var(--chat-profile-standard-chrome);
+  --chat-profile-wide-execution: var(--chat-profile-standard-execution);
+  /* ChatFull keeps its immersive stage, but conversation controls share the
+     same accent-aware material contract as the canonical docked chat. */
+  --chat-profile-wide-composer: var(--chat-profile-panel-composer);
+  --chat-profile-wide-composer-solid: var(--chat-profile-panel-composer-solid);
+  --chat-profile-wide-overlay-solid: var(--chat-profile-standard-overlay-solid);
+  --chat-profile-wide-inset: var(--chat-profile-panel-inset);
+  --chat-profile-wide-user-message: var(--chat-profile-panel-user-message);
+  --chat-profile-wide-divider-edge: var(--chat-profile-standard-divider-edge);
+  --chat-profile-wide-user-message-edge: var(--chat-profile-panel-user-message-edge);
+  --chat-profile-wide-composer-edge: var(--chat-profile-panel-composer-edge);
+  --chat-profile-wide-composer-focus-edge: var(--chat-profile-panel-composer-focus-edge);
+  --chat-profile-wide-composer-elevation: var(--chat-profile-panel-composer-elevation);
+  --chat-profile-wide-composer-focus-elevation: var(--chat-profile-panel-composer-focus-elevation);
+  --chat-profile-wide-user-message-elevation: var(--chat-profile-panel-user-message-elevation);
+
+  --chat-profile-wide-message-list-paint: var(--chat-profile-wide-stage);
+  --chat-profile-wide-user-message-paint: var(--chat-profile-panel-user-message-paint);
+  --chat-profile-wide-composer-paint: var(--chat-profile-panel-composer-paint);
+  --chat-profile-wide-bottom-overlay-paint: none;
+  --chat-profile-wide-stage-paint: color-mix(in oklab, var(--chat-profile-wide-stage) 90%, transparent);
+
+  --chat-profile-wide-message-list-elevation: none;
+
+  --chat-profile-panel-stage: color-mix(in oklab, var(--bg-primary) 86%, var(--bg-secondary) 14%);
+  --chat-profile-panel-chrome: color-mix(in oklab, var(--bg-primary) 72%, var(--bg-tertiary) 28%);
+  --chat-profile-panel-execution: var(--chat-profile-panel-stage);
+  --chat-profile-panel-composer: color-mix(in oklab, var(--bg-primary) 58%, var(--bg-tertiary) 42%);
+  --chat-profile-panel-composer-solid: var(--chat-profile-panel-composer);
+  --chat-profile-panel-overlay-solid: color-mix(in oklab, var(--bg-primary) 90%, var(--bg-secondary) 10%);
+  --chat-profile-panel-inset: var(--surface-control-inset);
+  --chat-profile-panel-user-message: color-mix(in oklab, var(--bg-tertiary) 88%, var(--accent-primary) 12%);
+  --chat-profile-panel-divider-edge: var(--chat-profile-standard-divider-edge);
+  --chat-profile-panel-user-message-edge: color-mix(in oklab, var(--accent-primary) 30%, var(--edge-subtle) 70%);
+  --chat-profile-panel-composer-edge: var(--chat-profile-standard-composer-edge);
+  --chat-profile-panel-composer-focus-edge: var(--chat-profile-standard-composer-focus-edge);
+  --chat-profile-panel-composer-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-chat-composer) 6%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-base) 10%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 8%, transparent),
+    0 18px 36px -28px color-mix(in oklab, var(--color-base) 24%, transparent);
+  --chat-profile-panel-composer-focus-elevation: var(--chat-profile-standard-composer-focus-elevation);
+  --chat-profile-panel-user-message-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-chat-user-message) 6%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--accent-primary) 6%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 10%, transparent),
+    0 14px 28px -24px color-mix(in oklab, var(--color-base) 22%, transparent);
+
+  --chat-profile-panel-message-list-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-panel-stage) 94%, var(--chat-profile-panel-chrome) 6%) 0%,
+      var(--chat-profile-panel-stage) 48%,
+      color-mix(in oklab, var(--chat-profile-panel-stage) 96%, var(--color-base) 4%) 100%
+    );
+  --chat-profile-panel-user-message-paint:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--chat-profile-panel-user-message) 96%, var(--accent-primary) 4%) 0%,
+      var(--chat-profile-panel-user-message) 58%,
+      color-mix(in oklab, var(--chat-profile-panel-user-message) 96%, var(--chat-profile-panel-stage) 4%) 100%
+    );
+  --chat-profile-panel-composer-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-panel-composer-solid) 97%, var(--accent-primary) 3%) 0%,
+      var(--chat-profile-panel-composer-solid) 54%,
+      color-mix(in oklab, var(--chat-profile-panel-composer-solid) 97%, var(--chat-profile-panel-stage) 3%) 100%
+    );
+  --chat-profile-panel-bottom-overlay-paint:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in oklab, var(--chat-profile-panel-overlay-solid) 32%, transparent) 34%,
+      color-mix(in oklab, var(--chat-profile-panel-overlay-solid) 84%, transparent) 68%,
+      var(--chat-profile-panel-overlay-solid) 86%,
+      var(--chat-profile-panel-overlay-solid) 100%
+    );
+  --chat-profile-panel-stage-paint: var(--chat-profile-panel-stage);
+
+  --chat-profile-panel-message-list-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-chat-stage) 3.5%, transparent);
+
+  --chat-profile-session-stage: color-mix(in oklab, var(--bg-primary) 82%, var(--bg-secondary) 18%);
+  --chat-profile-session-chrome: color-mix(in oklab, var(--bg-primary) 68%, var(--bg-tertiary) 32%);
+  --chat-profile-session-execution: var(--chat-profile-session-stage);
+  --chat-profile-session-composer: color-mix(in oklab, var(--bg-primary) 54%, var(--bg-tertiary) 46%);
+  --chat-profile-session-composer-solid: var(--chat-profile-session-composer);
+  --chat-profile-session-overlay-solid: var(--chat-profile-panel-overlay-solid);
+  --chat-profile-session-inset: var(--surface-control-inset);
+  --chat-profile-session-user-message: var(--chat-profile-panel-user-message);
+  --chat-profile-session-divider-edge: var(--chat-profile-panel-divider-edge);
+  --chat-profile-session-user-message-edge: var(--chat-profile-panel-user-message-edge);
+  --chat-profile-session-composer-edge: var(--chat-profile-panel-composer-edge);
+  --chat-profile-session-composer-focus-edge: var(--chat-profile-panel-composer-focus-edge);
+  --chat-profile-session-composer-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-chat-composer) 6%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-base) 9%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 7%, transparent),
+    0 16px 32px -26px color-mix(in oklab, var(--color-base) 22%, transparent);
+  --chat-profile-session-composer-focus-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-chat-composer) 7%, transparent),
+    0 8px 22px -20px color-mix(in oklab, var(--text-primary) 28%, transparent);
+  --chat-profile-session-user-message-elevation: var(--chat-profile-panel-user-message-elevation);
+
+  --chat-profile-session-message-list-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-session-stage) 94%, var(--chat-profile-session-chrome) 6%) 0%,
+      var(--chat-profile-session-stage) 48%,
+      color-mix(in oklab, var(--chat-profile-session-stage) 96%, var(--color-base) 4%) 100%
+    );
+  --chat-profile-session-user-message-paint: var(--chat-profile-session-user-message);
+  --chat-profile-session-composer-paint:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chat-profile-session-composer-solid) 97%, var(--accent-primary) 3%) 0%,
+      var(--chat-profile-session-composer-solid) 54%,
+      color-mix(in oklab, var(--chat-profile-session-composer-solid) 97%, var(--chat-profile-session-stage) 3%) 100%
+    );
+  --chat-profile-session-bottom-overlay-paint: var(--chat-profile-panel-bottom-overlay-paint);
+  --chat-profile-session-stage-paint: var(--chat-profile-session-stage);
+
+  --chat-profile-session-message-list-elevation: var(--chat-profile-panel-message-list-elevation);
+
+  /* Control roles */
+  --surface-control: color-mix(in oklab, var(--control-bg) 96%, var(--accent-primary) 4%);
+  --on-surface-control: var(--text-primary);
+  --on-surface-control-muted: var(--text-muted);
+  /* Hover darkens the surface it sits on. It must not add accent on top of
+     --surface-control, which already carries accent — that stacked to ~17% and
+     turned sidebar rows, list items and icon buttons blue on hover. */
+  --surface-control-hover: color-mix(in oklab, var(--surface-control) 94%, var(--text-primary) 6%);
+  --surface-control-active: color-mix(in oklab, var(--surface-control) 88%, var(--accent-primary) 12%);
+  --surface-control-inset: var(--surface-control);
+  --on-surface-control-inset: var(--text-primary);
+  --on-surface-control-inset-muted: var(--text-muted);
+
+  /* Quiet affordances: accent-free neutral wash for text-only actions
+     ("more" / expand / inline disclosure). Derived from text-primary so no
+     palette or custom accent can tint a large neutral surface; the wash
+     direction follows the theme automatically. */
+  --surface-quiet-hover: color-mix(in oklab, var(--text-primary) 5.5%, transparent);
+
+  /* Accent roles. Container is the default product action surface.
+     Accent-driven surfaces neutralize the control substrate before mixing.
+     Without this, cool color-style/glass bases (blue, sage, frost) combine with
+     gold/custom accents in OKLCH and read as mint/green selected states. */
+  --accent-surface-neutral: oklch(from var(--surface-control) l 0 h);
+  --accent-fill: color-mix(in oklab, var(--accent-primary) 86%, oklch(from var(--accent-primary) 0.94 0.006 h) 14%);
+  --on-accent-fill: oklch(from var(--accent-primary) 0.145 0.008 h);
+  --accent-fill-hover: color-mix(in oklab, var(--accent-fill) 88%, var(--accent-primary) 12%);
+  --on-accent-fill-hover: var(--on-accent-fill);
+
+  --accent-container: color-mix(in oklab, var(--accent-surface-neutral) 84%, var(--accent-primary) 16%);
+  --on-accent-container: color-mix(in oklab, var(--text-primary) 72%, var(--accent-primary) 28%);
+  --accent-container-hover: color-mix(in oklab, var(--accent-surface-neutral) 78%, var(--accent-primary) 22%);
+  --on-accent-container-hover: color-mix(in oklab, var(--text-primary) 68%, var(--accent-primary) 32%);
+
+  --surface-selected: color-mix(in oklab, var(--accent-surface-neutral) 88%, var(--accent-primary) 12%);
+  --on-surface-selected: color-mix(in oklab, var(--text-primary) 82%, var(--accent-primary) 18%);
+  --surface-selected-hover: color-mix(in oklab, var(--accent-surface-neutral) 84%, var(--accent-primary) 16%);
+
+  /* Status fill pairs */
+  --danger-fill: color-mix(in oklab, var(--accent-error) 82%, oklch(0.94 0.01 20) 18%);
+  --on-danger-fill: oklch(0.985 0.006 20);
+  --success-fill: color-mix(in oklab, var(--accent-success) 82%, oklch(0.94 0.01 155) 18%);
+  --on-success-fill: oklch(0.145 0.008 155);
+
+  /* Transient and overlay roles */
+  --surface-transient: var(--kait-surface-popup-solid);
+  --on-surface-transient: var(--text-primary);
+  --on-surface-transient-muted: var(--text-muted);
+
+  /* Product modal roles are deliberately opaque. Custom backgrounds and glass
+     textures may make the workspace shell transparent, but task-critical
+     product dialogs must remain solid Tonal Material objects. These roles use
+     palette solids, not bg/surface aliases that custom background rewrites can
+     alpha-mix. */
+  --surface-product-modal-solid:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-crust) 78%, var(--color-mantle) 22%) 0%,
+      color-mix(in oklab, var(--color-mantle) 82%, var(--color-base) 18%) 100%
+    );
+
+  /* Popover role: floating menus are NOT modals. A modal sits on a scrim, so a
+     crust-dominant (darker) fill correctly reads as "behind the scrim". A
+     popover floats directly over live content with no scrim, so the same fill
+     reads as a heavy dark slab. Dark themes keep the modal ramp (crust is
+     lighter than base there, so it already lifts); light themes invert to a
+     base-dominant ramp that lifts off the surface instead of sinking into it.
+     Depth then comes from --elevation-transient, not from a darker fill. */
+  --surface-popover-solid: var(--surface-product-modal-solid);
+  --surface-product-modal-raised:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-surface-1) 76%, var(--color-crust) 24%) 0%,
+      color-mix(in oklab, var(--color-crust) 72%, var(--color-mantle) 28%) 100%
+    );
+  --surface-product-modal-inset:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-base) 84%, var(--color-mantle) 16%) 0%,
+      color-mix(in oklab, var(--color-base) 92%, var(--color-crust) 8%) 100%
+    );
+  --edge-product-modal: color-mix(in oklab, var(--color-panel-border) 88%, var(--text-primary) 12%);
+
+  --surface-scrim: oklch(0.13 0.006 270 / 0.72);
+  --on-scrim: oklch(0.965 0.004 270);
+
+  /* Edge owner roles. Default visible edge is intentionally none. */
+  --edge-none: transparent;
+  --edge-hairline: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+  --edge-subtle: color-mix(in oklab, var(--text-primary) 6.5%, transparent);
+  --edge-control-inset: color-mix(in oklab, var(--text-primary) 8%, var(--accent-primary) 5%);
+  /* Passive resting subtle-fill surfaces (fields, pills, tool lists, tiles).
+     Hover / selected / focus keep their own roles. Flips to the neutral
+     substrate under Neutral + light so "no accent" reads as clean white. */
+  --surface-veil: color-mix(in oklab, var(--text-primary) 5%, transparent);
+  --surface-veil-strong: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  --edge-selected: color-mix(in oklab, var(--accent-primary) 22%, transparent);
+  --edge-focus: color-mix(in oklab, var(--accent-primary) 62%, var(--text-primary) 18%);
+  --edge-danger: var(--status-danger-border);
+  --edge-success: var(--status-success-border);
+  /* Panel boundary owner. This must stay visibly stronger than hairline; docked
+     panels need an input-bar-like rim so surfaces do not disappear in light UI. */
+  --edge-panel: color-mix(in oklab, var(--surface-panel) 72%, var(--text-primary) 28%);
+  --edge-structural: var(--edge-panel);
+  --edge-transient: color-mix(in oklab, var(--kait-border-edge) 78%, transparent);
+
+  /* Elevation roles: tactile depth through edge + light + contact shadow.
+     This is not "just shadow": the first two layers model a panel rim, the
+     outer layers give positional evidence. Keep low-resource and static. */
+  --elevation-flat: none;
+  --elevation-panel:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-layer) 7%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--surface-layer-0) 18%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--on-surface-layer) 18%, transparent),
+    0 14px 32px -26px color-mix(in oklab, var(--on-surface-layer) 34%, transparent);
+  --elevation-raised:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-layer) 8%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--surface-layer-0) 22%, transparent),
+    0 2px 6px -4px color-mix(in oklab, var(--on-surface-layer) 24%, transparent),
+    0 18px 42px -30px color-mix(in oklab, var(--on-surface-layer) 38%, transparent);
+  --elevation-transient:
+    inset 0 1px 0 color-mix(in oklab, var(--on-surface-layer) 9%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--surface-layer-0) 24%, transparent),
+    0 4px 12px -8px color-mix(in oklab, var(--on-surface-layer) 28%, transparent),
+    0 22px 54px -34px color-mix(in oklab, var(--on-surface-layer) 42%, transparent);
+  --elevation-inset:
+    inset 0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--surface-layer-0) 18%, transparent);
+
+  /* Component role tokens: buttons and compact controls */
+  --control-primary-bg: var(--accent-container);
+  --control-primary-fg: var(--on-accent-container);
+  --control-primary-bg-hover: var(--accent-container-hover);
+  --control-primary-fg-hover: var(--on-accent-container-hover);
+  --control-primary-bg-active: var(--surface-selected);
+  --control-primary-edge: var(--edge-none);
+  --control-primary-focus: 0 0 0 2px color-mix(in oklab, var(--edge-focus) 58%, transparent);
+  --control-primary-shadow: none;
+
+  --control-secondary-bg: var(--surface-control);
+  --control-secondary-fg: var(--on-surface-control);
+  --control-secondary-bg-hover: var(--surface-control-hover);
+  --control-secondary-fg-hover: var(--text-primary);
+  --control-secondary-bg-active: var(--surface-control-active);
+  --control-secondary-edge: var(--edge-none);
+  --control-secondary-focus: var(--control-primary-focus);
+
+  --control-ghost-bg: transparent;
+  --control-ghost-fg: var(--text-muted);
+  --control-ghost-bg-hover: var(--surface-control-hover);
+  --control-ghost-fg-hover: var(--text-primary);
+  --control-ghost-bg-active: var(--surface-control-active);
+  --control-ghost-edge: var(--edge-none);
+
+  --control-danger-bg: var(--status-danger-surface);
+  --control-danger-fg: var(--status-danger-text);
+  --control-danger-bg-hover: var(--status-danger-surface-hover);
+  --control-danger-edge: var(--edge-none);
+  --control-danger-focus: 0 0 0 2px color-mix(in oklab, var(--accent-error) 42%, transparent);
+
+  --control-success-bg: var(--status-success-surface);
+  --control-success-fg: var(--status-success-text);
+  --control-success-bg-hover: var(--status-success-surface-hover);
+  --control-success-edge: var(--edge-none);
+  --control-success-focus: 0 0 0 2px color-mix(in oklab, var(--accent-success) 38%, transparent);
+
+  --control-icon-bg: transparent;
+  --control-icon-fg: var(--text-muted);
+  --control-icon-bg-hover: var(--surface-control-hover);
+  --control-icon-fg-hover: var(--text-primary);
+  --control-icon-bg-active: var(--surface-selected);
+  --control-icon-fg-active: var(--on-surface-selected);
+  --control-icon-edge: var(--edge-none);
+
+  --control-toggle-bg: var(--surface-control);
+  --control-toggle-fg: var(--text-muted);
+  --control-toggle-bg-hover: var(--surface-control-hover);
+  --control-toggle-fg-hover: var(--text-primary);
+  --control-toggle-active-bg: var(--surface-selected);
+  --control-toggle-active-fg: var(--on-surface-selected);
+  --control-toggle-edge: var(--edge-none);
+
+  --control-disabled-bg: color-mix(in oklab, var(--surface-control) 82%, var(--bg-primary) 18%);
+  --control-disabled-fg: var(--text-disabled);
+
+  /* Backward-compatible aliases for existing controls. */
+  --control-check-bg: var(--accent-fill);
+  --control-check-border: color-mix(in oklab, var(--accent-fill) 72%, var(--edge-selected) 28%);
+  --control-check-fg: var(--on-accent-fill);
+  --control-check-soft-bg: var(--accent-container);
+  --control-check-soft-border: var(--edge-selected);
+  --control-check-soft-fg: var(--on-accent-container);
+}
+
+[data-theme="light"] {
+  --surface-layer-0: var(--bg-primary);
+
+  /* Light popovers lift above the surface. See --surface-popover-solid. */
+  --surface-popover-solid:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-base) 96%, var(--color-mantle) 4%) 0%,
+      color-mix(in oklab, var(--color-base) 90%, var(--color-mantle) 10%) 100%
+    );
+  --surface-layer-1: color-mix(in oklab, var(--bg-secondary) 86%, color-mix(in oklab, var(--accent-primary) 35.7143%, color-mix(in oklab, var(--text-primary) 33.3333%, var(--bg-primary) 66.6667%) 64.2857%) 14%);
+  --surface-layer-2: color-mix(in oklab, var(--bg-primary) 90%, color-mix(in oklab, var(--panel-bg) 80%, var(--accent-primary) 20%) 10%);
+  --surface-layer-3: color-mix(in oklab, var(--bg-primary) 94%, color-mix(in oklab, var(--panel-bg-elevated) 66.6667%, var(--accent-primary) 33.3333%) 6%);
+  --surface-layer-4: color-mix(in oklab, var(--panel-bg-elevated) 78%, color-mix(in oklab, var(--bg-primary) 54.5455%, var(--accent-primary) 45.4545%) 22%);
+  --surface-layer-5: color-mix(in oklab, var(--surface-transient) 88%, var(--accent-primary) 12%);
+  --surface-layer-inset: color-mix(in oklab, var(--bg-primary) 62%, var(--panel-bg) 38%);
+  --surface-shell: var(--surface-layer-1);
+  --surface-dock: color-mix(in oklab, var(--surface-layer-1) 92%, color-mix(in oklab, var(--text-primary) 37.5%, var(--accent-primary) 62.5%) 8%);
+  --surface-panel: var(--surface-layer-2);
+  --surface-panel-raised: var(--surface-layer-3);
+  --surface-viewport: color-mix(in oklab, var(--viewport-surface) 88%, var(--surface-layer-0) 12%);
+  --surface-viewport-chrome: color-mix(in oklab, var(--viewport-chrome) 86%, color-mix(in oklab, var(--accent-primary) 50%, var(--surface-layer-0) 50%) 14%);
+  --surface-control: color-mix(in oklab, var(--control-bg) 94%, var(--accent-primary) 6%);
+  --surface-control-hover: color-mix(in oklab, var(--surface-control) 96%, var(--text-primary) 4%);
+  --surface-control-active: color-mix(in oklab, var(--surface-control) 82%, var(--accent-primary) 18%);
+  --surface-control-inset: color-mix(in oklab, var(--bg-primary) 58%, var(--control-bg) 42%);
+
+  /* Light-theme conversation profile calibration. Texture renderers may still
+     replace the referenced mobile semantic tokens after ontology import. */
+  --chat-profile-compact-canvas-opacity: 0.14;
+  --chat-profile-compact-chrome-opacity: 0.2;
+
+  --opacity-chat-scene-idle-light: 0.46;
+  --opacity-chat-scene-idle-near: 0.22;
+  --opacity-chat-scene-idle-far: 0.14;
+  --opacity-chat-scene-assembling-light: 0.58;
+  --opacity-chat-scene-assembling-near: 0.28;
+  --opacity-chat-scene-assembling-far: 0.18;
+  --opacity-chat-scene-streaming-light: 0.58;
+  --opacity-chat-scene-streaming-near: 0.28;
+  --opacity-chat-scene-streaming-far: 0.18;
+
+  --chat-profile-panel-stage: color-mix(in oklab, var(--bg-primary) 94%, var(--bg-secondary) 6%);
+  --chat-profile-panel-chrome: color-mix(in oklab, var(--bg-primary) 90%, var(--bg-tertiary) 10%);
+  --chat-profile-panel-execution: var(--chat-profile-panel-stage);
+  --chat-profile-panel-composer: color-mix(in oklab, var(--color-base) 92%, var(--color-surface-0) 8%);
+  --chat-profile-panel-composer-solid: var(--chat-profile-panel-composer);
+  --chat-profile-panel-overlay-solid: color-mix(in oklab, var(--color-base) 96%, var(--color-mantle) 4%);
+  --chat-profile-panel-user-message: color-mix(in oklab, var(--bg-primary) 90%, var(--accent-primary) 10%);
+  --chat-profile-panel-user-message-edge: color-mix(in oklab, var(--accent-primary) 26%, var(--edge-subtle) 74%);
+  --chat-profile-panel-composer-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 72%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--text-primary) 4%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 6%, transparent),
+    0 18px 36px -28px color-mix(in oklab, var(--text-primary) 14%, transparent);
+  --chat-profile-panel-user-message-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 62%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--accent-primary) 5%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 8%, transparent),
+    0 14px 28px -24px color-mix(in oklab, var(--text-primary) 14%, transparent);
+
+  --chat-profile-session-stage: color-mix(in oklab, var(--bg-primary) 92%, var(--bg-secondary) 8%);
+  --chat-profile-session-chrome: color-mix(in oklab, var(--bg-primary) 88%, var(--bg-tertiary) 12%);
+  --chat-profile-session-execution: var(--chat-profile-session-stage);
+  --chat-profile-session-composer: color-mix(in oklab, var(--color-base) 90%, var(--color-surface-0) 10%);
+  --chat-profile-session-composer-solid: var(--chat-profile-session-composer);
+  --chat-profile-session-composer-elevation:
+    inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 70%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--text-primary) 4%, transparent),
+    0 3px 8px -6px color-mix(in oklab, var(--accent-primary) 6%, transparent),
+    0 16px 32px -26px color-mix(in oklab, var(--text-primary) 13%, transparent);
+
+  --accent-surface-neutral: oklch(from var(--surface-control) l 0 h);
+  --accent-fill: color-mix(in oklab, var(--accent-primary) 84%, oklch(from var(--accent-primary) 0.22 0.008 h) 16%);
+  --on-accent-fill: oklch(from var(--accent-primary) 0.982 0.004 h);
+  --accent-fill-hover: color-mix(in oklab, var(--accent-fill) 82%, oklch(from var(--accent-primary) 0.18 0.008 h) 18%);
+  --accent-container: color-mix(in oklab, var(--accent-surface-neutral) 80%, var(--accent-primary) 20%);
+  --on-accent-container: color-mix(in oklab, var(--text-primary) 82%, var(--accent-primary) 18%);
+  --accent-container-hover: color-mix(in oklab, var(--accent-surface-neutral) 74%, var(--accent-primary) 26%);
+  --on-accent-container-hover: color-mix(in oklab, var(--text-primary) 80%, var(--accent-primary) 20%);
+
+  --surface-selected: color-mix(in oklab, var(--accent-surface-neutral) 78%, var(--accent-primary) 22%);
+  --on-surface-selected: color-mix(in oklab, var(--text-primary) 86%, var(--accent-primary) 14%);
+  --surface-selected-hover: color-mix(in oklab, var(--accent-surface-neutral) 72%, var(--accent-primary) 28%);
+
+  --edge-hairline: color-mix(in oklab, var(--text-primary) 3%, transparent);
+  --edge-subtle: color-mix(in oklab, var(--text-primary) 5.5%, transparent);
+  --edge-control-inset: color-mix(in oklab, var(--text-primary) 7%, var(--accent-primary) 7%);
+  --edge-selected: color-mix(in oklab, var(--accent-primary) 24%, transparent);
+  --edge-panel: color-mix(in oklab, var(--surface-shell) 72%, var(--text-primary) 28%);
+  --edge-structural: var(--edge-panel);
+  --edge-product-modal: color-mix(in oklab, var(--color-panel-border) 78%, var(--color-base) 22%);
+  --elevation-panel:
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 82%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--text-primary) 4.5%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--text-primary) 13%, transparent),
+    0 15px 34px -27px color-mix(in oklab, var(--text-primary) 24%, transparent);
+  --elevation-raised:
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 88%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--text-primary) 5.5%, transparent),
+    0 2px 6px -4px color-mix(in oklab, var(--text-primary) 16%, transparent),
+    0 20px 44px -32px color-mix(in oklab, var(--text-primary) 30%, transparent);
+  --elevation-transient:
+    inset 0 1px 0 color-mix(in oklab, var(--material-rim-highlight) 90%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--text-primary) 6%, transparent),
+    0 4px 12px -8px color-mix(in oklab, var(--text-primary) 18%, transparent),
+    0 24px 56px -36px color-mix(in oklab, var(--text-primary) 34%, transparent);
+}

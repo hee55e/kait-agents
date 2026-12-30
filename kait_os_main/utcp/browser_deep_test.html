@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Browser Deep Test</title>
+<style>body{font-family:sans-serif}.card{border:1px solid #999;padding:12px;margin:12px}#status{font-weight:bold}.hidden{display:none}</style></head>
+<body><h1>Browser Tool Deep Test</h1><div class="card"><label>Name <input id="name" aria-label="Name" placeholder="type name"></label><button id="greet">Greet</button><button id="store">Store</button><a id="anchor" href="#section2">Jump Section</a><p id="status">idle</p></div><section id="section2"><h2>Section Two</h2><button id="toggle">Toggle detail</button><p id="detail" class="hidden">revealed detail text</p></section><script>
+document.getElementById('greet').addEventListener('click',()=>{const v=document.getElementById('name').value||'anonymous'; document.getElementById('status').textContent='hello '+v;});
+document.getElementById('store').addEventListener('click',()=>{localStorage.setItem('browser_deep_test_name', document.getElementById('name').value||'empty'); document.getElementById('status').textContent='stored';});
+document.getElementById('toggle').addEventListener('click',()=>document.getElementById('detail').classList.toggle('hidden'));
+</script></body></html>

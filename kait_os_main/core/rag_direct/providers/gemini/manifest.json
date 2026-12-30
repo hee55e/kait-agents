@@ -1,0 +1,7 @@
+{
+  "provider": "gemini",
+  "entry_point": "provider.py",
+  "class_name": "GeminiRAGProvider",
+  "display_name": "Gemini File Search",
+  "description": "Google Gemini managed RAG provider"
+}

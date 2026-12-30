@@ -1,0 +1,453 @@
+{
+  "provider": "custom",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "CustomProvider",
+  "display_name": "Custom (OpenAI Compatible/Universal)",
+  "version": "2.1.0",
+  "description": "OpenAI 호환 API - DeepSeek V3/R1, Llama 3.3, Qwen3, Mistral, 로컬 서버 (2025.12 최신)",
+  "icon": "server",
+  "color": "#6366F1",
+  "platforms": [
+    {
+      "name": "Ollama",
+      "default_base_url": "http://localhost:11434/v1",
+      "description": "로컬 LLM 실행 (간편한 CLI, 백그라운드 서비스)"
+    },
+    {
+      "name": "LM Studio",
+      "default_base_url": "http://localhost:1234/v1",
+      "description": "GUI 기반 로컬 LLM (Windows/Mac/Linux)"
+    },
+    {
+      "name": "vLLM",
+      "default_base_url": "http://localhost:8000/v1",
+      "description": "프로덕션급 고성능 LLM 서빙 (Ollama 대비 3.2배 빠름)"
+    },
+    {
+      "name": "DeepSeek",
+      "default_base_url": "https://api.deepseek.com/v1",
+      "description": "비용 효율적 클라우드 LLM (OpenAI 대비 1/10 가격)"
+    },
+    {
+      "name": "Groq",
+      "default_base_url": "https://api.groq.com/openai/v1",
+      "description": "초고속 추론 (LPU 기반)"
+    },
+    {
+      "name": "Together AI",
+      "default_base_url": "https://api.together.xyz/v1",
+      "description": "다양한 오픈소스 모델 클라우드"
+    }
+  ],
+  "supported_models": [
+    {
+      "id": "deepseek-chat",
+      "display_name": "DeepSeek-V3 (Chat)",
+      "description": "DeepSeek v3 플래그십 모델. 비사고 모드",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192,
+      "default_base_url": "https://api.deepseek.com/v1",
+      "notes": "OpenAI 호환 API. 비용 효율적 범용 모델"
+    },
+    {
+      "id": "deepseek-reasoner",
+      "display_name": "DeepSeek-R1 (Reasoner)",
+      "description": "DeepSeek 최신 추론 모델. Chain of Thought (CoT) 지원",
+      "supports": [
+        "text",
+        "reasoning"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 32768,
+      "default_base_url": "https://api.deepseek.com/v1",
+      "notes": "가장 강력한 오픈소스 추론 모델. thinking_content 필드 사용"
+    },
+    {
+      "id": "llama-3.3-70b-versatile",
+      "display_name": "Llama 3.3 70B (Groq/Universal)",
+      "description": "Meta 최신 70B 모델. Groq 등 고성능 서버용",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 4096,
+      "default_base_url": "https://api.groq.com/openai/v1",
+      "notes": "Llama 3.1 70B의 성능을 유지하며 효율성 개선"
+    },
+    {
+      "id": "qwen2.5-72b-instruct",
+      "display_name": "Qwen 2.5 72B Instruct",
+      "description": "Alibaba 최신 플래그십. 다국어/코딩 SOTA",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 131072,
+      "max_output_tokens": 8192,
+      "default_base_url": "https://api.together.xyz/v1",
+      "notes": "동급 오픈소스 모델 중 최상위권 성능"
+    },
+    {
+      "id": "qwen2.5-coder-32b-instruct",
+      "display_name": "Qwen 2.5 Coder 32B",
+      "description": "코딩 특화 소형 고성능 모델",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 131072,
+      "max_output_tokens": 8192,
+      "default_base_url": "https://api.together.xyz/v1",
+      "notes": "GPT-4o 수준의 코딩 능력"
+    },
+    {
+      "id": "mistral-small-instruct-2409",
+      "display_name": "Mistral Small (24B)",
+      "description": "최신 24B 파라미터. 효율적인 추론/도구 사용",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 32768,
+      "max_output_tokens": 8192,
+      "default_base_url": "https://api.together.xyz/v1",
+      "notes": "Mistral NeMo의 정식 후속 버전"
+    },
+    {
+      "id": "codestral-latest",
+      "display_name": "Codestral (Mistral)",
+      "description": "Mistral AI의 코딩 전용 모델",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 32768,
+      "max_output_tokens": 8192,
+      "default_base_url": "https://api.together.xyz/v1",
+      "notes": "80개 이상의 프로그래밍 언어 지원"
+    },
+    {
+      "id": "ollama-local",
+      "display_name": "Ollama (로컬)",
+      "description": "로컬 Ollama 서버. model_name에 모델명 입력",
+      "supports": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_window": 8192,
+      "max_output_tokens": 4096,
+      "default_base_url": "http://localhost:11434/v1",
+      "notes": "llama3.3:latest, qwen2.5:latest 등"
+    },
+    {
+      "id": "lm-studio-local",
+      "display_name": "LM Studio (로컬)",
+      "description": "LM Studio GUI 기반 로컬 서버",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 8192,
+      "max_output_tokens": 4096,
+      "default_base_url": "http://localhost:1234/v1",
+      "notes": "LM Studio에서 로드한 모델명 입력"
+    },
+    {
+      "id": "vllm-server",
+      "display_name": "vLLM (프로덕션)",
+      "description": "고성능 vLLM 서버. Ollama 대비 3.2배 빠름",
+      "supports": [
+        "text",
+        "tools"
+      ],
+      "context_window": 32768,
+      "max_output_tokens": 8192,
+      "default_base_url": "http://localhost:8000/v1",
+      "notes": "서버에 로드된 모델명 입력"
+    },
+    {
+      "id": "custom",
+      "display_name": "직접 입력",
+      "description": "Base URL과 모델명을 직접 설정",
+      "supports": [
+        "text",
+        "vision",
+        "tools",
+        "reasoning"
+      ],
+      "context_window": null,
+      "max_output_tokens": null,
+      "notes": "OpenAI 호환 API면 모두 가능. 모델명에 'reasoner', 'r1', 'o1' 등이 포함되면 자동으로 추론 모드를 활성화합니다."
+    }
+,
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-1214",
+      "display_name": "DeepSeek V4.1 (AIEEV)",
+      "description": "AIEEV custom endpoint model. The provider reported this window in a 400 error (2026-12-19: maximum context length is 262144 tokens).",
+      "context_window": 262144,
+      "notes": "Input and output share this window (measured 2026-12-24: max in+out 255561 of 262144). No max_output_tokens declared: the provider does not report one."
+    }
+  ],
+  "config_options": [
+    {
+      "key": "timeout",
+      "type": "nested_config",
+      "label": "Timeout 설정 (2025 Best Practice)",
+      "expanded_by_default": false,
+      "description": "API 호출 타임아웃 세부 설정",
+      "nested_options": [
+        {
+          "key": "total",
+          "type": "number",
+          "label": "전체 타임아웃 (초)",
+          "default": 60.0,
+          "min": 10,
+          "max": 600,
+          "helper": "전체 요청 최대 시간. 복잡한 생성 작업은 더 길게 설정"
+        },
+        {
+          "key": "connect",
+          "type": "number",
+          "label": "연결 타임아웃 (초)",
+          "default": 5.0,
+          "min": 1,
+          "max": 30,
+          "helper": "서버 연결 대기 시간. 로컬은 짧게, 클라우드는 길게"
+        },
+        {
+          "key": "read",
+          "type": "number",
+          "label": "읽기 타임아웃 (초)",
+          "default": 30.0,
+          "min": 5,
+          "max": 120,
+          "helper": "응답 읽기 대기 시간. 스트리밍은 길게 설정 권장"
+        },
+        {
+          "key": "write",
+          "type": "number",
+          "label": "쓰기 타임아웃 (초)",
+          "default": 5.0,
+          "min": 1,
+          "max": 30,
+          "helper": "요청 전송 대기 시간"
+        }
+      ]
+    },
+    {
+      "key": "max_retries",
+      "type": "number",
+      "label": "최대 재시도 횟수",
+      "description": "네트워크 오류/Rate limit 시 자동 재시도",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "helper": "0=재시도 안함, 3=권장값 (Exponential backoff + jitter 적용)"
+    },
+    {
+      "key": "headers",
+      "type": "nested_config",
+      "label": "커스텀 헤더 (고급)",
+      "expanded_by_default": false,
+      "description": "추가 HTTP 헤더",
+      "helper": "특수 인증이 필요한 경우에만 사용"
+    },
+    {
+      "key": "context_window",
+      "type": "number",
+      "label": "Input Token Limit (컨텍스트 윈도우)",
+      "description": "입력 가능한 최대 토큰 수",
+      "placeholder": "8192",
+      "min": 1,
+      "max": 200000,
+      "helper": "모델의 컨텍스트 윈도우 크기. 시스템 프롬프트 + 히스토리 + 사용자 입력 합계"
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 (Reasoning) 설정",
+      "expanded_by_default": false,
+      "description": "AI의 사고 과정을 제어합니다",
+      "nested_options": [
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론(Thinking) 비용 활성화",
+          "default": true,
+          "description": "기본 ON. OFF이면 reasoning 파라미터 주입을 비활성화합니다."
+        },
+        {
+          "key": "profile",
+          "type": "select",
+          "label": "추론 파라미터 프로파일",
+          "default": "auto",
+          "description": "커스텀 게이트웨이의 모델 계열에 맞는 추론 파라미터 매핑 전략을 선택합니다.",
+          "options": [
+            {
+              "value": "auto",
+              "label": "자동 감지"
+            },
+            {
+              "value": "openai",
+              "label": "OpenAI 계열 (o/GPT-5)"
+            },
+            {
+              "value": "qwen",
+              "label": "Qwen/DashScope 계열"
+            },
+            {
+              "value": "claude_proxy",
+              "label": "Claude 프록시 계열"
+            },
+            {
+              "value": "gemini_proxy",
+              "label": "Gemini 프록시 계열"
+            },
+            {
+              "value": "deepseek",
+              "label": "DeepSeek 계열 (reasoning_effort)"
+            },
+            {
+              "value": "none",
+              "label": "파라미터 주입 안 함"
+            }
+          ]
+        },
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 깊이 (Effort)",
+          "default": "medium",
+          "description": "표준 추론 깊이 토큰. profile에 따라 provider별 파라미터로 변환됩니다.",
+          "options": [
+            {
+              "value": "none",
+              "label": "none (0)"
+            },
+            {
+              "value": "auto",
+              "label": "auto (-1)"
+            },
+            {
+              "value": "minimal",
+              "label": "minimal (512)"
+            },
+            {
+              "value": "low",
+              "label": "low (1024)"
+            },
+            {
+              "value": "medium",
+              "label": "medium (8192)"
+            },
+            {
+              "value": "high",
+              "label": "high (24576)"
+            },
+            {
+              "value": "xhigh",
+              "label": "xhigh (32768)"
+            }
+          ]
+        },
+        {
+          "key": "thinking_budget_tokens",
+          "type": "number",
+          "label": "Thinking Budget Tokens",
+          "description": "Claude/Gemini 프록시에서 사용되는 budget. 비우면 effort 기준 자동 변환.",
+          "min": 0,
+          "max": 128000
+        }
+      ]
+    },
+    {
+      "key": "use_explicit_caching",
+      "type": "boolean",
+      "label": "명시적 캐싱 (Explicit Caching)",
+      "description": "Qwen/DashScope 등 지원 모델에서 Context Caching 활성화",
+      "default": false,
+      "helper": "활성화 시 시스템 프롬프트 등 긴 컨텍스트에 'cache_control' 마커를 자동 삽입하여 비용을 절감합니다."
+    },
+    {
+      "key": "extra_body",
+      "type": "object",
+      "label": "추가 바디 파라미터 (extra_body)",
+      "description": "API 요청 바디에 직접 포함될 추가 파라미터",
+      "helper": "모델별 독자적인 파라미터가 필요한 경우 JSON 객체 형식으로 입력하세요. 예: {\"provider_flag\": true}",
+      "expanded_by_default": false
+    },
+    {
+      "key": "extra_query",
+      "type": "object",
+      "label": "추가 쿼리 파라미터 (extra_query)",
+      "description": "URL 쿼리 스트링에 포함될 추가 파라미터",
+      "helper": "JSON 객체 형식을 사용하세요. 예: {\"version\": \"2024-05-01\"}",
+      "expanded_by_default": false
+    }
+  ],
+  "capabilities": {
+    "supports_streaming": true,
+    "supports_tools": true,
+    "supports_vision": true,
+    "note": "실제 지원 여부는 백엔드 서버에 따라 다름. ProcessorUnit config에서 개별 설정 가능."
+  },
+  "2025_improvements": [
+    "✅ Timeout 세부 설정 (connect/read/write 분리)",
+    "✅ Exponential backoff with jitter retry",
+    "✅ Rate limit (429) 자동 재시도 + Retry-After 헤더 준수",
+    "✅ Idempotency key 지원 (중복 요청 방지)",
+    "✅ 스트리밍 첫 토큰 타임아웃 조기 감지 (6초)",
+    "✅ 재시도 가능/불가능 에러 자동 분류 (4xx vs 5xx)",
+    "✅ Client pooling (초기화 비용 ~800ms 절감)"
+  ],
+  "recommended_configs": {
+    "ollama_local": {
+      "base_url": "http://localhost:11434/v1",
+      "model_name": "llama3:latest",
+      "timeout": {
+        "total": 120,
+        "connect": 2,
+        "read": 60,
+        "write": 2
+      },
+      "max_retries": 1,
+      "description": "로컬 Ollama 서버 (빠른 연결, 긴 생성 시간)"
+    },
+    "deepseek_cloud": {
+      "base_url": "https://api.deepseek.com/v1",
+      "model_name": "deepseek-chat",
+      "api_key": "sk-...",
+      "timeout": {
+        "total": 60,
+        "connect": 10,
+        "read": 45,
+        "write": 5
+      },
+      "max_retries": 3,
+      "description": "DeepSeek 클라우드 (네트워크 지연 고려)"
+    },
+    "vllm_production": {
+      "base_url": "http://your-vllm-server:8000/v1",
+      "model_name": "meta-llama/Llama-3-70b",
+      "timeout": {
+        "total": 30,
+        "connect": 3,
+        "read": 20,
+        "write": 2
+      },
+      "max_retries": 5,
+      "description": "vLLM 프로덕션 서버 (고성능, 짧은 타임아웃)"
+    }
+  },
+  "native_tools": [],
+  "api_endpoint": "user_defined",
+  "auth_type": "bearer_token",
+  "documentation_url": "https://platform.openai.com/docs/api-reference"
+}

@@ -1,0 +1,152 @@
+{
+  "type_name": "utcp",
+  "display_name": "UTCP Processor",
+  "author": "KAIT Core Team",
+  "version": "2.0.0",
+  "description": "Unified UTCP processor - execute registered tools or make ad-hoc HTTP calls through the UTCP pipeline.",
+  "entry_point": "utcp.py",
+  "class_name": "UTCPProcessorType",
+  "category": "builtin",
+  "icon": "zap",
+  "color": "#6B8DD6",
+  "tags": [
+    "utcp",
+    "http",
+    "automation"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "tools": true,
+    "multimodal": false,
+    "recursion": false,
+    "context_filters": false
+  },
+  "capture_defaults": {
+    "tool": true,
+    "tool_output": true,
+    "api_response": true,
+    "content": true
+  },
+  "config_schema": {
+    "oneOf": [
+      {
+        "required": [
+          "tool_name"
+        ],
+        "properties": {
+          "tool_name": {
+            "type": "string",
+            "description": "Registered UTCP tool identifier to invoke"
+          }
+        }
+      },
+      {
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "HTTP URL for ad-hoc API calls"
+          }
+        }
+      }
+    ],
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "description": "Registered UTCP tool identifier (Mode: UTCP Tool)"
+      },
+      "tool_args": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Arguments passed to the tool call"
+      },
+      "url": {
+        "type": "string",
+        "description": "HTTP URL for ad-hoc API calls (Mode: Ad-hoc HTTP)"
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "default": "GET",
+        "description": "HTTP method for ad-hoc API calls"
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "HTTP headers (supports ${VAR_NAME} environment variable substitution)"
+      },
+      "body": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Request body for POST/PUT/PATCH requests"
+      },
+      "body_template": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Request body template with ${input.field} substitution"
+      },
+      "params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query parameters"
+      },
+      "api_key_env": {
+        "type": "string",
+        "description": "Environment variable name containing the API key"
+      },
+      "auth_type": {
+        "type": "string",
+        "default": "Bearer",
+        "description": "Authorization header prefix (e.g., Bearer, Basic)"
+      },
+      "error_handling": {
+        "type": "string",
+        "enum": [
+          "continue",
+          "stop",
+          "retry"
+        ],
+        "default": "stop",
+        "description": "How the processor reacts when execution fails"
+      },
+      "max_retries": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Maximum number of retries when error_handling is retry"
+      },
+      "timeout": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Optional timeout in seconds"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": false,
+    "db_access": false,
+    "max_execution_time_seconds": 120
+  },
+  "dependencies": {
+    "handlers": [
+      "ToolExecutorService"
+    ],
+    "mixins": [],
+    "providers": []
+  },
+  "is_system": true,
+  "is_extensible": true,
+  "documentation_url": "../PROCESSOR_TYPES_ARCHITECTURE.md#utcp-processor"
+}

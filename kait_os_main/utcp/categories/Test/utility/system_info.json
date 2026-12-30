@@ -1,0 +1,58 @@
+{
+  "name": "system_info",
+  "display_name": "System Information",
+  "description": "Get system information using CLI commands.\n\nUse cases:\n- Check system hostname\n- Get current date/time\n- View environment info",
+  "version": "1.0.0",
+  "category": "utility",
+  "tags": [
+    "cli",
+    "system",
+    "utility"
+  ],
+  "icon_url": "/tool-icons/utility/system_info.svg",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "hostname",
+    "param_style": "positional",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "noop": {
+        "type": "boolean",
+        "description": "Optional no-op placeholder. Usually omit.",
+        "default": false
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string",
+        "description": "Command output"
+      },
+      "stderr": {
+        "type": "string",
+        "description": "Error output if any"
+      },
+      "exit_code": {
+        "type": "integer",
+        "description": "Exit code (0 = success)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get hostname",
+      "input": {}
+    }
+  ],
+  "usage_notes": [
+    "Runs local 'hostname' command",
+    "No parameters needed",
+    "Returns system hostname"
+  ]
+}

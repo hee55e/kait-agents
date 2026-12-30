@@ -1,0 +1,235 @@
+{
+  "name": "bulk_edit_files",
+  "display_name": "Bulk Edit Files",
+  "description": "Apply the same replacement rule across many files. Use dry_run first to inspect impacts, then apply mode delegated to patch_tx for rollback-safe bulk refactors. If include_glob is omitted it defaults to **/*.py, so specify include_glob explicitly for non-Python files. Only strict UTF-8 text files are eligible; unsupported encodings are reported per file and left byte-for-byte unchanged.",
+  "version": "1.0.0",
+  "category": "filesystem",
+  "tags": [
+    "bulk",
+    "refactor",
+    "replace",
+    "transaction"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem"
+  },
+  "policy": {
+    "filesystem_action": "overwrite"
+  },
+  "icon_url": "/tool-icons/filesystem/refactor.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "bulk_edit_files"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "default": ".",
+        "description": "Root path to scan."
+      },
+      "include_glob": {
+        "type": "string",
+        "default": "**/*.py",
+        "description": "Glob pattern used to select candidate files. Default: **/*.py. Specify explicitly for non-Python targets such as **/*.txt."
+      },
+      "exclude_patterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Glob-style patterns to exclude."
+      },
+      "find": {
+        "type": "string",
+        "description": "Text to search in each candidate file."
+      },
+      "replace": {
+        "type": "string",
+        "description": "Replacement text."
+      },
+      "case_sensitive": {
+        "type": "boolean",
+        "default": true,
+        "description": "Case-sensitive matching."
+      },
+      "allow_fuzzy_match": {
+        "type": "boolean",
+        "default": false,
+        "description": "Reserved flag. Currently unsupported in bulk mode."
+      },
+      "max_files": {
+        "type": "integer",
+        "default": 200,
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "Maximum files to inspect."
+      },
+      "max_changes_per_file": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Skip files with replacement counts beyond this threshold."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": true,
+        "description": "If true, returns preview and does not modify files."
+      },
+      "include_patch_tx_details": {
+        "type": "boolean",
+        "default": false,
+        "description": "Include full patch_tx operation_results payload. Default false returns compact patch_tx summary to reduce duplicate diff content."
+      },
+      "max_nodes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Guard: maximum logical nodes."
+      },
+      "max_total_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Guard: maximum output byte budget."
+      },
+      "time_budget_ms": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300000,
+        "description": "Guard: maximum execution time budget."
+      },
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Guard: maximum result entries."
+      },
+      "max_output_chars": {
+        "type": "integer",
+        "description": "Maximum response payload size (characters) before payload compaction.",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "default": 200000
+      }
+    },
+    "required": [
+      "find",
+      "replace"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "data": {
+        "type": "object",
+        "description": "Tool-specific payload for successful calls (or partial data on failure).",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Dry-run bulk replacement",
+      "input": {
+        "path": "kait_os_main",
+        "include_glob": "**/*.py",
+        "find": "old_text",
+        "replace": "new_text",
+        "dry_run": true,
+        "max_files": 100
+      }
+    }
+  ]
+}

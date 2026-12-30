@@ -1,0 +1,86 @@
+{
+  "name": "browser_screen_memory",
+  "display_name": "Keep and Recall Screens",
+  "description": "Keep a browser screen the Owner chose to remember, then recall it later when they ask what they were doing earlier. Nothing is captured on a timer: remember stores exactly the image you pass, so take the screenshot first with browser(action='screenshot') and pass its files_url or path instead of a base64 payload. recall returns the kept screens newest-first as visible images, optionally filtered by query (matches url, title, or note) and since (ISO timestamp). forget deletes one entry by entry_id. Screens are stored per Owner and survive a restart; an entry with an unreadable image is refused rather than kept as a caption with nothing to look at.",
+  "version": "1.0.0",
+  "category": "browser",
+  "tags": [
+    "browser",
+    "memory",
+    "screenshot"
+  ],
+  "metadata": {
+    "output_type": "json",
+    "share_db_session": false,
+    "tool_timeout_seconds": 60
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.browser.screen_memory",
+    "function": "browser_screen_memory"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "action"
+    ],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "remember",
+          "recall",
+          "forget"
+        ],
+        "description": "remember keeps one screen; recall lists kept screens newest-first; forget deletes one entry."
+      },
+      "image": {
+        "type": "string",
+        "maxLength": 6000000,
+        "description": "remember only: the screenshot to keep, as the /files/ URL or path a screenshot action returned, or a data URL. Prefer the files_url reference; do not paste base64."
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "remember only: the page URL at capture time, so recall can be searched by site."
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "remember only: the page title at capture time."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "remember only: why this screen is worth keeping, in the Owner's terms."
+      },
+      "viewport_id": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "remember only: the viewport the screen came from, when several browsers are open."
+      },
+      "entry_id": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "forget only: the entry_id of the kept screen to delete."
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "recall only: keep entries whose url, title, or note contains this text."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "recall only: how many entries to return, newest first. Defaults to 20."
+      },
+      "since": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "recall only: ISO timestamp; entries captured before it are dropped."
+      }
+    }
+  }
+}

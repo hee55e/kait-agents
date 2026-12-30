@@ -1,0 +1,74 @@
+{
+  "name": "Detailed User Prompt Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "사용자, 타임스탬프, 첨부파일 등 상세한 메타데이터 헤더를 사용자 프롬프트에 추가합니다.",
+  "entry_point": "detailed_user_prompt_filter.py",
+  "class_name": "DetailedUserPromptFilter",
+  "filter_type": "detailed_user_prompt",
+  "output_type": "user_prompt_parts",
+  "icon": "user-check",
+  "tags": [
+    "user-prompt",
+    "metadata",
+    "detailed",
+    "timestamps"
+  ],
+  "features": [
+    "사용자 정보 헤더 (이름, ID)",
+    "타임스탬프 포함",
+    "첨부파일 메타데이터 표시",
+    "세션 정보 포함"
+  ],
+  "config": {
+    "enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "dynamic",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "상세 사용자 프롬프트 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "상세 사용자 프롬프트 필터 활성화 여부",
+        "default": true
+      }
+    }
+  },
+  "comparison": {
+    "vs_user_prompt_filter": "기본 필터보다 더 상세한 메타데이터 헤더 포함"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "detailed_user_prompt_filter": {
+        "enabled": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

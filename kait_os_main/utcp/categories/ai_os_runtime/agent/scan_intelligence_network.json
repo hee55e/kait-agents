@@ -1,0 +1,275 @@
+{
+  "name": "scan_intelligence_network",
+  "display_name": "Scan Intelligence Network",
+  "description": "Discover and look up AI instances only when broad search, outside-current-org discovery, or explicit verification is needed. For normal routing within the caller AI's current organization, prefer the AI Profile Filter org chart already present in context instead of calling this tool. Use purpose as an explicit model-facing routing hint field when requested; use the returned ai_instance_id for delegation only after evidence supports the target.",
+  "version": "1.3.1",
+  "category": "agent",
+  "tags": [
+    "agent",
+    "scan",
+    "ai_instance",
+    "capability"
+  ],
+  "icon_url": "/tool-icons/agent/scan_intelligence_network.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.agent.scan_handler",
+    "function": "scan_intelligence_network"
+  },
+  "metadata": {
+    "requires_db": true
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "discover",
+          "search",
+          "target"
+        ],
+        "description": "Lookup mode. discover lists accessible AIs, search requires query, target requires target_ai_id or target_ai_ids. Do not use discover/search as the default way to inspect the current org; read the AI profile org chart first."
+      },
+      "target_ai_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Specific AI instance UUID. Required for mode=target unless target_ai_ids is provided."
+      },
+      "target_ai_ids": {
+        "type": "array",
+        "description": "Specific AI instance UUIDs. Required for mode=target unless target_ai_id is provided.",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search query. Required for mode=search; omit for discover or target."
+      },
+      "fields": {
+        "type": "array",
+        "description": "Set of fields to include in the response. If omitted, returns ai_instance_id/name (plus category/tags when include_capability_details=true); purpose is returned only when explicitly requested. For current-org routing, prefer fields already exposed by the AI Profile Filter org chart.",
+        "items": {
+          "type": "string",
+          "enum": [
+            "ai_instance_id",
+            "name",
+            "description",
+            "purpose",
+            "category",
+            "tags"
+          ]
+        }
+      },
+      "match_fields": {
+        "type": "array",
+        "description": "Fields used for query matching. purpose is an explicit opt-in model-facing routing hint field. Use this for broad/outside-org or verification search, not as a habitual substitute for the current org chart.",
+        "items": {
+          "type": "string",
+          "enum": [
+            "name",
+            "description",
+            "purpose",
+            "category",
+            "tags"
+          ]
+        },
+        "default": [
+          "name",
+          "description"
+        ]
+      },
+      "max_results": {
+        "type": "integer",
+        "default": 50,
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Maximum number of results to return per page"
+      },
+      "cursor": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "description": "Starting offset for paginated list results"
+      },
+      "description_max_chars": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "When fields includes description, truncate the description string to the specified length"
+      },
+      "include_capability_details": {
+        "type": "boolean",
+        "default": false,
+        "description": "If true, include category/tags (excluding processor/pipeline details)"
+      }
+    },
+    "required": [
+      "mode"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "search"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        "then": {
+          "properties": {
+            "query": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "target"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "target_ai_id"
+              ]
+            },
+            {
+              "properties": {
+                "target_ai_ids": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "target_ai_ids"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string"
+      },
+      "success": {
+        "type": "boolean"
+      },
+      "count": {
+        "type": "integer"
+      },
+      "query": {
+        "type": "string"
+      },
+      "match_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "target_ai_id": {
+        "type": "string"
+      },
+      "target_ai_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "missing_target_ai_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "max_results": {
+        "type": "integer"
+      },
+      "next_cursor": {
+        "type": "integer",
+        "description": "Offset to use for the next page when truncated=true"
+      },
+      "intelligences": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  }
+}

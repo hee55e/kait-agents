@@ -1,0 +1,196 @@
+{
+  "name": "serpapi_search",
+  "display_name": "SerpAPI Web Search",
+  "description": "Search Google via SerpAPI and get structured JSON results including organic results, knowledge graph, and more.\n\nWHEN TO USE:\n- Real-time web search with structured data\n- SEO analysis and competitive research\n- Knowledge graph extraction\n- Local business search\n\nFEATURES:\n- Full Google SERP data in JSON\n- Knowledge graph, featured snippets\n- Related questions (People Also Ask)\n- Organic + sponsored results\n- Location-based search support\n\nNOTE: Uses SERPAPI_API_KEY environment variable",
+  "version": "1.0.0",
+  "category": "web_search/serpapi",
+  "tags": [
+    "search",
+    "google",
+    "web",
+    "serp",
+    "seo",
+    "research"
+  ],
+  "icon_url": "/tool-icons/search/serpapi.svg",
+  "env_keys": [
+    "SERPAPI_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://serpapi.com/search.json",
+    "method": "GET",
+    "query_params": {
+      "api_key": "${env.SERPAPI_API_KEY}",
+      "engine": "google",
+      "q": "${inputs.query}",
+      "location": "${inputs.location}",
+      "gl": "${inputs.country}",
+      "hl": "${inputs.language}",
+      "num": "${inputs.num_results}",
+      "start": "${inputs.start}",
+      "safe": "${inputs.safe}",
+      "tbs": "${inputs.time_range}",
+      "device": "${inputs.device}"
+    },
+    "response_transform": {
+      "type": "jmespath",
+      "expression": "{organic_results: organic_results, knowledge_graph: knowledge_graph, answer_box: answer_box, related_questions: related_questions, search_information: search_information}",
+      "fallback": "raw"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query string"
+      },
+      "location": {
+        "type": "string",
+        "description": "Geographic location for search (e.g., 'Seoul, South Korea', 'New York, United States')"
+      },
+      "country": {
+        "type": "string",
+        "default": "us",
+        "description": "Two-letter country code (e.g., 'kr', 'us', 'jp')"
+      },
+      "language": {
+        "type": "string",
+        "default": "en",
+        "description": "Two-letter language code (e.g., 'ko', 'en', 'ja')"
+      },
+      "num_results": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Number of results to return (1-100)"
+      },
+      "start": {
+        "type": "integer",
+        "default": 0,
+        "description": "Result offset for pagination"
+      },
+      "safe": {
+        "type": "string",
+        "enum": [
+          "active",
+          "off"
+        ],
+        "default": "active",
+        "description": "Safe search filter"
+      },
+      "time_range": {
+        "type": "string",
+        "enum": [
+          "qdr:h",
+          "qdr:d",
+          "qdr:w",
+          "qdr:m",
+          "qdr:y"
+        ],
+        "description": "Time range filter: h=hour, d=day, w=week, m=month, y=year"
+      },
+      "device": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile",
+          "tablet"
+        ],
+        "default": "desktop",
+        "description": "Device type for search results"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "organic_results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "integer",
+              "description": "Result position"
+            },
+            "title": {
+              "type": "string",
+              "description": "Result title"
+            },
+            "link": {
+              "type": "string",
+              "description": "Result URL"
+            },
+            "snippet": {
+              "type": "string",
+              "description": "Result snippet/description"
+            },
+            "date": {
+              "type": "string",
+              "description": "Publication date if available"
+            }
+          }
+        },
+        "description": "Organic search results"
+      },
+      "knowledge_graph": {
+        "type": "object",
+        "description": "Knowledge graph panel if available"
+      },
+      "answer_box": {
+        "type": "object",
+        "description": "Featured snippet/answer box if available"
+      },
+      "related_questions": {
+        "type": "array",
+        "description": "People Also Ask questions"
+      },
+      "search_information": {
+        "type": "object",
+        "description": "Search metadata (total results, time taken)"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Basic web search",
+      "description": "Simple Google search",
+      "input": {
+        "query": "artificial intelligence trends 2025",
+        "num_results": 10
+      }
+    },
+    {
+      "name": "Location-based search",
+      "description": "Search with location context",
+      "input": {
+        "query": "best restaurants",
+        "location": "Seoul, South Korea",
+        "language": "ko",
+        "country": "kr"
+      }
+    },
+    {
+      "name": "Recent news search",
+      "description": "Search for recent content",
+      "input": {
+        "query": "Tesla stock news",
+        "time_range": "qdr:d",
+        "num_results": 20
+      }
+    }
+  ],
+  "usage_notes": [
+    "API key from SERPAPI_API_KEY environment variable",
+    "Free tier: 100 searches/month",
+    "Paid plans start at $75/month for 5,000 searches",
+    "Results are cached for 1 hour (free cache hits)",
+    "Use location parameter for local business searches"
+  ]
+}

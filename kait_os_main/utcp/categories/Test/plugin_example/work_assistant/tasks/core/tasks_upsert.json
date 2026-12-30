@@ -1,0 +1,223 @@
+{
+  "name": "tasks_upsert",
+  "display_name": "Tasks Upsert",
+  "description": "Create/update/complete Todoist task via API v1 sync command.",
+  "version": "1.0.0",
+  "category": "work_assistant/tasks",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "TODOIST_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://api.todoist.com/api/v1/sync",
+    "headers": {
+      "Authorization": "Bearer ${env.TODOIST_API_KEY}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "commands": [
+        {
+          "type": "${inputs.action}",
+          "temp_id": "${inputs.temp_id}",
+          "uuid": "${inputs.uuid}",
+          "args": {
+            "id": "${inputs.task_id}",
+            "content": "${inputs.options.content}",
+            "description": "${inputs.options.notes}",
+            "due_string": "${inputs.options.due_iso}",
+            "priority": "${inputs.options.priority}",
+            "project_id": "${inputs.options.project}"
+          }
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "item_add",
+          "item_update",
+          "item_close"
+        ],
+        "default": "item_add"
+      },
+      "temp_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional command temp id (auto-generated when omitted)"
+      },
+      "uuid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional unique command id (auto-generated when omitted)"
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Todoist native content field (recommended)"
+          },
+          "due_iso": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "notes": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "completed"
+            ]
+          }
+        },
+        "default": {}
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "sync_status": {
+            "type": "object"
+          },
+          "temp_id_mapping": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "sync_status"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "todoist"
+  ],
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "runtime_defaults": {
+      "uuid": "uuid4",
+      "temp_id": "uuid4",
+      "options.content": "from:options.title"
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "item_add": {
+          "fields": [
+            "temp_id",
+            "uuid",
+            "options"
+          ],
+          "required": [
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        "item_update": {
+          "fields": [
+            "uuid",
+            "task_id",
+            "options"
+          ],
+          "required": [
+            "task_id",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        "item_close": {
+          "fields": [
+            "uuid",
+            "task_id"
+          ],
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

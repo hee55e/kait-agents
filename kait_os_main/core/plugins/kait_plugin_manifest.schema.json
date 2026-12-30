@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kait.ai/schemas/kait.plugin.schema.json",
+  "title": "KAIT Plugin Manifest",
+  "description": "OpenClaw-style plugin manifest for KAIT runtime/CI contract validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "configSchema"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Canonical plugin identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["general", "processor", "tooling", "provider", "ui", "memory", "connector"]
+    },
+    "configSchema": {
+      "type": "object",
+      "description": "JSON Schema for plugin-specific configuration payload."
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "processor_types": { "$ref": "#/$defs/path_list" },
+        "context_filters": { "$ref": "#/$defs/path_list" },
+        "segment_types": { "$ref": "#/$defs/path_list" },
+        "segment_styles": { "$ref": "#/$defs/path_list" },
+        "tool_handlers": { "$ref": "#/$defs/path_list" },
+        "node_executors": { "$ref": "#/$defs/path_list" },
+        "edge_types": { "$ref": "#/$defs/path_list" },
+        "direct_providers": { "$ref": "#/$defs/path_list" },
+        "input_parsers": { "$ref": "#/$defs/path_list" },
+        "session_types": { "$ref": "#/$defs/path_list" },
+        "viewport_slots": { "$ref": "#/$defs/path_list" },
+        "llm_providers": { "$ref": "#/$defs/path_list" },
+        "llm_formatters": { "$ref": "#/$defs/path_list" },
+        "embedding_providers": { "$ref": "#/$defs/path_list" },
+        "rag_providers": { "$ref": "#/$defs/path_list" },
+        "stt_providers": { "$ref": "#/$defs/path_list" },
+        "tts_providers": { "$ref": "#/$defs/path_list" },
+        "realtime_providers": { "$ref": "#/$defs/path_list" },
+        "music_generation_providers": { "$ref": "#/$defs/path_list" },
+        "ocr_providers": { "$ref": "#/$defs/path_list" },
+        "image_editing_providers": { "$ref": "#/$defs/path_list" },
+        "connector_manifests": { "$ref": "#/$defs/path_list" }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kait_min_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kait_max_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "maintainers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "path_list": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

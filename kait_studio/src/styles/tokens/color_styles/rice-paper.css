@@ -1,0 +1,22 @@
+/* ========================================
+   Color Style: Rice Paper
+   Soft rice-paper white with faint oat fiber warmth.
+   Lighter and quieter than Linen; less clay-warm than Bone Clay.
+   ======================================== */
+
+[data-theme="light"][data-color-style="ricePaper"] {
+  --color-base: oklch(0.990 0.007 92);
+  --color-mantle: oklch(0.968 0.010 90);
+  --color-crust: oklch(0.944 0.013 88);
+  --color-surface-0: oklch(0.914 0.016 86);
+  --color-surface-1: oklch(0.880 0.019 84);
+  --color-surface-2: oklch(0.840 0.022 82);
+  --color-panel-border: oklch(0.778 0.022 82);
+  --color-overlay-0: oklch(0.568 0.024 82);
+  --color-overlay-1: oklch(0.436 0.024 80);
+  --color-text: oklch(0.228 0.020 78);
+  --color-subtext-0: oklch(0.526 0.024 80);
+  --color-subtext-1: oklch(0.416 0.022 78);
+  --shell-spotlight: oklch(0.936 0.024 92 / 0.044);
+  --panel-ambient-shadow: 0 14px 34px oklch(0.34 0.018 82 / 0.068);
+}

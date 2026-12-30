@@ -1,0 +1,380 @@
+{
+  "name": "toolsmith",
+  "display_name": "Toolsmith",
+  "description": "자연어 intent 기반 도구 자동 생성(auto_mint) 또는 수동 스펙 적용(manual_apply)을 단일 진입점으로 제공합니다.",
+  "category": "ai_builder/toolsmith",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/toolsmith/toolsmith.svg",
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "auto_mint",
+          "manual_apply",
+          "auto",
+          "apply"
+        ],
+        "description": "실행 모드",
+        "default": "auto_mint"
+      },
+      "intent": {
+        "type": "string",
+        "description": "auto_mint 모드의 도구 의도"
+      },
+      "apply_mode": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update",
+          "reuse"
+        ],
+        "description": "manual_apply 모드의 apply 모드",
+        "default": "create"
+      },
+      "build_spec": {
+        "type": "object",
+        "description": "manual_apply 모드의 도구 스펙",
+        "properties": {
+          "tool_name": {
+            "type": "string",
+            "description": "실행·바인딩에 쓰는 안정적인 canonical 도구 이름 (예: doublezero_edit_image)"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Studio와 Allowed Tools 카드에 표시할 사용자용 이름 (예: DoubleZero Edit Image)"
+          },
+          "provider_type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "target_processor_id": {
+        "type": "string",
+        "description": "auto_mint 모드에서 바인딩 대상 프로세서 ID"
+      },
+      "provider_type": {
+        "type": "string",
+        "description": "plan/apply provider_type 힌트"
+      },
+      "include_provider_profiles": {
+        "type": "boolean",
+        "description": "provider profile 맵 포함 여부 (auto_mint)",
+        "default": false
+      },
+      "candidate_limit": {
+        "type": "integer",
+        "description": "재사용 후보 최대 수 (auto_mint)",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 30
+      },
+      "max_intent_chars": {
+        "type": "integer",
+        "description": "intent 최대 길이 (auto_mint)",
+        "default": 2000,
+        "minimum": 1,
+        "maximum": 10000
+      },
+      "intent_confidence_threshold": {
+        "type": "number",
+        "description": "intent 해석 신뢰도 임계값 (미만이면 clarification 요청)",
+        "default": 0.65,
+        "minimum": 0,
+        "maximum": 1
+      },
+      "auto_apply_options": {
+        "type": "object",
+        "description": "auto_mint 내부 apply 옵션",
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "description": "auto_mint 전용 dry-run 옵션. 지정 시 top-level dry_run보다 우선합니다."
+          },
+          "strict_required": {
+            "type": "boolean"
+          },
+          "bind_to_processor": {
+            "type": "boolean"
+          },
+          "processor_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "manual_apply canonical dry-run 플래그. auto_mint에서는 auto_apply_options.dry_run 미지정 시에만 fallback으로 사용됩니다.",
+        "default": false
+      },
+      "bind_to_processor": {
+        "type": "boolean",
+        "description": "apply 후 프로세서 바인딩 여부",
+        "default": false
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "apply 대상 프로세서 ID"
+      },
+      "smoke_test": {
+        "type": "boolean",
+        "description": "apply 후 스모크 테스트 여부",
+        "default": false
+      },
+      "strict_required": {
+        "type": "boolean",
+        "description": "필수 필드 엄격 검증 여부",
+        "default": false
+      },
+      "skip_env_check": {
+        "type": "boolean",
+        "description": "env key 검증 생략 여부",
+        "default": false
+      },
+      "native_validation_profile": {
+        "type": "string",
+        "enum": [
+          "open",
+          "balanced",
+          "strict"
+        ],
+        "description": "native 코드 사전검증 강도"
+      },
+      "response_options": {
+        "type": "object",
+        "description": "응답 압축/확장 옵션 (기본 compact)",
+        "properties": {
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "verbose"
+            ],
+            "default": "compact"
+          },
+          "include_provider_profiles": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_input_contract": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_utcp_guide": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_apply_contract": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_plan_payload": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_apply_payload": {
+            "type": "boolean",
+            "default": false
+          },
+          "omit_null_fields": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_payload_bytes": {
+            "type": "integer",
+            "default": 2048,
+            "enum": [
+              0
+            ],
+            "minimum": 1024,
+            "maximum": 1000000
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "mode": {
+            "enum": [
+              "auto_mint",
+              "auto"
+            ]
+          }
+        },
+        "required": [
+          "intent"
+        ]
+      },
+      {
+        "properties": {
+          "mode": {
+            "enum": [
+              "manual_apply",
+              "apply"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "build_spec"
+        ]
+      }
+    ],
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "plan_payload": {
+            "type": "object"
+          },
+          "plan_result": {
+            "type": "object"
+          },
+          "apply_payload": {
+            "type": "object"
+          },
+          "apply_result": {
+            "type": "object"
+          },
+          "build_spec_draft": {
+            "type": "object"
+          },
+          "recommended_apply_payload": {
+            "type": "object"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "intent_summary": {
+            "type": "string"
+          },
+          "recommended_apply_mode": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "next_steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "auto_mint_recovery": {
+            "type": "object"
+          },
+          "recovery_hint": {
+            "type": "object"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.ai_builder.toolsmith.unified",
+    "function": "toolsmith"
+  }
+}

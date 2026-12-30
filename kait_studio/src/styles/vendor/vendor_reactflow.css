@@ -1,0 +1,174 @@
+/* ========================================
+   React Flow - Base
+   ======================================== */
+.react-flow__node {
+  /* Remove visual styles from the wrapper to strictly follow the inner node's shape */
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--accent-primary);
+  stroke-width: var(--border-width-thick);
+}
+
+/* Keep explicit layering stable: edge line < edge label < node */
+.react-flow .react-flow__edges {
+  z-index: 1;
+}
+
+.react-flow .react-flow__edgelabel-renderer {
+  z-index: 2;
+}
+
+.react-flow .react-flow__nodes {
+  z-index: 3;
+}
+
+/* Edge Label Text - 테마별 가독성 개선 */
+.react-flow__edgelabel-renderer text,
+.react-flow__edge text {
+  stroke: none !important;
+  paint-order: stroke fill;
+}
+
+.react-flow__edgelabel-renderer foreignObject,
+.react-flow__edge-text {
+  overflow: visible;
+}
+
+.react-flow__handle {
+  width: var(--size-handle);
+  height: var(--size-handle);
+  background-color: var(--accent-primary);
+  border: var(--border-width-thick) solid var(--bg-primary);
+  border-radius: var(--radius-full);
+  position: relative;
+  z-index: 2;
+  transition: transform var(--duration-normal) var(--easing-default);
+}
+
+.react-flow__handle::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.25);
+}
+
+.react-flow__node.selected {
+  /* Disable default React Flow selection outline to prevent double borders */
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.react-flow__node:focus,
+.react-flow__node:focus-visible {
+  /* Disable focus ring */
+  outline: none !important;
+  border: none !important;
+}
+
+/* ========================================
+   React Flow - Node Types
+   ======================================== */
+.node-llm {
+  border: var(--border-width-thick) solid var(--node-llm);
+  background-color: color-mix(in srgb, var(--node-llm) 10%, transparent);
+}
+
+.node-tool {
+  border: var(--border-width-thick) solid var(--node-tool);
+  background-color: color-mix(in srgb, var(--node-tool) 10%, transparent);
+}
+
+.node-processor {
+  border: var(--border-width-thick) solid var(--node-processor);
+  background-color: color-mix(in srgb, var(--node-processor) 10%, transparent);
+}
+
+/* ========================================
+   React Flow - Executing Animation
+   ======================================== */
+@keyframes pulse-border {
+
+  0%,
+  100% {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  }
+
+  50% {
+    border-color: var(--accent-success);
+    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--accent-success) 30%, transparent);
+  }
+}
+
+.node-executing {
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+
+/* ========================================
+   React Flow - Controls
+   ======================================== */
+.react-flow .react-flow__controls {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 8px;
+  /* Give it some breathing room from the edge if needed */
+}
+
+.react-flow .react-flow__controls-button {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-muted);
+  transition: all 150ms ease-out;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.react-flow .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow .react-flow__controls-button:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.react-flow .react-flow__controls-button svg {
+  fill: currentColor;
+  max-width: 14px;
+  max-height: 14px;
+}
+
+/* ========================================
+   React Flow - MiniMap
+   ======================================== */
+.react-flow__minimap {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+/* ========================================
+   React Flow - Background
+   ======================================== */
+.react-flow__background {
+  background-color: var(--bg-primary);
+}

@@ -1,0 +1,61 @@
+{
+  "type_name": "tool_output",
+  "version": "1.0.0",
+  "category": "tool",
+
+  "description": "Tool execution result (output only, separate from call)",
+  "aliases": [
+    "tool_result"
+  ],
+
+  "schema": {
+    "type": "object",
+    "required": ["content", "tool_name"],
+    "properties": {
+      "content": {
+        "description": "Tool output content (any type)"
+      },
+      "tool_name": {
+        "type": "string"
+      },
+      "tool_call_id": {
+        "type": "string"
+      },
+      "is_success": {
+        "type": "boolean",
+        "default": true
+      },
+      "error": {
+        "type": "string"
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": false,
+      "configurable": true,
+      "description": "Tool outputs are intermediate, not persisted by default"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "tool_output",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "tool_output",
+    "overridable": ["syntax", "max_height", "scrollable"]
+  },
+
+  "frontend": {
+    "default_template": "json",
+    "available_templates": ["json", "text", "code"],
+    "template_hints": {
+      "json": "Syntax-highlighted JSON output",
+      "text": "Plain text display",
+      "code": "Code-formatted output with copy button"
+    }
+  }
+}

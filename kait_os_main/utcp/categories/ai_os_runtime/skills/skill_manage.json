@@ -1,0 +1,271 @@
+{
+  "name": "skill_manage",
+  "display_name": "Manage Skills",
+  "description": "Manage the reviewed Skill library; discovery is not invocation authorization. Review one exact use with before/after/reference; reject immediately trashes its revision for 30 days. External inspect → exact approval → install deposits inert text in quarantine ONLY, never executes or binds. Authored text also needs separate owner review.",
+  "version": "0.3.0",
+  "category": "skills",
+  "tags": ["skills", "install", "agent-skills", "supply-chain"],
+  "icon_url": "/tool-icons/skills/invoke_skill.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.skills.skill_manage",
+    "function": "skill_manage"
+  },
+  "metadata": {
+    "requires_db_actions": ["create", "upsert", "install", "promote", "search", "bind", "unbind", "uses", "review", "trash", "list_trash", "restore"],
+    "mutating_actions": ["create", "upsert", "approve", "install", "promote", "bind", "unbind", "review", "trash", "restore"],
+    "risk_level": "moderate",
+    "pasted_shell_executed": false,
+    "approval_required_before_install": true
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["create", "upsert", "inspect", "approve", "install", "promote", "search", "bind", "unbind", "uses", "review", "trash", "list_trash", "restore"],
+        "description": "search includes reviewed unbound Skills. Exact bind/unbind never grant tools. inspect is read-only; approve is the owner gate for a quarantine deposit; install deposits inert text in quarantine only; promote is the owner-gated step that materializes an approved or quarantined package into the user Skill library (it grants no model admission and binds no processor). uses lists use_id values; review uses use_id + keep/reject. trash requires skill_name + revision; restore requires revision. list_trash and uses return at most 20."
+      },
+      "query": {"type": "string", "maxLength": 500, "description": "Metadata-only search text; never searches Skill bodies."},
+      "work_domain": {"type": "string", "enum": ["game-development", "video-production", "web-app-development", "documents-presentations", "data-analysis", "ai-automation", "design", "marketing-business", "general"]},
+      "category": {"type": "string", "maxLength": 500, "description": "Search by taxonomy category."},
+      "tag": {"type": "string", "maxLength": 500, "description": "Search by metadata tag."},
+      "input": {
+        "type": "string",
+        "description": "Pasted npx skills add command, repository URL, owner/repo, or natural-language request containing one."
+      },
+      "source": {
+        "type": "string",
+        "description": "Explicit repository source; overrides source parsed from input."
+      },
+      "skill_names": {
+        "type": "array",
+        "maxItems": 10000,
+        "items": {"type": "string"},
+        "description": "Exact portable names for inspect; bind/unbind require 1–100 nonempty exact catalog names, no wildcard or category expansion. Every name is validated before any change."
+      },
+      "skill_name": {"type": "string", "maxLength": 120},
+      "use_id": {"type": "string", "format": "uuid"},
+      "revision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "verdict": {"type": "string", "enum": ["keep", "reject"]},
+      "before": {"type": "string", "maxLength": 8000, "description": "Baseline output or a durable reference to it."},
+      "after": {"type": "string", "maxLength": 8000, "description": "Result of this use only."},
+      "reference": {"type": "string", "maxLength": 8000, "description": "Keep useful reference separately even if the skill is rejected."},
+      "note": {"type": "string", "maxLength": 8000},
+      "approval_id": {
+        "type": "string",
+        "description": "Opaque receipt returned by inspect and consumed by approve/install/promote."
+      },
+      "quarantine_deposit_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "Content digest of an existing quarantine deposit, for promote without a fresh inspection receipt."
+      },
+      "skill": {
+        "type": "object",
+        "description": "DB-backed text-only Skill payload; it cannot store package files. Ownership and active state come from authenticated runtime context, not this payload. For a file package, put fixed resources in scripts/, assets/, or references/ and link by package-relative path. Treat user files as inputs and declare external runtime dependencies; never depend on author-machine paths or unrelated local repos. Verify one representative task with only the package, sample inputs, and declared runtime; report if untested.",
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 120},
+          "display_name": {"type": ["string", "null"]},
+          "description": {
+            "type": ["string", "null"],
+            "description": "Briefly say what the Skill does and put key invocation cues early. For preventive Skills, name the artifact or stage and what action the Skill should precede; a cue visible only in the finished result comes too late."
+          },
+          "when_to_use": {
+            "type": ["string", "null"],
+            "description": "Add applicability or exclusion cues not already in description, including relevant intermediate artifacts in larger tasks."
+          },
+          "category": {"type": "string", "default": "custom"},
+          "tags": {"type": "array", "maxItems": 1000, "items": {"type": "string"}},
+          "usage_examples": {
+            "type": "array", "maxItems": 10,
+            "description": "Optional human-facing example requests, stored in frontmatter; never automatically invoked. [] clears examples.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {"type": "string", "maxLength": 120},
+                "prompt": {"type": "string", "minLength": 1, "maxLength": 4000}
+              },
+              "required": ["prompt"], "additionalProperties": false
+            }
+          },
+          "frontmatter": {"type": "object", "additionalProperties": true},
+          "body": {
+            "type": "string",
+            "maxLength": 1000000,
+            "description": "Write the steps, decision criteria, and pitfalls to handle after invocation."
+          },
+          "source_ref": {"type": ["string", "null"]},
+          "version": {"type": ["string", "null"]},
+          "priority": {"type": "integer", "minimum": 0}
+        },
+        "required": ["name", "body"],
+        "additionalProperties": false
+      },
+      "options": {
+        "type": "object",
+        "description": "Search pagination, selected processor, and package-management controls.",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["user", "project"],
+            "default": "user"
+          },
+          "replace": {
+            "type": "boolean",
+            "default": false,
+            "description": "Compatibility input only. Quarantine never replaces an existing package."
+          },
+          "bind": {
+            "type": "boolean",
+            "default": true,
+            "description": "Bind a created/upserted text Skill to the current/selected processor when processor context is available."
+          },
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "Search page size."},
+          "offset": {"type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "description": "Search offset after deterministic filtering."},
+          "processor_id": {
+            "type": "string",
+            "description": "Owned persisted processor UUID; defaults to current processor. Search reports binding state only after verification; bind/unbind require a processor."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "status": {"type": "string"},
+      "total": {"type": "integer", "minimum": 0},
+      "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+      "offset": {"type": "integer", "minimum": 0, "maximum": 10000},
+      "next_offset": {"type": "integer", "minimum": 0, "maximum": 10000},
+      "has_more": {"type": "boolean"},
+      "processor_id": {"type": "string"},
+      "refresh_required": {"type": "boolean", "description": "Binding persisted; current request Skill snapshot is unchanged."},
+      "facets": {
+        "type": "array", "maxItems": 9,
+        "description": "Work-domain counts across the resolved discovery catalog before filters or pagination.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string"}, "label": {"type": "string"}, "label_en": {"type": "string"},
+            "description": {"type": "string"}, "description_en": {"type": "string"},
+            "count": {"type": "integer", "minimum": 0}
+          },
+          "required": ["id", "label", "label_en", "description", "description_en", "count"],
+          "additionalProperties": false
+        }
+      },
+      "operation": {"type": "string", "enum": ["created", "updated"]},
+      "skill_name": {"type": "string"},
+      "skill_id": {"type": "string"},
+      "is_active": {"type": "boolean"},
+      "approval_id": {"type": "string"},
+      "approval_required": {"type": "boolean"},
+      "expires_in_seconds": {"type": "integer", "minimum": 0},
+      "skill_count": {"type": "integer", "minimum": 0},
+      "skills": {
+        "type": "array",
+        "maxItems": 10000,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "description": {"type": "string"},
+            "description_truncated": {"type": "boolean", "description": "Search description is a metadata preview capped at 1000 characters."},
+            "category": {"type": ["string", "null"]},
+            "work_domains": {"type": "array", "maxItems": 9, "items": {"type": "string"}},
+            "mode": {"type": "string", "enum": ["inline", "fork"]},
+            "bound": {"type": "boolean", "description": "Persisted profile eligibility, not invocation authorization; omitted without a verified processor."},
+            "file_count": {"type": "integer", "minimum": 0},
+            "has_scripts": {"type": "boolean"},
+            "has_evals": {"type": "boolean"},
+            "contains_shell_markers": {"type": "boolean"},
+            "total_bytes": {"type": "integer", "minimum": 0},
+            "deposit_eligible": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "skill_names": {"type": "array", "maxItems": 10000, "items": {"type": "string"}},
+      "records": {"type": "array", "maxItems": 20, "items": {"type": "object"}},
+      "quarantine_deposit_id": {"type": "string"},
+      "quarantined_skill_count": {"type": "integer"},
+      "deposit_eligible": {"type": "boolean"},
+      "blocked_skill_count": {"type": "integer"},
+      "blocking_reasons": {"type": "array", "maxItems": 10000, "items": {"type": "string"}},
+      "safety_verdict": {"type": "string", "enum": ["not_assessed"]},
+      "discoverable": {"type": "boolean"},
+      "execution_permitted": {"type": "boolean", "enum": [false]},
+      "promotion_required": {"type": "boolean"},
+      "scope": {"type": "string", "enum": ["user", "project"]},
+      "risk_level": {"type": "string", "enum": ["low", "medium", "high"]},
+      "risk_reasons": {"type": "array", "maxItems": 10000, "items": {"type": "string"}},
+      "next_action": {"type": "string"},
+      "snapshot_refresh_required": {"type": "boolean"},
+      "message": {"type": "string"},
+      "processor_binding": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "enum": ["not_requested", "skipped", "bound", "failed"]},
+          "reason": {"type": "string"},
+          "skill_count": {"type": "integer", "minimum": 0},
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {"type": "string"},
+              "message": {"type": "string"}
+            },
+            "required": ["code", "message"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["status"],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

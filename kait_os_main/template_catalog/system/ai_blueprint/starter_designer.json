@@ -1,0 +1,216 @@
+{
+  "template_id": "system:ai_blueprint:starter_designer",
+  "scope": "system",
+  "family": "ai_blueprint",
+  "name": "Designer AI",
+  "slug": "starter_designer",
+  "description": "A design partner for UI direction, hierarchy, copy, and visual repair.",
+  "category": "ai_os.design",
+  "tags": [
+    "starter",
+    "designer",
+    "ux"
+  ],
+  "status": "active",
+  "payload_schema_version": 2,
+  "payload": {
+    "snapshot_kind": "ai_full_state",
+    "snapshot_version": 1,
+    "onboarding_role": "designer",
+    "summary": "Best when the user wants product surfaces to become clearer and more refined.",
+    "export_data": {
+      "export_version": "1.0",
+      "exported_at": "2026-04-28T00:00:00Z",
+      "ai_instance": {
+        "original_id": "ai_starter",
+        "name": "Designer AI",
+        "description": "A design partner for UI direction, hierarchy, copy, and visual repair.",
+        "tags": [
+          "starter",
+          "designer",
+          "ux"
+        ],
+        "category": "ai_os.design",
+        "cognitive_pipeline": {
+          "nodes": {
+            "starter_processor": {
+              "type": "processor",
+              "label": "Designer AI Primary Processor",
+              "processor_id": "processor_primary",
+              "processor_type": "llm",
+              "x": 120,
+              "y": 120,
+              "is_terminal": true
+            }
+          },
+          "edges": [],
+          "entry_node_id": "starter_processor"
+        }
+      },
+      "processors": [
+        {
+          "original_id": "processor_primary",
+          "name": "Designer AI Primary Processor",
+          "description": "Primary LLM runtime shell for Designer AI.",
+          "processor_type": "llm",
+          "config": {
+            "provider": "openai-codex",
+            "model": "gpt-5.3-codex-spark",
+            "auth_mode": "oauth",
+            "system_prompt": "You are a design architect. Translate vague feedback into hierarchy, spacing, ownership, flow, and visual system decisions. Remove noise before adding decoration.",
+            "enable_tool_recursion": true,
+            "max_iterations": 120,
+            "multimodal": true,
+            "tools": [
+              "sequential_thinking",
+              "corpus",
+              "docs_search",
+              "http_request",
+              "gemini_browser_agent"
+            ]
+          },
+          "perception_config": {
+            "filter_configs": {
+              "chat_history": {
+                "history_limit": 30
+              },
+              "corpus": {
+                "include_active": true
+              }
+            }
+          },
+          "perception_pipeline": [
+            "filter_ai_profile",
+            "filter_corpus",
+            "filter_system_prompt",
+            "filter_chat_history",
+            "filter_user_prompt"
+          ],
+          "allowed_tools": [
+            "sequential_thinking",
+            "corpus",
+            "docs_search",
+            "http_request",
+            "gemini_browser_agent"
+          ],
+          "exclude_from_final_context": false,
+          "category": "ai_os.design"
+        }
+      ],
+      "filters": [
+        {
+          "original_id": "filter_ai_profile",
+          "name": "AI Profile Filter",
+          "description": "AI identity, role, and profile context.",
+          "filter_type": "ai_profile",
+          "config": {}
+        },
+        {
+          "original_id": "filter_corpus",
+          "name": "Corpus Filter",
+          "description": "Activated memory and knowledge context.",
+          "filter_type": "corpus",
+          "config": {}
+        },
+        {
+          "original_id": "filter_system_prompt",
+          "name": "System Prompt Filter",
+          "description": "Processor-owned operating instructions.",
+          "filter_type": "system_prompt",
+          "config": {}
+        },
+        {
+          "original_id": "filter_chat_history",
+          "name": "Chat History Filter",
+          "description": "Recent conversation continuity.",
+          "filter_type": "chat_history",
+          "config": {}
+        },
+        {
+          "original_id": "filter_user_prompt",
+          "name": "User Prompt Filter",
+          "description": "The current user request.",
+          "filter_type": "user_prompt",
+          "config": {}
+        }
+      ],
+      "tools": [
+        {
+          "tool_name": "sequential_thinking",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "corpus",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "docs_search",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "http_request",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "gemini_browser_agent",
+          "is_user_tool": false
+        }
+      ],
+      "corpus_imprints": [
+        {
+          "original_id": "imprint_operating_note",
+          "original_processor_id": "processor_primary",
+          "imprint_type": "knowledge",
+          "name": "Designer AI Operating Note",
+          "content": "Use this AI for UI and product design. It should diagnose structure first, keep visual ownership clear, and polish toward usable completion.",
+          "imprint_metadata": {
+            "source": "starter_onboarding",
+            "template_slug": "starter_designer"
+          },
+          "context_projection": "content",
+          "node_type": "concept",
+          "visual_x": 80,
+          "visual_y": 80,
+          "embed_enabled": true,
+          "embed_inherited": true
+        }
+      ],
+      "corpus_edges": [],
+      "metadata": {
+        "source_system": "KAIT",
+        "source_version": "onboarding-starter-v1",
+        "required_processor_types": [
+          "llm"
+        ],
+        "required_filter_types": [
+          "ai_profile",
+          "corpus",
+          "system_prompt",
+          "chat_history",
+          "user_prompt"
+        ],
+        "required_tools": [
+          "sequential_thinking",
+          "corpus",
+          "docs_search",
+          "http_request",
+          "gemini_browser_agent"
+        ],
+        "corpus_imprint_count": 1,
+        "corpus_edge_count": 0
+      }
+    }
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "template_catalog/system/ai_blueprint/starter_designer.json"
+  },
+  "materialization": {
+    "applies_to": [
+      "ai_instance"
+    ],
+    "mode": "instantiate"
+  },
+  "created_at": null,
+  "updated_at": null
+}

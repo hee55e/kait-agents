@@ -1,0 +1,10 @@
+{
+  "name": "kait-core-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dependency-free KAIT Client consumer shell on the KAIT Core compatibility profile.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}

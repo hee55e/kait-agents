@@ -1,0 +1,78 @@
+{
+  "name": "Processor Unit Filter",
+  "author": "KAIT System",
+  "version": "2.1.0",
+  "description": "현재 ProcessorUnit의 정체성/임무/제약(타입, 카테고리, allowed_tools, exclude_from_final_context)을 계약 형태로 주입합니다.",
+  "entry_point": "processor_unit_filter.py",
+  "class_name": "ProcessorUnitFilter",
+  "filter_type": "processor_unit",
+  "output_type": "system_prompt_parts",
+  "icon": "cpu",
+  "tags": [
+    "processor",
+    "module",
+    "function",
+    "core"
+  ],
+  "features": [
+    "활성 모듈 name/processor_type/category 주입",
+    "모듈 mission(description) 주입",
+    "allowed_tools 요약 주입",
+    "exclude_from_final_context 상태 주입",
+    "config key 집합 요약 주입"
+  ],
+  "config": {
+    "enabled": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "프로세서 유닛 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "프로세서 유닛 필터 활성화 여부",
+        "default": true,
+        "helper": "비활성화하면 LLM이 현재 프로세서의 역할을 인식하지 못합니다"
+      }
+    }
+  },
+  "output_format": {
+    "example": "<processor_unit_contract><identity><name>Translator</name><processor_type>llm</processor_type></identity><mission><description>Translate text</description></mission></processor_unit_contract>",
+    "description": "ProcessorUnit 계약을 XML 블록으로 제공"
+  },
+  "note": "이 필터는 '무엇을 할 수 있는 모듈인가'를 정의합니다. 파이프라인 단계별 발화 권한/핸드오프 규칙은 role_filter가 담당합니다.",
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "processor_unit_filter": {
+        "enabled": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

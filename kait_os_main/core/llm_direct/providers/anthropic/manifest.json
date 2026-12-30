@@ -1,0 +1,2679 @@
+{
+  "provider": "anthropic",
+  "formatter": "anthropic",
+  "entry_point": "provider.py",
+  "class_name": "AnthropicProvider",
+  "display_name": "Anthropic (Claude)",
+  "version": "2.2.0",
+  "description": "Anthropic Claude direct provider - Models API capability metadata synced 2026-07-02",
+  "icon": "anthropic",
+  "color": "#D4A276",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (Claude Code)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "ANTHROPIC_API_KEY"
+    }
+  ],
+  "auth_default": "api_key",
+  "oauth_config": {
+    "flow": "authorization_code",
+    "auth_url": "https://claude.ai/oauth/authorize",
+    "token_url": "https://api.anthropic.com/v1/oauth/token",
+    "scopes": [
+      "user:profile",
+      "user:inference",
+      "user:sessions:claude_code",
+      "user:mcp_servers",
+      "user:file_upload"
+    ],
+    "client_id": "9d1c250a-e61b-44d9-88ed-5944d1962f5e",
+    "redirect_uri": "http://localhost:54545/callback",
+    "redirect_uri_env": "CLAUDE_CODE_OAUTH_REDIRECT_URI",
+    "pkce": true,
+    "auth_params": {
+      "code": "true"
+    },
+    "token_request_encoding": "json",
+    "include_state_in_token_request": true,
+    "refresh_request_encoding": "json",
+    "token_fields": {
+      "access_token": "access_token",
+      "refresh_token": "refresh_token",
+      "expires_in": "expires_in",
+      "token_type": "token_type",
+      "account_id": [
+        "account.email_address",
+        "account.uuid"
+      ]
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "oauth_storage_provider_by_auth_mode": {
+    "oauth": "claude-code"
+  },
+  "supported_models_by_auth_mode": {
+    "oauth": [
+      {
+        "id": "claude-fable-5",
+        "type": "model",
+        "display_name": "Claude Fable 5",
+        "description": "Anthropic 일반 공개 모델 중 최고 성능. 가장 까다로운 추론 및 장기 에이전틱 작업용.",
+        "created_at": "2026-06-09T00:00:00Z",
+        "supports": [
+          "text",
+          "vision",
+          "multilingual",
+          "tools",
+          "prompt_caching",
+          "citations",
+          "thinking",
+          "adaptive_thinking",
+          "always_on_thinking",
+          "effort",
+          "context_1m",
+          "compaction",
+          "tool_search",
+          "context_editing",
+          "programmatic_tool_calling",
+          "structured_outputs",
+          "code_execution",
+          "web_search",
+          "web_fetch",
+          "memory",
+          "bash",
+          "text_editor",
+          "computer"
+        ],
+        "context_window": 1000000,
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "max_tokens": 128000,
+        "capabilities": {
+          "batch": {
+            "supported": true
+          },
+          "citations": {
+            "supported": true
+          },
+          "code_execution": {
+            "supported": true
+          },
+          "context_management": {
+            "supported": true,
+            "clear_thinking_20251015": {
+              "supported": true
+            },
+            "clear_tool_uses_20250919": {
+              "supported": true
+            },
+            "compact_20260112": {
+              "supported": true
+            }
+          },
+          "effort": {
+            "supported": true,
+            "low": {
+              "supported": true
+            },
+            "medium": {
+              "supported": true
+            },
+            "high": {
+              "supported": true
+            },
+            "xhigh": {
+              "supported": true
+            },
+            "max": {
+              "supported": true
+            }
+          },
+          "image_input": {
+            "supported": true
+          },
+          "pdf_input": {
+            "supported": true
+          },
+          "structured_outputs": {
+            "supported": true
+          },
+          "thinking": {
+            "supported": true,
+            "types": {
+              "adaptive": {
+                "supported": true
+              },
+              "enabled": {
+                "supported": false
+              }
+            },
+            "always_on": {
+              "supported": true
+            },
+            "default_on": {
+              "supported": true
+            }
+          },
+          "output_300k_beta": {
+            "supported": false
+          },
+          "models_api_metadata": {
+            "supported": true
+          }
+        },
+        "aliases": [
+          "claude-fable-5"
+        ],
+        "notes": "Claude Fable 5는 adaptive thinking이 항상 켜져 있으며 thinking.disabled를 허용하지 않는다. Refusal/fallback handling 필요.",
+        "api_alias": "claude-fable-5",
+        "cloud_ids": {
+          "claude_api": "claude-fable-5",
+          "claude_platform_aws": "claude-fable-5",
+          "aws_bedrock": "anthropic.claude-fable-5",
+          "google_cloud": "claude-fable-5"
+        },
+        "availability": {
+          "claude_api": "general",
+          "claude_platform_aws": "general",
+          "aws_bedrock": "general",
+          "google_cloud": "general",
+          "microsoft_foundry": "general"
+        },
+        "pricing": {
+          "currency": "USD",
+          "unit": "MTok",
+          "input": 10,
+          "output": 50
+        },
+        "thinking_overview": {
+          "extended_thinking": false,
+          "adaptive_thinking": true,
+          "always_on": true
+        },
+        "release_status": "current",
+        "release_notes": "General availability from 2026-06-09; Mythos 5 remains invite-only/limited and is not advertised in general supported_models."
+      },
+      {
+        "id": "claude-opus-4-8",
+        "type": "model",
+        "display_name": "Claude Opus 4.8",
+        "description": "복잡한 추론 및 에이전틱 코딩을 위한 Anthropic의 최신 Opus 등급 모델.",
+        "created_at": "2026-05-28T00:00:00Z",
+        "supports": [
+          "text",
+          "vision",
+          "multilingual",
+          "tools",
+          "prompt_caching",
+          "citations",
+          "thinking",
+          "adaptive_thinking",
+          "effort",
+          "context_1m",
+          "compaction",
+          "output_300k_beta",
+          "fast_mode",
+          "tool_search",
+          "context_editing",
+          "programmatic_tool_calling",
+          "structured_outputs",
+          "code_execution",
+          "web_search",
+          "web_fetch",
+          "memory",
+          "bash",
+          "text_editor",
+          "computer"
+        ],
+        "context_window": 1000000,
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "max_tokens": 128000,
+        "capabilities": {
+          "batch": {
+            "supported": true
+          },
+          "citations": {
+            "supported": true
+          },
+          "code_execution": {
+            "supported": true
+          },
+          "context_management": {
+            "supported": true,
+            "clear_thinking_20251015": {
+              "supported": true
+            },
+            "clear_tool_uses_20250919": {
+              "supported": true
+            },
+            "compact_20260112": {
+              "supported": true
+            }
+          },
+          "effort": {
+            "supported": true,
+            "low": {
+              "supported": true
+            },
+            "medium": {
+              "supported": true
+            },
+            "high": {
+              "supported": true
+            },
+            "xhigh": {
+              "supported": true
+            },
+            "max": {
+              "supported": true
+            }
+          },
+          "image_input": {
+            "supported": true
+          },
+          "pdf_input": {
+            "supported": true
+          },
+          "structured_outputs": {
+            "supported": true
+          },
+          "thinking": {
+            "supported": true,
+            "types": {
+              "adaptive": {
+                "supported": true
+              },
+              "enabled": {
+                "supported": false
+              }
+            },
+            "always_on": {
+              "supported": false
+            },
+            "default_on": {
+              "supported": false
+            }
+          },
+          "output_300k_beta": {
+            "supported": true
+          },
+          "models_api_metadata": {
+            "supported": true
+          }
+        },
+        "aliases": [
+          "claude-opus-4-8"
+        ],
+        "sampling_constraints": {
+          "temperature": "omit",
+          "top_p": "omit",
+          "top_k": "omit"
+        },
+        "notes": "Adaptive thinking only. Manual thinking budget rejected. Non-default temperature/top_p/top_k is not supported; omit sampling params.",
+        "api_alias": "claude-opus-4-8",
+        "cloud_ids": {
+          "claude_api": "claude-opus-4-8",
+          "claude_platform_aws": "claude-opus-4-8",
+          "aws_bedrock": "anthropic.claude-opus-4-8",
+          "google_cloud": "claude-opus-4-8"
+        },
+        "pricing": {
+          "currency": "USD",
+          "unit": "MTok",
+          "input": 5,
+          "output": 25
+        },
+        "thinking_overview": {
+          "extended_thinking": false,
+          "adaptive_thinking": true
+        },
+        "relative_latency": "medium",
+        "knowledge_cutoff": "2026-01",
+        "training_data_cutoff": "2026-01",
+        "default_effort": "high",
+        "release_status": "current"
+      },
+      {
+        "id": "claude-sonnet-5",
+        "type": "model",
+        "display_name": "Claude Sonnet 5",
+        "description": "속도와 지능의 최신 균형 모델.",
+        "created_at": "2026-06-30T00:00:00Z",
+        "supports": [
+          "text",
+          "vision",
+          "multilingual",
+          "tools",
+          "prompt_caching",
+          "citations",
+          "thinking",
+          "adaptive_thinking",
+          "default_on_thinking",
+          "effort",
+          "context_1m",
+          "compaction",
+          "output_300k_beta",
+          "tool_search",
+          "context_editing",
+          "programmatic_tool_calling",
+          "structured_outputs",
+          "code_execution",
+          "web_search",
+          "web_fetch",
+          "memory",
+          "bash",
+          "text_editor",
+          "computer"
+        ],
+        "context_window": 1000000,
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 128000,
+        "max_tokens": 128000,
+        "capabilities": {
+          "batch": {
+            "supported": true
+          },
+          "citations": {
+            "supported": true
+          },
+          "code_execution": {
+            "supported": true
+          },
+          "context_management": {
+            "supported": true,
+            "clear_thinking_20251015": {
+              "supported": true
+            },
+            "clear_tool_uses_20250919": {
+              "supported": true
+            },
+            "compact_20260112": {
+              "supported": true
+            }
+          },
+          "effort": {
+            "supported": true,
+            "low": {
+              "supported": true
+            },
+            "medium": {
+              "supported": true
+            },
+            "high": {
+              "supported": true
+            },
+            "xhigh": {
+              "supported": true
+            },
+            "max": {
+              "supported": true
+            }
+          },
+          "image_input": {
+            "supported": true
+          },
+          "pdf_input": {
+            "supported": true
+          },
+          "structured_outputs": {
+            "supported": true
+          },
+          "thinking": {
+            "supported": true,
+            "types": {
+              "adaptive": {
+                "supported": true
+              },
+              "enabled": {
+                "supported": false
+              }
+            },
+            "always_on": {
+              "supported": false
+            },
+            "default_on": {
+              "supported": true
+            }
+          },
+          "output_300k_beta": {
+            "supported": true
+          },
+          "models_api_metadata": {
+            "supported": true
+          }
+        },
+        "aliases": [
+          "claude-sonnet-5"
+        ],
+        "notes": "Adaptive thinking is on by default; thinking.disabled로 끌 수 있으며 manual thinking budget은 거부된다.",
+        "api_alias": "claude-sonnet-5",
+        "cloud_ids": {
+          "claude_api": "claude-sonnet-5",
+          "claude_platform_aws": "claude-sonnet-5",
+          "aws_bedrock": "anthropic.claude-sonnet-5",
+          "google_cloud": "claude-sonnet-5"
+        },
+        "pricing": {
+          "currency": "USD",
+          "unit": "MTok",
+          "input": 3,
+          "output": 15,
+          "introductory": {
+            "input": 2,
+            "output": 10,
+            "ends_on": "2026-08-31"
+          }
+        },
+        "thinking_overview": {
+          "extended_thinking": false,
+          "adaptive_thinking": true
+        },
+        "relative_latency": "fast",
+        "knowledge_cutoff": "2026-01",
+        "training_data_cutoff": "2026-01",
+        "default_effort": "high",
+        "release_status": "current"
+      },
+      {
+        "id": "claude-haiku-4-5-20251001",
+        "type": "model",
+        "display_name": "Claude Haiku 4.5",
+        "description": "프론티어에 근접한 지능을 갖춘 가장 빠른 Claude 모델.",
+        "created_at": "2025-10-01T00:00:00Z",
+        "supports": [
+          "text",
+          "vision",
+          "multilingual",
+          "tools",
+          "prompt_caching",
+          "citations",
+          "thinking",
+          "extended_thinking",
+          "structured_outputs",
+          "code_execution",
+          "web_search",
+          "web_fetch",
+          "memory",
+          "bash",
+          "text_editor",
+          "computer",
+          "context_editing"
+        ],
+        "context_window": 200000,
+        "max_input_tokens": 200000,
+        "max_output_tokens": 64000,
+        "max_tokens": 64000,
+        "capabilities": {
+          "batch": {
+            "supported": true
+          },
+          "citations": {
+            "supported": true
+          },
+          "code_execution": {
+            "supported": true
+          },
+          "context_management": {
+            "supported": false,
+            "clear_thinking_20251015": {
+              "supported": false
+            },
+            "clear_tool_uses_20250919": {
+              "supported": false
+            },
+            "compact_20260112": {
+              "supported": false
+            }
+          },
+          "effort": {
+            "supported": false,
+            "low": {
+              "supported": false
+            },
+            "medium": {
+              "supported": false
+            },
+            "high": {
+              "supported": false
+            },
+            "xhigh": {
+              "supported": false
+            },
+            "max": {
+              "supported": false
+            }
+          },
+          "image_input": {
+            "supported": true
+          },
+          "pdf_input": {
+            "supported": true
+          },
+          "structured_outputs": {
+            "supported": true
+          },
+          "thinking": {
+            "supported": true,
+            "types": {
+              "adaptive": {
+                "supported": false
+              },
+              "enabled": {
+                "supported": true
+              }
+            },
+            "always_on": {
+              "supported": false
+            },
+            "default_on": {
+              "supported": false
+            }
+          },
+          "output_300k_beta": {
+            "supported": false
+          },
+          "models_api_metadata": {
+            "supported": true
+          }
+        },
+        "aliases": [
+          "claude-haiku-4-5"
+        ],
+        "notes": "Claude API alias: claude-haiku-4-5. Adaptive thinking은 미지원, manual extended thinking 사용.",
+        "api_alias": "claude-haiku-4-5",
+        "cloud_ids": {
+          "claude_api": "claude-haiku-4-5-20251001",
+          "aws_bedrock": "anthropic.claude-haiku-4-5-20251001-v1:0",
+          "google_cloud": "claude-haiku-4-5@20251001"
+        },
+        "pricing": {
+          "currency": "USD",
+          "unit": "MTok",
+          "input": 1,
+          "output": 5
+        },
+        "thinking_overview": {
+          "extended_thinking": true,
+          "adaptive_thinking": false
+        },
+        "relative_latency": "fastest",
+        "knowledge_cutoff": "2025-02",
+        "training_data_cutoff": "2025-07",
+        "release_status": "current"
+      }
+    ]
+  },
+  "supported_models": [
+    {
+      "id": "claude-fable-5",
+      "type": "model",
+      "display_name": "Claude Fable 5",
+      "description": "Anthropic 일반 공개 모델 중 최고 성능. 가장 까다로운 추론 및 장기 에이전틱 작업용.",
+      "created_at": "2026-06-09T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "always_on_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": true
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": false
+            }
+          },
+          "always_on": {
+            "supported": true
+          },
+          "default_on": {
+            "supported": true
+          }
+        },
+        "output_300k_beta": {
+          "supported": false
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-fable-5"
+      ],
+      "notes": "Claude Fable 5는 adaptive thinking이 항상 켜져 있으며 thinking.disabled를 허용하지 않는다. Refusal/fallback handling 필요.",
+      "api_alias": "claude-fable-5",
+      "cloud_ids": {
+        "claude_api": "claude-fable-5",
+        "claude_platform_aws": "claude-fable-5",
+        "aws_bedrock": "anthropic.claude-fable-5",
+        "google_cloud": "claude-fable-5"
+      },
+      "availability": {
+        "claude_api": "general",
+        "claude_platform_aws": "general",
+        "aws_bedrock": "general",
+        "google_cloud": "general",
+        "microsoft_foundry": "general"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 10,
+        "output": 50
+      },
+      "thinking_overview": {
+        "extended_thinking": false,
+        "adaptive_thinking": true,
+        "always_on": true
+      },
+      "release_status": "current",
+      "release_notes": "General availability from 2026-06-09; Mythos 5 remains invite-only/limited and is not advertised in general supported_models."
+    },
+    {
+      "id": "claude-opus-4-8",
+      "type": "model",
+      "display_name": "Claude Opus 4.8",
+      "description": "복잡한 추론 및 에이전틱 코딩을 위한 Anthropic의 최신 Opus 등급 모델.",
+      "created_at": "2026-05-28T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "output_300k_beta",
+        "fast_mode",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": true
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": false
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": true
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-opus-4-8"
+      ],
+      "sampling_constraints": {
+        "temperature": "omit",
+        "top_p": "omit",
+        "top_k": "omit"
+      },
+      "notes": "Adaptive thinking only. Manual thinking budget rejected. Non-default temperature/top_p/top_k is not supported; omit sampling params.",
+      "api_alias": "claude-opus-4-8",
+      "cloud_ids": {
+        "claude_api": "claude-opus-4-8",
+        "claude_platform_aws": "claude-opus-4-8",
+        "aws_bedrock": "anthropic.claude-opus-4-8",
+        "google_cloud": "claude-opus-4-8"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 5,
+        "output": 25
+      },
+      "thinking_overview": {
+        "extended_thinking": false,
+        "adaptive_thinking": true
+      },
+      "relative_latency": "medium",
+      "knowledge_cutoff": "2026-01",
+      "training_data_cutoff": "2026-01",
+      "default_effort": "high",
+      "release_status": "current"
+    },
+    {
+      "id": "claude-sonnet-5",
+      "type": "model",
+      "display_name": "Claude Sonnet 5",
+      "description": "속도와 지능의 최신 균형 모델.",
+      "created_at": "2026-06-30T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "default_on_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "output_300k_beta",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": true
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": false
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": true
+          }
+        },
+        "output_300k_beta": {
+          "supported": true
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-sonnet-5"
+      ],
+      "notes": "Adaptive thinking is on by default; thinking.disabled로 끌 수 있으며 manual thinking budget은 거부된다.",
+      "api_alias": "claude-sonnet-5",
+      "cloud_ids": {
+        "claude_api": "claude-sonnet-5",
+        "claude_platform_aws": "claude-sonnet-5",
+        "aws_bedrock": "anthropic.claude-sonnet-5",
+        "google_cloud": "claude-sonnet-5"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 3,
+        "output": 15,
+        "introductory": {
+          "input": 2,
+          "output": 10,
+          "ends_on": "2026-08-31"
+        }
+      },
+      "thinking_overview": {
+        "extended_thinking": false,
+        "adaptive_thinking": true
+      },
+      "relative_latency": "fast",
+      "knowledge_cutoff": "2026-01",
+      "training_data_cutoff": "2026-01",
+      "default_effort": "high",
+      "release_status": "current"
+    },
+    {
+      "id": "claude-haiku-4-5-20251001",
+      "type": "model",
+      "display_name": "Claude Haiku 4.5",
+      "description": "프론티어에 근접한 지능을 갖춘 가장 빠른 Claude 모델.",
+      "created_at": "2025-10-01T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "extended_thinking",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer",
+        "context_editing"
+      ],
+      "context_window": 200000,
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "max_tokens": 64000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": false,
+          "clear_thinking_20251015": {
+            "supported": false
+          },
+          "clear_tool_uses_20250919": {
+            "supported": false
+          },
+          "compact_20260112": {
+            "supported": false
+          }
+        },
+        "effort": {
+          "supported": false,
+          "low": {
+            "supported": false
+          },
+          "medium": {
+            "supported": false
+          },
+          "high": {
+            "supported": false
+          },
+          "xhigh": {
+            "supported": false
+          },
+          "max": {
+            "supported": false
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": false
+            },
+            "enabled": {
+              "supported": true
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": false
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-haiku-4-5"
+      ],
+      "notes": "Claude API alias: claude-haiku-4-5. Adaptive thinking은 미지원, manual extended thinking 사용.",
+      "api_alias": "claude-haiku-4-5",
+      "cloud_ids": {
+        "claude_api": "claude-haiku-4-5-20251001",
+        "aws_bedrock": "anthropic.claude-haiku-4-5-20251001-v1:0",
+        "google_cloud": "claude-haiku-4-5@20251001"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 1,
+        "output": 5
+      },
+      "thinking_overview": {
+        "extended_thinking": true,
+        "adaptive_thinking": false
+      },
+      "relative_latency": "fastest",
+      "knowledge_cutoff": "2025-02",
+      "training_data_cutoff": "2025-07",
+      "release_status": "current"
+    },
+    {
+      "id": "claude-opus-4-7",
+      "type": "model",
+      "display_name": "Claude Opus 4.7",
+      "description": "Opus 4.8 이전 장시간 에이전트/코딩 모델.",
+      "created_at": "2026-04-01T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "output_300k_beta",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": true
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": false
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": true
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-opus-4-7"
+      ],
+      "sampling_constraints": {
+        "temperature": "omit",
+        "top_p": "omit",
+        "top_k": "omit"
+      },
+      "notes": "Adaptive thinking only. Manual thinking budget rejected. Non-default temperature/top_p/top_k is not supported; omit sampling params.",
+      "api_alias": "claude-opus-4-7",
+      "cloud_ids": {
+        "claude_api": "claude-opus-4-7",
+        "aws_bedrock": "anthropic.claude-opus-4-7",
+        "google_cloud": "claude-opus-4-7"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 5,
+        "output": 25
+      },
+      "thinking_overview": {
+        "extended_thinking": false,
+        "adaptive_thinking": true
+      },
+      "relative_latency": "medium",
+      "knowledge_cutoff": "2026-01",
+      "training_data_cutoff": "2026-01",
+      "release_status": "legacy",
+      "recommended_replacement": "claude-opus-4-8"
+    },
+    {
+      "id": "claude-opus-4-6",
+      "type": "model",
+      "display_name": "Claude Opus 4.6",
+      "description": "1M context와 adaptive thinking/effort를 지원하는 Opus 4.x 모델.",
+      "created_at": "2026-02-04T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "extended_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "output_300k_beta",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": false
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": true
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": true
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-opus-4-6"
+      ],
+      "notes": "Manual budget_tokens는 아직 동작하지만 deprecated. adaptive thinking + effort 권장.",
+      "api_alias": "claude-opus-4-6",
+      "cloud_ids": {
+        "claude_api": "claude-opus-4-6",
+        "aws_bedrock": "anthropic.claude-opus-4-6-v1",
+        "google_cloud": "claude-opus-4-6"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 5,
+        "output": 25
+      },
+      "thinking_overview": {
+        "extended_thinking": true,
+        "adaptive_thinking": true
+      },
+      "relative_latency": "medium",
+      "knowledge_cutoff": "2025-05",
+      "training_data_cutoff": "2025-08",
+      "release_status": "legacy",
+      "recommended_replacement": "claude-opus-4-8"
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "type": "model",
+      "display_name": "Claude Sonnet 4.6",
+      "description": "1M context와 adaptive thinking/effort를 지원하는 Sonnet 4.x 모델.",
+      "created_at": "2026-02-04T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "adaptive_thinking",
+        "extended_thinking",
+        "effort",
+        "context_1m",
+        "compaction",
+        "output_300k_beta",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 1000000,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "max_tokens": 128000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": true
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": false
+          },
+          "max": {
+            "supported": true
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": true
+            },
+            "enabled": {
+              "supported": true
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": true
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-sonnet-4-6"
+      ],
+      "notes": "Manual/interleaved thinking은 아직 동작하지만 deprecated. adaptive thinking + effort 권장.",
+      "api_alias": "claude-sonnet-4-6",
+      "cloud_ids": {
+        "claude_api": "claude-sonnet-4-6",
+        "aws_bedrock": "anthropic.claude-sonnet-4-6",
+        "google_cloud": "claude-sonnet-4-6"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 3,
+        "output": 15
+      },
+      "thinking_overview": {
+        "extended_thinking": true,
+        "adaptive_thinking": true
+      },
+      "relative_latency": "fast",
+      "knowledge_cutoff": "2025-08",
+      "training_data_cutoff": "2026-01",
+      "release_status": "legacy",
+      "recommended_replacement": "claude-sonnet-5"
+    },
+    {
+      "id": "claude-opus-4-5-20251101",
+      "type": "model",
+      "display_name": "Claude Opus 4.5",
+      "description": "Opus 4.5. manual thinking + effort 지원.",
+      "created_at": "2025-11-01T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "extended_thinking",
+        "effort",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 200000,
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "max_tokens": 64000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": false
+          }
+        },
+        "effort": {
+          "supported": true,
+          "low": {
+            "supported": true
+          },
+          "medium": {
+            "supported": true
+          },
+          "high": {
+            "supported": true
+          },
+          "xhigh": {
+            "supported": false
+          },
+          "max": {
+            "supported": false
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": false
+            },
+            "enabled": {
+              "supported": true
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": false
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-opus-4-5"
+      ],
+      "notes": "Alias: claude-opus-4-5. Adaptive thinking 미지원; manual thinking 사용.",
+      "api_alias": "claude-opus-4-5",
+      "cloud_ids": {
+        "claude_api": "claude-opus-4-5-20251101",
+        "aws_bedrock": "anthropic.claude-opus-4-5-20251101-v1:0",
+        "google_cloud": "claude-opus-4-5@20251101"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 5,
+        "output": 25
+      },
+      "thinking_overview": {
+        "extended_thinking": true,
+        "adaptive_thinking": false
+      },
+      "relative_latency": "medium",
+      "knowledge_cutoff": "2025-05",
+      "training_data_cutoff": "2025-08",
+      "release_status": "legacy",
+      "recommended_replacement": "claude-opus-4-8"
+    },
+    {
+      "id": "claude-sonnet-4-5-20250929",
+      "type": "model",
+      "display_name": "Claude Sonnet 4.5",
+      "description": "코딩/에이전트/컴퓨터 사용 최적화 Sonnet 4.5.",
+      "created_at": "2025-09-29T00:00:00Z",
+      "supports": [
+        "text",
+        "vision",
+        "multilingual",
+        "tools",
+        "prompt_caching",
+        "citations",
+        "thinking",
+        "extended_thinking",
+        "tool_search",
+        "context_editing",
+        "programmatic_tool_calling",
+        "structured_outputs",
+        "code_execution",
+        "web_search",
+        "web_fetch",
+        "memory",
+        "bash",
+        "text_editor",
+        "computer"
+      ],
+      "context_window": 200000,
+      "max_input_tokens": 200000,
+      "max_output_tokens": 64000,
+      "max_tokens": 64000,
+      "capabilities": {
+        "batch": {
+          "supported": true
+        },
+        "citations": {
+          "supported": true
+        },
+        "code_execution": {
+          "supported": true
+        },
+        "context_management": {
+          "supported": true,
+          "clear_thinking_20251015": {
+            "supported": true
+          },
+          "clear_tool_uses_20250919": {
+            "supported": true
+          },
+          "compact_20260112": {
+            "supported": false
+          }
+        },
+        "effort": {
+          "supported": false,
+          "low": {
+            "supported": false
+          },
+          "medium": {
+            "supported": false
+          },
+          "high": {
+            "supported": false
+          },
+          "xhigh": {
+            "supported": false
+          },
+          "max": {
+            "supported": false
+          }
+        },
+        "image_input": {
+          "supported": true
+        },
+        "pdf_input": {
+          "supported": true
+        },
+        "structured_outputs": {
+          "supported": true
+        },
+        "thinking": {
+          "supported": true,
+          "types": {
+            "adaptive": {
+              "supported": false
+            },
+            "enabled": {
+              "supported": true
+            }
+          },
+          "always_on": {
+            "supported": false
+          },
+          "default_on": {
+            "supported": false
+          }
+        },
+        "output_300k_beta": {
+          "supported": false
+        },
+        "models_api_metadata": {
+          "supported": true
+        }
+      },
+      "aliases": [
+        "claude-sonnet-4-5"
+      ],
+      "notes": "Alias: claude-sonnet-4-5. Adaptive thinking 미지원; manual thinking 사용.",
+      "api_alias": "claude-sonnet-4-5",
+      "cloud_ids": {
+        "claude_api": "claude-sonnet-4-5-20250929",
+        "aws_bedrock": "anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "google_cloud": "claude-sonnet-4-5@20250929"
+      },
+      "pricing": {
+        "currency": "USD",
+        "unit": "MTok",
+        "input": 3,
+        "output": 15
+      },
+      "thinking_overview": {
+        "extended_thinking": true,
+        "adaptive_thinking": false
+      },
+      "relative_latency": "fast",
+      "knowledge_cutoff": "2025-01",
+      "training_data_cutoff": "2025-07",
+      "release_status": "legacy",
+      "recommended_replacement": "claude-sonnet-5"
+    }
+  ],
+  "retired_models": [
+    {
+      "id": "claude-3-7-sonnet-20250219",
+      "display_name": "Claude 3.7 Sonnet",
+      "deprecated": true,
+      "deprecated_date": "2025-10-28",
+      "retirement_date": "2026-02-19",
+      "recommended_replacement": "claude-sonnet-4-6",
+      "notes": "Anthropic deprecation schedule 기준 retired.",
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    },
+    {
+      "id": "claude-3-5-haiku-20241022",
+      "display_name": "Claude 3.5 Haiku",
+      "deprecated": true,
+      "deprecated_date": "2025-12-19",
+      "retirement_date": "2026-02-19",
+      "recommended_replacement": "claude-haiku-4-5-20251001",
+      "notes": "Anthropic deprecation schedule 기준 retired.",
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    },
+    {
+      "id": "claude-opus-4-1-20250805",
+      "display_name": "Claude Opus 4.1",
+      "aliases": [
+        "claude-opus-4-1"
+      ],
+      "api_alias": "claude-opus-4-1",
+      "deprecated": true,
+      "retirement_date": "2026-08-05",
+      "recommended_replacement": "claude-opus-4-8",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "Confirmed public API retirement; historical replay code is retained."
+    },
+    {
+      "id": "claude-opus-4-20250514",
+      "display_name": "Claude Opus 4",
+      "deprecated": true,
+      "retirement_date": "2026-06-15",
+      "recommended_replacement": "claude-opus-4-8",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "Confirmed public API retirement; historical replay code is retained."
+    },
+    {
+      "id": "claude-sonnet-4-20250514",
+      "display_name": "Claude Sonnet 4",
+      "deprecated": true,
+      "retirement_date": "2026-06-15",
+      "recommended_replacement": "claude-sonnet-4-6",
+      "applies_to_auth_modes": [
+        "api_key"
+      ],
+      "notes": "Confirmed public API retirement; historical replay code is retained."
+    }
+  ],
+  "config_options": [
+    {
+      "key": "api_key_env",
+      "placeholder": "ANTHROPIC_API_KEY"
+    },
+    {
+      "key": "model_override",
+      "type": "text",
+      "label": "모델명 직접 입력 (선택)",
+      "description": "목록에 없는 모델을 사용하려면 입력하세요",
+      "placeholder": "claude-fable-5",
+      "helper": "이 값이 설정되면 위의 모델 선택을 무시합니다"
+    },
+    {
+      "key": "top_k",
+      "type": "number",
+      "label": "Top K",
+      "description": "상위 K개의 토큰만 고려 (Claude 전용)",
+      "default": 5,
+      "min": 1,
+      "max": 500,
+      "step": 1,
+      "helper": "낮을수록 보수적, 높을수록 다양한 응답"
+    },
+    {
+      "key": "context_1m",
+      "type": "boolean",
+      "label": "1M Context Beta",
+      "default": false,
+      "description": "Anthropic 1M context 모델에서 장문 컨텍스트를 사용합니다. 현재 해당 모델들은 기본 1M으로 동작하므로 이 토글은 호환/명시용입니다.",
+      "helper": "Fable 5 / Opus 4.8 / Opus 4.7 / Opus 4.6 / Sonnet 5 / Sonnet 4.6은 기본 1M context입니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-5",
+        "claude-sonnet-4-6"
+      ],
+      "applies_to_auth_modes": [
+        "api_key"
+      ]
+    },
+    {
+      "key": "reasoning",
+      "type": "nested_config",
+      "label": "추론 (Extended Thinking) 설정",
+      "expanded_by_default": false,
+      "description": "Claude thinking/effort contract를 제어합니다. Fable 5는 adaptive always-on, Opus 4.8/4.7은 adaptive-only, Sonnet 5는 adaptive default-on, Opus/Sonnet 4.6은 adaptive 권장(manual deprecated), 4.5/Haiku는 manual thinking입니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ],
+      "applies_to_capabilities": [
+        "thinking"
+      ],
+      "nested_options": [
+        {
+          "key": "mode",
+          "type": "select",
+          "label": "Thinking 모드",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "자동",
+              "helper": "KAIT 기본값 사용. 4.6에서는 adaptive 우선, 필요 시 enabled로 전환 가능"
+            },
+            {
+              "value": "adaptive",
+              "label": "Adaptive",
+              "helper": "Fable 5(always-on), Opus 4.8/4.7(adaptive-only), Sonnet 5(default-on), Opus/Sonnet 4.6 권장 경로."
+            },
+            {
+              "value": "enabled",
+              "label": "Extended",
+              "helper": "Manual budget_tokens 경로. Fable 5/Sonnet 5/Opus 4.8/4.7에서는 거부됩니다."
+            }
+          ],
+          "description": "모델별 thinking mode. 최신 모델은 adaptive/default-on 경로를 우선합니다."
+        },
+        {
+          "key": "effort",
+          "type": "select",
+          "label": "추론 강도",
+          "default": "auto",
+          "options": [
+            {
+              "value": "none",
+              "label": "없음 (0 토큰)",
+              "helper": "thinking 비활성화. Fable 5/Mythos 5는 비활성화를 허용하지 않습니다."
+            },
+            {
+              "value": "minimal",
+              "label": "최소",
+              "helper": "Opus 4.6/Sonnet 4.6/Opus 4.5는 output_config.effort=low, extended mode에서는 1024 budget으로 매핑"
+            },
+            {
+              "value": "low",
+              "label": "낮음",
+              "helper": "Opus 4.6/Sonnet 4.6/Opus 4.5는 effort=low / extended mode 또는 이전 모델 1024 budget"
+            },
+            {
+              "value": "medium",
+              "label": "보통",
+              "helper": "Opus 4.6/Sonnet 4.6/Opus 4.5는 effort=medium / extended mode 또는 이전 모델 8192 budget"
+            },
+            {
+              "value": "high",
+              "label": "높음",
+              "helper": "Opus 4.6/Sonnet 4.6/Opus 4.5는 effort=high / extended mode 또는 이전 모델 24576 budget"
+            },
+            {
+              "value": "xhigh",
+              "label": "최고",
+              "helper": "Fable 5, Opus 4.8, Opus 4.7, Sonnet 5에서 provider-native xhigh. 그 외 max/high로 보정될 수 있습니다."
+            },
+            {
+              "value": "auto",
+              "label": "자동",
+              "helper": "Opus 4.6/Sonnet 4.6/Opus 4.5는 effort 미지정, 이전 모델은 중간 budget으로 보정"
+            }
+          ],
+          "description": "추론 강도. auto이면 Claude Opus 4.8/Sonnet 5의 provider 기본 effort=high를 보존합니다."
+        },
+        {
+          "key": "show_reasoning",
+          "type": "boolean",
+          "label": "추론(Thinking) 비용 활성화",
+          "default": true,
+          "description": "기본 ON. OFF이면 thinking=disabled로 요청합니다."
+        }
+      ]
+    },
+    {
+      "key": "tool_choice",
+      "type": "select",
+      "label": "도구 실행 모드 (Tool Choice)",
+      "description": "모델의 도구 사용 동작을 제어합니다. thinking/adaptive가 켜지면 강제 모드는 auto로 보정됩니다.",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 (Auto)",
+          "helper": "모델이 도구 사용 여부를 스스로 판단합니다"
+        },
+        {
+          "value": "any",
+          "label": "강제 (Any/Required)",
+          "helper": "thinking이 꺼져 있을 때만 유지됩니다. thinking 중에는 Anthropic 제약으로 auto로 보정됩니다."
+        },
+        {
+          "value": "none",
+          "label": "사용 안 함 (None)",
+          "helper": "도구 사용을 금지합니다"
+        }
+      ]
+    },
+    {
+      "key": "container",
+      "type": "text",
+      "label": "Code Execution Container ID (선택)",
+      "description": "이전 Anthropic code execution 응답의 container.id 를 재사용합니다.",
+      "placeholder": "container_id_from_previous_response",
+      "helper": "비워두면 새 컨테이너를 사용합니다. request-level container 필드로 그대로 전달됩니다."
+    },
+    {
+      "key": "cache_control",
+      "type": "object",
+      "label": "Automatic Prompt Caching (선택)",
+      "description": "Anthropic GA cache_control raw object를 request-level로 전달합니다.",
+      "helper": "예: {\"type\":\"ephemeral\"} 또는 {\"type\":\"ephemeral\",\"ttl\":\"1h\"}. 별도 beta 헤더는 필요 없습니다. legacy prompt_cache_retention shorthand보다 우선합니다."
+    },
+    {
+      "key": "context_management",
+      "type": "object",
+      "label": "Context Management (선택)",
+      "description": "Anthropic beta context management 설정을 raw object로 전달합니다.",
+      "helper": "예: clear_thinking_20251015, clear_tool_uses_20250919, compact_20260112. clear_thinking 과 clear_tool_uses 를 함께 쓰면 clear_thinking 이 먼저 와야 합니다. compaction은 Opus/Sonnet 4.6에서만 지원되며 compact-2026-01-12 헤더를 runtime이 자동 부착합니다."
+    },
+    {
+      "key": "mcp_servers",
+      "type": "array",
+      "label": "MCP Servers (선택)",
+      "description": "Anthropic mcp client용 raw mcp_servers 배열",
+      "helper": "tool_search + raw mcp_toolset 조합에서 사용합니다. 예: [{\"type\":\"url\",\"name\":\"database-server\",\"url\":\"https://mcp-db.example.com\"}]"
+    },
+    {
+      "key": "tool_search_config",
+      "type": "object",
+      "label": "Tool Search 설정",
+      "description": "tool_search server tool 설정. 예: {\"variant\":\"regex\"} 또는 {\"variant\":\"bm25\"}",
+      "helper": "권장 raw JSON 형태는 tool_search.{enabled, variant} 입니다. searchable tools에도 defer_loading=true가 필요합니다."
+    },
+    {
+      "key": "text_editor_config",
+      "type": "object",
+      "label": "Text Editor 설정",
+      "description": "text editor tool 설정. 예: {\"max_characters\":10000}",
+      "helper": "권장 raw JSON 형태는 text_editor.{enabled, max_characters} 입니다. max_characters는 Claude 4 text_editor_20250728 경로에서만 지원됩니다."
+    },
+    {
+      "key": "computer_config",
+      "type": "object",
+      "label": "Computer 설정",
+      "description": "computer tool display 설정. 예: {\"display_width_px\":1024,\"display_height_px\":768,\"display_number\":1,\"enable_zoom\":true}",
+      "helper": "권장 raw JSON 형태는 computer.{enabled, display_width_px, display_height_px, display_number, enable_zoom} 입니다. width/height는 필수입니다."
+    },
+    {
+      "key": "disable_parallel_tool_use",
+      "type": "boolean",
+      "label": "병렬 도구 사용 비활성화",
+      "description": "한 번에 하나의 도구만 호출하도록 제한합니다",
+      "default": false,
+      "helper": "복잡한 순차 작업 시 권장됨"
+    },
+    {
+      "key": "output_300k_beta",
+      "type": "boolean",
+      "label": "Message Batches 300k Output Beta",
+      "default": false,
+      "description": "Message Batches API에서 output-300k-2026-03-24 beta header로 최대 300k 출력 토큰을 허용하는 모델 표시용 옵션입니다. 동기 Messages API 최대 출력은 모델별 max_tokens를 따릅니다.",
+      "applies_to_models": [
+        "claude-opus-4-6",
+        "claude-opus-4-7",
+        "claude-opus-4-8",
+        "claude-sonnet-4-6",
+        "claude-sonnet-5"
+      ],
+      "beta_header": "output-300k-2026-03-24"
+    }
+  ],
+  "native_tools": [
+    {
+      "type": "tool_search",
+      "name": "tool_search_tool_regex",
+      "tool_type": "tool_search_tool_regex_20251119",
+      "display_name": "Tool Search",
+      "description": "defer_loading된 custom tool/MCP toolset을 필요 시 검색해 로드하는 server tool",
+      "notes": "기본 경로는 regex variant입니다. tool_search.variant=bm25로 tool_search_tool_bm25_20251119로 전환할 수 있습니다. searchable tool에도 defer_loading=true가 필요하며, MCP 연동 시 request-level mcp_servers/raw mcp_toolset과 mcp-client-2025-11-20 헤더를 자동 부착합니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "web_search",
+      "name": "web_search",
+      "tool_type": "web_search_20260209",
+      "display_name": "Web Search",
+      "description": "실시간 웹 검색으로 최신 정보 제공. Opus/Sonnet 4.6 + code_execution에서 dynamic filtering 지원",
+      "notes": "allowed_callers=[\"direct\"] 는 direct-only/ZDR 경로이며 dynamic filtering을 비활성화합니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "code_execution",
+      "name": "code_execution",
+      "tool_type": "code_execution_20260120",
+      "display_name": "Code Execution",
+      "description": "안전한 샌드박스 환경에서 Bash/파일 작업 실행",
+      "notes": "Claude Opus/Sonnet 4.6 및 Opus/Sonnet 4.5는 code_execution_20260120으로 올리고, 그 외 지원 Claude 4는 runtime에서 code_execution_20250825로 자동 하향합니다. programmatic tool calling은 20260120 + allowed_callers=[\"code_execution_20260120\"] 조합에서만 허용합니다. container 재사용 지원. `container_upload` 또는 request block `source.type=file` 사용 시 files-api-2025-04-14 베타 헤더를 자동 부착합니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "memory",
+      "name": "memory",
+      "tool_type": "memory_20250818",
+      "display_name": "Memory",
+      "description": "클라이언트 측 `/memories` 디렉터리를 읽고 갱신하는 지속 메모리 도구",
+      "notes": "client-side tool입니다. request-level context_management와 함께 쓰면 clear_tool_uses 경계에서 memory를 제외할 수 있습니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "bash",
+      "name": "bash",
+      "tool_type": "bash_20250124",
+      "display_name": "Bash",
+      "description": "지속 bash 세션에서 셸 명령을 실행하는 client-side 도구",
+      "notes": "schema-less typed tool입니다. 세션 지속성, timeout, command filtering은 애플리케이션 책임입니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "text_editor",
+      "name": "str_replace_based_edit_tool",
+      "tool_type": "text_editor_20250728",
+      "display_name": "Text Editor",
+      "description": "파일 조회/정밀 편집을 수행하는 client-side typed tool",
+      "notes": "기본 경로는 text_editor_20250728 + str_replace_based_edit_tool입니다. Sonnet 3.7 강제 모델일 때만 text_editor_20250124 + str_replace_editor로 자동 하향합니다. max_characters는 최신 버전에서만 허용됩니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "computer",
+      "name": "computer",
+      "tool_type": "computer_20251124",
+      "display_name": "Computer Use",
+      "description": "스크린샷/마우스/키보드로 데스크톱을 조작하는 client-side 도구",
+      "notes": "4.6/Opus 4.5는 computer_20251124 + computer-use-2025-11-24, 그 외 지원 모델은 computer_20250124 + computer-use-2025-01-24로 자동 선택됩니다. display_width_px/display_height_px는 필수입니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    },
+    {
+      "type": "web_fetch",
+      "name": "web_fetch",
+      "tool_type": "web_fetch_20260209",
+      "display_name": "Web Fetch",
+      "description": "웹 페이지/PDF 전체 콘텐츠 가져오기. Opus/Sonnet 4.6 + code_execution에서 dynamic filtering 지원",
+      "notes": "allowed_callers=[\"direct\"] 는 direct-only/ZDR 경로이며 dynamic filtering을 비활성화합니다.",
+      "applies_to_models": [
+        "claude-fable-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5",
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "claude-opus-4-5-20251101",
+        "claude-sonnet-4-5-20250929",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514"
+      ]
+    }
+  ],
+  "api_endpoint": "https://api.anthropic.com/v1",
+  "auth_type": "x-api-key",
+  "documentation_url": "https://docs.anthropic.com",
+  "models_api": {
+    "endpoint": "GET /v1/models",
+    "auth_header": "x-api-key",
+    "standard_fields": [
+      "id",
+      "type",
+      "display_name",
+      "created_at",
+      "max_input_tokens",
+      "max_tokens",
+      "capabilities"
+    ],
+    "last_aligned_at": "2026-07-02",
+    "notes": "Authenticated Models API is the live SSOT for account availability; manifest keeps public/default capability metadata for UI/runtime selection."
+  },
+  "model_overview": {
+    "source": "owner_provided_anthropic_models_overview",
+    "last_aligned_at": "2026-07-02",
+    "model_ids_are_fixed_snapshots": true,
+    "models_api_live_endpoint": "GET /v1/models",
+    "notes": [
+      "Use Models API max_input_tokens, max_tokens, and capabilities as live account availability SSOT when ANTHROPIC_API_KEY is available.",
+      "Claude Platform on AWS uses Claude API model IDs, not Bedrock-style IDs.",
+      "Claude Mythos 5 is Project Glasswing invite-only/limited and intentionally omitted from general supported_models."
+    ],
+    "migration_guides": [
+      {
+        "id": "mythos-preview-to-mythos-5",
+        "from": "claude-mythos-preview",
+        "to": "claude-mythos-5",
+        "availability": "invite_only_research_preview_successor",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-from-claude-mythos-preview-to-claude-mythos-5",
+        "model_list_policy": "metadata_only_do_not_advertise_as_general_supported_model",
+        "breaking_changes": [
+          "remove_manual_extended_thinking_budget",
+          "remove_disabled_thinking",
+          "assistant_prefill_not_supported"
+        ],
+        "thinking": {
+          "mode": "adaptive_always_on",
+          "send_thinking_field": "omit_unless_display_summarized_is_required",
+          "remove_budget_tokens": true,
+          "display_default": "omitted",
+          "conversation_continuation": "preserve_thinking_blocks_unchanged_for_same_model",
+          "cross_model_replay": "strip_thinking_and_redacted_thinking_blocks"
+        },
+        "tokenization": {
+          "vs_source": "nearly_unchanged",
+          "vs_pre_opus_4_7_tokenizer": "about_30_percent_more_possible"
+        },
+        "checklist": [
+          "replace_model_id",
+          "remove_thinking_enabled_budget_tokens",
+          "remove_thinking_disabled",
+          "treat_thinking_as_display_text_only",
+          "rebaseline_cost_latency"
+        ]
+      },
+      {
+        "id": "opus-4-8-to-fable-5",
+        "from": "claude-opus-4-8",
+        "to": "claude-fable-5",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-from-claude-opus-48-to-claude-fable-5",
+        "preflight": [
+          "verify_30_day_data_retention_allowed",
+          "zdr_not_supported_on_claude_api"
+        ],
+        "breaking_changes": [
+          "remove_disabled_thinking",
+          "manual_extended_thinking_still_unsupported",
+          "assistant_prefill_still_unsupported"
+        ],
+        "thinking": {
+          "mode": "adaptive_always_on",
+          "send_thinking_field": "omit_unless_display_summarized_is_required",
+          "display_default": "omitted",
+          "max_tokens_counts_thinking_and_text": true
+        },
+        "effort": {
+          "default": "high",
+          "recommendation": "start_high_reserve_xhigh_for_most_performance_sensitive_workloads"
+        },
+        "refusals": {
+          "stop_reason": "refusal",
+          "read_stop_details_category": true,
+          "discard_partial_stream_output_on_midstream_refusal": true,
+          "fallbacks_beta": "claude_api_and_claude_platform_on_aws_only"
+        },
+        "tokenization": {
+          "vs_source": "nearly_unchanged"
+        },
+        "pricing_change": {
+          "input_mtok_before_after": [
+            5,
+            10
+          ],
+          "output_mtok_before_after": [
+            25,
+            50
+          ]
+        },
+        "prompt_cache_min_tokens": {
+          "claude_api": 512,
+          "bedrock": 1024
+        },
+        "checklist": [
+          "replace_model_id",
+          "remove_thinking_disabled",
+          "handle_refusal_stop_reason_and_stop_details",
+          "recalibrate_effort",
+          "rebaseline_cost_latency"
+        ]
+      },
+      {
+        "id": "opus-4-7-to-opus-4-8",
+        "from": "claude-opus-4-7",
+        "to": "claude-opus-4-8",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-from-claude-opus-47",
+        "breaking_changes": [],
+        "unchanged_rejections": [
+          "non_default_temperature_top_p_top_k",
+          "manual_extended_thinking"
+        ],
+        "effort": {
+          "default": "high",
+          "recommendation": "use_xhigh_for_coding_and_high_autonomy_workloads"
+        },
+        "context_window": {
+          "tokens": 1000000,
+          "beta_header_required": false
+        },
+        "new_or_documented_behavior": [
+          "mid_conversation_system_messages",
+          "public_refusal_stop_details",
+          "lower_prompt_cache_minimum_1024_tokens",
+          "effort_level_recalibration"
+        ],
+        "checklist": [
+          "replace_model_id",
+          "remove_context_window_beta_header",
+          "consider_mid_conversation_system_messages",
+          "read_refusal_stop_details",
+          "rebaseline_effort_cost_latency"
+        ]
+      },
+      {
+        "id": "opus-4-6-to-opus-4-7",
+        "from": "claude-opus-4-6",
+        "to": "claude-opus-4-7",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-to-claude-opus-4-7",
+        "breaking_changes": [
+          "replace_manual_extended_thinking_with_adaptive",
+          "remove_non_default_temperature_top_p_top_k",
+          "assistant_prefill_not_supported"
+        ],
+        "thinking": {
+          "mode": "adaptive_opt_in",
+          "default_without_thinking_field": "no_thinking",
+          "display_default": "omitted",
+          "display_summarized_opt_in": true,
+          "remove_budget_tokens": true
+        },
+        "effort": {
+          "recommended_for_coding_agents": "xhigh",
+          "minimum_for_intelligence_sensitive_workloads": "high",
+          "levels": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "tokenization": {
+          "vs_source": "up_to_35_percent_more_possible"
+        },
+        "vision": {
+          "high_resolution_max_long_edge_px": 2576,
+          "coordinates": "actual_pixels_1_to_1"
+        },
+        "optional_beta": {
+          "task_budget_header": "task-budgets-2026-03-13",
+          "minimum_tokens": 20000
+        },
+        "checklist": [
+          "replace_model_id",
+          "remove_sampling_params",
+          "replace_thinking_enabled_budget_tokens_with_adaptive_and_effort",
+          "remove_assistant_prefill",
+          "opt_in_thinking_display_summarized_if_ui_needs_progress",
+          "retest_token_estimates_and_max_tokens",
+          "review_high_resolution_image_budget_and_coordinates"
+        ]
+      },
+      {
+        "id": "opus-4-5-and-earlier-to-opus-4-7",
+        "from": "claude-opus-4-5-or-earlier",
+        "to": "claude-opus-4-7",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-from-claude-opus-45-and-earlier",
+        "cumulative_with": "opus-4-6-to-opus-4-7",
+        "breaking_changes": [
+          "assistant_prefill_not_supported",
+          "tool_input_json_escaping_may_differ",
+          "remove_legacy_effort_fine_grained_tool_streaming_and_interleaved_thinking_betas",
+          "migrate_output_format_to_output_config_format"
+        ],
+        "claude_4_1_or_3_x_additional_changes": [
+          "remove_non_default_temperature_top_p_top_k",
+          "upgrade_text_editor_20250728_str_replace_based_edit_tool",
+          "upgrade_code_execution_20250825",
+          "handle_refusal_stop_reason",
+          "handle_model_context_window_exceeded",
+          "preserve_trailing_newlines_in_tool_string_inputs",
+          "remove_token_efficient_tools_and_output_128k_legacy_betas"
+        ],
+        "checklist": [
+          "apply_opus_4_7_changes",
+          "use_standard_json_parser_for_tool_input",
+          "remove_legacy_betas",
+          "migrate_output_format",
+          "update_legacy_tool_versions_when_applicable",
+          "test_before_production"
+        ]
+      },
+      {
+        "id": "sonnet-4-6-to-sonnet-5",
+        "from": "claude-sonnet-4-6",
+        "to": "claude-sonnet-5",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-from-claude-sonnet-46-to-claude-sonnet-5",
+        "breaking_changes": [
+          "remove_manual_extended_thinking_budget",
+          "remove_non_default_temperature_top_p_top_k"
+        ],
+        "service_tier": {
+          "priority_tier_supported": false
+        },
+        "thinking": {
+          "mode": "adaptive_default_on",
+          "can_disable": true,
+          "display_default": "omitted",
+          "remove_budget_tokens": true,
+          "max_tokens_counts_thinking_and_text": true
+        },
+        "effort": {
+          "default": "high"
+        },
+        "tokenization": {
+          "vs_source": "about_30_percent_more"
+        },
+        "max_output_tokens": 128000,
+        "refusals": {
+          "cyber_safeguards": true,
+          "stop_reason": "refusal"
+        },
+        "checklist": [
+          "replace_model_id",
+          "rerun_token_counting",
+          "review_max_tokens",
+          "remove_thinking_enabled_budget_tokens",
+          "remove_non_default_sampling_params",
+          "handle_refusal_for_cyber_workloads"
+        ]
+      },
+      {
+        "id": "sonnet-4-5-to-sonnet-4-6",
+        "from": "claude-sonnet-4-5",
+        "to": "claude-sonnet-4-6",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-to-claude-sonnet-4-6",
+        "breaking_changes": [
+          "assistant_prefill_not_supported",
+          "tool_input_json_escaping_may_differ"
+        ],
+        "claude_3_x_additional_changes": [
+          "use_only_one_of_temperature_or_top_p",
+          "upgrade_text_editor_20250728_and_code_execution_20250825",
+          "remove_undo_edit",
+          "handle_refusal_stop_reason"
+        ],
+        "recommended_changes": [
+          "remove_fine_grained_tool_streaming_beta_header",
+          "migrate_output_format_to_output_config_format",
+          "migrate_budget_tokens_to_adaptive_thinking_and_effort"
+        ],
+        "thinking": {
+          "manual_budget_tokens_deprecated_but_still_works": true,
+          "adaptive_recommended": true
+        },
+        "checklist": [
+          "replace_model_id",
+          "remove_assistant_prefill",
+          "verify_tool_json_parsing",
+          "remove_fine_grained_tool_streaming_beta_header",
+          "migrate_output_format",
+          "test_before_production"
+        ]
+      },
+      {
+        "id": "sonnet-3-7-to-sonnet-4-5",
+        "from": "claude-3-7-sonnet-20250219",
+        "to": "claude-sonnet-4-5-20250929",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-to-claude-sonnet-4-5",
+        "major_changes": [
+          "use_only_one_of_temperature_or_top_p",
+          "upgrade_text_editor_20250728_and_code_execution_20250825",
+          "remove_undo_edit",
+          "handle_refusal_stop_reason",
+          "review_prompts_for_more_direct_claude_4_style"
+        ],
+        "checklist": [
+          "replace_model_id",
+          "update_tool_versions",
+          "remove_undo_edit",
+          "adjust_sampling_params",
+          "handle_refusal",
+          "test_before_production"
+        ]
+      },
+      {
+        "id": "haiku-3-5-to-haiku-4-5",
+        "from": "claude-3-5-haiku-20241022",
+        "to": "claude-haiku-4-5-20251001",
+        "availability": "public",
+        "href": "/docs/ko/about-claude/models/migration-guide#migrating-to-claude-haiku-4-5",
+        "major_changes": [
+          "separate_rate_limits_from_haiku_3_5",
+          "use_only_one_of_temperature_or_top_p",
+          "upgrade_text_editor_20250728_and_code_execution_20250825",
+          "remove_undo_edit",
+          "handle_refusal_stop_reason",
+          "review_prompts_for_more_direct_claude_4_style"
+        ],
+        "thinking": {
+          "extended_thinking_available": true,
+          "latest_models_should_use_adaptive_instead": true
+        },
+        "max_output_tokens": 64000,
+        "checklist": [
+          "replace_model_id",
+          "review_new_rate_limits",
+          "update_tool_versions",
+          "remove_undo_edit",
+          "adjust_sampling_params",
+          "handle_refusal",
+          "consider_extended_thinking_for_complex_reasoning",
+          "test_before_production"
+        ]
+      }
+    ],
+    "migration_guide_source": "owner_provided_anthropic_migration_guide",
+    "migration_guide_last_aligned_at": "2026-07-02"
+  }
+}

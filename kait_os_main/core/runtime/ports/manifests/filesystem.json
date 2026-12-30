@@ -1,0 +1,8 @@
+{
+  "type_name": "filesystem",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.system.filesystem_factory",
+  "target_symbol": "get_filesystem",
+  "invoke": true
+}

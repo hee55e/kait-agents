@@ -1,0 +1,53 @@
+{
+  "name": "browser_login_input",
+  "display_name": "Use Saved Browser Sign-In",
+  "description": "Use the Owner's saved sign-in in the exact authorized KAIT browser target when the task genuinely requires authentication. Pass only the canonical HTTPS origin; omit fields. No credentials reach the model. Several accounts can be saved for one origin: pass credential_id to name the one to use, and when you do not, a single saved account is used while several return account_choice_required with the account list instead of filling whichever was used last. If no sign-in is saved, render a protected kait-login card in the assistant response instead of using this tool to show a card. A submitted verdict is not authentication; verify the required protected page and distinguish MFA or consent from success. Do not ask for credential values or pass them in arguments.",
+  "version": "1.0.0",
+  "category": "browser",
+  "tags": [
+    "browser",
+    "owner-input"
+  ],
+  "metadata": {
+    "output_type": "json",
+    "share_db_session": false,
+    "tool_timeout_seconds": 190
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.browser.login_input",
+    "function": "browser_login_input"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "site_origin"
+    ],
+    "properties": {
+      "site_origin": {
+        "type": "string",
+        "maxLength": 270,
+        "pattern": "^https://[a-z0-9.\\-]+(:[1-9][0-9]{0,4})?$",
+        "description": "Canonical HTTPS origin only: no path, query, credentials, or fragment."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "identifier",
+            "password"
+          ]
+        },
+        "maxItems": 2,
+        "description": "Legacy renderer compatibility only. Omit for saved sign-in; use the response card for new protected input."
+      },
+      "credential_id": {
+        "type": "string",
+        "maxLength": 36,
+        "description": "Which saved account to use when several share this origin. Omit only when one account is saved; several saved accounts then return account_choice_required with their credential_id and identifier instead of signing in the wrong one."
+      }
+    }
+  }
+}

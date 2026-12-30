@@ -1,0 +1,91 @@
+{
+  "name": "x_create_post",
+  "icon_url": "/connector-icons/x-logo-black.png",
+  "display_name": "X - Create Text Post",
+  "description": "Create one text-only X Post after exact-action approval. URL-bearing text requires explicit higher-price acknowledgement. Ambiguous outcomes are never blindly retried.",
+  "category": "communication/x",
+  "env_keys": ["X_ACCESS_TOKEN"],
+  "version": "0.1.0",
+  "metadata": {
+    "requires_db": true,
+    "connector_id": "x",
+    "connector_type": "rest",
+    "provider_identity": "x",
+    "operation": "post_create",
+    "mutation": "external_publish",
+    "risk_level": "high",
+    "requires_confirmation": true,
+    "exact_action_approval": true,
+    "billable_write": true,
+    "automatic_retry": false,
+    "outcome_may_be_unknown": true,
+    "text_only": true,
+    "pricing_snapshot_date": "2026-08-10",
+    "rest_api_contract_version": 1
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.x",
+    "function": "x_create_post"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "text": {"type": "string", "minLength": 1, "maxLength": 280},
+      "allow_url_pricing": {"type": "boolean", "default": false, "description": "Required when text contains http:// or https:// because the dated public X price is materially higher."},
+      "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 120}
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "ok": {"type": "boolean"},
+      "action": {"type": "string"},
+      "data": {"type": "object"},
+      "summary": {"type": "string"},
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "detail": {"type": "object"},
+      "status_code": {"type": "integer"}
+    },
+    "required": ["success", "ok"]
+  }
+}

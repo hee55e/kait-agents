@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-tool-manager-title native-tool-manager-desc">
+  <title id="native-tool-manager-title">Tool Manager</title>
+  <desc id="native-tool-manager-desc">Toolbox with handle and accent latch on a slate blue app tile.</desc>
+  <defs>
+    <linearGradient id="native-tool-manager-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7E92B8"/>
+      <stop offset="1" stop-color="#536685"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-tool-manager-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M100 108V96a28 28 0 0 1 56 0v12" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+    <rect x="40" y="108" width="176" height="96" rx="20" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-width="14"/>
+    <path d="M42 146h172" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="10"/>
+    <rect x="114" y="132" width="28" height="28" rx="8" fill="#FFFFFF"/>
+  </g>
+</svg>

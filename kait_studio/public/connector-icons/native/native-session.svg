@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-session-title native-session-desc">
+  <title id="native-session-title">Session</title>
+  <desc id="native-session-desc">Stacked conversation cards with a history clock on a sky blue app tile.</desc>
+  <defs>
+    <linearGradient id="native-session-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#61A6FA"/>
+      <stop offset="1" stop-color="#2D75E8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-session-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="68" y="36" width="152" height="108" rx="20" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10"/>
+    <rect x="36" y="68" width="152" height="116" rx="20" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-width="14"/>
+    <path d="M64 108h96M64 136h60" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="192" cy="186" r="36" fill="#FFFFFF"/>
+    <path d="M192 166v20l14 9" fill="none" stroke="#2D75E8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

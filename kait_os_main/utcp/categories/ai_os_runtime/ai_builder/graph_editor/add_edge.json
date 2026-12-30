@@ -1,0 +1,138 @@
+{
+  "name": "add_edge",
+  "display_name": "Add Graph Edge",
+  "description": "두 노드 사이에 엣지를 추가합니다. Linear, Parallel, Conditional, Selective, Cyclic 타입을 지원합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "edge",
+    "connection",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/add_edge.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_add_edge",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_add_edge"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "시작 노드 ID"
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "대상 노드 ID"
+      },
+      "edge_type": {
+        "type": "string",
+        "enum": [
+          "linear",
+          "parallel",
+          "conditional",
+          "selective",
+          "cyclic"
+        ],
+        "default": "linear",
+        "description": "엣지 타입:\n- linear: 순차 실행 (A → B)\n- parallel: 병렬 실행 (A → [B, C])\n- conditional: 조건 분기\n- selective: AI 선택 분기\n- cyclic: 루프 실행"
+      },
+      "edge_id": {
+        "type": "string",
+        "description": "엣지 ID (선택사항, 자동 생성)"
+      },
+      "config": {
+        "type": "object",
+        "description": "엣지 타입별 설정: conditional/selective/cyclic/parallel",
+        "properties": {
+          "condition": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "max_iterations": {
+            "type": "integer"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "merge_node": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "validate": {
+        "type": "boolean",
+        "default": false,
+        "description": "(선택) True일 경우 엄격한 검증 수행 (엣지 타겟 존재 여부, 표현식 문법 검증)"
+      },
+      "validate_schema": {
+        "type": "boolean",
+        "default": true,
+        "description": "노드 간 데이터 스키마 호환성 사전검증 수행 여부"
+      },
+      "strict_schema": {
+        "type": "boolean",
+        "default": false,
+        "description": "validate_schema=true일 때, 비호환 연결을 에러로 차단할지 여부"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "source",
+      "target"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "edge_id": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "순차 연결",
+      "input": {
+        "source": "input_node",
+        "target": "analyzer"
+      }
+    },
+    {
+      "name": "조건 분기",
+      "input": {
+        "source": "classifier",
+        "target": "positive_handler",
+        "edge_type": "conditional",
+        "config": {
+          "condition": "${input.sentiment} == 'positive'"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ],
+    "emits_sse_event": "graph_edge_added"
+  }
+}

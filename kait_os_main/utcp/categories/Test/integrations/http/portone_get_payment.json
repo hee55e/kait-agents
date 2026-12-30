@@ -1,0 +1,69 @@
+{
+  "name": "portone_get_payment",
+  "display_name": "PortOne Get Payment",
+  "description": "Retrieve a single payment from PortOne REST API v2.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "portone",
+    "payment",
+    "lookup",
+    "finance"
+  ],
+  "icon_url": "https://portone.io/favicon.ico",
+  "env_keys": [
+    "PORTONE_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.portone.io/payments/{payment_id}",
+    "method": "GET",
+    "headers": {
+      "Authorization": "Bearer ${env.PORTONE_ACCESS_TOKEN}"
+    },
+    "query_params": {
+      "storeId": "${inputs.store_id}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "payment_id": {
+        "type": "string",
+        "description": "PortOne payment ID"
+      },
+      "store_id": {
+        "type": "string",
+        "description": "Optional store ID"
+      }
+    },
+    "required": [
+      "payment_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "object"
+      },
+      "currency": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Get payment by ID",
+      "input": {
+        "payment_id": "payment-20260220-0001"
+      }
+    }
+  ]
+}

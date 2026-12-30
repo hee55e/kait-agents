@@ -1,0 +1,79 @@
+{
+  "name": "portone_cancel_payment",
+  "display_name": "PortOne Cancel Payment",
+  "description": "Cancel a payment using PortOne REST API v2.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "portone",
+    "payment",
+    "cancel",
+    "finance"
+  ],
+  "icon_url": "https://portone.io/favicon.ico",
+  "env_keys": [
+    "PORTONE_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api.portone.io/payments/{payment_id}/cancel",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.PORTONE_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "reason": "${inputs.reason}",
+      "storeId": "${inputs.store_id}",
+      "amount": "${inputs.amount}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "payment_id": {
+        "type": "string",
+        "description": "PortOne payment ID"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Cancellation reason"
+      },
+      "store_id": {
+        "type": "string",
+        "description": "Optional store ID"
+      },
+      "amount": {
+        "type": "integer",
+        "description": "Partial cancellation amount"
+      }
+    },
+    "required": [
+      "payment_id",
+      "reason"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "cancelledAt": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cancel payment",
+      "input": {
+        "payment_id": "payment-20260220-0001",
+        "reason": "customer_requested"
+      }
+    }
+  ]
+}

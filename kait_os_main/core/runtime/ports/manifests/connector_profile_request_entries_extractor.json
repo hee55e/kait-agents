@@ -1,0 +1,8 @@
+{
+  "type_name": "connector_profile_request_entries_extractor",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.connector_profiles.resolver",
+  "target_symbol": "extract_execution_request_entries",
+  "invoke": true
+}

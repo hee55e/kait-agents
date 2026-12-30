@@ -1,0 +1,113 @@
+{
+    "name": "qwen_image_edit",
+    "display_name": "Qwen-Image Edit Max (Latest 2026)",
+    "description": "최신 Qwen-Image-Edit 모델을 사용하여 여러 참조 이미지(인물, 의상, 포즈 등)를 결합하거나 이미지를 정밀 수정합니다.",
+    "category": "media/image",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.2.1",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "편집 지시 사항 (예: '1번 사진의 소녀에게 2번 사진의 옷을 입혀줘')"
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "qwen-image-edit-max-2026-01-16",
+                    "qwen-image-edit-plus",
+                    "qwen-image-edit-max"
+                ],
+                "default": "qwen-image-edit-max-2026-01-16"
+            },
+            "negative_prompt": {
+                "type": "string",
+                "default": ""
+            },
+            "n": {
+                "type": "integer",
+                "description": "생성할 결과물 개수",
+                "default": 1,
+                "minimum": 1,
+                "maximum": 4
+            },
+            "filename": {
+                "type": "string",
+                "description": "첨부 이미지 중 우선 참조할 파일명/URL. 예: 0191c515-b32f-496c-bf77-5cca40e783ca.jpg"
+            },
+            "reference_filenames": {
+                "type": "array",
+                "description": "여러 첨부 중 우선순위를 지정할 파일명 목록(최대 3개). 첫 번째 매칭 파일이 기준 이미지가 됩니다.",
+                "items": {
+                    "type": "string"
+                },
+                "maxItems": 3
+            }
+        },
+        "required": [
+            "prompt"
+        ]
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "${_multimodal_content}"
+                    }
+                ]
+            },
+            "parameters": {
+                "n": "${inputs.n}",
+                "result_format": "message",
+                "watermark": true,
+                "prompt_extend": true
+            }
+        },
+        "attachment_based_defaults": {
+            "default": {
+                "_multimodal_content": [
+                    {
+                        "image": "${attachments.images[0].url}"
+                    },
+                    {
+                        "image": "${attachments.images[1].url}"
+                    },
+                    {
+                        "image": "${attachments.images[2].url}"
+                    },
+                    {
+                        "text": "${inputs.prompt}"
+                    }
+                ]
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.messages[0].content[*].image"
+            ]
+        },
+        "async_operation": {
+            "enabled": false
+        }
+    },
+    "metadata": {
+        "output_type": "image",
+        "image_source": "url",
+        "image_path": "output.choices[0].message.content[0].image",
+        "hide_tool_call": true
+    }
+}

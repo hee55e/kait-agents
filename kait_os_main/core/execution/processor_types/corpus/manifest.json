@@ -1,0 +1,28 @@
+{
+    "type_name": "corpus",
+    "entry_point": "corpus.py",
+    "class_name": "CorpusProcessorType",
+    "title": "Corpus (Knowledge Base)",
+    "description": "Static Knowledge Storage (NeuralImprints container). Acts as a retriever when executed.",
+    "capabilities": {
+        "streaming": false,
+        "input_types": [
+            "text"
+        ],
+        "output_types": [
+            "search_results"
+        ]
+    },
+    "config_schema": {
+        "limit": {
+            "type": "integer",
+            "default": 5,
+            "description": "Max search results"
+        },
+        "threshold": {
+            "type": "number",
+            "default": 0.7,
+            "description": "Similarity threshold"
+        }
+    }
+}

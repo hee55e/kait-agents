@@ -1,0 +1,96 @@
+{
+  "name": "kling_identify_face",
+  "display_name": "Kling - Identify Face",
+  "description": "Kling Lip-Sync용 face identification 세션을 초기화합니다. face_id 목록과 session_id를 반환합니다.",
+  "category": "media/video",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "Kling-generated video id"
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Publicly accessible video URL"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string"
+      },
+      "face_data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "face_id": {
+              "type": "string"
+            },
+            "face_image": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "integer"
+            },
+            "end_time": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/videos/identify-face",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "video_id": "${inputs.video_id}",
+      "video_url": "${inputs.video_url}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "video_id",
+        "video_url"
+      ]
+    }
+  },
+  "metadata": {
+    "output_type": "default",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "notes": [
+      "video_id와 video_url은 상호 배타적이며 하나는 반드시 필요합니다.",
+      "identify-face는 lip-sync용 session_id와 face_id 목록을 반환하는 sync step입니다."
+    ],
+    "tags": [
+      "video",
+      "kling",
+      "lip-sync",
+      "face-identification",
+      "session"
+    ]
+  }
+}

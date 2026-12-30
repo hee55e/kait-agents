@@ -1,0 +1,200 @@
+{
+  "name": "fetch_delegation_result",
+  "display_name": "Fetch Delegation Result",
+  "description": "Check, wait for, and mark-seen a delegated task result. Pass the exact ticket_id returned by delegate_task. Use after async delegate_task whenever the parent needs verified worker follow-through.",
+  "version": "1.7.0",
+  "category": "agent",
+  "tags": [
+    "agent",
+    "delegate",
+    "fetch",
+    "execution",
+    "trace",
+    "continuation"
+  ],
+  "icon_url": "/tool-icons/agent/fetch_delegation_result.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.agent.delegation",
+    "function": "fetch_delegation_result"
+  },
+  "metadata": {
+    "tool_timeout_seconds": 0
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Execution ticket returned by delegate_task. Use the exact ticket_id value; do not substitute a session or execution UUID."
+      },
+      "mark_seen": {
+        "type": "boolean",
+        "default": true,
+        "description": "When true (default), mark this delegated task as checked by the parent. Terminal tasks get result_seen_at and disappear from unchecked-worker prompt/compaction projections; active tasks only update last_checked_at."
+      },
+      "wait_if_processing": {
+        "type": "boolean",
+        "default": false,
+        "description": "If processing is still in progress, wait patiently for completion before returning; pair with wait_timeout_seconds for long-running delegated work."
+      },
+      "request_cancel_if_processing": {
+        "type": "boolean",
+        "default": false,
+        "description": "Only set true when you explicitly intend to stop a delegation you created; status checks and waits never cancel by default. Cooperative: a running ticket keeps status running until the worker saves its partial output and ends as interrupted; fetch again for the final state. Only the delegating AI may stop a ticket: for a pending/running ticket, any other AI (or a ticket without a recorded delegating AI) gets the whole request refused; an already-ended ticket has nothing to stop and is simply fetched. A ticket parked for a person's approval (status interrupted) is not stopped either: it is fetched with awaiting_approval=true, because approving it may run it again and an AI cannot withdraw a pending approval."
+      },
+      "wait_timeout_seconds": {
+        "type": "integer",
+        "default": 900,
+        "description": "Maximum observer wait when wait_if_processing=true (seconds; default is 15 minutes). If the worker finishes sooner, completion returns immediately."
+      },
+      "poll_interval_seconds": {
+        "type": "number",
+        "default": 1.0,
+        "description": "Status polling interval (seconds)"
+      }
+    },
+    "required": [
+      "ticket_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "request_id": {
+        "type": "string",
+        "description": "Request-scoped identifier used to track this tool call itself. Returned even when ticket lookup fails."
+      },
+      "ticket_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "is_terminal": {
+        "type": "boolean"
+      },
+      "wait_completed": {
+        "type": "boolean"
+      },
+      "target_ai_id": {
+        "type": "string"
+      },
+      "session_id": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Default summary string for human/agent consumption in compact mode"
+      },
+      "message": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "cancel_requested": {
+        "type": "boolean",
+        "description": "True when the stop was accepted: a pending ticket ended as interrupted, or a durable stop intent was recorded for a running ticket."
+      },
+      "cancel_interrupt_signalled": {
+        "type": "boolean",
+        "description": "True when a running worker was also notified live; false still means the worker reads the durable stop intent at its next heartbeat."
+      },
+      "awaiting_approval": {
+        "type": "boolean",
+        "description": "Present (true) only when request_cancel_if_processing reached a ticket parked for a person's approval: it was fetched, not stopped (cancel_requested=false), and may run again once approved."
+      },
+      "final_output": {
+        "type": [
+          "array",
+          "string",
+          "object"
+        ],
+        "description": "Original Worker AI result (UCF). It is not flattened into a string."
+      },
+      "result_source": {
+        "type": "string",
+        "enum": [
+          "parent_worker_fact",
+          "execution_projection",
+          "state_final_output",
+          "state_output_text_only"
+        ],
+        "description": "Provenance of the returned worker result payload. This is metadata only; final_output remains the result truth."
+      },
+      "incomplete": {
+        "type": "boolean"
+      },
+      "incomplete_reason": {
+        "type": "string"
+      },
+      "continuation": {
+        "type": "object",
+        "description": "Compatibility metadata. Current runtime reports triggered=false because automatic delegated-worker continuation is disabled."
+      },
+      "continued_from_ticket_id": {
+        "type": "string",
+        "description": "Original ticket_id when this response is the terminal result of an automatic continuation chain."
+      },
+      "worker_verdict": {
+        "type": "object",
+        "description": "Machine-readable projection parsed from an explicitly requested final_output verdict block when present. final_output remains the result truth."
+      },
+      "debug": {
+        "type": "object",
+        "description": "Detailed progress and diagnostics returned when response_mode=debug or debug options are used."
+      },
+      "delegation_tracking": {
+        "type": "object",
+        "description": "Tracking marker applied by mark_seen, when the ticket belongs to a tracked parent-session delegation obligation."
+      }
+    }
+  }
+}

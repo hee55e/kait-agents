@@ -1,0 +1,271 @@
+{
+  "name": "delegate_task",
+  "display_name": "Delegate Task",
+  "description": "Delegate work to another AI and receive a ticket_id. Provide a target plus a self-contained instruction. Delegation is not shared memory: the worker receives only the explicit instruction, successfully admitted attachments, and selected worker session. Parent conversation, viewport, images, tool outputs, and uploads are not inherited. Source-dependent phrases such as 'this video' are rejected without a concrete URL/path/asset binding. Default sync mode waits in the same call; async is for bounded background work.",
+  "version": "2.2.1",
+  "category": "agent",
+  "tags": [
+    "agent",
+    "delegate",
+    "execution",
+    "ticket"
+  ],
+  "icon_url": "/tool-icons/agent/delegate_task.svg",
+  "metadata": {
+    "tool_timeout_seconds": 0
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "kait_os_main.tools.handlers.agent.delegation",
+    "function": "delegate_task"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "target_ai_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Target AI instance UUID. Provide either target_ai_id or a unique target_name."
+      },
+      "target_name": {
+        "type": "string",
+        "description": "Target AI display name. Use only when target_ai_id is unknown; it must resolve to one unique AI instance.",
+        "minLength": 1
+      },
+      "instruction": {
+        "type": "string",
+        "description": "Self-contained first task message for the worker. Include the goal, relevant context, constraints, expected output, and every concrete URL/path/asset ID or quoted source required. Do not refer to 'this video', 'the image above', 'the attached document', or the parent's previous message unless that exact source is included in this request."
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Local or /files attachment paths to admit to the worker. Parent-session uploads and rendered media are not inherited automatically. Only successfully resolved attachments count as admitted; a source-dependent task whose supplied attachments all fail resolution is rejected before session/execution creation."
+      },
+
+      "attachment_mode": {
+        "type": "string",
+        "enum": [
+          "reference_first",
+          "inline"
+        ],
+        "description": "Optional attachment transport override. reference_first keeps eligible managed /files raster images as canonical references while unsupported sources/modalities use bounded inline fallback; inline preserves eager payload compatibility. Omit to use AI_NETWORK_CONFIG."
+      },
+      "execution_mode": {
+        "type": "string",
+        "enum": [
+          "async",
+          "sync"
+        ],
+        "default": "sync",
+        "description": "sync=default; wait for the worker result using the system observer policy. async=return a ticket immediately for background work; with parent execution/tool linkage, completion notification can wake the next agentic loop instead of relying on the model to remember to fetch."
+      },
+      "worker_runtime": {
+        "type": "object",
+        "description": "Optional worker-routing hints. Omit this unless you need to guide task type or result shape. Unsupported internal routing knobs are intentionally not exposed here; context_fork/worktree isolation requests fail closed instead of being silently downgraded.",
+        "additionalProperties": false,
+        "properties": {
+          "task_intent": {
+            "type": "string",
+            "enum": [
+              "general",
+              "mapping",
+              "forensics",
+              "verification",
+              "tool_review",
+              "design"
+            ],
+            "default": "general",
+            "description": "Task type hint for routing and result handling. Use general unless a more specific intent clearly applies."
+          },
+          "result_contract": {
+            "type": "string",
+            "enum": [
+              "compact_summary",
+              "evidence_map",
+              "implementation_report",
+              "machine_verdict"
+            ],
+            "description": "Explicit result contract override. Use this only when the caller really needs a specific machine-readable/projection shape; otherwise task_intent derives the default."
+          }
+        }
+      },
+      "session_mode": {
+        "type": "string",
+        "enum": [
+          "new",
+          "explicit"
+        ],
+        "default": "new",
+        "description": "new=create a fresh independent worker session. explicit=continue an existing session for the same target_ai_id using the provided session_id, typically the session_id returned by a prior delegate call when the new task modifies or continues that worker's previous output. latest/auto are not public modes because implicit session selection causes context mistakes."
+      },
+      "session_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Existing worker Session UUID required only when session_mode=explicit. Use the exact session_id returned by a prior delegate call for the same target_ai_id when continuing that worker's context. Omit for new sessions; arbitrary parent/current session IDs are not valid unless they belong to the target AI."
+      },
+      "sync_timeout_seconds": {
+        "type": "integer",
+        "default": 900,
+        "description": "Maximum observer wait in sync mode (seconds; default is 15 minutes). If the worker finishes sooner, completion returns immediately. On timeout, a result with wake_registered=true means the ticket was promoted to worker_fact auto-wake (do not poll). Otherwise it stays a fetch-only ticket and wait_timeout_auto_wake.reason says why (no parent linkage, background opt-out, the caller is itself a delegated worker, or promotion failed): follow the returned fetch guidance."
+      }
+    },
+    "required": [
+      "instruction"
+    ],
+    "anyOf": [
+      {
+        "required": [
+          "target_ai_id"
+        ]
+      },
+      {
+        "required": [
+          "target_name"
+        ]
+      }
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "request_id": {
+        "type": "string",
+        "description": "Request-scoped identifier used to track this tool call itself. Returned even when the call fails before ticket creation."
+      },
+      "ticket_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "execution_mode": {
+        "type": "string"
+      },
+      "is_terminal": {
+        "type": "boolean"
+      },
+      "wait_completed": {
+        "type": "boolean"
+      },
+      "target_ai_id": {
+        "type": "string"
+      },
+      "session_id": {
+        "type": "string"
+      },
+      "resolved_session_mode": {
+        "type": "string",
+        "description": "Session selection mode actually applied to the execution"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Default summary string for human/agent consumption in compact mode"
+      },
+      "background_status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "abort_on_timeout": {
+        "type": "boolean"
+      },
+      "cancel_requested": {
+        "type": "boolean"
+      },
+      "cancel_interrupt_signalled": {
+        "type": "boolean"
+      },
+      "final_output": {
+        "type": [
+          "array",
+          "string",
+          "object"
+        ],
+        "description": "Original Worker AI result (UCF). It is not flattened into a string. Text/image/mixed multimodal payloads are preserved as-is."
+      },
+      "incomplete": {
+        "type": "boolean"
+      },
+      "incomplete_reason": {
+        "type": "string"
+      },
+      "continuation": {
+        "type": "object",
+        "description": "Compatibility metadata. Current runtime reports triggered=false because automatic delegated-worker continuation is disabled."
+      },
+      "continued_from_ticket_id": {
+        "type": "string"
+      },
+      "skipped_attachments": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object"
+        }
+      },
+      "worker_verdict": {
+        "type": "object",
+        "description": "Machine-readable projection parsed from an explicitly requested final_output verdict block when present. final_output remains the result truth."
+      },
+      "debug": {
+        "type": "object",
+        "description": "Detailed progress and diagnostics returned by internal/debug callers."
+      },
+      "delegation_tracking": {
+        "type": "object",
+        "description": "Parent-session obligation tracking marker when a sync result has been seen by the caller."
+      }
+    }
+  }
+}

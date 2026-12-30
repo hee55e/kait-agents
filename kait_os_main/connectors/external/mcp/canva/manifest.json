@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "connector_id": "canva",
+  "display_name": "Canva",
+  "description": "User-requested Canva design search, creation, editing, export and asset workflows through the official hosted MCP server. Requires a registered Developer Portal app and individual user OAuth.",
+  "auth_type": "oauth2",
+  "auth_modes": [
+    "oauth2"
+  ],
+  "auth_capability": {
+    "primary_mode": "oauth2_authorization_code",
+    "supported_modes": [
+      {
+        "id": "oauth2_authorization_code",
+        "legacy_alias": "oauth2",
+        "protocol": "oauth2",
+        "flow": "authorization_code",
+        "provisioning": "pre_registered",
+        "application_ownership": "deployment_managed",
+        "credential_kind": "oauth_access_token",
+        "runtime_scheme": "bearer",
+        "refresh_policy": "rotating_must_replace",
+        "implementation_status": "enabled",
+        "credential_owner": "connector_instance",
+        "surface_owner": "connector_oauth_router",
+        "client_type": "confidential",
+        "pkce": "s256",
+        "selectable": true
+      }
+    ]
+  },
+  "authorization_url": "https://www.canva.com/api/oauth/authorize",
+  "token_url": "https://api.canva.com/auth/v1/oauth/token",
+  "oauth_issuer": "https://www.canva.com",
+  "oauth_resource": "https://api.canva.com/connect/v1/mcp",
+  "protected_resource_metadata_url": "https://api.canva.com/.well-known/oauth-protected-resource/connect/v1/mcp",
+  "oauth_token_policy": {
+    "callback": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "use_pkce": true
+    },
+    "refresh": {
+      "client_auth_method": "basic",
+      "request_encoding": "form",
+      "include_client_id": false,
+      "refresh_token_policy": "rotating_must_replace"
+    }
+  },
+  "force_include_redirect_uri": true,
+  "post_oauth_tool_registration": true,
+  "scopes": [
+    "design:meta:read",
+    "design:content:read",
+    "design:content:write",
+    "asset:read",
+    "asset:write"
+  ],
+  "client_id_env": "CANVA_CLIENT_ID",
+  "client_secret_env": "CANVA_CLIENT_SECRET",
+  "redirect_uri_env": "CANVA_REDIRECT_URI",
+  "token_env": "CANVA_ACCESS_TOKEN",
+  "access_token_env": "CANVA_ACCESS_TOKEN",
+  "connector_type": "mcp",
+  "mcp_server_url": "https://api.canva.com/connect/v1/mcp",
+  "mcp_transport": "http",
+  "mcp_server_config": {
+    "transport": "http",
+    "url": "https://api.canva.com/connect/v1/mcp"
+  },
+  "token_refresh_config": {
+    "enabled": true,
+    "refresh_endpoint": "https://api.canva.com/auth/v1/oauth/token",
+    "method": "POST",
+    "grant_type": "refresh_token",
+    "token_field_names": {
+      "access_token": "CANVA_ACCESS_TOKEN",
+      "refresh_token": "CANVA_REFRESH_TOKEN",
+      "expires_at": "CANVA_TOKEN_EXPIRES_AT"
+    },
+    "auto_refresh_on_401": true,
+    "buffer_seconds": 300
+  },
+  "metadata": {
+    "provider_identity": "canva",
+    "preferred_surface": "mcp",
+    "research_note": "KAIT DOCS/source/canva_mcp_official_research_2026-11-04.md",
+    "oauth_setup": {
+      "setup_urls": {
+        "developer_console_url": "https://www.canva.com/developers/",
+        "documentation_url": "https://www.canva.dev/docs/apps/mcp/access/"
+      },
+      "callback_path": "/api/v1/connectors/auth/universal-callback",
+      "redirect_requirements": {
+        "exact_match_required": true,
+        "callback_path": "/api/v1/connectors/auth/universal-callback"
+      },
+      "instructions": [
+        "Create a Developer Portal app: Outside Canva > Start integrating > enable Canva MCP.",
+        "Securely configure client ID and client secret; register the exact KAIT callback URL.",
+        "Each user must authorize their own Canva account. No service accounts, dynamic registration or default CIMD."
+      ]
+    },
+    "capability_surface": {
+      "domain": "design",
+      "execution_owner_note": "Tools and schemas are dynamically discovered; no fixed tool list. All Canva tools require local high-risk approval, regardless of provider annotations."
+    },
+    "workflow_guidance": [
+      "Preserve raw per-tool job identifiers and polling_policy; transport success is not workflow completion. Do not retry writes automatically.",
+      "Require explicit user candidate choice; never invent candidate or transaction IDs.",
+      "Edits remain draft until commit. Preserve returned edit links; never fabricate links.",
+      "Signed URLs are short-lived; do not persist them as durable assets."
+    ],
+    "policy_disclosure": [
+      "Only request scopes needed for declared design and asset workflows; do not automatically request all advertised scopes.",
+      "No crawling, indexing or prefetch without explicit user action or opt-in.",
+      "No Canva prompt/output use for external model training or evaluation.",
+      "Brand Kit content must not be used for external generation, caching or embeddings.",
+      "Compatibility integration only; no Canva endorsement claim or unapproved logos.",
+      "These disclosures are not a universal runtime compliance guarantee."
+    ]
+  }
+}

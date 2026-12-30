@@ -1,0 +1,134 @@
+{
+  "name": "slack_list_conversations",
+  "display_name": "Slack List Conversations",
+  "description": "List Slack channels and conversations via conversations.list.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "slack",
+    "channels",
+    "conversations",
+    "workspace"
+  ],
+  "icon_url": "/tool-icons/external/slack.svg",
+  "env_keys": [
+    "SLACK_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://slack.com/api/conversations.list",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.SLACK_BOT_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "types": "${inputs.types}",
+      "exclude_archived": "${inputs.exclude_archived}",
+      "limit": "${inputs.limit}",
+      "cursor": "${inputs.cursor}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "types": {
+        "type": "string",
+        "default": "public_channel,private_channel",
+        "description": "Comma-separated conversation types"
+      },
+      "exclude_archived": {
+        "type": "boolean",
+        "default": true,
+        "description": "Exclude archived channels"
+      },
+      "limit": {
+        "type": "integer",
+        "default": 100,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Page size"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "response_metadata": {
+        "type": "object",
+        "properties": {
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "List active channels",
+      "input": {
+        "exclude_archived": true,
+        "limit": 50
+      }
+    }
+  ]
+}

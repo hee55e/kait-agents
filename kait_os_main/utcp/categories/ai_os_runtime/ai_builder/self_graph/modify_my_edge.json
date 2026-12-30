@@ -1,0 +1,199 @@
+{
+  "name": "modify_my_edge",
+  "display_name": "Modify My Edge",
+  "description": "현재 AI Instance의 엣지(연결)를 수정합니다. 노드 간 연결을 추가, 제거, 수정할 때 사용합니다.\n\n사용 사례:\n- 새로운 연결 추가\n- 기존 연결 제거\n- 엣지 타입 변경 (linear → conditional)\n- 조건부 분기 설정",
+  "version": "1.0.0",
+  "category": "self_graph",
+  "tags": [
+    "self-modify",
+    "edge",
+    "connection",
+    "graph"
+  ],
+  "icon_url": "/tool-icons/self_graph/modify_my_edge.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "self_modify"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "add",
+          "remove",
+          "update"
+        ],
+        "description": "수행할 작업"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "소스 노드 ID"
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "타겟 노드 ID (linear/cyclic 엣지용)"
+      },
+      "edge_type": {
+        "type": "string",
+        "enum": [
+          "linear",
+          "parallel",
+          "conditional",
+          "selective",
+          "routing",
+          "cyclic",
+          "error",
+          "interrupt",
+          "await"
+        ],
+        "default": "linear",
+        "description": "엣지 타입"
+      },
+      "edge_data": {
+        "type": "object",
+        "description": "엣지 데이터 (conditional/parallel/selective 타입용)",
+        "properties": {
+          "condition": {
+            "type": "string"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "condition": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "condition",
+                "target"
+              ]
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "merge_node": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "edge_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "수정/제거할 엣지 인덱스 (update/remove 액션용)"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "수정 이유"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "action",
+      "source",
+      "reason"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "modification_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "edge": {
+        "type": "object",
+        "description": "수정된 엣지 정보"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Linear 엣지 추가",
+      "input": {
+        "action": "add",
+        "source": "preprocessor",
+        "target": "analyzer",
+        "edge_type": "linear",
+        "reason": "전처리 후 분석 단계 연결"
+      }
+    },
+    {
+      "name": "Conditional 엣지 추가",
+      "input": {
+        "action": "add",
+        "source": "classifier",
+        "edge_type": "conditional",
+        "edge_data": {
+          "branches": [
+            {
+              "condition": "${input.type} == 'query'",
+              "target": "query_handler"
+            },
+            {
+              "condition": "${input.type} == 'command'",
+              "target": "command_handler"
+            },
+            {
+              "condition": "default",
+              "target": "fallback_handler"
+            }
+          ]
+        },
+        "reason": "입력 타입에 따른 조건부 라우팅 추가"
+      }
+    },
+    {
+      "name": "Parallel 엣지 추가",
+      "input": {
+        "action": "add",
+        "source": "splitter",
+        "edge_type": "parallel",
+        "edge_data": {
+          "targets": [
+            "analyzer_a",
+            "analyzer_b",
+            "analyzer_c"
+          ],
+          "merge_node": "result_merger"
+        },
+        "reason": "병렬 분석 파이프라인 추가"
+      }
+    },
+    {
+      "name": "엣지 제거",
+      "input": {
+        "action": "remove",
+        "source": "old_node",
+        "target": "deprecated_target",
+        "reason": "더 이상 사용되지 않는 연결 제거"
+      }
+    }
+  ],
+  "security": {
+    "scope": "self_only",
+    "notes": "순환 참조가 발생하지 않도록 검증됩니다. cyclic 타입은 의도적 루프에만 사용하세요."
+  }
+}

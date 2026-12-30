@@ -1,0 +1,104 @@
+{
+  "name": "byteplus_modelark_cancel_video_task",
+  "display_name": "BytePlus ModelArk - Cancel Video Task",
+  "description": "Cancel a BytePlus ModelArk video generation task only while the provider reports queued. Running provider work is not reported as cancelled.",
+  "category": "media/video",
+  "icon_url": "https://www.byteplus.com/favicon.ico",
+  "env_keys": [
+    "BYTEPLUS_MODELARK_API_KEY"
+  ],
+  "version": "0.1.0",
+  "metadata": {
+    "connector_id": "byteplus_modelark",
+    "connector_type": "rest",
+    "connector_display_name": "BytePlus ModelArk",
+    "provider_identity": "byteplus_modelark",
+    "mutation": "remote_task_cancel",
+    "tags": [
+      "byteplus",
+      "modelark",
+      "seedance",
+      "video",
+      "async",
+      "cancel"
+    ]
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.byteplus_modelark",
+    "function": "byteplus_modelark_cancel_video_task"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Optional ModelArk base URL. Defaults to ap-southeast BytePlus endpoint."
+          },
+          "request_timeout_seconds": {
+            "type": "number",
+            "minimum": 1,
+            "default": 60
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "task_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure.",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "hint": {"type": "string"},
+          "type": {"type": "string"},
+          "retryable": {"type": "boolean"},
+          "retry_after_ms": {"type": "integer", "minimum": 0},
+          "details": {"type": ["object", "array", "string", "number", "boolean"]}
+        },
+        "required": ["message"],
+        "additionalProperties": true
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

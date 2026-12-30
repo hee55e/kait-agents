@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "connector_id": "youtube_data_api",
+  "display_name": "YouTube Data API",
+  "description": "YouTube Data API v3의 공개 검색 및 영상·채널·재생목록·댓글 스레드 metadata를 API key로 조회하는 read-only 커넥터입니다.",
+  "icon_url": "/connector-icons/youtube-data-api-neutral.svg",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "YOUTUBE_DATA_API_KEY",
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "rest_api_contract": {
+      "contract_version": 1,
+      "research_note": "KAIT DOCS/source/youtube_data_api_connector_research_2026-07-22.md"
+    },
+    "provider_group": {
+      "id": "youtube",
+      "name": "YouTube Data API",
+      "credential_profile": "YOUTUBE_DATA_API_KEY"
+    },
+    "provider": "youtube",
+    "provider_surface": "youtube_data_api_v3_public_metadata",
+    "credential_profile": "google_cloud_api_key_public_read",
+    "official_url": "https://developers.google.com/youtube/v3",
+    "documentation_url": "https://developers.google.com/youtube/v3/getting-started",
+    "api_reference_url": "https://developers.google.com/youtube/v3/docs",
+    "api_family": "YouTube Data API v3",
+    "base_url": "https://www.googleapis.com",
+    "token_label": "YouTube Data API Key",
+    "token_placeholder": "Enter a Google Cloud API key restricted to YouTube Data API v3",
+    "token_setup_guide_url": "https://developers.google.com/youtube/v3/getting-started",
+    "token_setup_instructions": "1. Enable YouTube Data API v3 in a Google Cloud project.\n2. Create an API key and restrict it to the YouTube Data API and the deployment's allowed application or network context.\n3. Paste only the API key here. This connector does not request YouTube OAuth scopes.",
+    "service_capabilities": [
+      "public_search",
+      "public_video_metadata",
+      "public_channel_metadata",
+      "public_playlist_metadata",
+      "public_playlist_items",
+      "public_comment_threads"
+    ],
+    "capabilities": [
+      "public_search",
+      "video_details",
+      "channel_details",
+      "playlist_details",
+      "playlist_items",
+      "comment_threads"
+    ],
+    "capability_surface": {
+      "domain": "public_video_platform_metadata",
+      "read_only": true,
+      "tools": [
+        "youtube_search_public",
+        "youtube_get_videos",
+        "youtube_get_channels",
+        "youtube_get_playlists",
+        "youtube_list_playlist_items",
+        "youtube_list_comment_threads"
+      ],
+      "exclusions": [
+        "oauth_user_data",
+        "private_resources",
+        "write_actions",
+        "video_upload",
+        "media_download",
+        "captions",
+        "live_streaming",
+        "memberships",
+        "partner_cms",
+        "arbitrary_api_executor",
+        "arbitrary_url",
+        "raw_headers",
+        "html_scraping"
+      ]
+    },
+    "runtime_verification": {
+      "status": "not_verified_live",
+      "provider_health": "not_checked"
+    },
+    "notes": "Initial surface is API-key-only public metadata read. Every request uses the fixed www.googleapis.com host and a connector-owned key query parameter; credentials are never model inputs. OAuth/private/write/upload/download/scrape paths are excluded. Search uses the provider's separate Search Queries quota bucket; other included list methods use the shared Data API quota. Actual credentialed responses and deployment quota allocation have not been verified live."
+  }
+}

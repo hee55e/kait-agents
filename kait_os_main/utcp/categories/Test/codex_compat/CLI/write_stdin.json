@@ -1,0 +1,84 @@
+{
+  "name": "write_stdin",
+  "display_name": "Write Stdin (Codex Compat)",
+  "description": "Write stdin to a running command session. Internally routed to send_command_input.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "stdin",
+    "shell",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "terminal"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "write_stdin"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "description": "Background command session id (mapped to command_id)"
+      },
+      "chars": {
+        "type": "string",
+        "description": "Input text to send"
+      },
+      "yield_time_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 300000
+      },
+      "terminate": {
+        "type": "boolean",
+        "default": false
+      },
+      "add_newline": {
+        "type": "boolean",
+        "default": false
+      },
+      "view": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "full"
+        ],
+        "description": "Response detail level forwarded to send_command_input."
+      },
+      "log_compaction": {
+        "type": "object",
+        "description": "Output compaction options forwarded to send_command_input.",
+        "properties": {
+          "strip_shell_prompt": {
+            "type": "boolean",
+            "default": true
+          },
+          "normalize_newline": {
+            "type": "boolean",
+            "default": true
+          },
+          "max_chunk_chars": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 20000,
+            "default": 4000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

@@ -1,0 +1,519 @@
+/* Debug execution timeline v2 — visual SSOT for the chain / scope / lanes
+   modes (owner component: components/debug/timeline/*).
+   Grammar: neural rail with firing somas, parallel groups fork the rail into
+   recessed branch wells, LLM nodes open an inner recursion track. Scope and
+   lanes are the same projection on a time axis.
+   NOTE: intentionally unlayered — @layer components rules whose classes are
+   not literal in scanned content get tree-shaken by Tailwind. */
+
+/* ---------- header ---------- */
+.debug-timeline {
+  container-type: inline-size;
+}
+
+.debug-timeline-header-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dbgtl-mode-switch {
+  flex-shrink: 0;
+}
+
+.dbgtl-mode-label {
+  margin-left: 4px;
+}
+
+@container (max-width: 460px) {
+  .dbgtl-mode-label {
+    display: none;
+  }
+}
+
+/* ---------- chain: rail + somas ---------- */
+.dbgtl-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 16px;
+}
+
+.dbgtl-rail::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent-primary) 55%, transparent),
+    color-mix(in oklab, var(--panel-border) 90%, transparent) 120px,
+    color-mix(in oklab, var(--panel-border) 90%, transparent)
+  );
+}
+
+/* Arrival impulse — rendered inside the row of the node that is actually
+   streaming, so it always marks the live execution position. The pulse
+   travels a short rail segment and is absorbed into that node's soma
+   (soma sits at z-index 2, the pulse passes behind it). */
+.dbgtl-impulse {
+  position: absolute;
+  left: -12px;
+  top: -30px;
+  width: 4px;
+  height: 16px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, transparent, var(--color-orange), color-mix(in oklab, var(--color-orange) 30%, white));
+  filter: drop-shadow(0 0 5px color-mix(in oklab, var(--color-orange) 85%, transparent));
+  animation: dbgtlImpulseArrive 1.6s ease-in infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes dbgtlImpulseArrive {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(40px); opacity: 0; }
+}
+
+.dbgtl-row {
+  position: relative;
+}
+
+.dbgtl-soma {
+  position: absolute;
+  left: -10px;
+  top: 19px;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--panel-border) 95%, transparent);
+  z-index: 2;
+}
+
+.dbgtl-soma--success {
+  background: var(--color-green);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-green) 30%, transparent);
+}
+
+.dbgtl-soma--error {
+  background: var(--color-red);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-red) 32%, transparent);
+}
+
+.dbgtl-soma--warning {
+  background: var(--color-yellow);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-yellow) 32%, transparent);
+}
+
+.dbgtl-soma--streaming {
+  background: var(--color-orange);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-orange) 30%, transparent);
+}
+
+.dbgtl-soma--streaming::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--color-orange) 55%, transparent);
+  animation: dbgtlSomaRing 1.4s ease-out infinite;
+}
+
+@keyframes dbgtlSomaRing {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+.dbgtl-soma--muted {
+  background: color-mix(in oklab, var(--text-muted) 55%, transparent);
+}
+
+/* ---------- chain: model / cognitive chips ---------- */
+.dbgtl-model-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--color-purple) 80%, var(--text-primary));
+  background: color-mix(in srgb, var(--color-purple) 12%, transparent);
+}
+
+.dbgtl-cognitive-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+}
+
+/* ---------- chain: parallel fork ---------- */
+.dbgtl-fork {
+  position: relative;
+  border-radius: 12px;
+  padding: 8px;
+  background: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+  box-shadow: inset 0 1.5px 4px oklch(0 0 0 / 0.12);
+}
+
+.dbgtl-fork-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border-radius: 8px;
+  padding: 3px 4px 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.dbgtl-fork-header.is-selected .dbgtl-fork-name {
+  color: var(--accent-primary);
+}
+
+.dbgtl-fork-glyph {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.dbgtl-fork-name {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbgtl-fork-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.dbgtl-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.dbgtl-branch {
+  min-width: 0;
+  border-radius: 10px;
+}
+
+.dbgtl-row--branch .debug-timeline-node {
+  background: color-mix(in srgb, var(--bg-tertiary) 92%, transparent);
+}
+
+/* ---------- chain: inner recursion track ---------- */
+.dbgtl-inner {
+  position: relative;
+  margin: 6px 4px 4px 40px;
+  padding: 6px 0 2px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dbgtl-inner::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  bottom: 4px;
+  width: 1.5px;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-purple) 55%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.dbgtl-inner-label {
+  font-size: 9.5px;
+  font-weight: 650;
+  color: color-mix(in oklab, var(--text-muted) 80%, transparent);
+  margin-bottom: 2px;
+}
+
+.dbgtl-inner-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 5px 7px;
+  background: color-mix(in srgb, var(--bg-secondary) 62%, transparent);
+}
+
+.dbgtl-inner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dbgtl-inner-icon--thinking {
+  color: var(--color-purple);
+  background: color-mix(in srgb, var(--color-purple) 12%, transparent);
+}
+
+.dbgtl-inner-icon--tool {
+  color: var(--color-orange);
+  background: color-mix(in srgb, var(--color-orange) 12%, transparent);
+}
+
+.dbgtl-inner-icon--error {
+  color: var(--color-red);
+  background: color-mix(in srgb, var(--color-red) 12%, transparent);
+}
+
+.dbgtl-inner-icon--content {
+  color: var(--color-blue);
+  background: color-mix(in srgb, var(--color-blue) 12%, transparent);
+}
+
+.dbgtl-inner-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.dbgtl-inner-type {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.dbgtl-inner-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  opacity: 0.92;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dbgtl-inner-item:hover .dbgtl-inner-body {
+  -webkit-line-clamp: unset;
+}
+
+.dbgtl-inner-duration {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- scope ---------- */
+.dbgtl-scope {
+  border-radius: 14px;
+  padding: 12px 12px 8px;
+  background-color: oklch(0.2 0.014 265);
+  background-image:
+    linear-gradient(oklch(0.62 0.03 265 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.62 0.03 265 / 0.09) 1px, transparent 1px),
+    linear-gradient(180deg, oklch(0.24 0.015 265), oklch(0.19 0.014 265));
+  background-size: 24px 18px, 24px 18px, 100% 100%;
+  box-shadow: inset 0 2px 8px oklch(0 0 0 / 0.4);
+}
+
+.dbgtl-scope-svg {
+  display: block;
+  width: 100%;
+  height: 132px;
+}
+
+.dbgtl-scope-baseline {
+  stroke: oklch(0.62 0.03 265 / 0.4);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.dbgtl-spike {
+  fill-opacity: 0.34;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill-opacity var(--duration-fast) var(--ease-out-quart);
+}
+
+.dbgtl-spike:hover {
+  fill-opacity: 0.7;
+}
+
+.dbgtl-spike--selected {
+  fill-opacity: 0.85;
+  stroke-width: 2.2;
+}
+
+.dbgtl-spike--streaming {
+  fill-opacity: 0.75;
+  filter: drop-shadow(0 0 5px color-mix(in oklab, var(--color-orange) 80%, transparent));
+  animation: dbgtlSpikePulse 1.1s ease-in-out infinite;
+}
+
+@keyframes dbgtlSpikePulse {
+  0%, 100% { fill-opacity: 0.85; }
+  50% { fill-opacity: 0.35; }
+}
+
+/* ---------- shared time axis ---------- */
+.dbgtl-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 2px 0;
+  font-size: 9.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.dbgtl-scope .dbgtl-axis {
+  color: oklch(0.68 0.03 265);
+}
+
+.dbgtl-axis-end {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dbgtl-axis-approx {
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* ---------- lanes ---------- */
+.dbgtl-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+  box-shadow: inset 0 1.5px 5px oklch(0 0 0 / 0.1);
+}
+
+.dbgtl-lane {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.dbgtl-lane-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.dbgtl-lane-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dbgtl-lane-track {
+  position: relative;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--text-primary) 4%, transparent);
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.12);
+}
+
+.dbgtl-clip {
+  position: absolute;
+  border: none;
+  padding: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--dbgtl-clip-color) 80%, white),
+    var(--dbgtl-clip-color)
+  );
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.25), inset 0 1px 0 oklch(1 0 0 / 0.35);
+  transition: transform var(--duration-fast) var(--ease-out-quart);
+}
+
+.dbgtl-clip:hover {
+  transform: translateY(-1px);
+}
+
+.dbgtl-clip--selected {
+  outline: 2px solid color-mix(in oklab, var(--accent-primary) 70%, transparent);
+  outline-offset: 1px;
+}
+
+.dbgtl-clip--streaming {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-orange) 0 6px,
+    color-mix(in oklab, var(--color-orange) 55%, white) 6px 12px
+  );
+  animation: dbgtlClipCrawl 1.2s linear infinite;
+  box-shadow: 0 0 8px -1px color-mix(in oklab, var(--color-orange) 70%, transparent);
+}
+
+@keyframes dbgtlClipCrawl {
+  from { background-position: 0 0; }
+  to { background-position: 17px 0; }
+}
+
+.dbgtl-axis--lanes {
+  padding-left: 64px;
+}
+
+/* ---------- performance guards ---------- */
+html[data-workspace-interacting="true"] .dbgtl-impulse,
+html[data-workspace-interacting="true"] .dbgtl-soma--streaming::after,
+html[data-workspace-interacting="true"] .dbgtl-spike--streaming,
+html[data-workspace-interacting="true"] .dbgtl-clip--streaming {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dbgtl-impulse,
+  .dbgtl-soma--streaming::after,
+  .dbgtl-spike--streaming,
+  .dbgtl-clip--streaming {
+    animation: none !important;
+  }
+}

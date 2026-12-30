@@ -1,0 +1,126 @@
+{
+  "name": "subtitle_chunk_manager",
+  "display_name": "Subtitle Chunk State Manager",
+  "description": "Manage subtitle chunk state. Pass chunks and current_index as parameters for stateless operation.",
+  "version": "2.0.0",
+  "category": "media/subtitle",
+  "tags": [
+    "subtitle",
+    "state",
+    "manager"
+  ],
+  "icon_url": "/tool-icons/media/subtitle_chunk_manager.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.media.subtitle_handlers",
+    "function": "subtitle_chunk_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "get_next",
+          "store",
+          "check_complete"
+        ],
+        "description": "Action to perform"
+      },
+      "chunks": {
+        "type": "array",
+        "description": "List of subtitle chunks (from parser output)"
+      },
+      "current_index": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "description": "Current chunk index (for get_next)"
+      },
+      "translated_text": {
+        "type": "string",
+        "description": "Translated text (for store action)"
+      },
+      "chunk_id": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Chunk ID (for store action); storing again replaces that chunk's translation."
+      },
+      "translations": {
+        "type": "array",
+        "description": "Current translations list (for store/check_complete actions)"
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "has_more": {
+        "type": "boolean"
+      },
+      "chunk": {
+        "type": "object"
+      },
+      "progress": {
+        "type": "string"
+      },
+      "success": {
+        "type": "boolean"
+      },
+      "stored_count": {
+        "type": "integer"
+      },
+      "is_complete": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    }
+  }
+}

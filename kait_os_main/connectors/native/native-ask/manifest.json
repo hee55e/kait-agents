@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-ask",
+  "display_name": "ASK",
+  "description": "Blocking owner question surface. The AI puts a structured multiple-choice decision to the owner and waits for the selection inside the same turn. ASK owns questions only; it does not own the tool approval gate.",
+  "icon_url": "/connector-icons/native/native-ask.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "ask"
+    ],
+    "capabilities": [
+      "ask.question",
+      "ask.multi_question",
+      "ask.multi_select",
+      "ask.free_text_fallback",
+      "ask.timeout_policy"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_blocking_question_tool",
+      "summary": "ASK exposes one tool. A call carries one to four questions with two to four options each, interrupts the tool loop as a question interrupt, and resumes with the owner's selection delivered as the tool result. Dismissal and timeout resume the turn with no selection rather than ending it.",
+      "actions": [
+        {
+          "id": "ask",
+          "tool": "ask",
+          "label": "Ask the owner",
+          "description": "Put a decision to the owner and block until it is answered, dismissed, or timed out. It does not request permission to execute a tool and does not report progress.",
+          "risk": "safe",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "interrupt_boundary",
+          "label": "Interrupt boundary",
+          "collapsed": true,
+          "tools": [
+            "ask"
+          ],
+          "description": "ASK rides the existing HITL interrupt/registry path with interrupt_type='question'. The approval gate keeps interrupt_type='approval' and its reject-terminates-turn semantics; a dismissed question resumes the turn instead."
+        }
+      ],
+      "policy_surfaces": [
+        "ask.timeout_seconds",
+        "ask.max_questions",
+        "ask.max_options",
+        "ask.auto_resolution",
+        "hitl.resume_token_binding"
+      ]
+    }
+  }
+}

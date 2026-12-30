@@ -1,0 +1,22 @@
+{
+  "handler_name": "agent_creator",
+  "provider_types": [
+    "agent_creator"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "AgentCreatorHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "Agent Creator Handler",
+  "description": "Active context scoped runnable agent creation handler",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

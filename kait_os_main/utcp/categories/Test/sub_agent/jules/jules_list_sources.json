@@ -1,0 +1,29 @@
+{
+  "name": "jules_list_sources",
+  "description": "Lists available GitHub sources connected to Jules. Use this to find the source name for starting a session.",
+  "icon_url": "/tool-icons/external_agent/jules_list_sources.svg",
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "GET",
+    "url": "https://jules.googleapis.com/v1alpha/sources",
+    "headers": {
+      "x-goog-api-key": "${env.JULES_API_KEY}",
+      "Content-Type": "application/json"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "pageSize": {
+        "type": "integer",
+        "description": "Maximum number of sources to return.",
+        "default": 20
+      },
+      "pageToken": {
+        "type": "string",
+        "description": "Page token for the next page of results."
+      }
+    }
+  },
+  "category": "external_agent"
+}

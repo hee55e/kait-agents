@@ -1,0 +1,56 @@
+{
+  "name": "discord_unban_member",
+  "display_name": "Discord - Unban Member",
+  "description": "Discord 서버에서 멤버의 차단(밴)을 해제합니다. 차단 해제된 사용자는 초대 링크로 다시 입장할 수 있습니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "차단 해제할 사용자 ID"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "차단 해제 성공 여부 (204 응답 시 true)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/bans/{user_id}",
+    "http_method": "DELETE",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 차단 해제",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210"
+        }
+      }
+    ]
+  }
+}

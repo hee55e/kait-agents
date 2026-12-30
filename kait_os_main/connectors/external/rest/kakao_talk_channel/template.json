@@ -1,0 +1,562 @@
+{
+  "contract_version": 1,
+  "connector_id": "kakao_talk_channel",
+  "display_name": "Kakao Talk Channel Admin",
+  "description": "Kakao Talk Channel 관계 조회와 고객 파일 관리를 위한 서버측 관리자/CRM 도구 세트",
+  "base_url": "https://kapi.kakao.com",
+  "allowed_origins": [
+    "https://kapi.kakao.com"
+  ],
+  "auth_header": "Authorization",
+  "auth_prefix": "KakaoAK ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "kakao_talk_channel_get_relationship",
+      "display_name": "Kakao Talk Channel - 단일 사용자 관계 조회",
+      "description": "특정 service user ID와 연결된 Kakao Talk Channel 추가/차단 상태를 조회합니다.",
+      "endpoint": "/v2/api/talk/channels",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
+      },
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "target_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "서비스 사용자 ID"
+          },
+          "channel_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "선택: 조회할 Kakao Talk Channel profile ID 목록. 생략하면 연결된 모든 채널을 조회합니다."
+          },
+          "channel_id_type": {
+            "type": "string",
+            "const": "channel_public_id",
+            "default": "channel_public_id",
+            "description": "Kakao가 요구하는 채널 ID 타입"
+          },
+          "target_id_type": {
+            "type": "string",
+            "const": "user_id",
+            "default": "user_id",
+            "description": "Kakao가 요구하는 사용자 ID 타입"
+          }
+        },
+        "required": [
+          "target_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "target_id_type": "${inputs.target_id_type}",
+        "target_id": "${inputs.target_id}",
+        "channel_id_type": "${inputs.channel_id_type}",
+        "channel_ids": "${inputs.channel_ids}"
+      },
+      "query_param_serializers": {
+        "channel_ids": {
+          "mode": "join",
+          "separator": ","
+        }
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 100000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      },
+      "content_type": "application/x-www-form-urlencoded;charset=utf-8"
+    },
+    {
+      "name": "kakao_talk_channel_get_relationships",
+      "display_name": "Kakao Talk Channel - 다중 사용자 관계 조회",
+      "description": "최대 200개의 service user ID와 Kakao Talk Channel 관계를 일괄 조회합니다. 조회에 실패한 사용자는 HTTP 200 응답에서 누락될 수 있습니다.",
+      "endpoint": "/v2/api/talk/channels/multi",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
+      },
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "조회할 서비스 사용자 ID 목록. 요청당 최대 200명입니다."
+          },
+          "channel_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "선택: 조회할 Kakao Talk Channel profile ID 목록."
+          },
+          "channel_id_type": {
+            "type": "string",
+            "const": "channel_public_id",
+            "default": "channel_public_id",
+            "description": "Kakao가 요구하는 채널 ID 타입"
+          },
+          "target_id_type": {
+            "type": "string",
+            "const": "user_id",
+            "default": "user_id",
+            "description": "Kakao가 요구하는 사용자 ID 타입"
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "target_id_type": "${inputs.target_id_type}",
+        "target_ids": "${inputs.target_ids}",
+        "channel_id_type": "${inputs.channel_id_type}",
+        "channel_ids": "${inputs.channel_ids}"
+      },
+      "query_param_serializers": {
+        "target_ids": {
+          "mode": "join",
+          "separator": ","
+        },
+        "channel_ids": {
+          "mode": "join",
+          "separator": ","
+        }
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "moderate",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_items": 200,
+        "max_chars": 200000,
+        "partial_success": {
+          "expected": {
+            "source": "input_count",
+            "path": "$.target_ids"
+          },
+          "actual": {
+            "source": "response_count",
+            "path": "$"
+          }
+        }
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      },
+      "content_type": "application/x-www-form-urlencoded;charset=utf-8"
+    },
+    {
+      "name": "kakao_talk_channel_create_customer_file",
+      "display_name": "Kakao Talk Channel - 고객 파일 생성",
+      "description": "공식 Kakao 고객 정보 키/타입 규칙을 따르는 최대 30개 항목의 고객 파일을 생성합니다. 생성한 schema는 이후 변경할 수 없습니다.",
+      "endpoint": "/v1/talkchannel/create/target_user_file",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "channel_public_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kakao Talk Channel profile ID"
+          },
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "생성할 고객 파일 이름"
+          },
+          "schema": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 30,
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "enum": [
+                  "앱유저아이디",
+                  "전화번호"
+                ]
+              }
+            },
+            "properties": {
+              "생년월일": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "국가": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "지역": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "성별": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "연령": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "구매금액": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "포인트": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "가입일": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "최근 구매일": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              },
+              "응모일": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ],
+                "description": "Kakao 지원 키의 값 타입"
+              }
+            },
+            "additionalProperties": {
+              "type": "string",
+              "const": "number"
+            },
+            "description": "지원 한글 키는 string 또는 number, 새 키는 number만 허용됩니다. 예약 키 앱유저아이디/전화번호는 사용할 수 없습니다."
+          }
+        },
+        "required": [
+          "channel_public_id",
+          "file_name",
+          "schema"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "channel_public_id": "${inputs.channel_public_id}",
+        "file_name": "${inputs.file_name}",
+        "schema": "${inputs.schema}"
+      },
+      "safety": {
+        "effect": "create",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 10000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "kakao_talk_channel_list_customer_files",
+      "display_name": "Kakao Talk Channel - 고객 파일 목록",
+      "description": "채널에 등록된 고객 파일과 사용 가능/사용 중 슬롯 수를 조회합니다.",
+      "endpoint": "/v1/talkchannel/target_user_file",
+      "method": "GET",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8"
+      },
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "channel_public_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kakao Talk Channel profile ID"
+          }
+        },
+        "required": [
+          "channel_public_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": {
+        "channel_public_id": "${inputs.channel_public_id}"
+      },
+      "safety": {
+        "effect": "read",
+        "risk_level": "safe",
+        "requires_confirmation": false,
+        "idempotency": "not_applicable",
+        "audit_receipt": false
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 100000
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      },
+      "content_type": "application/x-www-form-urlencoded;charset=utf-8"
+    },
+    {
+      "name": "kakao_talk_channel_add_target_users",
+      "display_name": "Kakao Talk Channel - 고객 파일 사용자 추가",
+      "description": "고객 파일에 최대 2,000명의 사용자를 추가합니다. 성공 수가 요청 수보다 적으면 reconciliation_required 부분 성공으로 반환됩니다.",
+      "endpoint": "/v1/talkchannel/update/target_users",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "고객 파일 ID"
+          },
+          "channel_public_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kakao Talk Channel profile ID"
+          },
+          "user_type": {
+            "type": "string",
+            "enum": [
+              "app",
+              "phone"
+            ],
+            "description": "사용자 식별 타입"
+          },
+          "users": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "description": "고객 파일에 미리 정의된 schema와 일치하는 키-값 객체. Number 또는 String 값이 가능하지만, String은 Kakao Talk Channel Partner Center 공지의 지정 문자열과 변환 형식을 따라야 합니다."
+                }
+              },
+              "required": [
+                "id",
+                "field"
+              ],
+              "additionalProperties": false
+            },
+            "description": "추가할 사용자 목록"
+          }
+        },
+        "required": [
+          "file_id",
+          "channel_public_id",
+          "user_type",
+          "users"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "file_id": "${inputs.file_id}",
+        "channel_public_id": "${inputs.channel_public_id}",
+        "user_type": "${inputs.user_type}",
+        "users": "${inputs.users}"
+      },
+      "safety": {
+        "effect": "update",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "provider_json",
+        "allow_full_provider_json": true,
+        "max_chars": 10000,
+        "partial_success": {
+          "expected": {
+            "source": "input_count",
+            "path": "$.users"
+          },
+          "actual": {
+            "source": "response_value",
+            "path": "$.success_count"
+          }
+        }
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    },
+    {
+      "name": "kakao_talk_channel_delete_target_users",
+      "display_name": "Kakao Talk Channel - 고객 파일 사용자 삭제",
+      "description": "고객 파일에서 사용자를 삭제합니다. 성공 응답은 HTTP 200 빈 본문이며 모호한 실패 후 자동 재시도하지 않습니다.",
+      "endpoint": "/v1/talkchannel/delete/target_users",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "고객 파일 ID"
+          },
+          "channel_public_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kakao Talk Channel profile ID"
+          },
+          "user_type": {
+            "type": "string",
+            "enum": [
+              "app",
+              "phone"
+            ],
+            "description": "사용자 식별 타입"
+          },
+          "user_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "삭제할 사용자 ID 목록"
+          }
+        },
+        "required": [
+          "file_id",
+          "channel_public_id",
+          "user_type",
+          "user_ids"
+        ],
+        "additionalProperties": false
+      },
+      "body_template": {
+        "file_id": "${inputs.file_id}",
+        "channel_public_id": "${inputs.channel_public_id}",
+        "user_type": "${inputs.user_type}",
+        "user_ids": "${inputs.user_ids}"
+      },
+      "safety": {
+        "effect": "delete",
+        "risk_level": "high",
+        "requires_confirmation": true,
+        "idempotency": "verified_exception",
+        "audit_receipt": true
+      },
+      "output": {
+        "mode": "empty_success"
+      },
+      "error": {
+        "mode": "http_status"
+      },
+      "pagination": {
+        "mode": "none"
+      }
+    }
+  ],
+  "content_type": "application/json"
+}

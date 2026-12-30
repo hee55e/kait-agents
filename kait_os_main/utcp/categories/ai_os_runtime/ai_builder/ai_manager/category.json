@@ -1,0 +1,13 @@
+{
+  "name": "ai_manager",
+  "display_name": "AI Manager",
+  "description": "Canonical native AI assembly and lifecycle planning surface. Runtime mutations remain guarded by persisted plans and current owner services.",
+  "icon_url": "/tool-icons/profile/category.svg",
+  "tags": [
+    "ai_manager",
+    "ai_builder",
+    "assembly",
+    "lifecycle",
+    "owner_scoped"
+  ]
+}

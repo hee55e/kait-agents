@@ -1,0 +1,151 @@
+{
+  "name": "chat_send_message",
+  "display_name": "Chat Send Message",
+  "description": "Send message to Slack channel. Requires Slack bot scope chat:write.",
+  "version": "1.0.0",
+  "category": "work_assistant/communication",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "SLACK_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://slack.com/api/chat.postMessage",
+    "treat_ok_false_as_error": true,
+    "error_status_map": {
+      "missing_scope": 403,
+      "not_authed": 401,
+      "invalid_auth": 401
+    },
+    "api_error_hints": {
+      "missing_scope": "Reinstall/reconnect Slack app with chat:write scope, then retry.",
+      "not_authed": "Reconnect Slack account/token and retry.",
+      "invalid_auth": "Regenerate Slack token and reconnect."
+    },
+    "headers": {
+      "Authorization": "Bearer ${env.SLACK_BOT_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "channel": "${inputs.channel_id}",
+      "text": "${inputs.text}",
+      "thread_ts": "${inputs.thread_ts}",
+      "unfurl_links": "${inputs.unfurl_links}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      },
+      "thread_ts": {
+        "type": "string"
+      },
+      "unfurl_links": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "channel_id",
+      "text"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "message": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "slack"
+  ],
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed",
+    "required_scopes": [
+      "chat:write"
+    ],
+    "scope_preflight": {
+      "provider": "slack",
+      "probe_url": "https://slack.com/api/auth.test"
+    }
+  }
+}

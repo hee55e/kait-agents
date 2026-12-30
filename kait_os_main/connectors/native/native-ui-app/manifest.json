@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-ui-app",
+  "display_name": "UI App",
+  "description": "Create, iterate, inspect, capture, and export versioned interactive UI previews, design mockups, and prototype apps.",
+  "icon_url": "/connector-icons/native/native-ui-app.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "visualize",
+      "ui_app",
+      "manage_app",
+      "list_artifacts",
+      "list_app_versions",
+      "get_app_version",
+      "restore_app_version"
+    ],
+    "capabilities": [
+      "visualize.inline_html",
+      "ui_app.manage",
+      "ui_app.list",
+      "ui_app.version.list",
+      "ui_app.version.get",
+      "ui_app.version.restore",
+      "ui_app.screenshot",
+      "ui_app.export",
+      "ui_app.visual_preview"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "visualize_facade_with_versioned_ui_app",
+      "summary": "Visualize is the ephemeral one-field HTML render facade; UI App remains the versioned visual-prototyping surface over the existing viewport App registry and promotes managed media into durable content-addressed dependencies before persistence.",
+      "actions": [
+        {
+          "id": "ui_app",
+          "tool": "ui_app",
+          "label": "UI App",
+          "description": "List, create, update, patch, delete, inspect versions, restore, capture explicit rendered-pixel evidence, and export persistent interactive UI previews through one action surface. Successful manage results render inline; avoid screenshot-driven validation loops and use screenshot only when pixel evidence is actually required.",
+          "risk": "action-specific",
+          "presentation": "primary"
+        },
+        {
+          "id": "visualize",
+          "tool": "visualize",
+          "label": "Visualize",
+          "description": "Render one HTML document or fragment immediately as an inline visual without exposing app lifecycle controls.",
+          "risk": "sandboxed-render",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "compatibility-manuals",
+          "label": "Compatibility App tools",
+          "collapsed": true,
+          "tools": [
+            "manage_app",
+            "list_artifacts",
+            "list_app_versions",
+            "get_app_version",
+            "restore_app_version"
+          ],
+          "description": "Granular manuals retained for compatibility and parity verification; new callers should prefer ui_app(action=...)."
+        },
+        {
+          "id": "authority-boundary",
+          "label": "Authority boundary",
+          "collapsed": true,
+          "tools": [
+            "visualize",
+            "ui_app"
+          ],
+          "description": "The existing viewport App handler and ViewportAppRegistry remain the rendering, namespace, locking, validation, persistence, and version-history SSOT; Visualize creates and removes only an ephemeral artifact around that pipeline."
+        }
+      ],
+      "policy_surfaces": [
+        "visualize.ephemeral_render",
+        "ui_app.read_actions",
+        "ui_app.mutation_actions",
+        "ui_app.session_namespace",
+        "ui_app.version_history",
+        "ui_app.durable_asset_dependencies",
+        "ui_app.rendered_pixel_capture",
+        "ui_app.source_export",
+        "tool_execution_gate"
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "type_name": "content",
+  "version": "1.0.0",
+  "category": "cognitive",
+
+  "description": "LLM response text content (main AI output)",
+
+  "schema": {
+    "type": "object",
+    "required": ["content"],
+    "properties": {
+      "content": {
+        "type": "string",
+        "description": "Markdown-formatted text content"
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": true,
+      "configurable": false,
+      "description": "Content is always persisted as it forms the conversation history"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "llm_token",
+      "chunk_mode": "append"
+    }
+  },
+
+  "style": {
+    "preset": "content",
+    "overridable": []
+  },
+
+  "frontend": {
+    "default_template": "markdown",
+    "available_templates": ["markdown"],
+    "template_hints": {
+      "markdown": "Rich markdown rendering with syntax highlighting"
+    }
+  }
+}

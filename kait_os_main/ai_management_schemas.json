@@ -1,0 +1,607 @@
+{
+  "AIInstanceUpdate": {
+    "additionalProperties": false,
+    "description": "AI Instance 부분 업데이트용 스키마 - 모든 필드 Optional",
+    "properties": {
+      "category": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Intelligence Taxonomy 카테고리",
+        "title": "Category"
+      },
+      "cognitive_pipeline": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cognitive Pipeline"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "maxLength": 20000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "motion_avatar": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "AI Instance resident sprite atlas display payload",
+        "title": "Motion Avatar"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "profile_image_url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "AI Instance 프로필 이미지 (URL 또는 base64 data URL)",
+        "title": "Profile Image Url"
+      },
+      "profile_image_urls": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "AI Instance ordered profile image gallery (max 5)",
+        "title": "Profile Image Urls"
+      },
+      "purpose": {
+        "anyOf": [
+          {
+            "maxLength": 8000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "AI 조직 내 존재 목적 및 협업/라우팅 힌트",
+        "title": "Purpose"
+      }
+    },
+    "title": "AIInstanceUpdate",
+    "type": "object"
+  },
+  "ContextFilterCreate": {
+    "additionalProperties": false,
+    "description": "컨텍스트 필터 생성 요청",
+    "properties": {
+      "config": {
+        "additionalProperties": true,
+        "default": {},
+        "title": "Config",
+        "type": "object"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "filter_type": {
+        "minLength": 1,
+        "title": "Filter Type",
+        "type": "string"
+      },
+      "name": {
+        "minLength": 1,
+        "title": "Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "filter_type"
+    ],
+    "title": "ContextFilterCreate",
+    "type": "object"
+  },
+  "ContextFilterUpdate": {
+    "additionalProperties": false,
+    "description": "컨텍스트 필터 수정 요청",
+    "properties": {
+      "config": {
+        "additionalProperties": true,
+        "default": {},
+        "title": "Config",
+        "type": "object"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "filter_type": {
+        "minLength": 1,
+        "title": "Filter Type",
+        "type": "string"
+      },
+      "name": {
+        "minLength": 1,
+        "title": "Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "filter_type"
+    ],
+    "title": "ContextFilterUpdate",
+    "type": "object"
+  },
+  "NeuralImprintCreate": {
+    "additionalProperties": false,
+    "description": "Neural Imprint 생성 요청",
+    "properties": {
+      "content": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Content"
+      },
+      "context_projection": {
+        "default": "index",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "title": "Context Projection",
+        "type": "string"
+      },
+      "imprint_metadata": {
+        "additionalProperties": true,
+        "title": "Imprint Metadata",
+        "type": "object"
+      },
+      "imprint_type": {
+        "title": "Imprint Type",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "processor_id": {
+        "anyOf": [
+          {
+            "format": "uuid",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Processor Id"
+      }
+    },
+    "required": [
+      "imprint_type",
+      "name"
+    ],
+    "title": "NeuralImprintCreate",
+    "type": "object"
+  },
+  "NeuralImprintUpdate": {
+    "additionalProperties": false,
+    "description": "Neural Imprint 수정 요청",
+    "properties": {
+      "content": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Content"
+      },
+      "context_projection": {
+        "anyOf": [
+          {
+            "enum": [
+              "content",
+              "index",
+              "none"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Context Projection"
+      },
+      "imprint_metadata": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Imprint Metadata"
+      },
+      "imprint_type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Imprint Type"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      }
+    },
+    "title": "NeuralImprintUpdate",
+    "type": "object"
+  },
+  "ProcessorUnitCreate": {
+    "$defs": {
+      "PerceptionConfig": {
+        "description": "인식 설정",
+        "properties": {
+          "history_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "History Limit"
+          },
+          "include_full_documents": {
+            "default": true,
+            "title": "Include Full Documents",
+            "type": "boolean"
+          },
+          "perception_pipeline_enabled": {
+            "default": true,
+            "title": "Perception Pipeline Enabled",
+            "type": "boolean"
+          }
+        },
+        "title": "PerceptionConfig",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "ProcessorUnit 생성 요청",
+    "properties": {
+      "allowed_tools": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Allowed Tools",
+        "type": "array"
+      },
+      "category": {
+        "default": "_uncategorized",
+        "description": "Intelligence Taxonomy 카테고리",
+        "title": "Category",
+        "type": "string"
+      },
+      "config": {
+        "additionalProperties": true,
+        "default": {},
+        "title": "Config",
+        "type": "object"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "exclude_from_final_context": {
+        "default": false,
+        "description": "True일 경우, 이 프로세서의 출력은 UI에만 표시되고 최종 응답 컨텍스트에서 제외됨",
+        "title": "Exclude From Final Context",
+        "type": "boolean"
+      },
+      "name": {
+        "minLength": 1,
+        "title": "Name",
+        "type": "string"
+      },
+      "perception_config": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PerceptionConfig"
+          },
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Perception Config"
+      },
+      "perception_pipeline": {
+        "default": [],
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": "Perception Pipeline",
+        "type": "array"
+      },
+      "processor_type": {
+        "minLength": 1,
+        "title": "Processor Type",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "processor_type"
+    ],
+    "title": "ProcessorUnitCreate",
+    "type": "object"
+  },
+  "ProcessorUnitUpdate": {
+    "$defs": {
+      "PerceptionConfig": {
+        "description": "인식 설정",
+        "properties": {
+          "history_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "History Limit"
+          },
+          "include_full_documents": {
+            "default": true,
+            "title": "Include Full Documents",
+            "type": "boolean"
+          },
+          "perception_pipeline_enabled": {
+            "default": true,
+            "title": "Perception Pipeline Enabled",
+            "type": "boolean"
+          }
+        },
+        "title": "PerceptionConfig",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "ProcessorUnit 업데이트 요청",
+    "properties": {
+      "allowed_tools": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Allowed Tools"
+      },
+      "category": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Category"
+      },
+      "config": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Config"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "exclude_from_final_context": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Exclude From Final Context"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "perception_config": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PerceptionConfig"
+          },
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Perception Config"
+      },
+      "perception_pipeline": {
+        "anyOf": [
+          {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Perception Pipeline"
+      },
+      "processor_type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Processor Type"
+      }
+    },
+    "title": "ProcessorUnitUpdate",
+    "type": "object"
+  }
+}

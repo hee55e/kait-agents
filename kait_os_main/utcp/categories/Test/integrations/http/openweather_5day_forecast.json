@@ -1,0 +1,88 @@
+{
+  "name": "openweather_5day_forecast",
+  "display_name": "OpenWeather 5 Day Forecast",
+  "description": "Get 5-day / 3-hour forecast data by city using OpenWeather forecast endpoint.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "weather",
+    "openweather",
+    "forecast",
+    "timeseries"
+  ],
+  "icon_url": "https://openweathermap.org/favicon.ico",
+  "env_keys": [
+    "OPENWEATHER_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url": "https://api.openweathermap.org/data/2.5/forecast",
+    "method": "GET",
+    "query_params": {
+      "q": "${inputs.city}",
+      "appid": "${env.OPENWEATHER_API_KEY}",
+      "units": "${inputs.units}",
+      "lang": "${inputs.lang}",
+      "cnt": "${inputs.count}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City query (e.g., Busan,KR)"
+      },
+      "units": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "metric",
+          "imperial"
+        ],
+        "default": "metric",
+        "description": "Unit system"
+      },
+      "lang": {
+        "type": "string",
+        "default": "en",
+        "description": "Language code"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 40,
+        "default": 16,
+        "description": "Number of 3-hour forecast entries"
+      }
+    },
+    "required": [
+      "city"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Forecast entries"
+      },
+      "city": {
+        "type": "object",
+        "description": "City metadata"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "5 day forecast for New York",
+      "input": {
+        "city": "New York,US",
+        "count": 20
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "base_url": "https://ark.ap-southeast.bytepluses.com",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "tools": [
+    "byteplus_modelark_generate_image",
+    "byteplus_modelark_create_video_task",
+    "byteplus_modelark_get_video_task",
+    "byteplus_modelark_cancel_video_task",
+    "byteplus_modelark_wait_video_task"
+  ]
+}

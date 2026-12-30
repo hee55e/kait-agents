@@ -1,0 +1,83 @@
+{
+  "name": "discord_api_send_message",
+  "display_name": "Discord API Send Message",
+  "description": "Send a message to a Discord channel via REST API.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "discord",
+    "message",
+    "channel",
+    "community"
+  ],
+  "icon_url": "/tool-icons/external/discord.svg",
+  "env_keys": [
+    "DISCORD_BOT_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/channels/{channel_id}/messages",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_BOT_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "content": "${inputs.content}",
+      "tts": "${inputs.tts}",
+      "flags": "${inputs.flags}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "description": "Discord channel ID"
+      },
+      "content": {
+        "type": "string",
+        "description": "Message content"
+      },
+      "tts": {
+        "type": "boolean",
+        "default": false,
+        "description": "Use text-to-speech"
+      },
+      "flags": {
+        "type": "integer",
+        "description": "Message flags"
+      }
+    },
+    "required": [
+      "channel_id",
+      "content"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "channel_id": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      },
+      "timestamp": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Send plain message",
+      "input": {
+        "channel_id": "123456789012345678",
+        "content": "Deployment has been completed."
+      }
+    }
+  ]
+}

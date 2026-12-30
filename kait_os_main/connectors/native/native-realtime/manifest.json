@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-realtime",
+  "display_name": "실시간 활동",
+  "description": "전역 실시간 활동 구독/알림 정책",
+  "icon_url": "/connector-icons/native/native-realtime.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "realtime",
+    "utcp_categories": [],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "owner_backed_runtime_surface",
+      "summary": "Realtime Activity is a Studio subscription and notification-policy surface; the frontend runtime owns activation and no backend UTCP action is implied.",
+      "actions": [
+        {
+          "id": "configure-realtime-activity",
+          "label": "Configure realtime activity",
+          "description": "Configure global realtime subscriptions, activity visibility, and notification policy through the Studio realtime connector runtime.",
+          "execution_owner": "kait_studio/src/components/connectors/RealtimeConnectorPanel.tsx + kait_studio/src/services/realtimeActivityConfig.ts + kait_studio/src/services/realtimeActivityConnector.ts",
+          "risk": "low",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "realtime.activity_subscriptions",
+        "realtime.activity_visibility",
+        "realtime.notification_policy"
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "name": "AI Active Work Index Filter",
+  "author": "KAIT System",
+  "version": "1.1.0",
+  "description": "Projects a bounded read-only index of active work for the same user and AI across sessions beside the current input.",
+  "entry_point": "ai_active_work_index_filter.py",
+  "class_name": "AIActiveWorkIndexFilter",
+  "filter_type": "ai_active_work_index",
+  "recommended": false,
+
+  "selection_policy": "selectable",
+  "output_type": "late_context_parts",
+  "icon": "activity",
+  "tags": [
+    "active-work",
+    "cross-session",
+    "continuity",
+    "late-context"
+  ],
+  "features": [
+    "same-user and same-AI scope",
+    "active ExecutionState aggregation",
+    "selector-aware PlanningScope projection",
+    "compact active-plan title and progress",
+    "current-session distinction",
+    "bounded allowlisted output"
+  ],
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "custom",
+    "params": [
+      "db_session",
+      "pipeline_state",
+      "user_id",
+      "session_id",
+      "ai_instance_id",
+      "config"
+    ],
+    "config_source": "processor.config.ai_active_work_index_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "strict",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": false
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "user_id",
+      "ai_instance_id",
+      "session_id"
+    ],
+    "cache_scope": "volatile_runtime"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Bounds for the selected active-work projection. The filter remains read-only and does not own task lifecycle state.",
+    "properties": {
+      "max_sessions": {
+        "type": "integer",
+        "default": 8,
+        "minimum": 1,
+        "maximum": 12
+      },
+      "execution_source_limit": {
+        "type": "integer",
+        "default": 32,
+        "minimum": 8,
+        "maximum": 128
+      },
+      "planning_scope_source_limit": {
+        "type": "integer",
+        "default": 96,
+        "minimum": 16,
+        "maximum": 256
+      },
+      "include_request_preview": {
+        "type": "boolean",
+        "default": true
+      },
+      "session_name_max_chars": {
+        "type": "integer",
+        "default": 120,
+        "minimum": 40,
+        "maximum": 200
+      },
+      "request_preview_max_chars": {
+        "type": "integer",
+        "default": 140,
+        "minimum": 40,
+        "maximum": 240
+      },
+      "current_step_max_chars": {
+        "type": "integer",
+        "default": 240,
+        "minimum": 80,
+        "maximum": 360
+      },
+      "max_rendered_chars": {
+        "type": "integer",
+        "default": 4000,
+        "minimum": 1000,
+        "maximum": 12000
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "<ai_active_work_index>"
+    ],
+    "description": "One ordered late-context section. Active plans render as a compact plan title plus progress; sessions without a titled plan retain the session name and optional sanitized request preview/current step."
+  },
+  "note": "This filter is a volatile committed-state read model. It does not query conversation history, expose raw tool output, mutate stale rows, or replace ExecutionState/PlanningScope/ChatSession authority.",
+  "materialized_projection": {
+    "enabled": false
+  }
+}

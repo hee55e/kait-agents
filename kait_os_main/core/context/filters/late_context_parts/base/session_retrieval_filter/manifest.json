@@ -1,0 +1,133 @@
+{
+  "name": "Session Retrieval Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "Retrieves query-relevant turns from the user's past conversation sessions and projects them beside the current user input, so recall spans every session rather than only the live one.",
+  "entry_point": "session_retrieval_filter.py",
+  "class_name": "SessionRetrievalFilter",
+  "filter_type": "session_retrieval",
+  "recommended": false,
+
+  "selection_policy": "selectable",
+  "output_type": "late_context_parts",
+  "icon": "history",
+  "tags": [
+    "memory",
+    "session",
+    "conversation",
+    "retrieval",
+    "cross-session",
+    "late-context"
+  ],
+  "features": [
+    "query-sensitive cross-session conversation recall",
+    "current session excluded by default to avoid duplicating chat history",
+    "input-adjacent late-context projection",
+    "shared retrieval preset and truncation contract with corpus retrieval",
+    "unexpected provider and database failures propagate to ContextBuilder policy"
+  ],
+  "config": {},
+  "dependencies": [],
+  "apply_signature": {
+    "type": "configurable",
+    "config_source": "processor.config.session_retrieval_filter"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "strict",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": false
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "user_id",
+      "session_id",
+      "current_input",
+      "original_user_input",
+      "user_message",
+      "processor_config_fingerprint"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "Settings for the explicitly selected past-session retrieval lane. Selection is owned by ProcessorUnit.perception_pipeline, not by stable Corpus settings.",
+    "properties": {
+      "rag_preset": {
+        "type": "string",
+        "ui_type": "button_group",
+        "label": "RAG 강도",
+        "enum": [
+          "off",
+          "low",
+          "medium",
+          "high",
+          "unlimited"
+        ],
+        "default": "medium",
+        "helper": "Controls search strength after this LATE CONTEXT filter is selected. Off makes the selected filter a no-op; it does not control selection."
+      },
+      "top_k": {
+        "type": "integer",
+        "label": "검색 결과 수",
+        "description": "Preset 기본값을 덮어쓸 최대 결과 수 (0 = preset 기본값)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "max_tokens": {
+        "type": "integer",
+        "label": "최대 토큰",
+        "description": "Preset 기본값을 덮어쓸 출력 예산 (0 = preset 기본값, -1 = 제한 없음)",
+        "default": 0,
+        "minimum": -1
+      },
+      "exclude_current_session": {
+        "type": "boolean",
+        "label": "현재 세션 제외",
+        "description": "현재 대화는 chat history로 이미 제공되므로 기본값으로 제외합니다. 끄면 현재 세션 결과도 회상에 포함됩니다.",
+        "default": true
+      }
+    }
+  },
+  "output_format": {
+    "sections": [
+      "[Recalled Past Conversation (Cross-Session Search)]"
+    ],
+    "description": "One ordered late-context section containing relevant turns recalled from the user's other sessions."
+  },
+  "note": "This filter can run without the corpus retrieval filter and without the stable corpus filter. It performs no session_id restriction by default: chat history already carries the live session, so the lane's value is recall of sessions that are no longer in context. Legacy processor.config tuning is never read because no legacy session lane existed.",
+  "materialized_projection": {
+    "enabled": true,
+    "revision_dependencies": [
+      "session_turn_search_revision"
+    ],
+    "identity_dependencies": [
+      "processor_id",
+      "user_id"
+    ],
+    "query_dependencies": [
+      "current_input",
+      "original_user_input",
+      "user_message"
+    ],
+    "projection_dependencies": [
+      "processor_config_fingerprint"
+    ],
+    "materializer_version": "session-retrieval-filter-v1",
+    "cache_scope": "run_cache",
+    "budget": {
+      "max_tokens": null,
+      "overflow": "truncate_middle",
+      "chars_per_token": 4
+    }
+  }
+}

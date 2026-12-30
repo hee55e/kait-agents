@@ -1,0 +1,103 @@
+{
+  "name": "ffmpeg_trim",
+  "display_name": "FFmpeg Trim/Cut",
+  "description": "Trim/cut video to extract a specific portion.\n\nSpecify start time and duration to extract.\nUses stream copy by default (fast, no re-encoding).\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "video",
+    "trim",
+    "cut",
+    "clip",
+    "extract"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -ss {start} -i {input} -t {duration} {codec_args} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output video file path"
+      },
+      "start": {
+        "type": "string",
+        "description": "Start time (HH:MM:SS or seconds)",
+        "default": "00:00:00"
+      },
+      "duration": {
+        "type": "string",
+        "description": "Duration to extract (HH:MM:SS or seconds)"
+      },
+      "codec_args": {
+        "type": "string",
+        "description": "Codec arguments (-c copy for fast copy, or re-encode options)",
+        "default": "-c copy"
+      }
+    },
+    "required": [
+      "input",
+      "output",
+      "duration"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Extract 30 seconds from start",
+      "input": {
+        "input": "C:/Videos/long_video.mp4",
+        "output": "C:/Videos/clip.mp4",
+        "start": "00:00:00",
+        "duration": "00:00:30"
+      }
+    },
+    {
+      "name": "Extract 1 minute from middle",
+      "input": {
+        "input": "C:/Videos/movie.mp4",
+        "output": "C:/Videos/scene.mp4",
+        "start": "00:15:00",
+        "duration": "00:01:00"
+      }
+    },
+    {
+      "name": "Trim with re-encoding (more accurate cuts)",
+      "input": {
+        "input": "C:/Videos/input.mp4",
+        "output": "C:/Videos/precise_clip.mp4",
+        "start": "00:05:30",
+        "duration": "00:00:45",
+        "codec_args": "-c:v libx264 -c:a aac"
+      }
+    }
+  ]
+}

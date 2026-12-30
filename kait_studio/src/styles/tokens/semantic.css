@@ -1,0 +1,805 @@
+:root {
+
+   /* Dark baseline inherits from palette to avoid a second color source. */
+   --kait-bg-base: var(--color-base);
+   --kait-bg-panel: var(--color-crust);
+   --kait-bg-card: var(--color-surface-0);
+   --kait-border-subtle: color-mix(in oklab, var(--color-panel-border) 88%, transparent);
+   --kait-text-primary: var(--color-text);
+   --kait-text-secondary: var(--color-subtext-0);
+   --kait-brand-primary: var(--accent-primary);
+   --kait-brand-glow: oklch(from var(--accent-primary) l c h / 0.12);
+   --kait-shadow-panel: 0 12px 32px oklch(0 0 0 / 0.34);
+   --kait-shadow-card-hover: 0 0 0 1px oklch(from var(--accent-primary) l c h / 0.12),
+      0 12px 28px oklch(from var(--accent-primary) l c h / 0.08);
+   --kait-radius-panel: 16px;
+   --kait-radius-card: 12px;
+   --kait-motion-duration: 0.2s;
+   --kait-motion-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+   /* Accent Presets - Dark theme defaults */
+   --accent-preset-blue-primary: oklch(0.623 0.185 259.7);
+   --accent-preset-blue-hover: oklch(0.553 0.185 259.7);
+   --accent-preset-sky-primary: oklch(0.685 0.145 236.6);
+   --accent-preset-sky-hover: oklch(0.615 0.145 236.6);
+   --accent-preset-cyan-primary: oklch(0.715 0.124 213.9);
+   --accent-preset-cyan-hover: oklch(0.645 0.124 213.9);
+   --accent-preset-teal-primary: oklch(0.704 0.123 181.0);
+   --accent-preset-teal-hover: oklch(0.634 0.123 181.0);
+   --accent-preset-emerald-primary: oklch(0.696 0.150 161.4);
+   --accent-preset-emerald-hover: oklch(0.626 0.150 161.4);
+   --accent-preset-lime-primary: oklch(0.768 0.205 130.6);
+   --accent-preset-lime-hover: oklch(0.698 0.205 130.6);
+   --accent-preset-gold-primary: oklch(0.795 0.159 86.0);
+   --accent-preset-gold-hover: oklch(0.725 0.159 86.0);
+   --accent-preset-amber-primary: oklch(0.769 0.161 69.6);
+   --accent-preset-amber-hover: oklch(0.699 0.161 69.6);
+   --accent-preset-orange-primary: oklch(0.705 0.182 46.3);
+   --accent-preset-orange-hover: oklch(0.635 0.182 46.3);
+   --accent-preset-red-primary: oklch(0.637 0.205 23.5);
+   --accent-preset-red-hover: oklch(0.567 0.205 23.5);
+   --accent-preset-rose-primary: oklch(0.645 0.214 14.6);
+   --accent-preset-rose-hover: oklch(0.575 0.214 14.6);
+   --accent-preset-pink-primary: oklch(0.656 0.213 352.6);
+   --accent-preset-pink-hover: oklch(0.586 0.213 352.6);
+   --accent-preset-fuchsia-primary: oklch(0.667 0.262 321.4);
+   --accent-preset-fuchsia-hover: oklch(0.597 0.262 321.4);
+   --accent-preset-purple-primary: oklch(0.606 0.219 292.8);
+   --accent-preset-purple-hover: oklch(0.536 0.219 292.8);
+   --accent-preset-violet-primary: oklch(0.541 0.247 293.0);
+   --accent-preset-violet-hover: oklch(0.471 0.247 293.0);
+   --accent-preset-indigo-primary: oklch(0.585 0.202 277.2);
+   --accent-preset-indigo-hover: oklch(0.515 0.202 277.2);
+   --accent-preset-slate-primary: oklch(0.554 0.040 257.4);
+   --accent-preset-slate-hover: oklch(0.484 0.040 257.4);
+   /* Neutral accent — foreground emphasis (near-white in dark) for focus rings /
+      active glyphs. Passive surfaces are pinned neutral in the block at file end. */
+   --accent-preset-neutral-primary: oklch(0.900 0 0);
+   --accent-preset-neutral-hover: oklch(0.820 0 0);
+
+   /* Script Node - Terminal Surface (Minimal Black) */
+   --script-node-bg: oklch(0.185 0.005 285);
+   --script-node-header: oklch(0.225 0.005 285);
+   --script-node-border: oklch(0.285 0.008 285);
+   --script-node-shadow: 0 2px 8px oklch(0 0 0 / 0.4);
+   --script-node-inset: inset 0 1px 0 oklch(0.875 0.295 155 / 0.05);
+   --script-node-code: oklch(0.705 0.010 285);
+
+   /* ========================================
+     Semantic Tokens (역할 기반)
+     ======================================== */
+
+   /* Background */
+   --bg-primary: var(--kait-bg-base);
+   --bg-secondary: var(--bg-secondary-computed);
+   --bg-secondary-computed: color-mix(in oklab, var(--kait-bg-panel) 94%, var(--kait-bg-base) 6%);
+   --bg-tertiary: var(--kait-bg-card);
+   --bg-elevated: color-mix(in oklab, var(--kait-bg-card) 90%, white 10%);
+   --bg-hover: color-mix(in oklab, var(--kait-bg-card) 82%, white 18%);
+   --bg-active: color-mix(in oklab, var(--kait-bg-card) 72%, white 28%);
+   --workspace-canvas-bg: var(--kait-bg-base);
+
+   /* Border - Dark theme uses glass opacity for premium feel */
+   --border-glass: color-mix(in srgb, var(--color-panel-border) 64%, transparent);
+   /* Base glass border */
+   --border-default: var(--border-glass);
+   --border-subtle: color-mix(in srgb, var(--color-panel-border) 40%, transparent);
+   /* More subtle */
+   --border-strong: color-mix(in srgb, var(--color-panel-border) 100%, transparent);
+   /* Stronger definition */
+
+   /* Interactive - Dynamic OKLCH manipulation */
+   --accent-primary: var(--color-blue);
+   --accent-success: var(--color-green);
+   --accent-warning: var(--color-yellow);
+   --accent-error: var(--color-red);
+
+   /* Dynamic Color Manipulation (OKLCH relative colors) */
+   --accent-hover: oklch(from var(--accent-primary) calc(l + 0.05) c h);
+   --accent-active: oklch(from var(--accent-primary) calc(l - 0.05) c h);
+   --accent-muted: oklch(from var(--accent-primary) l calc(c * 0.3) h / 0.2);
+   --accent-glow: oklch(from var(--accent-primary) l c h / 0.4);
+
+   /* Accent Palette Automation */
+   --accent-palette-surface-soft: color-mix(in srgb, var(--bg-secondary) 90%, var(--accent-primary) 10%);
+   --accent-palette-surface: color-mix(in srgb, var(--bg-secondary) 82%, var(--accent-primary) 18%);
+   --accent-palette-surface-strong: color-mix(in srgb, var(--bg-secondary) 72%, var(--accent-primary) 28%);
+   --accent-palette-border: color-mix(in srgb, var(--color-panel-border) 58%, var(--accent-primary) 42%);
+   --accent-palette-tag-bg: color-mix(in srgb, var(--bg-secondary) 78%, var(--accent-primary) 22%);
+   --accent-palette-tag-border: color-mix(in srgb, var(--color-panel-border) 52%, var(--accent-primary) 48%);
+   --accent-palette-tag-fg: var(--accent-primary);
+   --accent-palette-well: color-mix(in srgb, white 82%, var(--accent-primary) 18%);
+   --accent-palette-support-a: oklch(from var(--accent-primary) calc(l + 0.14) calc(c * 0.62) calc(h + 18));
+   --accent-palette-support-b: oklch(from var(--accent-primary) calc(l + 0.18) calc(c * 0.54) calc(h - 20));
+   --accent-palette-support-a-muted: color-mix(in srgb, var(--bg-secondary) 80%, var(--accent-palette-support-a) 20%);
+   --accent-palette-support-b-muted: color-mix(in srgb, var(--bg-secondary) 82%, var(--accent-palette-support-b) 18%);
+
+   /* Component-specific */
+   --minimap-mask: oklch(from var(--bg-primary) l c h / 0.8);
+   --color-style-gradient-focus-a-x: 50%;
+   --color-style-gradient-focus-a-y: 50%;
+   --color-style-gradient-focus-a-stop: 0%;
+   --color-style-gradient-focus-a-feather-stop: 0%;
+   --color-style-gradient-focus-a-color: transparent;
+   --color-style-gradient-focus-b-x: 50%;
+   --color-style-gradient-focus-b-y: 50%;
+   --color-style-gradient-focus-b-stop: 0%;
+   --color-style-gradient-focus-b-feather-stop: 0%;
+   --color-style-gradient-focus-b-color: transparent;
+   --color-style-gradient-focus-core-blend: 0%;
+   --color-style-gradient-focus-feather-blend: 0%;
+   --color-style-gradient-ambient-soft-blend: 0%;
+   --color-style-gradient-ambient-blend: 0%;
+   --color-style-gradient-ambient-strong-blend: 0%;
+   --color-style-gradient-canvas-angle: 180deg;
+   --color-style-gradient-canvas-mid-stop: 50%;
+   --color-style-gradient-canvas-start: transparent;
+   --color-style-gradient-canvas-mid: transparent;
+   --color-style-gradient-canvas-end: transparent;
+   --color-style-gradient-panel-angle: 145deg;
+   --color-style-gradient-panel-mid-stop: 50%;
+   --color-style-gradient-panel-start: transparent;
+   --color-style-gradient-panel-mid: transparent;
+   --color-style-gradient-panel-end: transparent;
+   --color-style-gradient-chrome-angle: 145deg;
+   --color-style-gradient-chrome-mid-stop: 50%;
+   --color-style-gradient-chrome-start: transparent;
+   --color-style-gradient-chrome-mid: transparent;
+   --color-style-gradient-chrome-end: transparent;
+   --color-style-gradient-structure-canvas:
+      radial-gradient(
+         circle at var(--color-style-gradient-focus-a-x) var(--color-style-gradient-focus-a-y),
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-a-feather-stop),
+         transparent var(--color-style-gradient-focus-a-stop)
+      ),
+      radial-gradient(
+         circle at var(--color-style-gradient-focus-b-x) var(--color-style-gradient-focus-b-y),
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-b-feather-stop),
+         transparent var(--color-style-gradient-focus-b-stop)
+      ),
+      conic-gradient(
+         from var(--color-style-gradient-canvas-angle) at 50% 52%,
+         color-mix(in oklab, var(--color-style-gradient-canvas-start) var(--color-style-gradient-ambient-soft-blend), transparent) 0deg,
+         color-mix(in oklab, var(--color-style-gradient-canvas-mid) var(--color-style-gradient-ambient-blend), transparent) 120deg,
+         color-mix(in oklab, var(--color-style-gradient-canvas-end) var(--color-style-gradient-ambient-strong-blend), transparent) 240deg,
+         color-mix(in oklab, var(--color-style-gradient-canvas-start) var(--color-style-gradient-ambient-soft-blend), transparent) 360deg
+      ),
+      radial-gradient(
+         circle at 50% 52%,
+         var(--color-style-gradient-canvas-start) 0%,
+         var(--color-style-gradient-canvas-mid) var(--color-style-gradient-canvas-mid-stop),
+         var(--color-style-gradient-canvas-end) 100%
+      );
+   --color-style-gradient-structure-panel:
+      radial-gradient(
+         circle at var(--color-style-gradient-focus-a-x) calc(var(--color-style-gradient-focus-a-y) + 10%),
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-a-feather-stop),
+         transparent calc(var(--color-style-gradient-focus-a-stop) + 10%)
+      ),
+      radial-gradient(
+         circle at var(--color-style-gradient-focus-b-x) calc(var(--color-style-gradient-focus-b-y) + 12%),
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-b-feather-stop),
+         transparent calc(var(--color-style-gradient-focus-b-stop) + 12%)
+      ),
+      conic-gradient(
+         from var(--color-style-gradient-panel-angle) at 50% 18%,
+         color-mix(in oklab, var(--color-style-gradient-panel-start) var(--color-style-gradient-ambient-soft-blend), transparent) 0deg,
+         color-mix(in oklab, var(--color-style-gradient-panel-mid) var(--color-style-gradient-ambient-blend), transparent) 120deg,
+         color-mix(in oklab, var(--color-style-gradient-panel-end) var(--color-style-gradient-ambient-strong-blend), transparent) 240deg,
+         color-mix(in oklab, var(--color-style-gradient-panel-start) var(--color-style-gradient-ambient-soft-blend), transparent) 360deg
+      ),
+      radial-gradient(
+         circle at 50% 18%,
+         var(--color-style-gradient-panel-start) 0%,
+         var(--color-style-gradient-panel-mid) var(--color-style-gradient-panel-mid-stop),
+         var(--color-style-gradient-panel-end) 100%
+      );
+   --color-style-gradient-structure-chrome:
+      radial-gradient(
+         circle at calc(var(--color-style-gradient-focus-a-x) - 4%) 50%,
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-a-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-a-feather-stop),
+         transparent calc(var(--color-style-gradient-focus-a-stop) + 4%)
+      ),
+      radial-gradient(
+         circle at calc(var(--color-style-gradient-focus-b-x) + 4%) 45%,
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-core-blend), transparent) 0%,
+         color-mix(in oklab, var(--color-style-gradient-focus-b-color) var(--color-style-gradient-focus-feather-blend), transparent) var(--color-style-gradient-focus-b-feather-stop),
+         transparent calc(var(--color-style-gradient-focus-b-stop) + 4%)
+      ),
+      conic-gradient(
+         from var(--color-style-gradient-chrome-angle) at 50% 50%,
+         color-mix(in oklab, var(--color-style-gradient-chrome-start) var(--color-style-gradient-ambient-soft-blend), transparent) 0deg,
+         color-mix(in oklab, var(--color-style-gradient-chrome-mid) var(--color-style-gradient-ambient-blend), transparent) 120deg,
+         color-mix(in oklab, var(--color-style-gradient-chrome-end) var(--color-style-gradient-ambient-strong-blend), transparent) 240deg,
+         color-mix(in oklab, var(--color-style-gradient-chrome-start) var(--color-style-gradient-ambient-soft-blend), transparent) 360deg
+      ),
+      radial-gradient(
+         circle at 50% 50%,
+         var(--color-style-gradient-chrome-start) 0%,
+         var(--color-style-gradient-chrome-mid) var(--color-style-gradient-chrome-mid-stop),
+         var(--color-style-gradient-chrome-end) 100%
+      );
+   --color-style-canvas-gradient: var(--color-style-gradient-structure-canvas);
+   --color-style-panel-gradient: var(--color-style-gradient-structure-panel);
+   --color-style-chrome-gradient: var(--color-style-gradient-structure-chrome);
+   --color-style-glass-accent-fill:
+      color-mix(in oklab, var(--color-panel-border) 76%, var(--color-overlay-1) 24%);
+   --color-style-glass-accent-fill-hover:
+      color-mix(in oklab, var(--color-panel-border) 70%, var(--color-overlay-1) 30%);
+
+   /* Select arrow (inline SVG with theme color) */
+   --select-arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c7086' d='M3 4.5L6 8l3-3.5H3z'/%3E%3C/svg%3E");
+
+   /* Overlay */
+   --overlay-backdrop: oklch(0 0 0 / 0.5);
+   --overlay-backdrop-heavy: oklch(0 0 0 / 0.6);
+   --shell-spotlight: oklch(from var(--accent-primary) l calc(c * 0.58) h / 0.04);
+   --panel-ambient-shadow: 0 10px 28px oklch(from var(--accent-primary) l calc(c * 0.35) h / 0.05);
+
+   /* ========================================
+     Semantic Colors - Node Types
+     ======================================== */
+   --node-llm: var(--color-purple);
+   --node-tool: var(--color-teal);
+   --node-tool-inline: var(--color-amber);
+   --node-processor: var(--color-slate);
+   --node-api: var(--color-cyan);
+   --node-script: var(--color-green);
+   --node-hitl: var(--color-orange);
+   --node-merge: var(--color-blue);
+   --node-subgraph: var(--color-orange);
+
+   /* Node Background & Border (Solid colors - no blur) */
+   --node-bg: var(--panel-bg);
+   --node-bg-elevated: var(--panel-bg-elevated);
+   --node-border: var(--panel-border);
+   --node-border-subtle: oklch(1 0 0 / 0.06);
+
+   /* Node Meta Marks (entry / output markers) */
+   /* Preset: default (workflow dark baseline) */
+   --node-meta-corner-offset-x: -6px;
+   --node-meta-corner-offset-y: -6px;
+   --node-meta-corner-right-offset-x: -4px;
+   --node-meta-corner-right-offset-y: -4px;
+   --node-meta-inset-offset-x: 8px;
+   --node-meta-inset-offset-y: 8px;
+
+   --node-meta-entry-size: 20px;
+   --node-meta-entry-icon-size: 10px;
+   --node-meta-entry-compact-size: 14px;
+   --node-meta-entry-compact-icon-size: 8px;
+   --node-meta-entry-inline-size: 16px;
+   --node-meta-entry-inline-icon-size: 9px;
+
+   --node-meta-output-size: 18px;
+   --node-meta-output-icon-size: 10px;
+   --node-meta-output-compact-size: 16px;
+   --node-meta-output-compact-icon-size: 9px;
+   --node-meta-output-inline-gap: 4px;
+   --node-meta-output-inline-pad-x: 6px;
+   --node-meta-output-inline-pad-y: 2px;
+
+   /* Node Type Specific Colors */
+   --node-processor-header: var(--color-slate-800);
+   --node-processor-accent: var(--color-slate);
+
+   /* Inline LLM Node - Creative, Brain */
+   --node-llm-header-from: var(--color-purple);
+   --node-llm-header-to: var(--color-blue);
+   --node-llm-gradient: linear-gradient(135deg, var(--color-purple) 0%, var(--color-blue) 100%);
+
+   /* Inline Tool Node - Functional, Compact */
+   --node-tool-header: var(--color-amber);
+   --node-tool-accent: var(--color-teal);
+
+   /* ========================================
+     Semantic Colors - Edge Types
+     ======================================== */
+   --edge-linear: var(--accent-primary);
+   --edge-conditional: var(--color-yellow);
+   --edge-conditional-default: var(--color-red);
+   --edge-parallel: var(--color-green);
+   --edge-selective: var(--color-purple);
+   --edge-cyclic: var(--color-orange);
+   --edge-await: var(--color-teal);
+   --edge-error: var(--color-red);
+
+   /* ========================================
+     Semantic Colors - Categories
+     ======================================== */
+   --category-ai: var(--color-purple);
+   --category-processor: var(--color-blue);
+   --category-tool-custom: var(--color-teal);
+   --category-tool-system: var(--color-green);
+   --category-filter: var(--color-yellow);
+   --category-trigger: var(--color-orange);
+
+   /* ========================================
+     Semantic Colors - Status
+     ======================================== */
+   --status-active: var(--accent-success);
+   --status-pending: var(--color-yellow);
+   --status-error: var(--accent-error);
+
+   /* Status surfaces - theme-aware foregrounds for tinted panels/buttons */
+   --status-warning-surface: color-mix(in oklab, var(--accent-warning) 8%, var(--bg-tertiary) 92%);
+   --status-warning-surface-hover: color-mix(in oklab, var(--accent-warning) 14%, var(--bg-tertiary) 86%);
+   --status-warning-border: color-mix(in oklab, var(--accent-warning) 34%, var(--border-default) 66%);
+   --status-warning-text: color-mix(in oklab, var(--accent-warning) 45%, var(--text-primary) 55%);
+   --status-warning-text-muted: color-mix(in oklab, var(--status-warning-text) 74%, var(--text-muted) 26%);
+   --status-danger-surface: color-mix(in oklab, var(--accent-error) 8%, var(--bg-tertiary) 92%);
+   --status-danger-surface-hover: color-mix(in oklab, var(--accent-error) 14%, var(--bg-tertiary) 86%);
+   --status-danger-border: color-mix(in oklab, var(--accent-error) 34%, var(--border-default) 66%);
+   --status-danger-text: color-mix(in oklab, var(--accent-error) 50%, var(--text-primary) 50%);
+   --status-success-surface: color-mix(in oklab, var(--accent-success) 7%, var(--bg-tertiary) 93%);
+   --status-success-surface-hover: color-mix(in oklab, var(--accent-success) 12%, var(--bg-tertiary) 88%);
+   --status-success-border: color-mix(in oklab, var(--accent-success) 30%, var(--border-default) 70%);
+   --status-success-text: color-mix(in oklab, var(--accent-success) 46%, var(--text-primary) 54%);
+   --status-success-text-muted: color-mix(in oklab, var(--status-success-text) 72%, var(--text-muted) 28%);
+   --status-neutral-surface: color-mix(in oklab, var(--bg-tertiary) 92%, var(--text-muted) 8%);
+   --status-neutral-border: color-mix(in oklab, var(--border-default) 72%, var(--text-muted) 28%);
+   --status-neutral-text: color-mix(in oklab, var(--text-primary) 70%, var(--text-muted) 30%);
+   --status-info-surface: color-mix(in oklab, var(--accent-primary) 7%, var(--bg-tertiary) 93%);
+   --status-info-surface-hover: color-mix(in oklab, var(--accent-primary) 12%, var(--bg-tertiary) 88%);
+   --status-info-border: color-mix(in oklab, var(--accent-primary) 32%, var(--border-default) 68%);
+   --status-info-text: color-mix(in oklab, var(--accent-primary) 46%, var(--text-primary) 54%);
+   --status-info-text-muted: color-mix(in oklab, var(--status-info-text) 72%, var(--text-muted) 28%);
+
+   /* ========================================
+     Semantic Colors - UI Controls (Inputs, Toggles)
+     ======================================== */
+   --control-bg: var(--bg-tertiary);
+   --control-border: var(--color-panel-border);
+   --control-bg-hover: var(--bg-elevated);
+   --control-border-hover: var(--color-overlay-0);
+   --control-bg-active: var(--bg-active);
+   --control-border-active: var(--accent-primary);
+   --control-border-focus: color-mix(in srgb, var(--border-default) 82%, var(--text-primary) 18%);
+   --control-check-bg: var(--accent-primary);
+   --control-check-border: oklch(from var(--accent-primary) calc(l - 0.06) c h);
+   --control-check-fg: oklch(0.985 0 0);
+   --control-check-soft-bg: oklch(from var(--accent-primary) l calc(c * 0.32) h / 0.2);
+   --control-check-soft-border: oklch(from var(--accent-primary) calc(l - 0.04) calc(c * 0.68) h / 0.45);
+   --control-check-soft-fg: oklch(from var(--accent-primary) calc(l + 0.2) calc(c * 0.78) h);
+
+   /* Solid Panel Colors (Minimal Black - No blur) */
+   --panel-bg: var(--kait-bg-panel);
+   --panel-bg-elevated: var(--kait-bg-card);
+   --panel-border: color-mix(in srgb, var(--kait-border-subtle) 92%, transparent);
+   /* White 12% Glass */
+
+   /* Universal Modal Pattern - 공간 부유형 워크스페이스 */
+   --modal-bg-inset: #131313;
+   /* 모달 배경 - 깊은 층 */
+   --modal-bg-glass: #1f1f1f;
+   /* Glass-Raised 카드 배경 */
+   --modal-glass-border: rgba(255, 255, 255, 0.08);
+   /* 카드 미세 테두리 */
+   --modal-glass-shadow: 0 8px 32px oklch(0 0 0 / 0.25);
+   --modal-icon-shadow: inset 0 2px 4px oklch(0 0 0 / 0.15), 0 2px 6px oklch(0 0 0 / 0.12);
+   --glass-bg-panel: var(--panel-bg);
+   --glass-bg-floating: var(--modal-bg-glass);
+   --glass-bg-floating-strong: var(--modal-bg-glass);
+   --glass-blur: none;
+   --glass-blur-soft: none;
+   --glass-border-color: var(--modal-glass-border);
+   --glass-divider: color-mix(in oklab, var(--modal-glass-border) 72%, transparent);
+   --glass-shadow: var(--modal-glass-shadow);
+   --glass-shadow-soft: 0 4px 16px oklch(0 0 0 / 0.16);
+
+   /* Texture abstraction layer - surface tokens */
+   --kait-surface-panel: var(--panel-bg);
+   --kait-surface-panel-elevated: var(--panel-bg-elevated);
+   --kait-surface-popup: var(--modal-bg-glass);
+   --kait-surface-popup-solid: var(--modal-bg-glass);
+   --kait-surface-modal: var(--modal-bg-glass);
+   --kait-surface-modal-solid: var(--modal-bg-glass);
+   --kait-surface-tooltip: color-mix(in oklab, var(--modal-bg-glass) 96%, black 4%);
+   --kait-border-edge: var(--modal-glass-border);
+   --kait-overlay-dimmer: var(--overlay-backdrop);
+   --kait-overlay-dimmer-heavy: var(--overlay-backdrop-heavy);
+   --kait-surface-blur: var(--glass-blur-soft);
+   --kait-surface-blur-heavy: var(--glass-blur);
+   --kait-shadow-popup: var(--glass-shadow);
+   --kait-shadow-tooltip: var(--glass-shadow-soft);
+   --kait-accent-color: var(--accent-primary);
+   --kait-label-surface: var(--kait-surface-modal-solid);
+   /* Compact Studio chrome: one shallow plane, shared by tabs, tools and search. */
+   --studio-chrome-radius: 8px;
+   --studio-chrome-surface: color-mix(in oklab, var(--bg-elevated) 99%, var(--text-primary) 1%);
+   --studio-chrome-edge: color-mix(in oklab, var(--text-primary) 12%, transparent);
+   --studio-chrome-shadow: 0 1px 2px color-mix(in oklab, var(--text-primary) 6%, transparent);
+   --studio-chrome-hover: color-mix(in oklab, var(--studio-chrome-surface) 94%, var(--text-primary) 6%);
+   --kait-text-shadow-elevated: 0 1px 2px oklch(0 0 0 / 0.42);
+   --viewport-surface: var(--bg-secondary);
+   --viewport-chrome: var(--bg-tertiary);
+   --viewport-muted-surface: var(--control-bg);
+   --viewport-divider: var(--panel-border);
+   --viewport-hover: var(--control-bg-hover);
+   --viewport-accent: var(--accent-primary);
+   --viewport-accent-muted: var(--accent-container);
+   --viewport-accent-text: var(--on-accent-container);
+   --viewport-foreground-muted: var(--on-surface-viewport-muted);
+   --viewport-statusbar-bg: color-mix(in oklab, var(--accent-primary) 22%, var(--bg-tertiary) 78%);
+   --viewport-statusbar-fg: var(--text-primary);
+   --viewport-drop-overlay: color-mix(in oklab, var(--accent-primary) 16%, transparent);
+
+   /* Mobile clean surface tokens */
+   --kait-mobile-surface-page: var(--bg-primary);
+   --kait-mobile-surface-shell: color-mix(in oklab, var(--bg-primary) 78%, var(--bg-secondary) 22%);
+   --kait-mobile-surface-card: color-mix(in oklab, var(--bg-primary) 72%, var(--bg-secondary) 28%);
+   --kait-mobile-surface-card-strong: color-mix(in oklab, var(--bg-primary) 62%, var(--bg-tertiary) 38%);
+   --kait-mobile-surface-hero: color-mix(in oklab, var(--kait-mobile-surface-shell) 84%, var(--accent-primary) 16%);
+   --kait-mobile-surface-cluster: color-mix(in oklab, var(--kait-mobile-surface-shell) 88%, var(--bg-secondary) 12%);
+   --kait-mobile-surface-search: color-mix(in oklab, var(--kait-mobile-surface-card) 90%, var(--bg-primary) 10%);
+   --kait-mobile-surface-row-active: color-mix(in oklab, var(--kait-mobile-surface-card) 78%, var(--accent-primary) 22%);
+   --kait-mobile-surface-chip: color-mix(in oklab, var(--bg-primary) 52%, var(--bg-secondary) 48%);
+   --kait-mobile-surface-chip-active: color-mix(in oklab, var(--bg-secondary) 84%, var(--accent-primary) 16%);
+   --kait-mobile-surface-well-neutral: color-mix(in oklab, var(--bg-primary) 44%, var(--bg-secondary) 56%);
+   --kait-mobile-surface-well-accent: color-mix(in oklab, var(--bg-secondary) 76%, var(--accent-primary) 24%);
+   --kait-mobile-surface-well-warning: color-mix(in oklab, var(--bg-secondary) 78%, var(--accent-warning) 22%);
+   --kait-mobile-edge-soft: color-mix(in oklab, var(--color-panel-border) 22%, transparent);
+   --kait-mobile-edge-strong: color-mix(in oklab, var(--color-panel-border) 36%, transparent);
+   --kait-mobile-divider: color-mix(in oklab, var(--color-panel-border) 14%, transparent);
+   --kait-mobile-shadow-soft: 0 8px 20px oklch(0 0 0 / 0.05);
+   --kait-mobile-shadow-card: 0 12px 28px oklch(0 0 0 / 0.07);
+
+   /* Graph Canvas Grid (very subtle for dark theme) */
+   --grid-dots: rgba(255, 255, 255, 0.018);
+   --grid-lines: rgba(255, 255, 255, 0.012);
+}
+
+/* Node Meta Preset: compact (dense layout) */
+:root[data-node-meta-preset="compact"] {
+   --node-meta-corner-offset-x: -4px;
+   --node-meta-corner-offset-y: -4px;
+   --node-meta-corner-right-offset-x: -3px;
+   --node-meta-corner-right-offset-y: -3px;
+   --node-meta-inset-offset-x: 6px;
+   --node-meta-inset-offset-y: 6px;
+
+   --node-meta-entry-size: 18px;
+   --node-meta-entry-icon-size: 9px;
+   --node-meta-entry-compact-size: 12px;
+   --node-meta-entry-compact-icon-size: 7px;
+   --node-meta-entry-inline-size: 14px;
+   --node-meta-entry-inline-icon-size: 8px;
+
+   --node-meta-output-size: 16px;
+   --node-meta-output-icon-size: 9px;
+   --node-meta-output-compact-size: 14px;
+   --node-meta-output-compact-icon-size: 8px;
+   --node-meta-output-inline-gap: 3px;
+   --node-meta-output-inline-pad-x: 5px;
+   --node-meta-output-inline-pad-y: 1.5px;
+}
+
+/* Node Meta Preset: spacious (readability / accessibility) */
+:root[data-node-meta-preset="spacious"] {
+   --node-meta-corner-offset-x: -8px;
+   --node-meta-corner-offset-y: -8px;
+   --node-meta-corner-right-offset-x: -6px;
+   --node-meta-corner-right-offset-y: -6px;
+   --node-meta-inset-offset-x: 10px;
+   --node-meta-inset-offset-y: 10px;
+
+   --node-meta-entry-size: 22px;
+   --node-meta-entry-icon-size: 11px;
+   --node-meta-entry-compact-size: 16px;
+   --node-meta-entry-compact-icon-size: 9px;
+   --node-meta-entry-inline-size: 18px;
+   --node-meta-entry-inline-icon-size: 10px;
+
+   --node-meta-output-size: 20px;
+   --node-meta-output-icon-size: 11px;
+   --node-meta-output-compact-size: 18px;
+   --node-meta-output-compact-icon-size: 10px;
+   --node-meta-output-inline-gap: 5px;
+   --node-meta-output-inline-pad-x: 7px;
+   --node-meta-output-inline-pad-y: 2.5px;
+}
+
+/* Theme-linked defaults (no explicit preset attribute) */
+:root[data-theme="light"]:not([data-node-meta-preset]) {
+   --node-meta-corner-offset-x: -4px;
+   --node-meta-corner-offset-y: -4px;
+   --node-meta-corner-right-offset-x: -3px;
+   --node-meta-corner-right-offset-y: -3px;
+   --node-meta-inset-offset-x: 6px;
+   --node-meta-inset-offset-y: 6px;
+
+   --node-meta-entry-size: 18px;
+   --node-meta-entry-icon-size: 9px;
+   --node-meta-entry-compact-size: 12px;
+   --node-meta-entry-compact-icon-size: 7px;
+   --node-meta-entry-inline-size: 14px;
+   --node-meta-entry-inline-icon-size: 8px;
+
+   --node-meta-output-size: 16px;
+   --node-meta-output-icon-size: 9px;
+   --node-meta-output-compact-size: 14px;
+   --node-meta-output-compact-icon-size: 8px;
+   --node-meta-output-inline-gap: 3px;
+   --node-meta-output-inline-pad-x: 5px;
+   --node-meta-output-inline-pad-y: 1.5px;
+}
+
+:root[data-theme="high-contrast"]:not([data-node-meta-preset]),
+:root[data-theme="high-contrast-light"]:not([data-node-meta-preset]),
+:root[data-theme="light"][data-high-contrast="true"]:not([data-node-meta-preset]) {
+   --node-meta-corner-offset-x: -8px;
+   --node-meta-corner-offset-y: -8px;
+   --node-meta-corner-right-offset-x: -6px;
+   --node-meta-corner-right-offset-y: -6px;
+   --node-meta-inset-offset-x: 10px;
+   --node-meta-inset-offset-y: 10px;
+
+   --node-meta-entry-size: 22px;
+   --node-meta-entry-icon-size: 11px;
+   --node-meta-entry-compact-size: 16px;
+   --node-meta-entry-compact-icon-size: 9px;
+   --node-meta-entry-inline-size: 18px;
+   --node-meta-entry-inline-icon-size: 10px;
+
+   --node-meta-output-size: 20px;
+   --node-meta-output-icon-size: 11px;
+   --node-meta-output-compact-size: 18px;
+   --node-meta-output-compact-icon-size: 10px;
+   --node-meta-output-inline-gap: 5px;
+   --node-meta-output-inline-pad-x: 7px;
+   --node-meta-output-inline-pad-y: 2.5px;
+}
+
+[data-theme="light"] {
+
+   --kait-bg-base: var(--color-base);
+   --kait-bg-panel: var(--color-mantle);
+   --kait-bg-card: var(--color-crust);
+   --kait-border-subtle: var(--color-panel-border);
+   --kait-text-primary: var(--color-text);
+   --kait-text-secondary: var(--color-subtext-0);
+   --kait-brand-primary: var(--accent-primary);
+   --kait-brand-glow: oklch(from var(--accent-primary) l calc(c * 0.52) h / 0.10);
+   --kait-shadow-panel: 0 4px 24px oklch(0 0 0 / 0.045);
+   --kait-shadow-card-hover: 0 8px 32px oklch(from var(--accent-primary) l calc(c * 0.28) h / 0.065);
+
+   /* Overlay - lighter for light theme */
+   --overlay-backdrop: oklch(0 0 0 / 0.25);
+   --overlay-backdrop-heavy: oklch(0 0 0 / 0.4);
+
+   /* Select arrow for light theme */
+   --select-arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M3 4.5L6 8l3-3.5H3z'/%3E%3C/svg%3E");
+
+   /* Panel Colors - Light Theme (Clean White) */
+   --workspace-canvas-bg: var(--color-base);
+   --panel-bg: color-mix(in oklab, var(--color-base) 78%, var(--color-mantle) 22%);
+   --panel-bg-elevated: color-mix(in oklab, var(--color-base) 92%, var(--color-mantle) 8%);
+   --panel-border: color-mix(in srgb, var(--color-panel-border) 84%, transparent);
+   --panel-ambient-shadow: 0 10px 28px oklch(0 0 0 / 0.055);
+   /* Black 6% Glass */
+
+   /* Universal Modal Pattern - Light Theme */
+   --modal-bg-inset: var(--color-surface-1);
+   /* 모달 배경 - 깊은 층 */
+   --modal-bg-glass: var(--color-base);
+   /* Glass-Raised 카드 배경 */
+   --modal-glass-border: color-mix(in srgb, var(--color-panel-border) 78%, transparent);
+   /* 카드 미세 테두리 */
+   --modal-glass-shadow: 0 6px 24px oklch(0 0 0 / 0.1);
+   --modal-icon-shadow: inset 0 2px 3px oklch(0 0 0 / 0.08), 0 1px 4px oklch(0 0 0 / 0.06);
+   --glass-bg-panel: var(--panel-bg);
+   --glass-bg-floating: color-mix(in oklab, var(--panel-bg-elevated) 92%, var(--modal-bg-glass) 8%);
+   --glass-bg-floating-strong: color-mix(in oklab, var(--panel-bg-elevated) 96%, var(--modal-bg-glass) 4%);
+   --glass-border-color: var(--modal-glass-border);
+   --glass-divider: color-mix(in srgb, var(--color-panel-border) 52%, transparent);
+   --glass-shadow: 0 4px 12px oklch(0 0 0 / 0.03);
+   --glass-shadow-soft: 0 3px 10px oklch(0 0 0 / 0.02);
+
+   /* Graph Canvas Grid - Light theme (subtle) */
+   --grid-dots: oklch(0 0 0 / 0.05);
+   --grid-lines: oklch(0 0 0 / 0.03);
+
+   /* Node Colors - Light Theme */
+   --node-llm: var(--color-purple);
+   --node-tool: var(--color-teal);
+   --node-tool-inline: var(--color-amber);
+   --node-processor: var(--color-slate);
+   --node-api: var(--color-cyan);
+   --node-script: var(--color-green);
+   --node-hitl: var(--color-orange);
+   --node-merge: var(--color-blue);
+   --node-subgraph: var(--color-orange);
+
+   /* Node backgrounds - Light theme */
+   --node-bg: var(--color-base);
+   --node-bg-elevated: var(--color-mantle);
+   --node-border: color-mix(in srgb, var(--color-panel-border) 90%, transparent);
+   --node-border-subtle: color-mix(in srgb, var(--color-panel-border) 45%, transparent);
+
+   /* Script Node - Light theme surface */
+   --script-node-bg: var(--color-base);
+   --script-node-header: var(--color-mantle);
+   --script-node-border: color-mix(in srgb, var(--color-panel-border) 90%, transparent);
+   --script-node-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+   --script-node-inset: inset 0 1px 0 color-mix(in oklab, var(--accent-primary) 4%, transparent);
+   --script-node-code: color-mix(in oklab, var(--text-primary) 86%, var(--accent-primary) 14%);
+
+   /* Node Type Headers - Light theme */
+   --node-processor-header: var(--color-slate-200);
+   --node-processor-accent: var(--color-slate);
+   --node-llm-gradient: linear-gradient(135deg, var(--color-purple) 0%, var(--color-blue) 100%);
+   --node-tool-header: var(--color-amber);
+   --node-tool-accent: var(--color-teal);
+
+   /* Semantic Colors - Light Theme */
+   --bg-primary: var(--color-base);
+   --bg-secondary: var(--color-mantle);
+   --bg-tertiary: var(--color-crust);
+   --bg-elevated: var(--color-surface-0);
+   --bg-hover: var(--color-surface-1);
+   --bg-active: var(--color-surface-2);
+
+    --border-default: color-mix(in srgb, var(--color-panel-border) 72%, transparent);
+    /* Black 5.5% */
+    --border-subtle: color-mix(in srgb, var(--color-panel-border) 34%, transparent);
+
+   /* Accent colors - Light theme */
+   --accent-primary: var(--color-blue);
+   --accent-success: var(--color-green);
+   --accent-warning: var(--color-yellow);
+   --accent-error: var(--color-red);
+
+   /* Accent Presets - Light theme overrides */
+   --accent-preset-blue-primary: oklch(0.500 0.185 259.7);
+   --accent-preset-blue-hover: oklch(0.430 0.185 259.7);
+   --accent-preset-sky-primary: oklch(0.540 0.145 236.6);
+   --accent-preset-sky-hover: oklch(0.470 0.145 236.6);
+   --accent-preset-cyan-primary: oklch(0.520 0.124 213.9);
+   --accent-preset-cyan-hover: oklch(0.450 0.124 213.9);
+   --accent-preset-teal-primary: oklch(0.480 0.123 181.0);
+   --accent-preset-teal-hover: oklch(0.410 0.123 181.0);
+   --accent-preset-emerald-primary: oklch(0.480 0.150 161.4);
+   --accent-preset-emerald-hover: oklch(0.410 0.150 161.4);
+   --accent-preset-lime-primary: oklch(0.520 0.180 130.6);
+   --accent-preset-lime-hover: oklch(0.450 0.180 130.6);
+   --accent-preset-gold-primary: oklch(0.550 0.140 86.0);
+   --accent-preset-gold-hover: oklch(0.480 0.140 86.0);
+   --accent-preset-amber-primary: oklch(0.540 0.150 69.6);
+   --accent-preset-amber-hover: oklch(0.470 0.150 69.6);
+   --accent-preset-orange-primary: oklch(0.530 0.170 46.3);
+   --accent-preset-orange-hover: oklch(0.460 0.170 46.3);
+   --accent-preset-red-primary: oklch(0.510 0.190 23.5);
+   --accent-preset-red-hover: oklch(0.440 0.190 23.5);
+   --accent-preset-rose-primary: oklch(0.520 0.200 14.6);
+   --accent-preset-rose-hover: oklch(0.450 0.200 14.6);
+   --accent-preset-pink-primary: oklch(0.530 0.190 352.6);
+   --accent-preset-pink-hover: oklch(0.460 0.190 352.6);
+   --accent-preset-fuchsia-primary: oklch(0.520 0.220 321.4);
+   --accent-preset-fuchsia-hover: oklch(0.450 0.220 321.4);
+   --accent-preset-purple-primary: oklch(0.510 0.219 292.8);
+   --accent-preset-purple-hover: oklch(0.440 0.219 292.8);
+   --accent-preset-violet-primary: oklch(0.480 0.247 293.0);
+   --accent-preset-violet-hover: oklch(0.410 0.247 293.0);
+   --accent-preset-indigo-primary: oklch(0.490 0.202 277.2);
+   --accent-preset-indigo-hover: oklch(0.420 0.202 277.2);
+   --accent-preset-slate-primary: oklch(0.510 0.040 257.4);
+   --accent-preset-slate-hover: oklch(0.440 0.040 257.4);
+   /* Neutral accent — foreground emphasis (near-black in light). Passive surfaces
+      are pinned neutral in the hardcoded block at the end of this file. */
+   --accent-preset-neutral-primary: oklch(0.200 0 0);
+   --accent-preset-neutral-hover: oklch(0.140 0 0);
+
+   /* Status surfaces - Light theme contrast owner */
+   /* Warning is a restrained semantic state in daylight: mostly neutral surface,
+      dark foreground, and amber reserved for recognition rather than body copy. */
+   --status-warning-surface: color-mix(in oklab, var(--bg-tertiary) 94%, var(--color-yellow-100) 6%);
+   --status-warning-surface-hover: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-yellow-200) 12%);
+   --status-warning-border: color-mix(in oklab, var(--border-default) 72%, var(--color-yellow-700) 28%);
+   --status-warning-text: color-mix(in oklab, var(--text-primary) 82%, var(--color-yellow-700) 18%);
+   --status-warning-text-muted: color-mix(in oklab, var(--status-warning-text) 76%, var(--text-muted) 24%);
+   --status-danger-surface: color-mix(in oklab, var(--bg-tertiary) 88%, var(--color-red-100) 12%);
+   --status-danger-surface-hover: color-mix(in oklab, var(--bg-tertiary) 80%, var(--color-red-200) 20%);
+   --status-danger-border: color-mix(in oklab, var(--border-default) 62%, var(--color-red-700) 38%);
+   --status-danger-text: color-mix(in oklab, var(--text-primary) 66%, var(--color-red-700) 34%);
+   --status-success-surface: color-mix(in oklab, var(--bg-tertiary) 91%, var(--color-green-100) 9%);
+   --status-success-surface-hover: color-mix(in oklab, var(--bg-tertiary) 84%, var(--color-green-200) 16%);
+   --status-success-border: color-mix(in oklab, var(--border-default) 68%, var(--color-green-700) 32%);
+   --status-success-text: color-mix(in oklab, var(--text-primary) 62%, var(--color-green-700) 38%);
+   --status-success-text-muted: color-mix(in oklab, var(--status-success-text) 76%, var(--text-muted) 24%);
+   --status-neutral-surface: color-mix(in oklab, var(--bg-tertiary) 90%, var(--text-muted) 10%);
+   --status-neutral-border: color-mix(in oklab, var(--border-default) 76%, var(--text-muted) 24%);
+   --status-neutral-text: color-mix(in oklab, var(--text-primary) 72%, var(--text-muted) 28%);
+   --status-info-surface: color-mix(in oklab, var(--bg-tertiary) 91%, var(--color-blue-100) 9%);
+   --status-info-surface-hover: color-mix(in oklab, var(--bg-tertiary) 85%, var(--color-blue-100) 15%);
+   --status-info-border: color-mix(in oklab, var(--border-default) 64%, var(--color-blue-700) 36%);
+   --status-info-text: color-mix(in oklab, var(--text-primary) 67%, var(--color-blue-700) 33%);
+   --status-info-text-muted: color-mix(in oklab, var(--status-info-text) 74%, var(--text-muted) 26%);
+
+   /* Edge colors - Light theme */
+   --edge-linear: var(--color-purple);
+   --edge-conditional: var(--color-yellow);
+   --edge-conditional-default: var(--color-red);
+   --edge-parallel: var(--color-green);
+   --edge-selective: var(--color-purple);
+   --edge-cyclic: var(--color-orange);
+   --edge-await: var(--color-teal);
+   --edge-error: var(--color-red);
+
+   /* Input backgrounds - Light theme */
+   --input-bg: var(--color-crust);
+   --input-bg-focus: var(--color-base);
+   --control-border: color-mix(in srgb, var(--panel-border) 88%, transparent);
+   --control-border-hover: color-mix(in srgb, var(--color-overlay-0) 52%, transparent);
+   --control-check-bg: oklch(from var(--accent-primary) calc(l - 0.24) calc(c * 1.02) h);
+   --control-check-border: oklch(from var(--accent-primary) calc(l - 0.30) calc(c * 1.02) h);
+   --control-check-fg: oklch(0.99 0 0);
+   --control-check-soft-bg: oklch(from var(--accent-primary) calc(l + 0.32) calc(c * 0.2) h / 0.65);
+   --control-check-soft-border: oklch(from var(--accent-primary) calc(l - 0.14) calc(c * 0.86) h / 0.55);
+   --control-check-soft-fg: oklch(from var(--accent-primary) calc(l - 0.20) calc(c * 0.96) h);
+
+   /* Overlay backgrounds - Light theme */
+   --overlay-bg: oklch(0 0 0 / 0.3);
+   --overlay-bg-light: oklch(0 0 0 / 0.15);
+   --overlay-bg-heavy: oklch(0 0 0 / 0.45);
+
+   /* Hover background - Light theme (subtle) */
+   --hover-bg: oklch(0 0 0 / 0.04);
+}
+
+/* Neutral accent = a HARDCODED monochrome combination, not a reactive accent.
+   The accent-role tokens each blend --accent-primary at different ratios
+   (surface-control 4-6%, container 16%, fill 86%…), so one --accent-primary value
+   can't make "surfaces neutral + emphasis foreground" at once. Pin them directly:
+   passive control/selected SURFACES are pure neutral (chroma 0, no accent tint, so
+   the chat composer/input bar stays clean white in light / dark in dark), while
+   glyph/fill EMPHASIS uses the theme foreground (--text-primary). Specificity is
+   (0,3,0) so it wins over material_ontology (loaded after semantic.css). */
+/* Substrate is theme-split: pure white in light (the owner wants "완전한 순백"),
+   a chroma-0 neutral of the control surface in dark. */
+:root[data-accent="neutral"][data-theme="light"] {
+  --neutral-substrate: oklch(1 0 0);
+}
+:root[data-accent="neutral"]:not([data-theme="light"]) {
+  --neutral-substrate: oklch(from var(--control-bg) l 0 h);
+}
+:root[data-accent="neutral"][data-theme="light"],
+:root[data-accent="neutral"]:not([data-theme="light"]) {
+  --surface-control: var(--neutral-substrate);
+  --surface-control-hover: color-mix(in oklab, var(--neutral-substrate) 92%, var(--text-primary) 8%);
+  --surface-control-active: color-mix(in oklab, var(--neutral-substrate) 86%, var(--text-primary) 14%);
+  --surface-control-inset: var(--neutral-substrate);
+
+  --accent-surface-neutral: var(--neutral-substrate);
+  --accent-fill: var(--text-primary);
+  --accent-fill-hover: color-mix(in oklab, var(--text-primary) 84%, var(--neutral-substrate) 16%);
+  --on-accent-fill: var(--neutral-substrate);
+  --on-accent-fill-hover: var(--neutral-substrate);
+
+  --accent-container: color-mix(in oklab, var(--neutral-substrate) 90%, var(--text-primary) 10%);
+  --accent-container-hover: color-mix(in oklab, var(--neutral-substrate) 84%, var(--text-primary) 16%);
+  --on-accent-container: var(--text-primary);
+  --on-accent-container-hover: var(--text-primary);
+
+  --surface-selected: color-mix(in oklab, var(--neutral-substrate) 91%, var(--text-primary) 9%);
+  --surface-selected-hover: color-mix(in oklab, var(--neutral-substrate) 86%, var(--text-primary) 14%);
+  --on-surface-selected: var(--text-primary);
+
+  /* Passive ink-veil fills go clean white under Neutral — no grey dinginess. */
+  --surface-veil: var(--neutral-substrate);
+  --surface-veil-strong: var(--neutral-substrate);
+}
+
+/* Owner reference: light compact chrome is white, not a tinted/elevated
+   theme surface. Pixel sample: body #fff, edge #e4e4e5, ink #1a1c1f.
+   Dark mode retains the existing theme-relative compact chrome tokens. */
+:root[data-theme="light"] {
+  --studio-chrome-surface: #ffffff;
+  --studio-chrome-edge: #e4e4e5;
+  --studio-chrome-shadow: 0 1px 2px rgb(0 0 0 / 0.025);
+  --studio-chrome-hover: #f7f7f8;
+}

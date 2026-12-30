@@ -1,0 +1,103 @@
+{
+  "name": "discord_timeout_member",
+  "display_name": "Discord - Timeout Member",
+  "description": "Discord 멤버에게 타임아웃(일시 채팅 금지)을 부여합니다. 타임아웃 중에는 메시지 전송, 리액션 추가, 음성 채팅이 불가능합니다. **주의**: 최대 28일까지 설정 가능합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "타임아웃할 사용자 ID"
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "description": "타임아웃 기간 (초). 최대 2419200초(28일). 0 또는 null로 타임아웃 해제"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id",
+      "duration_seconds"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "communication_disabled_until": {
+        "type": "string",
+        "description": "타임아웃 종료 시간 (ISO 8601)"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "communication_disabled_until": "${computed.timeout_until}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "5분 타임아웃",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "duration_seconds": 300
+        }
+      },
+      {
+        "description": "1시간 타임아웃",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "duration_seconds": 3600
+        }
+      },
+      {
+        "description": "타임아웃 해제",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "duration_seconds": 0
+        }
+      }
+    ],
+    "duration_reference": {
+      "1_minute": 60,
+      "5_minutes": 300,
+      "10_minutes": 600,
+      "1_hour": 3600,
+      "1_day": 86400,
+      "1_week": 604800,
+      "28_days_max": 2419200
+    },
+    "note": "duration_seconds를 ISO 8601 timestamp로 변환 필요 (Native Handler 권장)"
+  }
+}

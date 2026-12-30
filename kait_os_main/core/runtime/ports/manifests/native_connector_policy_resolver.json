@@ -1,0 +1,8 @@
+{
+  "type_name": "native_connector_policy_resolver",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.system.config_provider",
+  "target_symbol": "resolve_native_connector_tool_policy",
+  "invoke": true
+}

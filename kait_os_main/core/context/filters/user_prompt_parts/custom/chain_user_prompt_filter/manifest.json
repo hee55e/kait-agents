@@ -1,0 +1,97 @@
+{
+  "name": "Chain User Prompt Filter",
+  "author": "KAIT System",
+  "version": "1.0.0",
+  "description": "이전 프로세서 출력을 순차 체인 입력으로 재구성하여 다음 단계에 전달합니다. PipelineFilter의 가시성 규칙을 User Prompt 위치에 적용합니다.",
+  "entry_point": "chain_user_prompt_filter.py",
+  "class_name": "ChainUserPromptFilter",
+  "filter_type": "chain_user_prompt",
+  "processor_config_key": "chain_user_prompt_filter",
+  "output_type": "user_prompt_parts",
+  "icon": "link",
+  "tags": [
+    "user-prompt",
+    "chain",
+    "pipeline",
+    "sequential"
+  ],
+  "features": [
+    "이전 프로세서 출력 체인 연결",
+    "가시성 모드별 필터링 (all/previous_only/true_only/none)",
+    "원본 사용자 입력 유지",
+    "단계별 출력 블록 포맷팅"
+  ],
+  "config": {
+    "mode": "previous_only",
+    "show_processor_outputs": true
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "basic"
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "none",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "체인 사용자 프롬프트 필터 설정",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "label": "가시성 모드",
+        "description": "이전 프로세서 출력의 가시성 범위",
+        "default": "previous_only",
+        "enum": [
+          "all",
+          "previous_only",
+          "true_only",
+          "none"
+        ],
+        "enumLabels": {
+          "all": "전체 (모든 이전 단계)",
+          "previous_only": "직전만 (순차 체인)",
+          "true_only": "공유된 것만 (share_context=true + 직전)",
+          "none": "없음 (독립 실행)"
+        },
+        "helper": "Graph 노드 간 데이터 흐름 제어"
+      },
+      "show_processor_outputs": {
+        "type": "boolean",
+        "label": "프로세서 출력 표시",
+        "description": "이전 프로세서 출력을 체인에 포함할지 여부",
+        "default": true
+      }
+    }
+  },
+  "comparison": {
+    "vs_previous_node_output_filter": "previous_node_output은 직전 노드만, chain은 가시성 모드별 다양한 범위 지원",
+    "vs_pipeline_filter": "pipeline_filter는 System Prompt, chain은 User Prompt 위치에 주입"
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "chain_user_prompt_filter": {
+        "mode": "previous_only",
+        "show_processor_outputs": true
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

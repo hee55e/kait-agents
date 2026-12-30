@@ -1,0 +1,159 @@
+{
+    "name": "get_app_version",
+    "display_name": "Get App Version",
+    "description": "Get a specific version of an app. Like Claude's version dropdown, allows viewing previous versions without modifying the current version.",
+    "version": "1.2.0",
+    "category": "viewport",
+    "tags": [
+        "app",
+        "version",
+        "history",
+        "artifact"
+    ],
+    "metadata": {
+        "output_type": "app_version"
+    },
+    "icon_url": "/tool-icons/viewport/get_app_version.svg",
+    "tool_provider": {
+        "provider_type": "native",
+        "module": "tools.handlers.viewport",
+        "function": "get_app_version"
+    },
+    "ai_guidance": {
+        "when_to_use": [
+            "User asks to see a previous version of an app",
+            "User wants to compare changes between versions",
+            "User says 'show me version 2', 'show me the previous version'"
+        ],
+        "notes": [
+            "This does NOT modify the current version",
+            "Version numbers are 1-indexed",
+            "Use restore_app_version to actually revert"
+        ]
+    },
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "App identifier (kebab-case, e.g., 'counter-app')"
+            },
+            "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Version number to retrieve (1-indexed)"
+            },
+            "include_code": {
+                "type": "boolean",
+                "default": false,
+                "description": "If true, include the full code/content for this version. Default false returns metadata + summary only."
+            }
+        },
+        "required": [
+            "app_id",
+            "version"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "app_id": {
+                "type": "string"
+            },
+            "version": {
+                "type": "integer"
+            },
+            "code": {
+                "type": "string",
+                "description": "Present only when include_code=true."
+            },
+            "type": {
+                "type": "string"
+            },
+            "persisted_at": {
+                "type": "string"
+            },
+            "summary": {
+                "type": "object",
+                "properties": {
+                    "chars": {
+                        "type": "integer"
+                    },
+                    "lines": {
+                        "type": "integer"
+                    },
+                    "is_current": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "change_log": {
+                "type": "object",
+                "properties": {
+                    "from_version": {
+                        "type": "integer"
+                    },
+                    "added": {
+                        "type": "integer"
+                    },
+                    "removed": {
+                        "type": "integer"
+                    }
+                },
+                "description": "Diff summary from previous version. Present when version > 1."
+            }
+        }
+    },
+    "examples": [
+        {
+            "name": "View version 2 of counter-app",
+            "input": {
+                "app_id": "counter-app",
+                "version": 2
+            },
+            "output": {
+                "app_id": "counter-app",
+                "version": 2,
+                "type": "react",
+                "persisted_at": "2026-01-09T07:00:00Z",
+                "summary": {
+                    "chars": 36,
+                    "lines": 1,
+                    "is_current": false
+                },
+                "change_log": {
+                    "from_version": 1,
+                    "added": 1,
+                    "removed": 1
+                }
+            }
+        },
+        {
+            "name": "View version 2 of counter-app with code included",
+            "input": {
+                "app_id": "counter-app",
+                "version": 2,
+                "include_code": true
+            },
+            "output": {
+                "app_id": "counter-app",
+                "version": 2,
+                "code": "export default function App() { ... }",
+                "type": "react",
+                "persisted_at": "2026-01-09T07:00:00Z",
+                "summary": {
+                    "chars": 36,
+                    "lines": 1,
+                    "is_current": false
+                },
+                "change_log": {
+                    "from_version": 1,
+                    "added": 1,
+                    "removed": 1
+                }
+            }
+        }
+    ]
+}

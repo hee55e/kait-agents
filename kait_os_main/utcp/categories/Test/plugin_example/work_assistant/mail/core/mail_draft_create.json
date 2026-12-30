@@ -1,0 +1,181 @@
+{
+  "name": "mail_draft_create",
+  "display_name": "Mail Draft Create",
+  "description": "Create Microsoft Graph draft message (not sent).",
+  "version": "1.0.0",
+  "category": "work_assistant/mail",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "MICROSOFT_GRAPH_ACCESS_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://graph.microsoft.com/v1.0/me/messages",
+    "headers": {
+      "Authorization": "Bearer ${env.MICROSOFT_GRAPH_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "subject": "${inputs.subject}",
+      "body": {
+        "contentType": "${inputs.body_type}",
+        "content": "${inputs.body}"
+      },
+      "toRecipients": "${inputs.to}",
+      "ccRecipients": "${inputs.cc}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "Text",
+          "HTML"
+        ],
+        "default": "Text"
+      },
+      "to": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "emailAddress": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "address"
+              ]
+            }
+          },
+          "required": [
+            "emailAddress"
+          ]
+        }
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emailAddress": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "address"
+              ]
+            }
+          },
+          "required": [
+            "emailAddress"
+          ]
+        },
+        "default": []
+      }
+    },
+    "required": [
+      "subject",
+      "body",
+      "to"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "draft_id": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "edit_link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft_id"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "microsoft_graph"
+  ],
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed"
+  }
+}

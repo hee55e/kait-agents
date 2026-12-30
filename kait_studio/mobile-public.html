@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>KAIT Mini Redirect</title>
+    <script>
+      (function () {
+        var current = new URL(window.location.href);
+        var target = new URL('/', current.origin);
+
+        current.searchParams.forEach(function (value, key) {
+          if (key !== 'mode') {
+            target.searchParams.append(key, value);
+          }
+        });
+        target.searchParams.set('mode', 'mini');
+        target.hash = current.hash;
+
+        function navigate() {
+          window.location.replace(target.toString());
+        }
+
+        function cleanupAndNavigate() {
+          if (!('serviceWorker' in navigator)) {
+            navigate();
+            return;
+          }
+
+          navigator.serviceWorker.getRegistrations()
+            .then(function (registrations) {
+              return Promise.all(
+                registrations.map(function (registration) {
+                  var activeUrl = registration.active && registration.active.scriptURL || '';
+                  var waitingUrl = registration.waiting && registration.waiting.scriptURL || '';
+                  var installingUrl = registration.installing && registration.installing.scriptURL || '';
+                  var isMobilePublicWorker = [activeUrl, waitingUrl, installingUrl].some(function (value) {
+                    return value.indexOf('/mobile-public-sw.js') !== -1;
+                  });
+                  return isMobilePublicWorker ? registration.unregister() : Promise.resolve(false);
+                })
+              );
+            })
+            .then(function () {
+              if (!('caches' in window)) return;
+              return caches.keys().then(function (keys) {
+                return Promise.all(
+                  keys
+                    .filter(function (key) { return key.indexOf('kait-mini-shell-') === 0; })
+                    .map(function (key) { return caches.delete(key); })
+                );
+              });
+            })
+            .catch(function () {
+              return undefined;
+            })
+            .finally(navigate);
+        }
+
+        cleanupAndNavigate();
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/?mode=mini" />
+    </noscript>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #0b1020;
+        color: #f8fafc;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 40%), #0b1020;
+      }
+      .redirect-card {
+        max-width: 28rem;
+        margin: 1.5rem;
+        padding: 1.25rem 1rem;
+        border-radius: 1rem;
+        background: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.35);
+        text-align: center;
+      }
+      .redirect-card h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1rem;
+      }
+      .redirect-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: rgba(226, 232, 240, 0.82);
+      }
+      .redirect-card a {
+        color: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="redirect-card">
+      <h1>Canonical ChatMini로 이동 중…</h1>
+      <p>
+        이 경로는 더 이상 설치형 앱 셸을 직접 렌더링하지 않습니다.
+        이동이 자동으로 되지 않으면 <a href="/?mode=mini">여기</a>를 눌러 주세요.
+      </p>
+    </main>
+  </body>
+</html>

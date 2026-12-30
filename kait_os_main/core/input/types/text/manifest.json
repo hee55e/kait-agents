@@ -1,0 +1,7 @@
+{
+  "type_name": "text",
+  "entry_point": "parser.py",
+  "class_name": "TextParser",
+  "display_name": "Text",
+  "description": "기본 텍스트 입력 파서"
+}

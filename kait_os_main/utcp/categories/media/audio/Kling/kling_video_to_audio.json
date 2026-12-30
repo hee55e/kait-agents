@@ -1,0 +1,147 @@
+{
+  "name": "kling_video_to_audio",
+  "display_name": "Kling - Video to Audio",
+  "description": "Wraps the Kling Video-to-Audio API (/v1/audio/video-to-audio) as a UTCP HTTP LRO. Generates audio from a video using sound-effect and BGM guidance.",
+  "category": "media/audio",
+  "icon_url": "https://klingai.com/favicon.ico",
+  "env_keys": [
+    "KLING_ACCESS_TOKEN"
+  ],
+  "version": "1.0.0",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "description": "Kling-generated video id. Mutually exclusive with video_url."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Publicly accessible video URL. Mutually exclusive with video_id."
+      },
+      "sound_effect_prompt": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Optional sound effect prompt"
+      },
+      "bgm_prompt": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Optional BGM prompt"
+      },
+      "asmr_mode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Enable ASMR mode for detailed immersive effects"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional callback URL"
+      },
+      "external_task_id": {
+        "type": "string",
+        "description": "Optional user-defined task id"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "audios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url_mp3": {
+              "type": "string"
+            },
+            "url_wav": {
+              "type": "string"
+            },
+            "duration_mp3": {
+              "type": "string"
+            },
+            "duration_wav": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://api-singapore.klingai.com/v1/audio/video-to-audio",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bearer ${env.KLING_ACCESS_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "json_error_contract": {
+      "code_path": "code",
+      "success_values": [
+        0,
+        "0"
+      ],
+      "message_path": "message",
+      "default_status": 400
+    },
+    "body_template": {
+      "video_id": "${inputs.video_id}",
+      "video_url": "${inputs.video_url}",
+      "sound_effect_prompt": "${inputs.sound_effect_prompt}",
+      "bgm_prompt": "${inputs.bgm_prompt}",
+      "asmr_mode": "${inputs.asmr_mode}",
+      "callback_url": "${inputs.callback_url}",
+      "external_task_id": "${inputs.external_task_id}"
+    },
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "video_id",
+        "video_url",
+        "sound_effect_prompt",
+        "bgm_prompt",
+        "callback_url",
+        "external_task_id"
+      ]
+    },
+    "async_operation": {
+      "enabled": true,
+      "poll_url_template": "https://api-singapore.klingai.com/v1/audio/video-to-audio/${operation_name}",
+      "operation_path": "data.task_id",
+      "completion_field": "data.task_status",
+      "completion_value": "succeed",
+      "failure_values": [
+        "failed"
+      ],
+      "error_message_path": "data.task_status_msg",
+      "poll_interval_seconds": 2,
+      "max_wait_seconds": 900
+    }
+  },
+  "metadata": {
+    "output_type": "audio",
+    "break_recursion": false,
+    "hide_tool_call": true,
+    "preview_hints": {
+      "format": "mp3"
+    },
+    "timing_hints": {
+      "estimated_seconds": 45,
+      "progress_poll_interval": 2,
+      "show_progress_bar": true
+    },
+    "notes": [
+      "Kling can return failures via JSON code/message even with HTTP 200 responses, so json_error_contract is used as well.",
+      "Completed responses may include both task_result.videos and task_result.audios, but the runtime canonical output is stored as an audio asset.",
+      "The reference video requires either video_id or a publicly accessible video_url per the documentation, so attached local videos are not auto-injected."
+    ],
+    "tags": [
+      "audio",
+      "generation",
+      "kling",
+      "video-to-audio",
+      "async"
+    ]
+  }
+}

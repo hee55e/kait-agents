@@ -1,0 +1,167 @@
+{
+  "connector_id": "google_calendar",
+  "display_name": "Google Calendar",
+  "description": "Google Calendar 도구 세트",
+  "base_url": "https://www.googleapis.com/calendar/v3",
+  "auth_header": "Authorization",
+  "auth_prefix": "Bearer ",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "tools": [
+    {
+      "name": "google_calendar_list_events",
+      "display_name": "Google Calendar - 일정 목록",
+      "description": "기간 내 이벤트 목록을 조회합니다.",
+      "endpoint": "/calendars/${calendar_id}/events",
+      "method": "GET",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "default": "primary"
+          },
+          "timeMin": {
+            "type": "string"
+          },
+          "timeMax": {
+            "type": "string"
+          },
+          "maxResults": {
+            "type": "integer",
+            "default": 20
+          },
+          "timeZone": {
+            "type": "string",
+            "default": "Asia/Seoul"
+          }
+        },
+        "required": [
+          "timeMin",
+          "timeMax"
+        ]
+      },
+      "response_path": "$.items"
+    },
+    {
+      "name": "google_calendar_create_event",
+      "display_name": "Google Calendar - 일정 생성",
+      "description": "새 이벤트를 생성합니다.",
+      "endpoint": "/calendars/${calendar_id}/events",
+      "method": "POST",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "default": "primary"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "start": {
+            "type": "object",
+            "properties": {
+              "dateTime": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string",
+                "default": "Asia/Seoul"
+              }
+            },
+            "required": [
+              "dateTime"
+            ]
+          },
+          "end": {
+            "type": "object",
+            "properties": {
+              "dateTime": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string",
+                "default": "Asia/Seoul"
+              }
+            },
+            "required": [
+              "dateTime"
+            ]
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "email"
+              ]
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "summary",
+          "start",
+          "end"
+        ]
+      },
+      "body_template": {
+        "summary": "${summary}",
+        "description": "${description}",
+        "location": "${location}",
+        "start": "${start}",
+        "end": "${end}",
+        "attendees": "${attendees}"
+      }
+    },
+    {
+      "name": "google_calendar_update_event",
+      "display_name": "Google Calendar - 일정 수정",
+      "description": "기존 이벤트를 수정합니다.",
+      "endpoint": "/calendars/${calendar_id}/events/${event_id}",
+      "method": "PATCH",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "default": "primary"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id"
+        ]
+      },
+      "body_template": {
+        "summary": "${summary}",
+        "description": "${description}",
+        "location": "${location}"
+      }
+    }
+  ]
+}

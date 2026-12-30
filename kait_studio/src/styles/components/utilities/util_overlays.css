@@ -1,0 +1,175 @@
+@layer components {
+  /* ========================================
+     Tooltips
+     ======================================== */
+  .tooltip {
+    @apply tooltip-surface absolute px-3 py-1.5 text-xs font-medium rounded-lg pointer-events-none select-none;
+    z-index: var(--z-tooltip);
+    max-width: min(20rem, calc(100vw - 16px));
+    animation: tooltip-slide-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .tooltip--profile-card {
+    width: min(18.5rem, calc(100vw - 20px));
+    max-width: min(18.5rem, calc(100vw - 20px));
+    padding: 0;
+    font-weight: 400;
+  }
+
+  .tooltip--profile-card .tooltip-content {
+    max-width: none;
+    overflow-wrap: normal;
+  }
+
+  @keyframes tooltip-slide-in {
+    from { opacity: 0; transform: scale(0.96) translateY(2px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ========================================
+     Tooltip with Glass Effect
+     ======================================== */
+
+  .tooltip-content {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-width: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  [data-file-reference][data-tooltip] {
+    position: relative;
+  }
+
+  [data-file-reference][data-tooltip]::after {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.45rem);
+    z-index: var(--z-tooltip);
+    max-width: min(32rem, calc(100vw - 24px));
+    padding: 0.32rem 0.5rem;
+    border-radius: 0.45rem;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+    content: attr(data-tooltip);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    opacity: 0;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    transform: translate(-50%, 0.2rem) scale(0.98);
+    transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+    white-space: normal;
+    width: max-content;
+  }
+
+  [data-file-reference][data-tooltip]:hover::after,
+  [data-file-reference][data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    transition-delay: 420ms;
+    visibility: visible;
+  }
+
+  /* ========================================
+     Overlay Anchors / Rails / Meta Labels
+     ======================================== */
+  .overlay-anchor {
+    position: relative;
+    min-width: 0;
+  }
+
+  .overlay-anchor--interactive:hover .overlay-reveal,
+  .overlay-anchor--interactive:focus-within .overlay-reveal,
+  .overlay-anchor--interactive[data-overlay-visible='true'] .overlay-reveal {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .overlay-anchor--pad-end-xs {
+    padding-right: 2.5rem;
+  }
+
+  .overlay-anchor--pad-end-sm {
+    padding-right: 3rem;
+  }
+
+  .overlay-anchor--pad-end-md {
+    padding-right: 4.5rem;
+  }
+
+  .overlay-anchor--pad-end-lg {
+    padding-right: 6rem;
+  }
+
+  .overlay-anchor--pad-end-xl {
+    padding-right: 8rem;
+  }
+
+  .overlay-anchor--pad-bottom-sm {
+    padding-bottom: 2rem;
+  }
+
+  .overlay-reveal {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .overlay-reveal--visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .overlay-rail {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .overlay-rail--end {
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+  }
+
+  .overlay-rail--top-end {
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .overlay-rail--bottom-start {
+    bottom: 0.875rem;
+    left: 1rem;
+  }
+
+  .overlay-rail--bottom-end {
+    bottom: 0.875rem;
+    right: 1rem;
+  }
+
+  .overlay-meta-label {
+    position: absolute;
+    z-index: 1;
+    max-width: calc(100% - 2rem);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .overlay-meta-label--end-middle {
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+  }
+}

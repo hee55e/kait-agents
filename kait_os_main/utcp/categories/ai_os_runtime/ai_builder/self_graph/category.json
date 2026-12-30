@@ -1,0 +1,22 @@
+{
+  "name": "self_modify",
+  "display_name": "Self-Modification",
+  "description": "Tools for safely modifying the AI's own structure. Every change is tested in a sandbox and applied only after passing quality gates.",
+  "icon": "🧬",
+  "tools": [
+    "update_my_config",
+    "add_node_to_me",
+    "remove_node_from_me",
+    "modify_my_edge",
+    "get_my_structure"
+  ],
+  "security": {
+    "scope": "self_only",
+    "requires_context": true,
+    "notes": "The AI can modify only its own instance. The context must include ai_instance_id."
+  },
+  "related_categories": [
+    "meta"
+  ],
+  "category": "self_graph"
+}

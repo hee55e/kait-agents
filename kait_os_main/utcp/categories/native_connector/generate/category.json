@@ -1,0 +1,17 @@
+{
+  "name": "generate",
+  "display_name": "GENERATE",
+  "description": "Unified A->B generation connector for current user bindings and runtime capabilities.",
+  "icon": "✨",
+  "order": 37,
+  "profiles": {
+    "core": {
+      "description": "Single SSOT entry point for transform execution, capability inspection, and binding-set control.",
+      "tools": ["generate"]
+    },
+    "full": {
+      "description": "Same single SSOT entry point as core.",
+      "tools": ["generate"]
+    }
+  }
+}

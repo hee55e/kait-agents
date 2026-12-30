@@ -1,0 +1,78 @@
+/* Accessibility overrides for reduced transparency and higher contrast. */
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-texture="glass"] {
+    --glass-bg-panel: var(--color-crust);
+    --glass-bg-floating: var(--color-mantle);
+    --glass-bg-floating-strong: var(--color-surface-0);
+    --glass-blur: none;
+    --glass-blur-soft: none;
+    --glass-blur-heavy: none;
+    --backdrop-filter-panel: none;
+    --backdrop-filter-overlay: none;
+    --kait-surface-blur: none;
+    --kait-surface-blur-heavy: none;
+    --kait-overlay-blur: none;
+    --glass-surface-sheen: none;
+    --glass-surface-reflection: none;
+    --glass-surface-tint: none;
+  }
+
+  [data-texture="glass"] .panel-surface::before,
+  [data-texture="glass"] .panel::before,
+  [data-texture="glass"] .card::before,
+  [data-texture="glass"] .right-dock-panel::before,
+  [data-texture="glass"] .panel-chrome::before,
+  [data-texture="glass"] .panel-header::before,
+  [data-texture="glass"] .app-bar::before,
+  [data-texture="glass"] .brand-chip::before,
+  [data-texture="glass"] .header-action-group::before,
+  [data-texture="glass"] .header-more-menu::before,
+  [data-texture="glass"] .workspace-canvas-tabbar::before,
+  [data-texture="glass"] .workspace-canvas-tab.is-active::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [data-texture="glass"] .panel-surface::after,
+  [data-texture="glass"] .panel::after,
+  [data-texture="glass"] .card::after,
+  [data-texture="glass"] .right-dock-panel::after,
+  [data-texture="glass"] .panel-chrome::after,
+  [data-texture="glass"] .panel-header::after,
+  [data-texture="glass"] .app-bar::after,
+  [data-texture="glass"] .brand-chip::after,
+  [data-texture="glass"] .header-action-group::after,
+  [data-texture="glass"] .header-more-menu::after,
+  [data-texture="glass"] .workspace-canvas-tabbar::after,
+  [data-texture="glass"] .workspace-canvas-tab.is-active::after {
+    display: none;
+  }
+}
+
+/* ========================================
+   Accessibility: High Contrast
+   Stronger borders, deeper shadows, opaque surfaces.
+   ======================================== */
+@media (prefers-contrast: more) {
+  [data-texture="glass"] {
+    --glass-border-color: oklch(1 0 0 / 0.28);
+    --glass-border-strong-color: oklch(1 0 0 / 0.42);
+    --glass-divider: oklch(1 0 0 / 0.18);
+    --glass-top-highlight: inset 0 1px 0 oklch(1 0 0 / 0.38);
+    --glass-bottom-shade: inset 0 -1px 0 oklch(0 0 0 / 0.12);
+  }
+
+  [data-theme="light"][data-texture="glass"] {
+    --glass-border-color: oklch(0 0 0 / 0.22);
+    --glass-border-strong-color: oklch(0 0 0 / 0.34);
+    --glass-divider: oklch(0 0 0 / 0.14);
+    --glass-top-highlight: inset 0 1px 0 oklch(1 0 0 / 1);
+    --glass-bottom-shade: inset 0 -1px 0 oklch(0 0 0 / 0.1);
+  }
+}
+
+/* ========================================
+   Responsive: Mobile Glass Simplification
+   Reduce blur radius and effects on smaller screens for GPU savings.
+   ======================================== */

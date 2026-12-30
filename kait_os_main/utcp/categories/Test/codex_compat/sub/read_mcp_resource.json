@@ -1,0 +1,41 @@
+{
+  "name": "read_mcp_resource",
+  "display_name": "Read MCP Resource (Codex Compat)",
+  "description": "Read a pseudo-resource URI mapped to registered MCP tool definitions.",
+  "version": "1.0.0",
+  "category": "codex_compat",
+  "tags": [
+    "codex",
+    "mcp",
+    "resources",
+    "read",
+    "compatibility"
+  ],
+  "metadata": {
+    "output_type": "default"
+  },
+  "icon_url": "/tool-icons/codex_compat/codex.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.codex_compat",
+    "function": "read_mcp_resource"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "server": {
+        "type": "string"
+      },
+      "uri": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "uri"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true
+  }
+}

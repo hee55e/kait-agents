@@ -1,0 +1,33 @@
+{
+  "type_name": "cyclic",
+  "display_name": "Cyclic Flow",
+  "description": "Repeats or loops based on strategy.",
+  "class_name": "CyclicEdge",
+  "entry_point": "cyclic_edge.py",
+  "priority": 4,
+  "ui_config": {
+    "color": "#8B5CF6",
+    "line_style": "dashed",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": false,
+    "properties_schema": {
+      "target": {"type": "node_selector"},
+      "exit_node": {"type": "node_selector"},
+      "strategy": {"type": "string", "enum": ["fixed_count", "conditional", "time_based", "exponential_backoff", "adaptive", "manual"]},
+      "conditions": {
+        "type": "array",
+        "display_condition": {"field": "strategy", "value": "conditional"},
+        "items": {
+          "type": "object",
+          "properties": {
+            "condition": {"type": "expression"},
+            "target": {"type": "node_selector"}
+          }
+        }
+      },
+      "max_iterations": {"type": "number"},
+      "exit_condition": {"type": "expression"},
+      "timeout_seconds": {"type": "number"}
+    }
+  }
+}

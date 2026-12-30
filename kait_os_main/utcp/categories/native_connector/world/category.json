@@ -1,0 +1,21 @@
+{
+  "name": "world",
+  "display_name": "World",
+  "description": "Unified evidence-first world information connector for search, page reading, image search, local time/calculation, and binding-set control.",
+  "icon": "🌐",
+  "order": 38,
+  "profiles": {
+    "core": {
+      "description": "Single SSOT entry point for world lookup, capability inspection, and binding-set control.",
+      "tools": [
+        "world"
+      ]
+    },
+    "full": {
+      "description": "Same single SSOT entry point as core.",
+      "tools": [
+        "world"
+      ]
+    }
+  }
+}

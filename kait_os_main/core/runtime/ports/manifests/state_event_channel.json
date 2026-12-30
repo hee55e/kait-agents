@@ -1,0 +1,8 @@
+{
+  "type_name": "state_event_channel",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.events.state_event_channel",
+  "target_symbol": "get_state_event_channel",
+  "invoke": true
+}

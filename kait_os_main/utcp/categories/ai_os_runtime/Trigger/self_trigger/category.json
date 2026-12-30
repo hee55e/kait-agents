@@ -1,0 +1,20 @@
+{
+  "name": "self_trigger",
+  "display_name": "Self Trigger",
+  "description": "Unified tool for managing the current AI's own triggers.",
+  "icon": "⏱️",
+  "tools": [
+    "self_trigger"
+  ],
+  "security": {
+    "scope": "self_only",
+    "requires_context": true,
+    "notes": "An AI can change only its own instance triggers. The context must include ai_instance_id and db."
+  },
+  "related_categories": [
+    "self_graph",
+    "meta"
+  ],
+  "category": "self_trigger",
+  "icon_url": "/tool-icons/self_trigger/category.svg"
+}

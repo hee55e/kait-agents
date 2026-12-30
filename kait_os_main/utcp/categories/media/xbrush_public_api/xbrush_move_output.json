@@ -1,0 +1,44 @@
+{
+  "name": "xbrush_move_output",
+  "icon_url": "/connector-icons/xbrush-icon.ico", "display_name": "XBRUSH - Move Output", "description": "Move an XBRUSH output in the provider workspace. Supply exactly one of folderId or folder.", "category": "media/xbrush_public_api", "env_keys": ["XBRUSH_PUBLIC_API_KEY"], "version": "0.1.0",
+  "metadata": {"connector_id": "xbrush", "connector_type": "rest", "provider_identity": "xbrush", "mutation": "workspace_move", "risk_level": "moderate"},
+  "tool_provider": {"provider_type": "native", "module": "tools.handlers.xbrush_public_api", "function": "xbrush_move_output"},
+  "inputs": {"type": "object", "properties": {"output_id": {"type": "string", "minLength": 1}, "folderId": {"type": ["string", "number"]}, "folder": {"type": "string", "minLength": 1}}, "required": ["output_id"], "oneOf": [{"required": ["folderId"]}, {"required": ["folder"]}], "additionalProperties": false},
+  "outputs": {"type": "object", "properties": {"success": {"type": "boolean"}, "ok": {"type": "boolean"}, "action": {"type": "string"}, "data": {"type": "object", "properties": {"result": {"type": "object"}}, "additionalProperties": true}, "summary": {"type": "string"}, "error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "retry_after_ms": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "details": {
+        "type": [
+          "object",
+          "array",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": true
+  }, "status_code": {"type": "integer"}}, "required": ["success", "ok"]}
+}

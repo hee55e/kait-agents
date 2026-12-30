@@ -1,0 +1,341 @@
+{
+  "name": "corpus_edit",
+  "display_name": "Corpus Edit",
+  "description": "[Caution] Provide only corpus_edit-specific parameters. Mixing in arguments for other actions is blocked by validation. Modifies a corpus item in the currently active processor based on its path. Supports full content replacement or patches (section/text-based partial edits). Content-only edits preserve the current cognitive placement; none remains an intentional hidden/search-only decision.",
+  "version": "1.3.5",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "edit",
+    "patch",
+    "versioning"
+  ],
+  "icon_url": "/tool-icons/corpus/edit.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Optional value. Omitting it is recommended (the tool name is applied automatically)."
+      },
+      "path": {
+        "type": "string",
+        "description": "VFS path of the corpus item to modify"
+      },
+      "new_path": {
+        "type": "string",
+        "description": "New VFS path to move or rename to"
+      },
+      "name": {
+        "type": "string",
+        "description": "Must match the last segment of path"
+      },
+      "content": {
+        "type": "string",
+        "description": "New content"
+      },
+      "patches": {
+        "type": "array",
+        "description": "Array of partial edit operations. Cannot be used together with content.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "append",
+                "insert_before",
+                "insert_after",
+                "remove"
+              ],
+              "description": "append: document end or after target; insert_before/insert_after require target."
+
+            },
+            "target": {
+              "type": "string",
+              "description": "Text or Markdown heading anchor. Required except for append. Whole document: content, body, or document. Do not use a match-mode name as target."
+            },
+            "content": {
+              "type": "string",
+              "description": "Inserted or replacement text; omitted only for remove."
+            },
+            "match": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "section",
+                "text",
+                "flexible"
+              ],
+              "default": "auto",
+              "description": "section expects a Markdown heading target; includes descendants."
+            },
+            "section_line": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "1-based heading line from section_candidates; use expected_version."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "knowledge",
+          "memory"
+        ]
+      },
+      "is_dir": {
+        "type": "boolean"
+      },
+      "create_parents": {
+        "type": "boolean",
+        "default": true
+      },
+      "embed_enabled": {
+        "type": "boolean"
+      },
+      "imprint_type": {
+        "type": "string"
+      },
+      "node_type": {
+        "type": "string"
+      },
+      "imprint_metadata": {
+        "type": "object",
+        "description": "Additional metadata (path/folder/is_dir and similar fields are filled in by the system).",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "is_dir": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      },
+      "auto_extract": {
+        "type": "boolean",
+        "default": true
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false
+      },
+      "expected_version": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": []
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "edit"
+        ]
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint. slot=corpus, state(view_mode, processor_id, focus_path)"
+      },
+      "dry_run": {
+        "type": "boolean"
+      },
+      "would_change": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "patch_result": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "receipt": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "edit"
+            ]
+          },
+          "apply_status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "dry_run"
+            ]
+          },
+          "imprint_id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "is_dir": {
+            "type": "boolean"
+          },
+          "previous_version": {
+            "type": "string"
+          },
+          "new_version": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content_diff": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "type": "string",
+                "enum": [
+                  "unified"
+                ]
+              },
+              "patch": {
+                "type": "string"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "submitted_size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stored_size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "submitted_hash": {
+                "type": "string"
+              },
+              "stored_hash": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "format",
+              "patch",
+              "truncated",
+              "submitted_size_bytes",
+              "stored_size_bytes",
+              "submitted_hash",
+              "stored_hash"
+            ]
+          },
+          "context_projection": {
+            "type": "string",
+            "enum": [
+              "content",
+              "index",
+              "none"
+            ],
+            "description": "Future cognitive placement: content=compact always-on operating spine, index=recall hook only, none=search-only archive. Choose by future reasoning need, not user visibility requests."
+          }
+        },
+        "required": [
+          "operation",
+          "apply_status",
+          "path",
+          "kind",
+          "is_dir",
+          "context_projection",
+          "size_bytes",
+          "changed_fields"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  }
+}

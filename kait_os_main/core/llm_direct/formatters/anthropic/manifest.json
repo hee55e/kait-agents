@@ -1,0 +1,6 @@
+{
+  "formatter": "anthropic",
+  "entry_point": "formatter.py",
+  "class_name": "AnthropicMessageFormatter",
+  "display_name": "Anthropic Formatter"
+}

@@ -1,0 +1,174 @@
+{
+    "name": "wan_text_to_image",
+    "display_name": "Wan 2.6 - Text to Image",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan 2.6 text-to-image V2 비동기 API를 UTCP HTTP LRO로 래핑합니다. 사실적인 장면과 사진풍 이미지를 생성합니다.",
+    "category": "media/image",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "1.0.0",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "생성할 이미지에 대한 상세 묘사"
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.6-t2i"
+                ],
+                "default": "wan2.6-t2i",
+                "description": "DashScope Singapore region에서 지원되는 Wan 2.6 text-to-image 모델"
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "size": {
+                "type": "string",
+                "description": "출력 해상도(width*height). wan2.6 전용 V2 API는 overview/API reference 간 size 제약 설명이 다르므로 문자열 그대로 전달합니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅 활성화 여부"
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647,
+                "description": "재현성을 높이기 위한 시드"
+            }
+        },
+        "required": [
+            "prompt"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "success": {
+                "type": "boolean"
+            },
+            "result": {
+                "type": "string",
+                "description": "생성된 이미지 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/image-generation/generation",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "text": "${inputs.prompt}"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "parameters": {
+                "negative_prompt": "${inputs.negative_prompt}",
+                "size": "${inputs.size}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "parameters.negative_prompt",
+                "parameters.size",
+                "parameters.seed"
+            ]
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_value": "FAILED",
+            "result_path": "output.choices[0].message.content[0].image",
+            "poll_interval_seconds": 10,
+            "max_wait_seconds": 600,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "image",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "image_source": "url",
+        "image_path": "result",
+        "preview_hints": {
+            "default_dimensions": {
+                "width": 1280,
+                "height": 1280
+            },
+            "format": "png"
+        },
+        "timing_hints": {
+            "estimated_seconds": 60,
+            "progress_poll_interval": 10,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "사실적인 꽃집 장면",
+                "input": {
+                    "prompt": "A flower shop with exquisite windows, a beautiful wooden door, and flowers on display.",
+                    "model": "wan2.6-t2i",
+                    "size": "1280*1280",
+                    "prompt_extend": true,
+                    "watermark": false
+                }
+            },
+            {
+                "description": "사진풍 인물 포스터",
+                "input": {
+                    "prompt": "A cinematic portrait of a fashion model in rainy neon streets, realistic skin texture, shallow depth of field, poster-quality typography space.",
+                    "model": "wan2.6-t2i",
+                    "size": "1440*810",
+                    "prompt_extend": false
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "이 도구는 wan2.6-t2i 전용입니다. wan2.5/2.2 계열의 legacy text2image 계약은 별도 도구로 분리했습니다.",
+            "공식 Wan 2.6 V2 API reference는 비동기 image-generation endpoint와 output.choices[].message.content[].image 응답 구조를 사용합니다.",
+            "공식 overview 페이지(2026-03-15 확인)는 Wan V2 size를 각 변 512~1440 범위로 설명하지만, 전용 wan2.6 V2 API reference는 총 픽셀/종횡비 규칙과 768*2700 예시를 함께 문서화합니다. 이 도구는 size를 문자열 그대로 전달합니다.",
+            "공식 API는 n 파라미터도 문서화하지만, 이 도구는 출력 계약을 단일 이미지 URL로 고정하기 위해 single-image 생성만 노출합니다.",
+            "생성된 이미지 URL은 DashScope 응답 기준 약 24시간 후 만료될 수 있으므로 즉시 다운로드해 영속 저장소로 옮기는 것이 안전합니다."
+        ],
+        "tags": [
+            "image",
+            "wan",
+            "dashscope",
+            "text-to-image",
+            "realistic",
+            "async"
+        ]
+    }
+}

@@ -1,0 +1,136 @@
+@layer components {
+  .processor-tonal-section {
+    --processor-tonal-hue: var(--accent-primary);
+    --processor-tonal-glow: color-mix(in oklab, var(--processor-tonal-hue) 10%, transparent);
+    --processor-tonal-edge: color-mix(in oklab, var(--border-default) 68%, color-mix(in oklab, var(--processor-tonal-hue) 31.25%, transparent 68.75%) 32%);
+    position: relative;
+  }
+
+  .processor-tonal-section--tools {
+    --processor-tonal-hue: var(--status-warning-text);
+  }
+
+  .processor-tonal-section--skills {
+    --processor-tonal-hue: var(--accent-primary);
+  }
+
+  .processor-tonal-section__header {
+    position: relative;
+  }
+
+  .processor-tonal-section__mark,
+  .processor-tonal-section__hero-icon {
+    color: var(--processor-tonal-hue);
+    border-color: color-mix(in oklab, var(--processor-tonal-hue) 28%, color-mix(in oklab, var(--border-default) 72.2222%, transparent 27.7778%) 72%) !important;
+    background:
+      radial-gradient(circle at 32% 22%, color-mix(in oklab, var(--processor-tonal-hue) 18%, transparent), transparent 58%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 78%, var(--processor-tonal-hue) 5%) 0%,
+        color-mix(in oklab, var(--panel-bg) 86%, transparent) 100%) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 8%, transparent),
+      0 10px 24px -20px color-mix(in oklab, var(--processor-tonal-hue) 42%, transparent) !important;
+  }
+
+  .processor-tonal-section__mark {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid;
+    border-radius: 0.65rem;
+  }
+
+  .processor-tonal-card {
+    --processor-card-bg:
+      radial-gradient(circle at 12% 0%, color-mix(in oklab, var(--processor-tonal-hue) 9%, transparent) 0, transparent 36%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 64%, var(--processor-tonal-hue) 3%) 0%,
+        color-mix(in oklab, var(--panel-bg) 76%, transparent) 46%,
+        color-mix(in oklab, var(--bg-secondary) 46%, transparent) 100%);
+    position: relative;
+    border-color: var(--processor-tonal-edge) !important;
+    background: var(--processor-card-bg) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent),
+      inset 0 -1px 0 color-mix(in oklab, var(--border-default) 42%, transparent),
+      0 18px 48px -38px color-mix(in oklab, var(--text-primary) 36%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--processor-tonal-hue) 5%, transparent) !important;
+  }
+
+  .processor-tonal-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(90deg, color-mix(in oklab, var(--border-default) 24%, transparent) 1px, transparent 1px),
+      linear-gradient(180deg, color-mix(in oklab, var(--border-default) 18%, transparent) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(180deg, black 0%, transparent 72%);
+    opacity: 0.18;
+  }
+
+  .processor-tonal-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .processor-tool-chip {
+    background:
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 74%, transparent) 0%,
+        color-mix(in oklab, var(--panel-bg) 88%, transparent) 100%) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent),
+      0 8px 18px -18px color-mix(in oklab, var(--text-primary) 34%, transparent) !important;
+  }
+
+  .processor-tool-chip:hover {
+    background:
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 76%, var(--processor-tonal-hue) 4%) 0%,
+        color-mix(in oklab, var(--panel-bg) 84%, transparent) 100%) !important;
+  }
+
+  .processor-tool-chip__icon {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 9%, transparent),
+      0 8px 16px -14px color-mix(in oklab, currentColor 36%, transparent);
+  }
+
+  .processor-skills-meter {
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 68%, var(--processor-tonal-hue) 4%) 0%,
+        color-mix(in oklab, var(--panel-bg) 70%, transparent) 100%) !important;
+  }
+
+  .processor-skills-list {
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--bg-secondary) 18%, transparent) 0%,
+        transparent 46%);
+  }
+
+  .processor-skill-row {
+    background-image: linear-gradient(90deg,
+      color-mix(in oklab, var(--accent-primary) 0%, transparent),
+      transparent);
+  }
+
+  .processor-skill-row:hover {
+    background:
+      linear-gradient(90deg,
+        color-mix(in oklab, var(--accent-primary) 5%, transparent) 0%,
+        color-mix(in oklab, var(--panel-bg-elevated) 24%, transparent) 100%) !important;
+  }
+
+  .processor-skill-row__glyph {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 8%, transparent),
+      0 10px 22px -20px color-mix(in oklab, var(--accent-primary) 34%, transparent);
+  }
+}

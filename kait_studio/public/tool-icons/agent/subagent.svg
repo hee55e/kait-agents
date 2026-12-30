@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="subagent-title subagent-desc">
+  <title id="subagent-title">Subagent</title>
+  <desc id="subagent-desc">An isolated worker running apart from the caller and returning one result.</desc>
+  <g fill="none" stroke="#8CA2BA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="60" cy="128" r="28" />
+    <rect x="140" y="76" width="76" height="104" rx="16" stroke-dasharray="18 12" />
+    <circle cx="178" cy="128" r="20" />
+    <path d="M88 116 L140 100" />
+    <path d="M140 156 L88 140" />
+  </g>
+</svg>

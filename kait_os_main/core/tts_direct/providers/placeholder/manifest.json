@@ -1,0 +1,10 @@
+{
+  "provider": "placeholder",
+  "entry_point": "provider.py",
+  "class_name": "PlaceholderProvider",
+  "display_name": "Placeholder TTS",
+  "version": "1.0.0",
+  "description": "오프라인 테스트용 기본 TTS (톤 생성)",
+  "icon": "waveform",
+  "color": "#64748B"
+}

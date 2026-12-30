@@ -1,0 +1,7 @@
+{
+  "type_name": "document",
+  "entry_point": "parser.py",
+  "class_name": "DocumentParser",
+  "display_name": "Document",
+  "description": "문서 입력 파서 (PDF 등)"
+}

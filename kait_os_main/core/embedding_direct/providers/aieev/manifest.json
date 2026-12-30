@@ -1,0 +1,7 @@
+{
+  "provider": "aieev",
+  "entry_point": "provider.py",
+  "class_name": "AIEEVEmbeddingProvider",
+  "display_name": "AIEEV Embeddings",
+  "description": "AIEEV-hosted embedding models via per-model OpenAI-compatible endpoints"
+}

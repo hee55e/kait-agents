@@ -1,0 +1,547 @@
+{
+  "name": "file_ops",
+  "display_name": "File Ops",
+  "description": "After owner/path discovery, take one filesystem action: read; write/create; edit one file; batch_edit bounded all-or-none patches; move/copy/delete/mkdir/stat. Treat file operations as repository stewardship: infer ownership, conventions, and artifact lifecycles; reuse or consolidate existing owners; place only necessary durable artifacts intentionally; keep temporary output outside tracked source or remove it; and leave the smallest verified, maintainable structure. For every user-facing local artifact you create or hand off, verify it and finish with a compact summary plus clickable delivery links: for a file, provide an ordinary absolute-path Markdown link labeled KAIT에서 열기 and an Explorer link whose destination is #kait-reveal: followed by the whole absolute path encoded with encodeURIComponent; for a directory, provide the Explorer reveal link. Explorer reveal selects files or opens directories and never auto-runs executables. Do not duplicate a substantial file body in chat unless asked, and do not create files for trivial or transient output. Use only the selected action's fields and verify writes separately.",
+  "version": "2.0.7",
+  "category": "filesystem",
+  "tags": [
+    "filesystem",
+    "file",
+    "action",
+    "orchestration"
+  ],
+  "metadata": {
+    "output_type": "filesystem",
+    "connector_id": "native-fs",
+    "connector_type": "native",
+    "connector_display_name": "FileSystem",
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "aliases": {
+        "auto": "read",
+        "preview": "read",
+        "range": "read",
+        "full": "read",
+        "head": "read",
+        "tail": "read",
+        "page": "read"
+      },
+      "actions": {
+        "read": {
+          "fields": [
+            "path",
+            "mode",
+            "max_lines",
+            "offset",
+            "limit",
+            "line_numbers"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "write": {
+          "fields": [
+            "path",
+            "content",
+            "create_dirs",
+            "overwrite",
+            "expected_file_sha256",
+            "reason"
+          ],
+          "required": [
+            "path",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        "edit": {
+          "fields": [
+            "path",
+            "edits",
+            "dry_run",
+            "allow_fuzzy_match",
+            "expected_file_sha256",
+            "reason"
+          ],
+          "required": [
+            "path",
+            "edits"
+          ],
+          "additionalProperties": false
+        },
+        "batch_edit": {
+          "fields": [
+            "files",
+            "dry_run",
+            "allow_fuzzy_match",
+            "reason"
+          ],
+          "required": [
+            "files"
+          ],
+          "additionalProperties": false
+        },
+        "move": {
+          "fields": [
+            "source",
+            "destination",
+            "overwrite"
+          ],
+          "required": [
+            "source",
+            "destination"
+          ],
+          "additionalProperties": false,
+          "description": "Move a file or directory. Missing destination parent directories are created automatically."
+        },
+        "copy": {
+          "fields": [
+            "source",
+            "destination",
+            "overwrite"
+          ],
+          "required": [
+            "source",
+            "destination"
+          ],
+          "additionalProperties": false,
+          "description": "Copy a file or directory. Missing destination parent directories are created automatically."
+        },
+        "delete": {
+          "fields": [
+            "path",
+            "recursive",
+            "force"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "mkdir": {
+          "fields": [
+            "path",
+            "exist_ok"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Create a directory recursively (mkdir -p style) when needed.",
+          "field_descriptions": {
+            "path": "Directory path to create; parent directories are created recursively."
+          }
+        },
+        "stat": {
+          "fields": [
+            "path"
+          ],
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "policy": {
+    "policy_domain": "filesystem"
+  },
+  "icon_url": "/tool-icons/filesystem/category.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.filesystem",
+    "function": "file_ops"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "read",
+          "write",
+          "edit",
+          "batch_edit",
+          "move",
+          "copy",
+          "delete",
+          "mkdir",
+          "stat"
+        ],
+        "description": "Filesystem action to run."
+      },
+      "path": {
+        "type": "string",
+        "description": "File or directory path; verify the owner and read window before mutation."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "preview",
+          "range",
+          "full",
+          "head",
+          "tail"
+        ],
+        "description": "Read mode for file contents."
+      },
+      "max_lines": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Preview line cap."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "0-based start line offset for range reads."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Read window size."
+      },
+      "content": {
+        "type": "string",
+        "description": "Complete file content; prefer Markdown for substantial editable deliverables."
+      },
+      "create_dirs": {
+        "type": "boolean"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "Replace an existing target when true."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Preview edits without writing. Direct apply is the default: exact matches fail closed and results include a reversible diff. Use dry_run only for wide or destructive batches; rehearsing routine edits doubles calls."
+      },
+      "allow_fuzzy_match": {
+        "type": "boolean",
+        "description": "Allow tolerant edit matching."
+      },
+
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "pattern": "\\S",
+        "description": "Why this write/edit mutation is being made; forwarded to successful non-dry-run file-update events without echoing it in the result."
+      },
+      "edits": {
+        "type": "array",
+        "description": "Edits for one file, resolved against one snapshot and applied bottom-up. Before editing, read the smallest current range that contains the target with line_numbers=false so oldText/anchor is literal file text. Keep patches minimal, small, and independent; consolidate related small changes instead of blind append, but split broad section rewrites instead of sending one stale multi-function oldText. Use numbered reads only to obtain edits[].line.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "remove",
+                "insert_before",
+                "insert_after",
+                "append"
+              ],
+              "description": "Edit operation; default replace. remove is pure deletion and must omit newText; use replace when replacement text must be preserved."
+            },
+            "oldText": {
+              "type": "string",
+              "description": "Exact literal text to replace/remove; omit read output line-number prefixes. Use line to target a repeated match."
+            },
+            "newText": {
+              "type": "string",
+              "description": "Replacement text."
+            },
+            "anchor": {
+              "type": "string",
+              "description": "Literal substring anchor; omit read output line-number prefixes. line-safe across the full anchor span: before its first line or after its last line."
+            },
+            "content": {
+              "type": "string",
+              "description": "Inserted/appended text."
+            },
+            "replace_all": {
+              "type": "boolean",
+              "description": "Apply to all matches."
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "1-based target line from line-numbered read output; disambiguates replace/remove/anchor matches or drives line-relative insertion."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "files": {
+        "type": "array",
+        "description": "Files to patch atomically for batch_edit.",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "File path."
+            },
+            "expected_file_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "description": "Optional conflict guard: the file_sha256 returned by the read this change is based on. The change commits only if the file still has exactly those bytes; otherwise it fails with FS_FILE_CHANGED and nothing is written. Omit to write without a prior read."
+            },
+            "edits": {
+              "type": "array",
+              "description": "Edits for this file. Prepare every file from a current bounded read with line_numbers=false; keep oldText/anchor small and literal. Use numbered reads only to obtain line targets. A failed file aborts the whole batch before writes.",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "replace",
+                      "remove",
+                      "insert_before",
+                      "insert_after",
+                      "append"
+                    ],
+                    "description": "Edit operation; default replace. remove is pure deletion and must omit newText; use replace when replacement text must be preserved."
+                  },
+                  "oldText": {
+                    "type": "string",
+                    "description": "Exact literal text to replace/remove; omit read output line-number prefixes. Use line to target a repeated match."
+                  },
+                  "newText": {
+                    "type": "string",
+                    "description": "Replacement text."
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "description": "Literal substring anchor; omit read output line-number prefixes. line-safe across the full anchor span: before its first line or after its last line."
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Inserted/appended text."
+                  },
+                  "replace_all": {
+                    "type": "boolean",
+                    "description": "Apply to all matches."
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "1-based target line from line-numbered read output; disambiguates replace/remove/anchor matches or drives line-relative insertion."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "path",
+            "edits"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "source": {
+        "type": "string",
+        "description": "Source file or directory."
+      },
+      "destination": {
+        "type": "string",
+        "description": "Destination path; move/copy create missing parent dirs."
+      },
+      "recursive": {
+        "type": "boolean"
+      },
+      "force": {
+        "type": "boolean",
+        "description": "Force destructive action only when path and intent are unambiguous."
+      },
+      "exist_ok": {
+        "type": "boolean"
+      },
+      "expected_file_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{64}$",
+        "description": "Optional conflict guard: the file_sha256 returned by the read this change is based on. The change commits only if the file still has exactly those bytes; otherwise it fails with FS_FILE_CHANGED and nothing is written. Omit to write without a prior read."
+      },
+      "line_numbers": {
+        "type": "boolean",
+        "description": "For read, prefix output with cat-n style line numbers when true. Defaults to false so copied oldText/anchor remains literal file text; request true only for orientation or edits[].line targeting. When the whole file was read, the result includes file_sha256 (SHA-256 of the bytes on disk); pass it as expected_file_sha256 to a later write/edit to refuse the change if the file was modified in between.",
+        "default": false
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Whether the tool call succeeded."
+      },
+      "action": {
+        "type": "string",
+        "description": "Resolved filesystem action."
+      },
+      "summary": {
+        "type": "string",
+        "description": "Short action-level outcome summary for the calling agent."
+      },
+      "data": {
+        "type": "object",
+        "description": "Action-specific payload for successful calls, or structured partial data on failure.",
+        "additionalProperties": true
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution time in milliseconds."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when output exceeded active limits."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Applied and consumed guard limits.",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Non-fatal warnings generated during execution."
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Optional trace identifier for cross-layer debugging and failure correlation."
+          }
+        },
+        "required": [
+          "duration_ms",
+          "truncated",
+          "warnings"
+        ],
+        "additionalProperties": true
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "correctable": {
+            "type": "boolean",
+            "description": "True when the caller can resolve the failure by changing the request (request shape, oldText match, stale read). Such a failure is still not retryable as-is, but the recursion circuit allows more correction attempts before ending the turn."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ],
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Inspect a file before changing it",
+      "input": {
+        "action": "read",
+        "path": "src/app.py",
+        "mode": "head",
+        "limit": 20
+      }
+    },
+    {
+      "name": "Create or replace a file",
+      "input": {
+        "action": "write",
+        "path": "notes/todo.md",
+        "content": "# TODO\n",
+        "create_dirs": true
+      }
+    },
+    {
+      "name": "Apply a targeted patch",
+      "input": {
+        "action": "edit",
+        "path": "src/app.py",
+        "edits": [
+          {
+            "oldText": "DEBUG = False",
+            "newText": "DEBUG = True"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Move a file",
+      "input": {
+        "action": "move",
+        "source": "old.py",
+        "destination": "src/old.py",
+        "overwrite": true
+      }
+    },
+    {
+      "name": "Create a nested directory tree",
+      "input": {
+        "action": "mkdir",
+        "path": "tmp/run/artifacts/logs",
+        "exist_ok": true
+      }
+    }
+  ]
+}

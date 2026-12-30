@@ -1,0 +1,217 @@
+{
+  "name": "video_generate_overlays",
+  "display_name": "Video Generate Overlays",
+  "description": "Generate or scaffold overlay slots and merge them into the project EDL.",
+  "version": "0.1.1",
+  "category": "video_editing",
+  "tags": [
+    "video",
+    "editing",
+    "overlay",
+    "generate_overlays"
+  ],
+  "metadata": {
+    "output_type": "multimedia",
+    "tool_timeout_seconds": 0,
+    "action_contract": {
+      "style": "fixed",
+      "action": "generate_overlays"
+    },
+    "connector_id": "native-video-editing",
+    "connector_type": "native",
+    "source_reference": "External sources/Opensorce/repos/video-use"
+  },
+  "policy": {
+    "policy_domain": "filesystem",
+    "activation_gate": "video_editing_filesystem"
+  },
+  "icon_url": "/tool-icons/video/default.svg",
+  "env_keys": [],
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.video_editing",
+    "function": "video_generate_overlays"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "project_dir": {
+        "type": "string",
+        "description": "Project workspace. If omitted, one is derived from source_dir or project_id."
+      },
+      "source_dir": {
+        "type": "string",
+        "description": "Directory containing source videos."
+      },
+      "source": {
+        "type": "string",
+        "description": "Single source video path."
+      },
+      "output": {
+        "type": "string",
+        "description": "Output path for actions that write a primary artifact."
+      },
+      "options": {
+        "type": "object",
+        "description": "Advanced or action-specific settings. Values are flattened when the same root field is absent.",
+        "additionalProperties": true,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "Optional project id used when deriving a project directory."
+          },
+          "edl": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Inline EDL object."
+          },
+          "edl_path": {
+            "type": "string",
+            "description": "EDL JSON path."
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "pil",
+              "manim",
+              "remotion"
+            ]
+          },
+          "overlay_engine": {
+            "type": "string",
+            "enum": [
+              "pil",
+              "manim",
+              "remotion"
+            ]
+          },
+          "overlay_slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "merge_into_edl": {
+            "type": "boolean",
+            "default": true
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_slots": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "style": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "edit_dir": {
+            "type": "string"
+          },
+          "videos_dir": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "additionalProperties": true
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "summary": {
+        "type": "string"
+      },
+      "meta": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

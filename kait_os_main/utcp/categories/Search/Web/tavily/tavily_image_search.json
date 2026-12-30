@@ -1,0 +1,208 @@
+{
+  "name": "tavily_image_search",
+  "display_name": "Tavily Image Search",
+  "description": "Search for images across the web using AI-optimized Tavily API. Returns image URLs with optional AI-generated descriptions.\n\n🧠 PROACTIVE VISUAL ENHANCEMENT:\nConsider using this tool even when the user doesn't explicitly ask for images. Showing visuals often dramatically improves the user experience in these scenarios:\n- Fashion/outfit recommendations → Show example looks\n- Recipe suggestions → Show finished dish images\n- Travel/destination advice → Show location photos\n- Interior design or decoration → Show style examples\n- Product recommendations → Show product images\n- Explaining visual concepts (art styles, colors, designs) → Show references\n- Gift ideas → Show product examples\n- Exercise/fitness demonstrations → Show form examples\n- Hair/makeup suggestions → Show style references\n- Event/party planning → Show decoration/theme examples\n\n**Rule of thumb:** If the answer would be BETTER with pictures, proactively search for them.\n\nDIRECT USE CASES:\n- Finding reference images for design, presentations, or content\n- Visual research for articles or reports\n- Getting illustrative images for concepts or topics\n- Sourcing images for rendering in messages or documents\n\nTIPS:\n- Set include_descriptions=true to get AI-generated alt text for each image\n- Use more specific queries for better results (e.g., 'modern minimalist living room design' vs 'room')\n- Combine with time_range for recent/trending visual content",
+  "version": "1.0.0",
+  "category": "web_search/tavily",
+  "tags": [
+    "image",
+    "search",
+    "visual",
+    "media",
+    "reference",
+    "design",
+    "ai"
+  ],
+  "icon_url": "/tool-icons/search/tavily.svg",
+  "env_keys": [
+    "TAVILY_API_KEY"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${env.TAVILY_API_KEY}"
+    },
+    "body_template": {
+      "query": "${inputs.query}",
+      "search_depth": "basic",
+      "max_results": "${inputs.max_results}",
+      "safe_search": "${inputs.safe_search}",
+      "time_range": "${inputs.time_range}",
+      "include_answer": false,
+      "include_raw_content": false,
+      "include_images": true,
+      "include_image_descriptions": "${inputs.include_descriptions}",
+      "include_domains": "${inputs.include_domains}",
+      "exclude_domains": "${inputs.exclude_domains}"
+    },
+    "response_transform": {
+      "type": "jmespath",
+      "expression": "{images: images, query: query, response_time: response_time}",
+      "fallback": "raw"
+    },
+    "url_template": "https://api.tavily.com/search",
+    "http_method": "POST",
+    "body_preprocessor": {
+      "remove_empty_fields": [
+        "query",
+        "search_depth",
+        "max_results",
+        "safe_search",
+        "time_range",
+        "include_answer",
+        "include_raw_content",
+        "include_images",
+        "include_image_descriptions",
+        "include_domains",
+        "exclude_domains"
+      ]
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Image search query. Be specific for better results (e.g., 'sunset over ocean waves' instead of 'sunset')"
+      },
+      "max_results": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Maximum web search results (1-20), not a guaranteed image count. World separately caps returned images."
+      },
+      "safe_search": {
+        "type": "boolean",
+        "description": "Filter unsafe search content. Omission retains the vendor default."
+      },
+      "include_descriptions": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include AI-generated descriptions for each image. Useful for alt text or understanding image content."
+      },
+      "time_range": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "year"
+        ],
+        "description": "Filter by recency. Use 'day' or 'week' for trending/recent visuals."
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Only search images from these domains (e.g., ['unsplash.com', 'pexels.com'] for stock photos)"
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Exclude images from these domains"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "The search query used"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Direct URL to the image. Can be used in markdown: ![alt](url)"
+            },
+            "description": {
+              "type": "string",
+              "description": "AI-generated description of the image content"
+            }
+          }
+        },
+        "description": "Array of image objects with URLs and optional descriptions"
+      },
+      "response_time": {
+        "type": "number",
+        "description": "API response time in seconds"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Design reference images",
+      "description": "Find modern UI design examples",
+      "input": {
+        "query": "modern dashboard UI dark mode design",
+        "max_results": 8,
+        "include_descriptions": true
+      }
+    },
+    {
+      "name": "Stock photo search",
+      "description": "Find high-quality stock images",
+      "input": {
+        "query": "professional team meeting office",
+        "include_domains": [
+          "unsplash.com",
+          "pexels.com"
+        ],
+        "max_results": 10,
+        "include_descriptions": true
+      }
+    },
+    {
+      "name": "Product visual research",
+      "description": "Research product designs",
+      "input": {
+        "query": "wireless earbuds charging case design",
+        "time_range": "month",
+        "max_results": 12
+      }
+    },
+    {
+      "name": "Concept illustration",
+      "description": "Find images for abstract concepts",
+      "input": {
+        "query": "artificial intelligence neural network visualization",
+        "include_descriptions": true,
+        "max_results": 6
+      }
+    },
+    {
+      "name": "Trending visuals",
+      "description": "Get recent viral/trending images",
+      "input": {
+        "query": "viral meme 2025",
+        "time_range": "week",
+        "max_results": 10
+      }
+    }
+  ],
+  "usage_notes": [
+    "Returns image URLs that can be directly embedded in markdown: ![description](url)",
+    "AI descriptions help with accessibility and understanding image content",
+    "For design work, use specific style keywords (minimalist, brutalist, glassmorphism, etc.)",
+    "Results quality depends on query specificity",
+    "API key from TAVILY_API_KEY environment variable",
+    "Each search costs 1 API credit"
+  ],
+  "rendering_hints": {
+    "display_as": "image_gallery",
+    "thumbnail_size": "medium",
+    "show_descriptions": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "provider": "openai-siwc",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "OpenAISIWCProvider",
+  "display_name": "Sign in with ChatGPT (OSS)",
+  "version": "1.0.0",
+  "description": "Windows-local ChatGPT plan usage via a selected SIWC OSS registration.",
+  "hidden": true,
+  "supported_models": []
+}

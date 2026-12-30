@@ -1,0 +1,17 @@
+{
+  "name": "ui_app",
+  "display_name": "UI App",
+  "description": "Versioned interactive UI previews, mockups, and prototype apps.",
+  "icon": "◫",
+  "order": 38,
+  "profiles": {
+    "core": {
+      "description": "Ephemeral inline HTML rendering plus the versioned UI App lifecycle surface.",
+      "tools": ["visualize", "ui_app"]
+    },
+    "full": {
+      "description": "Same Visualize and UI App surfaces as core.",
+      "tools": ["visualize", "ui_app"]
+    }
+  }
+}

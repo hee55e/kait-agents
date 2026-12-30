@@ -1,0 +1,146 @@
+{
+  "name": "add_node",
+  "display_name": "Add Graph Node",
+  "description": "현재 AI 인스턴스의 그래프에 새 노드를 추가합니다. LLM, Tool, Processor 타입의 노드를 추가할 수 있습니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": [
+    "graph",
+    "node",
+    "edit",
+    "builder"
+  ],
+  "icon_url": "/tool-icons/ai_builder/add_node.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_add_node",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_add_node"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "노드 고유 ID (예: 'analyzer_node', 'summarizer')"
+      },
+      "node_type": {
+        "type": "string",
+        "enum": [
+          "llm_node",
+          "tool_node",
+          "processor"
+        ],
+        "description": "노드 타입: llm_node(인라인 LLM), tool_node(UTCP 도구), processor(저장된 프로세서 참조)"
+      },
+      "position": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "description": "캔버스 상의 노드 위치 (선택사항, 기본값 자동 배치)"
+      },
+      "config": {
+        "type": "object",
+        "description": "노드 타입별 설정",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "system_prompt": {
+            "type": "string"
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "processor_id": {
+            "type": "string"
+          },
+          "tool_config": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "label": {
+        "type": "string",
+        "description": "노드 표시 이름 (선택사항)"
+      },
+      "validate": {
+        "type": "boolean",
+        "default": false,
+        "description": "(선택) True일 경우 엄격한 검증 수행. n8n 스타일 유지: 기본값 false (자유로운 편집). validate=true 시 config 스키마, 표현식 문법, 그래프 구조를 모두 검증합니다."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "node_id",
+      "node_type"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "node_id": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLM 노드 추가",
+      "input": {
+        "node_id": "analyzer",
+        "node_type": "llm_node",
+        "config": {
+          "provider": "openai",
+          "model": "gpt-4o",
+          "system_prompt": "You are a data analyzer."
+        }
+      }
+    },
+    {
+      "name": "Tool 노드 추가",
+      "input": {
+        "node_id": "search_tool",
+        "node_type": "tool_node",
+        "config": {
+          "tool_name": "corpus",
+          "tool_config": {
+            "action": "search",
+            "query": "project knowledge"
+          }
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": [
+      "ai_instance"
+    ],
+    "emits_sse_event": "graph_node_added"
+  }
+}

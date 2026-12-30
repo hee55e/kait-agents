@@ -1,0 +1,14 @@
+{
+  "name": "ai_profile_manager",
+  "display_name": "AI Profile Manager",
+  "description": "A tool collection for viewing and updating the AI's own profile (name/description) through a single tool. It works only on processors where the ai_profile filter is enabled.",
+  "icon_url": "/tool-icons/profile/category.svg",
+  "tags": [
+    "ai_profile",
+    "identity",
+    "persona",
+    "ai_builder",
+    "self_scope"
+  ]
+}
+

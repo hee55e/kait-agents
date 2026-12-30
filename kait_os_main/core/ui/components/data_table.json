@@ -1,0 +1,35 @@
+{
+  "name": "data_table",
+  "version": "1.0",
+  "description": "Renders tabular data with optional sorting and filtering.",
+  "usage": "Use for structured data display, CSV/JSON results, or database query results.",
+  "schema": {
+    "headers": {
+      "type": "array",
+      "description": "Column header labels",
+      "items": {"type": "string"}
+    },
+    "rows": {
+      "type": "array",
+      "description": "Array of row data (each row is an array of values)",
+      "items": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    "sortable": {
+      "type": "boolean",
+      "default": false
+    },
+    "filterable": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "render_contract": {
+    "max_rows": 1000,
+    "max_columns": 50,
+    "supports_streaming": true,
+    "supports_interaction": true
+  }
+}

@@ -1,0 +1,876 @@
+{
+  "name": "shell",
+  "display_name": "Shell (Unified)",
+  "description": "Use shell for non-interactive executable reasoning: repository inspection, search, bounded scripts, tests, builds, and verification. For regression forensics, establish provenance before causal claims: distinguish HEAD, the current working tree, code loaded by running processes, and historical logs by cwd, revision or file hash/time, process generation/start time, and log timestamp. A passing test is coverage evidence, not proof that a bug is absent. Do not stop at the first plausible failure; reproduce the user-visible symptom, trace the failing producer-to-consumer contract, falsify competing causes, and verify the cause with a counterfactual. Keep each call bounded around one decision and inspect returned exit/stderr/truncation evidence before retrying. Match the wait mode to the job, not to how much you want the answer: run_and_wait only for checks you expect to finish in seconds, never for a full suite, build, install, or wide scan — a long timeout is a blocked turn, not patience. Anything that may outlast a few seconds runs with background=true, and you answer the user in that same turn while the terminal auto-wake resumes you at completion; add notify_pattern when you must react to output before it finishes.",
+  "version": "1.6.0",
+  "category": "system",
+  "tags": [
+    "shell",
+    "command",
+    "execute",
+    "background",
+    "status",
+    "logs",
+    "kill",
+    "capture",
+    "verification",
+    "analysis",
+    "algorithm",
+    "debugging",
+    "simulation"
+  ],
+  "metadata": {
+    "output_type": "terminal",
+    "tool_timeout_seconds": 0,
+    "background_task": {
+      "compatible": true,
+      "contract_version": "tool_background_task.v1",
+      "adapter": "shell_background_task",
+      "task_handle": "command_id",
+      "immediate_ack_result_kind": "background_start",
+      "terminal_journal_event": "shell_background_task",
+      "terminal_actor_kind": "tool_result",
+      "terminal_result_delivery": "execution_journal_tool_result_actor_wake",
+      "polling_role": "manual_inspection_live_tail_recovery_control",
+      "semantic_cache_boundary": "background_mode_excluded"
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "info": {
+          "fields": ["command", "profile"],
+          "required": [],
+          "additionalProperties": false
+        },
+        "run": {
+          "fields": [
+            "command",
+            "profile",
+            "script_text",
+            "stdin_text",
+            "script_language",
+            "interpreter",
+            "background",
+            "cwd",
+            "timeout",
+            "return_logs_tail",
+            "capture_path",
+            "notify_pattern",
+            "notify_limit"
+          ],
+          "required": [],
+          "additionalProperties": false
+        },
+        "run_and_wait": {
+          "fields": [
+            "command",
+            "profile",
+            "script_text",
+            "stdin_text",
+            "script_language",
+            "interpreter",
+            "cwd",
+            "timeout",
+            "return_logs_tail",
+            "capture_path",
+            "notify_pattern",
+            "notify_limit"
+          ],
+          "required": [],
+          "additionalProperties": false
+        },
+        "status": {
+          "fields": [
+            "command_id",
+            "wait",
+            "wait_ms",
+            "cursor",
+            "limit",
+            "output_character_count",
+            "settle_outcome"
+          ],
+          "required": [
+            "command_id"
+          ],
+          "additionalProperties": false
+        },
+        "logs": {
+          "fields": [
+            "command_id",
+            "cursor",
+            "limit",
+            "wait",
+            "wait_ms",
+            "return_logs_tail",
+            "settle_outcome"
+          ],
+          "required": [
+            "command_id"
+          ],
+          "additionalProperties": false
+        },
+        "input": {
+          "fields": [
+            "command_id",
+            "stdin_text",
+            "add_newline",
+            "wait_ms",
+            "return_logs_tail"
+          ],
+          "required": [
+            "command_id",
+            "stdin_text"
+          ],
+          "additionalProperties": false
+        },
+        "kill": {
+          "fields": [
+            "command_id",
+            "force",
+            "wait_ms",
+            "return_logs_tail"
+          ],
+          "required": [
+            "command_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "usage_notes": [
+    "Use action=run for direct execution; a foreground run automatically returns command_id and continues in background if still running after 15 seconds. Set background=true to return immediately with command_id.",
+    "Use action=run_and_wait for bounded checks when the completed exit code and stdout/stderr evidence matter. It waits for completion or timeout and should not auto-promote solely because the default run foreground threshold elapsed.",
+    "Long work is asynchronous by contract: start it with background=true, then reply to the user in the same turn instead of waiting. The terminal auto-wake resumes you when it finishes, and action=input or notify_pattern lets you steer or react while it runs. Choosing a large run_and_wait timeout to cover a long job defeats this and freezes the conversation.",
+    "Do not use status/logs as a habitual wait loop for background completion. Use status/logs for manual inspection, UI live tails, recovery, final-output detail, or kill/input control; terminal completion auto-wake is the default background contract.",
+    "Later stdin_text via action=input reaches an existing interactive-pipe background command_id; set add_newline=true when a line-oriented process needs Enter. It works for direct-command background processes, not background script_text/initial-stdin bootstraps whose stdin is closed after launch.",
+    "To react to a running background command's output instead of only its completion, pass notify_pattern (regex per line) with action=run. Each matching batch wakes the execution as a shell_output_match notification; the terminal result still arrives separately. Filter tightly: every notification costs a turn.",
+    "Switch to terminal only when real PTY/TTY behavior matters: curses/TUI screens, raw arrow/control keys, prompt/login steering, persistent cwd/env/process state, or foreground processes you must watch and steer."
+  ],
+  "icon_url": "/tool-icons/system/shell.svg",
+  "tool_provider": {
+    "provider_type": "shell"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "info",
+          "run",
+          "run_and_wait",
+          "status",
+          "logs",
+          "input",
+          "kill"
+        ],
+        "description": "Use info before the first command to inspect the current profile and quoting rules without execution; optionally pass command to preview its profile. Other actions execute or control processes.",
+        "default": "run"
+      },
+      "command": {
+        "type": "string",
+        "description": "Command text to execute (info only previews profile selection; never executes). Call info first: quoting and separators depend on the current shell/terminal settings. Single quotes do not protect | in cmd, and ; is not a cmd separator; Windows PowerShell 5.1 rejects &&/||. Prefer separate calls and set cwd instead of cd chains. Request enough return_logs_tail/capture_path when exact output is evidence."
+      },
+      "stdin_text": {
+        "type": "string",
+        "description": "Stdin payload. For run/run_and_wait it is one-shot and the pipe closes after delivery. Can be combined with script_text. For action=input it is sent to an existing interactive-pipe background command; use add_newline=true to append Enter."
+      },
+      "add_newline": {
+        "type": "boolean",
+        "description": "For action=input only: append one newline after stdin_text so line-oriented processes receive Enter.",
+        "default": false
+      },
+      "background": {
+        "type": "boolean",
+        "description": "If true, returns immediately with command_id and schedules terminal auto-wake when parent execution linkage is available. Do not poll merely to wait for completion."
+      },
+      "notify_pattern": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "For action=run only: Python regex matched against each complete stdout/stderr line while the background command runs. Matching lines wake this execution with a shell_output_match notification without stopping the command (like watching a dev server log for errors or a build for 'ready'). Lines close together are batched into one notification. Requires a parent AI execution."
+      },
+      "notify_limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "description": "For action=run with notify_pattern: maximum number of match notifications for this command. Further matches are counted in output_watch.suppressed_lines instead of waking the execution."
+      },
+      "cwd": {
+        "type": "string",
+        "description": "Working directory for this command. Prefer this over `cd` inside the command — cd idioms differ per shell profile and are the most common cause of tangled shell runs."
+      },
+      "timeout": {
+        "type": "integer",
+        "description": "Execution deadline in seconds. Millisecond-shaped values above 86400 and up to 86400000 are accepted as compatibility input and normalized to seconds. For action=run_and_wait this governs the foreground completion/timeout wait; a large value blocks the turn for that long and is not a substitute for background work. Use action=run with background=true for intentional background continuation."
+      },
+      "profile": {
+        "type": "string",
+        "enum": ["powershell", "command_prompt", "git_bash", "wsl", "posix", "auto"],
+        "description": "Optional command-lane shell for info/run/run_and_wait. Omit to use the configured default. Explicit selection overrides that default for this call only; auto uses OS/syntax detection. Use git_bash for Bash commands on Windows, powershell for PowerShell, or command_prompt for CMD. The selected shell must be installed. With script_text, script_language/interpreter select the script interpreter."
+      },
+      "script_text": {
+        "type": "string",
+        "description": "One-shot script source; defaults to Python. Use available libraries for structured analysis, algorithm comparisons, simulations, bug reproduction, benchmarks, and invariant checks. Keep inputs and bounds explicit, print decisive evidence markers, start probes read-only, clean up only temporary artifacts you created, and preserve user files, source, and reproducibility evidence."
+      },
+      "script_language": {
+        "type": "string",
+        "description": "Script language for script_text, such as python, powershell, bash, or sh. Do not combine with command. On Windows, implicit bash/sh requires an explicitly configured interpreter/profile."
+      },
+      "interpreter": {
+        "type": "string",
+        "description": "Interpreter command or path for script_text. For Python, omission uses the shell PATH on local runs, not the KAIT runtime. Pass the project interpreter explicitly to use its environment. Do not combine with command."
+      },
+      "command_id": {
+        "type": "string",
+        "description": "Background command ID returned by action=run; keep it as the handle for manual inspection, recovery, logs/status detail, input, or kill."
+      },
+      "settle_outcome": {
+        "type": "string",
+        "enum": [
+          "integrated",
+          "superseded"
+        ],
+        "description": "For action=status or action=logs on a background command: declare that this command outcome is already owned, so the pending automatic continuation is retired without another owner-facing update. integrated means you already reported this outcome; superseded means later work replaced it. The terminal event stays in the journal for audit and dependent continuations. Omit it when the outcome still needs its own continuation."
+      },
+      "wait": {
+        "type": "boolean",
+        "description": "For action=status, wait up to wait_ms for completion. For action=logs, wait_ms may long-poll for new output; wait is accepted as a compatibility hint."
+      },
+      "wait_ms": {
+        "type": "integer",
+        "description": "Wait timeout in milliseconds.",
+        "minimum": 0,
+        "maximum": 300000
+      },
+      "cursor": {
+        "type": "integer",
+        "description": "Log cursor for incremental logs.",
+        "minimum": 0
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Max number of log entries when cursor is provided.",
+        "minimum": 1,
+        "maximum": 2000
+      },
+      "force": {
+        "type": "boolean",
+        "description": "Force kill; otherwise graceful terminate is attempted."
+      },
+      "return_logs_tail": {
+        "type": "integer",
+        "description": "Inline stdout/stderr tail budget for run/run_and_wait, and per-log-chunk tail compaction for logs/input/kill follow-up results; max 200000. Any truncated foreground output provides persisted_output_path for recovery.",
+        "minimum": 0,
+        "maximum": 200000
+      },
+      "output_character_count": {
+        "type": "integer",
+        "description": "For action=status only: opt in to bounded stdout/stderr tail recovery. By default status is metadata-only; use logs for incremental output polling.",
+        "minimum": 1,
+        "maximum": 200000
+      },
+      "capture_path": {
+        "type": "string",
+        "description": "Optional file path to capture raw stdout/stderr for exact long-output review, subject to shell path policy."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Normalized shell action that produced this result."
+      },
+      "action_outcome": {
+        "type": "object",
+        "description": "Compact control-action outcome summary. For kill, this reports whether the kill request itself was applied separately from the subprocess exit outcome.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "description": "Control disposition such as applied, already_finished, pending, or failed. already_finished is a successful idempotent no-op, not a sent signal."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auto_background": {
+        "type": "boolean",
+        "description": "True when a foreground run was auto-promoted to background after wait_ms_before_async."
+      },
+      "auto_wake": {
+        "type": "string",
+        "enum": ["linked", "unlinked"],
+        "description": "Background start only, and it describes linkage, not a promise. linked means a parent execution id was captured and a terminal auto-wake will be ATTEMPTED at completion; that attempt is best-effort and can still fail. unlinked means no parent execution was captured, so no auto-wake is possible and the result must be polled with status/logs. The actual outcome is reported at completion as terminal_notification or auto_wake_failure_reason."
+      },
+      "wake_target": {
+        "type": "string",
+        "description": "Parent execution id captured at background start. Null when auto_wake is unlinked. Presence means a wake will be attempted, not that it succeeded."
+      },
+      "terminal_notification": {
+        "type": "object",
+        "description": "Terminal auto-wake outcome recorded at command completion: scheduled plus a reason such as terminal_parent_shell_task_continuation_enqueued, parent_execution_not_found, parent_stopped_by_user, or parent_not_terminal_journal_wake_only. Present when the wake was attempted."
+      },
+      "terminal_notification_error": {
+        "type": "string",
+        "description": "Exception raised while attempting the terminal auto-wake, such as a database or queue failure."
+      },
+      "auto_wake_failure_reason": {
+        "type": "string",
+        "description": "Set when the terminal auto-wake did not schedule a continuation. A finished command carrying this field was NOT resumed and needs an explicit follow-up."
+      },
+      "background_polling": {
+        "type": "boolean",
+        "description": "True for status refresh payloads; indicates the result is command-state polling metadata."
+      },
+      "capture_error": {
+        "type": "string",
+        "description": "Capture file failure detail when capture_path could not be written."
+      },
+      "capture_path": {
+        "type": "string"
+      },
+      "command_id": {
+        "type": "string",
+        "description": "Opaque background command handle used by status, logs, input, and kill; it is not an operating-system process ID."
+      },
+      "command_pending": {
+        "type": "boolean",
+        "description": "True when the command is still running/pending and command_success is not final yet. Poll status/logs/kill with command_id."
+      },
+      "command_success": {
+        "type": "boolean",
+        "description": "Business outcome of completed command execution. False with command_pending=true while status is running/pending; after completion, false means non-zero/unsuccessful subprocess outcome. Control actions use action_success separately."
+      },
+      "cursor_next": {
+        "type": "integer"
+      },
+      "durability_mode": {
+        "type": "string",
+        "description": "Background command durability mode, such as ledger or memory_compat."
+      },
+      "durability_warning": {
+        "type": "string",
+        "description": "Background command durability warning when ledger recovery degraded."
+      },
+      "duration_ms": {
+        "type": "integer"
+      },
+      "started_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution started."
+      },
+      "completed_at": {
+        "type": "number",
+        "description": "Unix timestamp when this command execution reached a terminal state. Omitted while still running."
+      },
+      "dependency_recovery": {
+        "type": "object",
+        "description": "Diagnostic-only guidance for a failed Python command's final stderr import exception. No interpreter probes, installations, or command retries are performed. Any install or rerun requires a separate explicit invocation subject to normal tool policy; interpreter references are not verified executables.",
+        "properties": {
+          "kind": {"type": "string", "enum": ["python_missing_module"]},
+          "import_name": {"type": "string"},
+          "package_name": {"type": "string"},
+          "automatic_install": {"type": "boolean", "const": false},
+          "recommended_action": {"type": "string", "const": "inspect_project_environment"},
+          "next_step": {"type": "string", "description": "Read-only recovery to try first. The installation recommendation applies only if installation is still needed."},
+          "environment_mismatch": {"type": "boolean"},
+          "package_name_status": {"type": "string", "enum": ["resolved", "unresolved"]},
+          "environment": {"type": "object", "additionalProperties": true}
+        },
+        "required": ["kind", "import_name", "automatic_install", "recommended_action", "environment_mismatch", "package_name_status", "environment"],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "execution_contract": {
+        "type": "string",
+        "enum": [
+          "foreground_command",
+          "background_command_start",
+          "background_command_status",
+          "background_command_logs",
+          "background_command_input",
+          "background_command_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "High-level execution/result contract shape. Separates foreground command output, background polling projections, input/control receipts, and tool errors."
+      },
+      "exit_code": {
+        "type": "integer"
+      },
+      "exit_reason": {
+        "type": "string",
+        "description": "Normalized exit reason for explicit termination flows."
+      },
+      "final_output": {
+        "type": "array",
+        "description": "Optional multimodal output parts such as image_url blocks derived from stdout.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "heartbeat": {
+        "type": "object",
+        "description": "Compact runtime heartbeat for long-running commands: elapsed/idle time, output byte counts, and process-tree resource summary.",
+        "additionalProperties": true
+      },
+      "input_hint": {
+        "type": "string",
+        "description": "Guidance explaining whether action=input is available for this background command and why."
+      },
+      "input_supported": {
+        "type": "boolean",
+        "description": "True when the background process can receive stdin_text through action=input."
+      },
+      "logs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "seq": {
+              "type": "integer"
+            },
+            "stream": {
+              "type": "string",
+              "enum": [
+                "stdout",
+                "stderr"
+              ]
+            },
+            "chunk": {
+              "type": "string"
+            },
+            "chunk_truncated": {
+              "type": "boolean",
+              "description": "Present and true when log_compaction shortened this chunk."
+            },
+            "chunk_truncation_strategy": {
+              "type": "string",
+              "enum": [
+                "tail"
+              ]
+            },
+            "ts": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "logs_meta": {
+        "type": "object",
+        "description": "Log pagination metadata (head/tail truncation and cursor range).",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cursor",
+              "tail",
+              "none"
+            ]
+          },
+          "requested_cursor": {
+            "type": "integer",
+            "description": "Cursor value provided by client (if any)."
+          },
+          "available_count": {
+            "type": "integer"
+          },
+          "returned_count": {
+            "type": "integer"
+          },
+          "start_seq": {
+            "type": "integer",
+            "description": "First sequence in returned logs"
+          },
+          "end_seq": {
+            "type": "integer",
+            "description": "Last sequence in returned logs"
+          },
+          "dropped_head_count": {
+            "type": "integer",
+            "description": "Number of logs omitted from the head"
+          },
+          "dropped_tail_count": {
+            "type": "integer",
+            "description": "Number of logs omitted from the tail"
+          },
+          "chunk_truncation": {
+            "type": "object",
+            "description": "Present when log_compaction shortened stdout, stderr, or returned log chunks.",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "tail"
+                ]
+              },
+              "max_chunk_chars": {
+                "type": "integer"
+              },
+              "truncated_chunks": {
+                "type": "integer"
+              },
+              "truncated_streams": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "stdout",
+                    "stderr"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      },
+      "model_visible_append": {
+        "type": "boolean",
+        "description": "False for background status polling refreshes so recursion does not append this payload as a model-visible tool message."
+      },
+      "output_preview_chars": {
+        "type": "integer",
+        "description": "Returned inline preview/tail character budget for this call when raw output is persisted."
+      },
+      "pending": {
+        "type": "boolean",
+        "description": "True when a control request was recorded but is still awaiting the local owner process."
+      },
+      "persisted_output_error": {
+        "type": "string",
+        "description": "Persistence failure detail when large output could not be materialized."
+      },
+      "persisted_output_path": {
+        "type": "string",
+        "description": "Runtime-created artifact path containing recoverable shell output whenever a foreground result is truncated."
+      },
+      "persisted_output_size": {
+        "type": "integer",
+        "description": "Character count of the full combined persisted shell output before persistence truncation."
+      },
+      "persisted_output_truncated": {
+        "type": "boolean",
+        "description": "True when output exceeded the runtime persisted-artifact cap and the persisted file itself contains a head/tail truncation marker."
+      },
+      "process_cleanup": {
+        "type": "object",
+        "description": "Compact process-tree cleanup summary returned by the public shell surface.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "cleanup_complete": {
+            "type": "boolean"
+          },
+          "residual_count": {
+            "type": "integer"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "process_count_before": {
+            "type": "integer"
+          },
+          "descendant_count_before": {
+            "type": "integer"
+          },
+          "after_available": {
+            "type": "boolean"
+          },
+          "after_reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "process_outcome": {
+        "type": "object",
+        "description": "Compact subprocess outcome summary for control actions such as kill.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "exit_reason": {
+            "type": "string"
+          },
+          "terminated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "process_supervision": {
+        "type": "object",
+        "description": "Compact supervision summary, including escaped/detached child detection after foreground command exit.",
+        "additionalProperties": true
+      },
+      "interpreter_executable": {
+        "type": "string",
+        "description": "Resolved Python executable used by script_text/stdin Python execution. Present when the interpreter could be verified."
+      },
+      "profile": {
+        "type": "string",
+        "description": "Resolved command-lane profile: info previews the current configuration (and optional command); execution results report the profile actually used. Examples: powershell, win_cmd, command_prompt, git_bash, wsl, posix."
+      },
+      "syntax": {
+        "type": "object",
+        "description": "Read-only info result: quoting, single_quotes, and command_separator rules for the resolved command profile.",
+        "additionalProperties": {"type": "string"}
+      },
+      "resolution": {
+        "type": "string",
+        "description": "Scope and freshness of the info profile snapshot; distinguishes command preview from script interpreter planning."
+      },
+      "raw_output_available": {
+        "type": "boolean",
+        "description": "True when large raw output is available through persisted_output_path."
+      },
+      "resolved_cwd": {
+        "type": "string",
+        "description": "Final working directory actually used after relative-path, mount, sandbox, and policy resolution."
+      },
+      "return_code_interpretation": {
+        "type": "string",
+        "description": "Human-readable note for semantic non-zero exits such as grep no-match or diff files-differ."
+      },
+      "semantic_exit": {
+        "type": "object",
+        "description": "Structured semantic interpretation for non-zero exits that are informational rather than failures.",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "treat_as": {
+            "type": "string"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "shell_result_kind": {
+        "type": "string",
+        "enum": [
+          "foreground_result",
+          "background_start",
+          "background_status",
+          "background_logs",
+          "background_input",
+          "background_control",
+          "tool_error",
+          "action_result"
+        ],
+        "description": "Stable result discriminator for shell consumers. Use this before inferring from action/status/command_id."
+      },
+      "signal": {
+        "type": "string",
+        "description": "Signal/control mode used for termination, such as kill or terminate."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "done",
+          "failed",
+          "timeout",
+          "terminated",
+          "lost",
+          "not_found",
+          "error"
+        ]
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "stderr_tail": {
+        "type": "string"
+      },
+      "stderr_truncated": {
+        "type": "boolean"
+      },
+      "stdin_mode": {
+        "type": "string",
+        "description": "Background stdin lifecycle mode."
+      },
+      "stdout": {
+        "type": "string"
+      },
+      "stdout_tail": {
+        "type": "string"
+      },
+      "stdout_truncated": {
+        "type": "boolean"
+      },
+      "supervision_warning": {
+        "type": "string",
+        "description": "Warning when process supervision detects residual escaped children or related best-effort findings."
+      },
+      "terminated": {
+        "type": "boolean",
+        "description": "True when the process was explicitly terminated by the user."
+      },
+      "timeout": {
+        "type": "boolean",
+        "description": "True when foreground execution timed out."
+      },
+      "timeout_input_unit": {
+        "type": "string",
+        "description": "Present when a timeout input was normalized from a compatibility unit such as milliseconds_compat."
+      },
+      "timeout_seconds": {
+        "type": "integer",
+        "description": "Effective execution timeout in seconds after normalization."
+      },
+      "tool_error": {
+        "type": "string",
+        "description": "Tool-level failure reason (validation/runtime/not_found)."
+      },
+      "tree_cleanup": {
+        "type": "object",
+        "description": "Full process-tree termination evidence available to internal full-response consumers."
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "wait_ms_before_async": {
+        "type": "integer",
+        "description": "Auto-background threshold that triggered promotion; returned only with auto_background."
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Non-fatal compatibility or execution warnings."
+      }
+    },
+    "additionalProperties": true
+  },
+  "examples": [
+    {
+      "name": "Run command (foreground)",
+      "input": {
+        "action": "run",
+        "command": "git status"
+      }
+    },
+    {
+      "name": "Run command in background",
+      "input": {
+        "action": "run",
+        "command": "npm test",
+        "background": true
+      }
+    },
+    {
+      "name": "Run and wait for verification",
+      "input": {
+        "action": "run_and_wait",
+        "command": "npm test",
+        "cwd": "."
+      }
+    },
+    {
+      "name": "Check background status",
+      "input": {
+        "action": "status",
+        "command_id": "12345"
+      }
+    },
+    {
+      "name": "Read incremental logs",
+      "input": {
+        "action": "logs",
+        "command_id": "12345",
+        "cursor": 0,
+        "limit": 200,
+        "wait_ms": 1000
+      }
+    },
+    {
+      "name": "Send stdin input",
+      "input": {
+        "action": "input",
+        "command_id": "12345",
+        "stdin_text": "q",
+        "add_newline": true
+      }
+    },
+    {
+      "name": "Kill background command",
+      "input": {
+        "action": "kill",
+        "command_id": "12345"
+      }
+    }
+  ]
+}

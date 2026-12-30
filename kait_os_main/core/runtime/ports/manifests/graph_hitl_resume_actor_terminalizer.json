@@ -1,0 +1,8 @@
+{
+  "type_name": "graph_hitl_resume_actor_terminalizer",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.graph_hitl_transition_barrier",
+  "target_symbol": "terminalize_graph_hitl_resume_actor",
+  "invoke": true
+}

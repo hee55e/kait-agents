@@ -1,0 +1,107 @@
+{
+  "type_name": "realtime",
+  "display_name": "Realtime Voice Agent",
+  "author": "KAIT Core Team",
+  "version": "1.0.0",
+  "description": "Bridge processor for provider-native realtime voice sessions. Supports session probing/description without changing the core layered architecture.",
+  "entry_point": "realtime.py",
+  "class_name": "RealtimeProcessorType",
+  "category": "builtin",
+  "icon": "audio-lines",
+  "color": "#7A5AF8",
+  "tags": [
+    "realtime",
+    "voice",
+    "audio",
+    "agent"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "tools": false,
+    "multimodal": true,
+    "recursion": false,
+    "context_filters": true
+  },
+  "capture_defaults": {
+    "content": true
+  },
+  "config_schema": {
+    "required": [
+      "provider"
+    ],
+    "properties": {
+      "provider": {
+        "type": "string",
+        "description": "Realtime direct provider identifier"
+      },
+      "action": {
+        "type": "string",
+        "enum": ["describe", "probe"],
+        "default": "describe",
+        "description": "Describe provider/session config or perform a lightweight probe session"
+      },
+      "model": {
+        "type": "string",
+        "description": "Provider-native realtime model name"
+      },
+      "voice": {
+        "type": "string",
+        "description": "Optional voice profile or speaker name"
+      },
+      "stt_model": {
+        "type": "string",
+        "description": "Optional STT model hint for hybrid providers"
+      },
+      "tts_model": {
+        "type": "string",
+        "description": "Optional TTS model hint for hybrid providers"
+      },
+      "audio_format": {
+        "type": "object",
+        "description": "Realtime audio transport format"
+      },
+      "turn_detection": {
+        "type": "object",
+        "description": "Turn/interruption detection config"
+      },
+      "receive_timeout_seconds": {
+        "type": "number",
+        "minimum": 0.01,
+        "default": 0.05,
+        "description": "Per-event probe drain timeout"
+      },
+      "max_events": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 8,
+        "description": "Maximum probe events to collect"
+      },
+      "commit_turn": {
+        "type": "boolean",
+        "default": true,
+        "description": "Whether to commit a probe turn after sending input"
+      },
+      "interrupt_reason": {
+        "type": "string",
+        "description": "Optional interrupt reason to inject during probe"
+      }
+    }
+  },
+  "security": {
+    "sandbox_required": false,
+    "network_access": true,
+    "file_access": false,
+    "db_access": false,
+    "max_execution_time_seconds": 120
+  },
+  "dependencies": {
+    "handlers": [],
+    "mixins": [],
+    "providers": [
+      "mock"
+    ]
+  },
+  "is_system": true,
+  "is_extensible": true,
+  "documentation_url": "../PROCESSOR_TYPES_ARCHITECTURE.md#realtime-processor"
+}

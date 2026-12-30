@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-generate",
+  "display_name": "GENERATE",
+  "description": "Transform-first generation capability surface backed by user binding sets and runtime target resolution.",
+  "icon_url": "/connector-icons/native/native-generate.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "generate",
+    "settings_schema": {
+      "type": "tool",
+      "tool_name": "generate",
+      "actions": [
+        "capabilities",
+        "list_engine_options",
+        "list_binding_sets",
+        "get_binding_set",
+        "upsert_binding_set",
+        "delete_binding_set",
+        "activate_binding_set"
+      ],
+      "binding_owner": "user_id",
+      "activation_scopes": [
+        "processor",
+        "user_default"
+      ],
+      "default_tool_actions": [
+        "run",
+        "capabilities",
+        "resolve",
+        "get_task",
+        "list_tasks",
+        "wait_task",
+        "cancel_task",
+        "retry_task"
+      ]
+    },
+    "utcp_categories": [
+      "generate"
+    ],
+    "capabilities": [
+      "TEXT->IMAGE",
+      "IMAGE->IMAGE",
+      "TEXT->VIDEO",
+      "IMAGE->VIDEO",
+      "VIDEO->VIDEO",
+      "TEXT->TTS",
+      "TEXT->AUDIO",
+      "IMAGE->AUDIO",
+      "AUDIO->STT"
+    ],
+    "provider_engines": [
+      {
+        "provider": "openai",
+        "engine_id": "openai_tts",
+        "slot": "TTS",
+        "transform": "TEXT->TTS",
+        "default_model": "gpt-realtime-2.1-mini"
+      },
+      {
+        "provider": "openai",
+        "engine_id": "openai_stt",
+        "slot": "STT",
+        "transform": "AUDIO->STT",
+        "default_model": "gpt-transcribe"
+      },
+      {
+        "provider": "elevenlabs",
+        "engine_id": "elevenlabs_music",
+        "slot": "AUDIO",
+        "transform": "TEXT->AUDIO",
+        "models": [
+          "music_v1",
+          "music_v2"
+        ],
+        "default_model": "music_v2"
+      },
+      {
+        "provider": "elevenlabs",
+        "engine_id": "elevenlabs_tts",
+        "slot": "TTS",
+        "transform": "TEXT->TTS",
+        "default_model": "eleven_multilingual_v2"
+      }
+    ],
+    "notes": "Connector settings/admin flows may call generate binding-set actions; ordinary assistant generation should use generate(action=run) with the active/default binding set. ElevenLabs appears as separate Music (AUDIO) and TTS engines backed by the same ELEVENLABS_API_KEY connector token.",
+    "skill_surface": {
+      "contract_version": 1,
+      "summary": "Optional media-planning workflows that complement the GENERATE action surface.",
+      "associations": [
+        {
+          "skill": "generate-media-pipeline",
+          "relationship": "recommended",
+          "description": "Plans, generates, inspects, and integrates section-level media assets before implementation."
+        }
+      ],
+      "execution_owner_note": "GENERATE owns media execution; Skill availability, processor binding, and invocation remain owned by the Skill system."
+    },
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "GENERATE is a transform-first sensory surface. Binding-set control is isolated to connector settings/admin flows.",
+      "actions": [
+        {
+          "id": "generate",
+          "tool": "generate",
+          "label": "Generate",
+          "description": "Inspect capabilities and execute A→B generation transforms through the active/default binding set.",
+          "risk": "medium",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "binding",
+          "label": "Binding/control modes",
+          "collapsed": true,
+          "tools": [
+            "generate"
+          ],
+          "description": "The generate(action=...) manual owns capability inspection, binding-set control, and transform execution."
+        }
+      ],
+      "policy_surfaces": [
+        "generate.binding_sets",
+        "generate.activation_scope",
+        "generate.slot_selection"
+      ]
+    },
+    "settings_actions": [
+      "capabilities",
+      "list_engine_options",
+      "list_binding_sets",
+      "get_binding_set",
+      "upsert_binding_set",
+      "delete_binding_set",
+      "activate_binding_set"
+    ]
+  }
+}

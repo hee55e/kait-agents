@@ -1,0 +1,108 @@
+{
+  "name": "jina_reader",
+  "display_name": "Jina Reader (URL to Markdown)",
+  "description": "Instant URL-to-markdown converter via Jina AI. No API key required for basic usage.\n\nWHEN TO USE:\n- Quick content extraction from a URL\n- No API key available (free tier)\n- Need simple, clean markdown instantly\n- Reading articles for LLM consumption\n\nVS OTHER TOOLS:\n- Firecrawl: Advanced scraping, requires API key, more features\n- Jina Reader: Simple & free, just prepend r.jina.ai/\n- Tavily: Includes content in search results\n\nKEY FEATURES:\n- Zero config: prepend r.jina.ai/ to any URL\n- LLM-optimized markdown output\n- Optional API key for higher rate limits\n- Handles most websites (news, blogs, docs)\n- Returns: clean text, title, description, links\n\nUSAGE:\n- Free: Up to 20 requests/minute (no key)\n- With key: Higher limits + custom options",
+  "version": "1.0.0",
+  "category": "web_search/jina",
+  "tags": [
+    "reader",
+    "markdown",
+    "jina",
+    "web",
+    "conversion"
+  ],
+  "icon_url": "/tool-icons/search/jina.svg",
+  "env_keys": [],
+  "tool_provider": {
+    "provider_type": "http",
+    "headers": {
+      "Accept": "application/json",
+      "X-Return-Format": "markdown"
+    },
+    "url_template": "https://r.jina.ai/{url_without_protocol}",
+    "http_method": "GET"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Full URL to convert (e.g., https://example.com/article)"
+      },
+      "url_without_protocol": {
+        "type": "string",
+        "description": "URL without protocol for Jina API (auto-computed from 'url' if not provided)"
+      }
+    },
+    "required": [
+      "url_without_protocol"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "integer",
+        "description": "HTTP status code"
+      },
+      "status": {
+        "type": "integer",
+        "description": "Jina status code (200 = success)"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "Clean markdown content"
+          },
+          "publishedTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Read article",
+      "description": "Convert web page to markdown",
+      "input": {
+        "url": "https://news.ycombinator.com"
+      }
+    },
+    {
+      "name": "Blog post extraction",
+      "description": "Extract blog content",
+      "input": {
+        "url": "https://medium.com/@author/article-title"
+      }
+    },
+    {
+      "name": "Documentation page",
+      "description": "Read technical docs",
+      "input": {
+        "url": "https://docs.example.com/getting-started"
+      }
+    }
+  ],
+  "usage_notes": [
+    "NO API KEY REQUIRED for basic usage",
+    "Free tier: ~20 requests/minute",
+    "Simply provide the full URL (with https://)",
+    "Returns LLM-friendly markdown",
+    "Best for quick reads and article extraction",
+    "For advanced features, use Firecrawl",
+    "Formula: r.jina.ai/YOUR_URL",
+    "Handles most websites: news, blogs, docs, GitHub, Medium, etc."
+  ]
+}

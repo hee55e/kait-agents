@@ -1,0 +1,3 @@
+validate:
+  mode: strict
+  retry_count: 2

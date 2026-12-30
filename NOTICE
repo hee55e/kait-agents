@@ -1,0 +1,15 @@
+KAIT Engine
+Copyright (c) 2026 KAIT
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Source preview changes: local setup documentation, optional dependency selection, avatar defaults, mobile development host configuration, proxy log redaction, connector artwork and related metadata. Service names identify integrations only; they do not imply endorsement.
+
+Third-party notices retained in the source tree:
+- Translate Web Pages: kait_desktop/assets/vendor/twp/LICENSE (MPL 2.0); upstream source and checksums accompany these files.
+- Editor dependencies: kait_studio/public/third-party-notices.txt
+- Computer use: see NODE-LICENSE and QUICKJS-EMSCRIPTEN-LICENSE under kait_os_main/services/computer_use/js_runtime, CUA_LICENSE.md under runtime_adapters/patches and PYDIRECTINPUT-RGX-LICENSE.txt under third_party.

@@ -1,0 +1,573 @@
+/* Viewport chrome Native Tonal Material
+   Global viewport tabbar/taskbar surface. Keeps structural separation in tone and active state, not stacked borders. */
+
+@layer components {
+  :root {
+    /* Unified Palette Shell inputs. Palette and accent are semantic sources;
+       the shell role-order selector below is the single mapping seam. */
+    /* The palette plane is the product background itself. A nearby tinted
+       material reads as another slab and breaks the attached-tab illusion. */
+    --viewport-shell-palette-base: var(--bg-primary);
+    --viewport-shell-palette-raised: var(--viewport-shell-palette-base);
+    --viewport-shell-palette-fg: var(--on-surface-viewport-chrome);
+    --viewport-shell-palette-muted-fg: var(--on-surface-viewport-chrome-muted);
+    --viewport-shell-accent-base: var(--accent-primary);
+    --viewport-shell-accent-soft: var(--accent-container);
+    /* Share the Owner-selected chat input/message material recipe instead of
+       compounding accent-container with another 12–24% accent fill.
+       Role aliases preserve viewport anatomy and live theme/accent response. */
+    --viewport-shell-accent-fg: var(--text-primary);
+    --viewport-shell-accent-frame-bg: var(--chat-profile-panel-user-message-paint);
+    --viewport-shell-palette-frame-bg: var(--viewport-shell-palette-base);
+    --viewport-shell-palette-workplane-bg: var(--viewport-shell-palette-base);
+    --viewport-shell-accent-workplane-bg: color-mix(in oklab, var(--viewport-shell-accent-soft) 90%, var(--viewport-shell-accent-base) 10%);
+    --viewport-shell-scene-bg: var(--surface-viewport);
+  }
+
+  /* The taskbar context menu is rendered with createPortal(..., document.body),
+     so it is NOT a descendant of .viewport-taskbar. Any token its rule consumes
+     must therefore be owned here at :root. Declaring these on .viewport-taskbar
+     left `background: var(--viewport-tab-menu-bg)` with an unresolved variable,
+     which CSS treats as invalid-at-computed-value-time and resolves to
+     transparent — the menu painted only its border and shadow. All four values
+     below are root-scope roles, so they carry no shell role-order dependency. */
+  :root {
+    --viewport-tab-menu-bg: var(--surface-popover-solid);
+    --viewport-tab-menu-fg: var(--on-surface-transient);
+    --viewport-tab-menu-muted: var(--on-surface-transient-muted);
+    --viewport-tab-menu-hover: var(--surface-control-hover);
+  }
+
+  [data-viewport-shell-role-order='accent-frame'] {
+    --viewport-shell-frame-bg: var(--viewport-shell-accent-frame-bg);
+    --viewport-shell-frame-fg: var(--viewport-shell-accent-fg);
+    --viewport-shell-workplane-bg: var(--viewport-shell-palette-workplane-bg);
+    --viewport-shell-workplane-fg: var(--viewport-shell-palette-fg);
+    --viewport-shell-workplane-muted-fg: var(--viewport-shell-palette-muted-fg);
+  }
+
+  [data-viewport-shell-role-order='palette-frame'] {
+    --viewport-shell-frame-bg: var(--viewport-shell-palette-frame-bg);
+    --viewport-shell-frame-fg: var(--viewport-shell-palette-fg);
+    --viewport-shell-workplane-bg: var(--viewport-shell-accent-workplane-bg);
+    --viewport-shell-workplane-fg: var(--viewport-shell-accent-fg);
+    --viewport-shell-workplane-muted-fg: color-mix(in oklab, var(--viewport-shell-accent-fg) 70%, transparent);
+  }
+
+  .universal-viewport-shell {
+    --viewport-frame-radius: 14px;
+    --viewport-shell-scene-inset: 5px;
+    --viewport-shell-scene-radius: 10px;
+    --universal-viewport-bg: var(--viewport-shell-frame-bg);
+    overflow: hidden;
+    color: var(--viewport-shell-frame-fg);
+    border-radius: var(--viewport-frame-radius);
+    background: var(--universal-viewport-bg);
+    isolation: isolate;
+  }
+
+  .universal-viewport-shell[data-viewport-immersive="true"] {
+    --viewport-shell-scene-inset: 0px;
+    --viewport-shell-scene-radius: 0px;
+    border-radius: 0;
+  }
+
+  .universal-viewport-shell__content {
+    background: var(--viewport-shell-workplane-bg);
+  }
+
+  .universal-viewport-shell__content::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.034;
+    background:
+      linear-gradient(90deg, color-mix(in oklab, var(--viewport-shell-workplane-fg) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(180deg, color-mix(in oklab, var(--viewport-shell-workplane-fg) 8%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(180deg, black 0%, transparent 70%);
+  }
+
+  .viewport-slot-surface {
+    /* ViewportInstance is also rendered directly by ChatMini/mobile mirrors.
+       Those hosts do not own UniversalViewport shell variables, so geometry
+       must fail safe to a full-parent slot instead of becoming auto-sized. */
+    inset: var(--viewport-shell-scene-inset, 0px);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--viewport-shell-scene-radius, 0px);
+    background: var(--viewport-shell-scene-bg, var(--surface-viewport));
+  }
+
+  .viewport-slot-surface[data-viewport-type='browser'] {
+    inset: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .viewport-taskbar {
+    --viewport-tabbar-bg: transparent;
+    --viewport-tabbar-fade-bg: transparent;
+    --viewport-tab-bridge: 5px;
+    --viewport-tab-top-radius: 11px;
+    --viewport-tab-shoulder-size: 10px;
+    --viewport-tab-bg: transparent;
+    --viewport-tab-bg-hover: color-mix(in oklab, var(--viewport-shell-workplane-bg) 18%, transparent);
+    --viewport-tab-bg-active: var(--viewport-shell-workplane-bg);
+    --viewport-tab-fg: color-mix(in oklab, var(--viewport-shell-frame-fg) 78%, transparent);
+    --viewport-tab-fg-hover: var(--viewport-shell-frame-fg);
+    --viewport-tab-fg-active: var(--viewport-shell-workplane-fg);
+    --viewport-tab-separator: color-mix(in oklab, var(--viewport-shell-frame-fg) 14%, transparent);
+    --viewport-tab-accent: var(--accent-container);
+    --viewport-tab-accent-fg: var(--on-accent-container);
+    color: var(--viewport-tab-fg);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .viewport-taskbar[data-viewport-chrome-density='compact'] {
+    --viewport-tab-bridge: 4px;
+    --viewport-tab-top-radius: 10px;
+    --viewport-tab-shoulder-size: 9px;
+  }
+
+  .viewport-taskbar[data-viewport-chrome-density='tight'] {
+    --viewport-tab-bridge: 3px;
+    --viewport-tab-top-radius: 9px;
+    --viewport-tab-shoulder-size: 8px;
+  }
+
+  .viewport-taskbar__fade {
+    background: none;
+  }
+
+  .viewport-taskbar-button {
+    color: var(--viewport-tab-fg);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .viewport-taskbar-button:hover,
+  .viewport-taskbar-button--active {
+    color: var(--viewport-tab-fg-hover);
+    background: var(--viewport-tab-bg-hover);
+  }
+
+  .viewport-taskbar-tab,
+  .viewport-taskbar-group {
+    align-self: center;
+    color: var(--viewport-tab-fg);
+    border: 0;
+    border-radius: 7px 7px 0 0;
+    background: var(--viewport-tab-bg);
+    box-shadow: none;
+  }
+
+  .viewport-taskbar-tab:not(.viewport-taskbar-tab--active):hover,
+  .viewport-taskbar-group:not(.viewport-taskbar-group--active):hover {
+    color: var(--viewport-tab-fg-hover);
+    background: var(--viewport-tab-bg-hover);
+  }
+
+  .viewport-taskbar-tab--active,
+  .viewport-taskbar-group--active {
+    align-self: flex-end;
+    height: calc(100% - var(--viewport-tab-bridge));
+    margin-top: var(--viewport-tab-bridge);
+    margin-bottom: 0;
+    color: var(--viewport-tab-fg-active);
+    border-radius: var(--viewport-tab-top-radius) var(--viewport-tab-top-radius) 0 0;
+    background: var(--viewport-tab-bg-active);
+    box-shadow: none;
+    z-index: 2;
+  }
+
+
+  .viewport-taskbar-tab--active:hover,
+  .viewport-taskbar-group--active:hover {
+    color: var(--viewport-tab-fg-active);
+    background: var(--viewport-tab-bg-active);
+    box-shadow: none;
+  }
+
+  .viewport-taskbar-tab--active::before,
+  .viewport-taskbar-tab--active::after,
+  .viewport-taskbar-group--active::before,
+  .viewport-taskbar-group--active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: var(--viewport-tab-shoulder-size);
+    height: var(--viewport-tab-shoulder-size);
+    pointer-events: none;
+  }
+
+  .viewport-taskbar-tab--active::before,
+  .viewport-taskbar-group--active::before {
+    left: calc(var(--viewport-tab-shoulder-size) * -1);
+    border-bottom-right-radius: var(--viewport-tab-shoulder-size);
+    box-shadow: calc(var(--viewport-tab-shoulder-size) / 2) calc(var(--viewport-tab-shoulder-size) / 2) 0 calc(var(--viewport-tab-shoulder-size) / 2) var(--viewport-tab-bg-active);
+  }
+
+  .viewport-taskbar-tab--active::after,
+  .viewport-taskbar-group--active::after {
+    right: calc(var(--viewport-tab-shoulder-size) * -1);
+    border-bottom-left-radius: var(--viewport-tab-shoulder-size);
+    box-shadow: calc(var(--viewport-tab-shoulder-size) / -2) calc(var(--viewport-tab-shoulder-size) / 2) 0 calc(var(--viewport-tab-shoulder-size) / 2) var(--viewport-tab-bg-active);
+  }
+
+  .viewport-taskbar-tab__accent {
+    display: none;
+  }
+
+  .viewport-taskbar-tab__separator {
+    background: var(--viewport-tab-separator);
+  }
+
+  .viewport-taskbar-badge {
+    color: var(--viewport-tab-accent-fg);
+    background: var(--viewport-tab-accent);
+  }
+
+  .viewport-taskbar-close,
+  .viewport-taskbar-row-close {
+    color: var(--viewport-tab-fg);
+    background: transparent;
+  }
+
+  .viewport-taskbar-close:hover,
+  .viewport-taskbar-row-close:hover {
+    color: var(--viewport-tab-fg-hover);
+    background: var(--surface-quiet-hover);
+  }
+
+  [data-theme="light"] .viewport-taskbar {
+    --viewport-tab-bg-hover: color-mix(in oklab, var(--viewport-shell-workplane-bg) 22%, transparent);
+    --viewport-tab-separator: color-mix(in oklab, var(--viewport-shell-frame-fg) 11%, transparent);
+    box-shadow: none;
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .viewport-taskbar {
+    /* Custom wallpaper never owns viewport chrome. The shell roles remain
+       opaque operator surfaces and the complete taskbar remains transparent. */
+    --viewport-tabbar-bg: transparent;
+    --viewport-tabbar-fade-bg: transparent;
+    color: var(--viewport-tab-fg) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .viewport-taskbar-menu {
+    color: var(--viewport-tab-menu-fg);
+    background: var(--viewport-tab-menu-bg);
+    border-color: var(--edge-transient);
+    opacity: 1;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    /* A popover floats over live content with no scrim, so its separation must
+       come from elevation, not from a darker fill. */
+    box-shadow: var(--elevation-transient);
+  }
+
+  .viewport-taskbar-menu__eyebrow {
+    color: var(--viewport-tab-menu-muted);
+  }
+
+  .viewport-taskbar-menu__separator {
+    background: var(--edge-hairline);
+  }
+
+  .viewport-taskbar-menu__button,
+  .viewport-taskbar-menu__group-row {
+    color: var(--viewport-tab-menu-fg);
+    background: transparent;
+  }
+
+  .viewport-taskbar-menu__button:hover,
+  .viewport-taskbar-menu__group-row:hover {
+    background: var(--viewport-tab-menu-hover);
+  }
+
+  .viewport-taskbar-menu__button--danger {
+    color: var(--status-danger-text);
+  }
+
+  .viewport-taskbar-rename-input {
+    color: var(--on-surface-control-inset);
+    background: var(--surface-control-inset);
+    border-color: var(--edge-focus);
+  }
+
+  .preview-viewport-shell {
+    background: var(--surface-viewport);
+  }
+
+  .preview-viewport-body {
+    background:
+      radial-gradient(circle at 50% -20%, color-mix(in oklab, var(--accent-primary) 2.8%, transparent) 0, transparent 42%),
+      linear-gradient(180deg, var(--surface-viewport) 0%, var(--viewport-muted-surface) 100%);
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .preview-viewport-shell,
+  :root[data-theme="light"]:not([data-background-type="none"]) .preview-viewport-body {
+    background:
+      radial-gradient(circle at 50% -24%, color-mix(in oklab, var(--accent-primary) 1.8%, transparent) 0, transparent 44%),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-base) 94%, var(--color-mantle) 6%) 0%,
+        color-mix(in oklab, var(--color-mantle) 72%, var(--color-base) 28%) 100%
+      ) !important;
+  }
+
+  .preview-empty-dropzone {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--on-surface-viewport);
+    border-color: color-mix(in oklab, var(--edge-hairline) 42%, transparent);
+    background:
+      radial-gradient(circle at 50% -20%, color-mix(in oklab, var(--accent-primary) 4.5%, transparent) 0, transparent 38%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--surface-panel-raised) 36%, transparent) 0%,
+        color-mix(in oklab, var(--surface-viewport) 94%, transparent) 100%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--on-surface-viewport) 3%, transparent),
+      0 18px 46px -42px color-mix(in oklab, var(--bg-primary) 72%, transparent);
+  }
+
+  .preview-empty-dropzone::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    z-index: -1;
+    border-radius: 16px;
+    border: 1px dashed color-mix(in oklab, var(--edge-hairline) 30%, transparent);
+    opacity: 0.7;
+  }
+
+  .preview-empty-dropzone:hover {
+    border-color: color-mix(in oklab, var(--edge-selected) 20%, transparent);
+    background:
+      radial-gradient(circle at 50% -20%, color-mix(in oklab, var(--accent-primary) 6%, transparent) 0, transparent 38%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--surface-panel-raised) 44%, transparent) 0%,
+        color-mix(in oklab, var(--surface-viewport) 92%, transparent) 100%);
+  }
+
+  .preview-empty-dropzone__icon {
+    border: 1px solid color-mix(in oklab, var(--accent-primary) 16%, transparent);
+    background:
+      radial-gradient(circle at 34% 20%, color-mix(in oklab, var(--accent-primary) 12%, transparent), transparent 58%),
+      color-mix(in oklab, var(--surface-panel-raised) 42%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--on-surface-viewport) 4%, transparent),
+      0 12px 28px -24px color-mix(in oklab, var(--accent-primary) 26%, transparent);
+  }
+
+  [data-theme="light"] .universal-viewport-shell__content::before {
+    opacity: 0.022;
+  }
+
+  [data-theme="light"] .preview-empty-dropzone {
+    border-color: color-mix(in oklab, var(--edge-hairline) 30%, transparent);
+    background:
+      radial-gradient(circle at 50% -20%, color-mix(in oklab, var(--accent-primary) 2.4%, transparent) 0, transparent 38%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--surface-panel-raised) 44%, transparent) 0%,
+        color-mix(in oklab, var(--surface-viewport) 96%, transparent) 100%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 58%, transparent),
+      0 14px 34px -34px color-mix(in oklab, var(--on-surface-viewport) 12%, transparent);
+  }
+
+  :root[data-theme="light"]:not([data-background-type="none"]) .preview-empty-dropzone {
+    border-color: color-mix(in oklab, var(--text-primary) 7%, transparent);
+    background:
+      radial-gradient(circle at 50% -20%, color-mix(in oklab, var(--accent-primary) 1.8%, transparent) 0, transparent 38%),
+      linear-gradient(145deg,
+        color-mix(in oklab, var(--color-base) 88%, var(--color-mantle) 12%) 0%,
+        color-mix(in oklab, var(--color-mantle) 84%, var(--color-base) 16%) 100%) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--color-base) 92%, transparent),
+      0 18px 48px -44px color-mix(in oklab, var(--text-primary) 18%, transparent);
+  }
+
+  [data-theme="light"] .preview-empty-dropzone::before {
+    border-color: color-mix(in oklab, var(--edge-hairline) 22%, transparent);
+    opacity: 0.62;
+  }
+  .viewport-immersive-hud {
+    position: fixed;
+    z-index: var(--z-portal);
+    height: 3.5rem;
+    pointer-events: none;
+    isolation: isolate;
+    -webkit-app-region: no-drag;
+  }
+
+  .viewport-immersive-hud__panel {
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.42rem 0.3rem 0.7rem;
+    color: var(--on-surface-transient);
+    border: 1px solid color-mix(in oklab, var(--edge-subtle) 72%, transparent);
+    border-radius: 0.8rem;
+    background: color-mix(in oklab, var(--surface-transient) 94%, transparent);
+    box-shadow:
+      0 18px 42px -28px color-mix(in oklab, var(--bg-primary) 82%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--on-surface-transient) 7%, transparent);
+    backdrop-filter: blur(14px) saturate(1.08);
+    -webkit-backdrop-filter: blur(14px) saturate(1.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, calc(-100% - 0.75rem)) scale(0.97);
+    transform-origin: 50% 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition:
+      opacity 170ms ease,
+      transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 210ms;
+  }
+
+  .viewport-immersive-hud[data-open='true'] .viewport-immersive-hud__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .viewport-immersive-hud__status {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 0.2rem color-mix(in oklab, var(--accent-primary) 14%, transparent);
+  }
+
+  .viewport-immersive-hud__label {
+    color: color-mix(in oklab, var(--on-surface-transient) 82%, transparent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .viewport-immersive-hud__divider {
+    width: 1px;
+    align-self: stretch;
+    margin-block: 0.18rem;
+    background: color-mix(in oklab, var(--edge-subtle) 62%, transparent);
+  }
+
+  .viewport-immersive-exit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    min-height: 1.65rem;
+    padding: 0.22rem 0.5rem;
+    color: var(--on-surface-transient);
+    border: 0;
+    border-radius: 0.48rem;
+    background: transparent;
+    font-size: 0.72rem;
+    font-weight: 650;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+
+  .viewport-immersive-exit:hover {
+    color: var(--text-primary);
+    background: color-mix(in oklab, var(--accent-container) 28%, transparent);
+  }
+
+  .viewport-immersive-exit:focus-visible,
+  .viewport-immersive-hud__grip:focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+
+  .viewport-immersive-hud__key {
+    padding: 0.12rem 0.34rem;
+    color: color-mix(in oklab, var(--on-surface-transient) 58%, transparent);
+    border: 1px solid color-mix(in oklab, var(--edge-subtle) 66%, transparent);
+    border-radius: 0.32rem;
+    background: color-mix(in oklab, var(--surface-layer-inset) 54%, transparent);
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--edge-subtle) 40%, transparent);
+    font-family: inherit;
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+
+  .viewport-immersive-hud__grip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    width: 2.5rem;
+    height: 0.78rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, var(--edge-subtle) 66%, transparent);
+    border-top: 0;
+    border-radius: 0 0 0.58rem 0.58rem;
+    background: color-mix(in oklab, var(--surface-transient) 86%, transparent);
+    box-shadow: 0 8px 22px -18px color-mix(in oklab, var(--bg-primary) 80%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0.62;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    transition:
+      top 210ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .viewport-immersive-hud__grip:hover {
+    opacity: 1;
+    background: color-mix(in oklab, var(--surface-transient) 94%, var(--accent-container) 6%);
+  }
+
+  .viewport-immersive-hud[data-open='true'] .viewport-immersive-hud__grip {
+    top: 2.52rem;
+    opacity: 0.76;
+  }
+
+  .viewport-immersive-hud__grip-mark {
+    width: 0.9rem;
+    height: 2px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--on-surface-transient) 42%, transparent);
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .viewport-immersive-hud__grip {
+      width: 3rem;
+      height: 1.25rem;
+    }
+
+    .viewport-immersive-hud[data-open='true'] .viewport-immersive-hud__grip {
+      top: 2.48rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .viewport-immersive-hud__panel,
+    .viewport-immersive-hud__grip,
+    .viewport-immersive-exit {
+      transition: none;
+    }
+  }
+
+}

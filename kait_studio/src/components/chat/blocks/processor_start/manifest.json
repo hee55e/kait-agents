@@ -1,0 +1,25 @@
+{
+  "type": "processor_start",
+  "label": "Processor Status",
+  "category": "ui",
+
+  "templates": {
+    "default": {
+      "label": "Default",
+      "description": "Status badge with processor name and type",
+      "component": "./DefaultStyle.tsx",
+      "default": true,
+      "features": ["execution_time", "spinner"]
+    },
+    "minimal": {
+      "label": "Minimal",
+      "description": "Icon-only status indicator",
+      "component": "./MinimalStyle.tsx"
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["isLast", "isStreaming"]
+  }
+}

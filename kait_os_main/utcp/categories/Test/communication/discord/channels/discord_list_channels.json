@@ -1,0 +1,69 @@
+{
+  "name": "discord_list_channels",
+  "display_name": "Discord - List Channels",
+  "description": "Discord 서버의 모든 채널 목록을 조회합니다. 텍스트, 음성, 카테고리 채널을 포함합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "조회할 서버(길드) ID"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "채널 ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "채널 이름"
+        },
+        "type": {
+          "type": "integer",
+          "description": "채널 타입"
+        },
+        "position": {
+          "type": "integer",
+          "description": "채널 순서"
+        },
+        "parent_id": {
+          "type": "string",
+          "description": "부모 카테고리 ID"
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/channels",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "서버의 모든 채널 조회",
+        "input": {
+          "guild_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

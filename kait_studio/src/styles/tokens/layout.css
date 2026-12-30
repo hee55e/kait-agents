@@ -1,0 +1,112 @@
+:root {
+  /* ========================================
+     Electron / Shell Layout Constants
+     ======================================== */
+  --titlebar-height: 28px;
+  --header-height: 44px;
+
+  /* ========================================
+
+   /* ========================================
+     Spacing Scale
+     ======================================== */
+  --space-0: 0;
+  --space-0-5: 0.125rem;
+  /* 2px */
+  --space-1: 0.25rem;
+  /* 4px */
+  --space-1-5: 0.375rem;
+  /* 6px */
+  --space-2: 0.5rem;
+  /* 8px */
+  --space-3: 0.75rem;
+  /* 12px */
+  --space-4: 1rem;
+  /* 16px */
+  --space-5: 1.25rem;
+  /* 20px */
+  --space-6: 1.5rem;
+  /* 24px */
+  --space-8: 2rem;
+  /* 32px */
+  --space-10: 2.5rem;
+  /* 40px */
+  --space-12: 3rem;
+  /* 48px */
+
+  /* ========================================
+     Size Tokens (Components)
+     ======================================== */
+  --size-icon-xs: 0.75rem;
+  /* 12px - small indicators */
+  --size-icon-sm: 1rem;
+  /* 16px - inline icons */
+  --size-icon-md: 1.25rem;
+  /* 20px - standard icons */
+  --size-icon-lg: 1.5rem;
+  /* 24px - large icons */
+  --size-handle: 0.75rem;
+  /* 12px - node handles */
+  --size-dot: 0.5rem;
+  /* 8px - status dots */
+  --size-badge: 1.25rem;
+  /* 20px - badge height */
+
+  /* ========================================
+     Border Width
+     ======================================== */
+  --border-width-default: 1px;
+  --border-width-thick: 2px;
+  --border-width-focus: 2px;
+
+  /* ========================================
+     Border Radius
+     ======================================== */
+  --radius-xs: 0.125rem;
+  /* 2px */
+  --radius-sm: 0.25rem;
+  /* 4px */
+  --radius-md: 0.375rem;
+  /* 6px */
+  --radius-lg: 0.5rem;
+  /* 8px */
+  --radius-xl: 0.75rem;
+  /* 12px */
+  --radius-2xl: 1rem;
+  /* 16px */
+  --radius-full: 9999px;
+
+  /* Component Specific Radius */
+  /* Component Specific Radius - Semantic */
+  --radius-node: 0.75rem;
+  /* 12px */
+  --radius-card: 0.75rem;
+  /* 12px */
+  --radius-modal: 1rem;
+  /* 16px */
+  --radius-button: 0.75rem;
+  /* 12px */
+  --radius-input: 0.375rem;
+  /* 6px */
+  --radius-panel: 0.75rem;
+  /* 12px */
+
+  /* ========================================
+     Z-Index Scale
+     ======================================== */
+  --z-base: 0;
+  --z-dropdown: 40;
+  --z-header: 50;
+  --z-sticky: 60;
+  --z-overlay: 70;
+  --z-popover: 80;
+  --z-menu: 85;
+  --z-backdrop: 90;
+  --z-modal: 100;
+  --z-tooltip: 110;
+  --z-portal-backdrop: 115;
+  --z-portal: 120;
+  --z-drag: 130;
+  --z-toast: 999;
+  --z-max: 9999;
+}

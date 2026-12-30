@@ -1,0 +1,84 @@
+{
+  "provider": "github-copilot",
+  "formatter": "openai",
+  "display_name": "GitHub Copilot",
+  "version": "1.0.0",
+  "description": "Legacy GitHub Copilot device-code compatibility profile. Hidden from new selection until an account/endpoint-verified selectable model catalog is available.",
+  "hidden": true,
+  "deprecated": true,
+  "deprecated_reason": "This profile only lists GPT-4o and GPT-4.1, which GitHub documents as nonselectable utility models; GPT-4.1's Copilot retirement date is 2026-06-01. Keep existing credentials/configs loadable. Do not infer replacement IDs or current internal endpoint availability from the public Copilot model table.",
+  "documentation_url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+  "icon": "github",
+  "color": "#24292F",
+  "default_base_url": "https://api.individual.githubcopilot.com",
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth (Device Code)",
+      "kind": "oauth"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "kind": "api_key",
+      "env_key": "COPILOT_GITHUB_TOKEN"
+    }
+  ],
+  "auth_default": "oauth",
+  "oauth_config": {
+    "flow": "device_code",
+    "device_code_url": "https://github.com/login/device/code",
+    "token_url": "https://github.com/login/oauth/access_token",
+    "client_id": "Iv1.b507a08c87ecfe98",
+    "scopes": [
+      "read:user"
+    ],
+    "device_code_grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+    "pending_errors": [
+      "authorization_pending",
+      "slow_down"
+    ],
+    "token_fields": {
+      "access_token": "access_token"
+    },
+    "device_code_fields": {
+      "device_code": "device_code",
+      "user_code": "user_code",
+      "verification_uri": "verification_uri",
+      "expires_in": "expires_in",
+      "interval": "interval"
+    },
+    "post_exchange": {
+      "type": "github_copilot",
+      "token_url": "https://api.github.com/copilot_internal/v2/token",
+      "default_base_url": "https://api.individual.githubcopilot.com"
+    }
+  },
+  "oauth_token_as_api_key": true,
+  "allow_api_key_fallback": true,
+  "supported_models": [
+    {
+      "id": "gpt-4o",
+      "display_name": "GPT-4o (Copilot)",
+      "supports": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192
+    },
+    {
+      "id": "gpt-4.1",
+      "display_name": "GPT-4.1 (Copilot)",
+      "supports": [
+        "text",
+        "vision",
+        "tools"
+      ],
+      "context_window": 128000,
+      "max_output_tokens": 8192
+    }
+  ],
+  "base_provider": "custom"
+}

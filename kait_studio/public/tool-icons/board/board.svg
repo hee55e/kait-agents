@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="board-tool-title board-tool-desc">
+  <title id="board-tool-title">Board tool</title>
+  <desc id="board-tool-desc">Four linked Board frames with a revision badge.</desc>
+  <defs>
+    <linearGradient id="board-tool-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#607DFF"/>
+      <stop offset="1" stop-color="#7046C9"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#board-tool-bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 86l48-22 48 25M82 163l45 25 48-24M76 103v42M181 108v35" stroke-width="11" stroke-opacity=".48"/>
+    <rect x="39" y="45" width="83" height="67" rx="18" fill="#FFFFFF" fill-opacity=".16" stroke-width="10"/>
+    <rect x="135" y="70" width="82" height="67" rx="18" fill="#FFFFFF" fill-opacity=".22" stroke-width="10"/>
+    <rect x="44" y="143" width="82" height="68" rx="18" fill="#FFFFFF" fill-opacity=".21" stroke-width="10"/>
+    <rect x="136" y="142" width="78" height="68" rx="18" fill="#FFFFFF" fill-opacity=".15" stroke-width="10"/>
+    <path d="M60 68h39M60 89h26M156 94h40M156 115h25M64 168h39M64 190h24M156 166h36M156 188h21" stroke-width="9" stroke-opacity=".86"/>
+  </g>
+  <circle cx="207" cy="49" r="25" fill="#FFFFFF"/>
+  <path d="M196 49h22M207 38v22" stroke="#654EDC" stroke-width="8" stroke-linecap="round"/>
+</svg>

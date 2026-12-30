@@ -1,0 +1,3794 @@
+{
+  "name": "browser",
+  "display_name": "Browser",
+  "description": "Open and interact with real browser sessions through a compact flat core schema when rendered UI, live DOM, persistent viewport state, or model-viewable visual evidence matter. Choose runtime by ownership, account continuity, and collaboration before opening: use visible for Owner-linked shared work that needs the user's existing login, cookies, personalized or persistent account state, account-owned results, or live human action; open or reuse the exact Owner tab yourself once in scope; inspect the actual gate and initiate the supported in-chat sign-in card without asking permission to open or asking the Owner to request a card. At a real human gate, request the Owner's exact minimal action, then re-resolve the same explicit visible session_id and continue only if it remains connected and authorized after fresh state observation; otherwise fail closed and request recovery. Distinguish login, provider choice, OTP, and consent on the current target. Prefer an inline Owner card when the live action schema exposes it; otherwise ask for the next action on the real site. Never collect secrets through chat, ask, or tool arguments. Use isolated for AI-owned separated work such as credential-free research, autonomous/disposable browsing, or dedicated credentials that do not need the user's existing profile; isolated state may be cleaned up. Use overview for GoFullPage-style whole-page visual capture: long PNG, contact sheet, and readable detail tiles with explicit completeness. screenshot captures the viewport, region, or element, not the full page. Use browser as a rendered-world control surface for pages, apps, maps, simulations, and interaction workflows; use source tools for source-owner inspection.",
+  "version": "0.7.3",
+  "category": "browser",
+  "tags": [
+    "browser",
+    "viewport",
+    "navigation",
+    "screenshot"
+  ],
+  "metadata": {
+    "background_task": {
+      "compatible": true,
+      "contract_version": "tool_background_task.v1",
+      "adapter": "browser_session_action",
+      "task_handle": "browser_action_id",
+      "immediate_ack_result_kind": "background_start",
+      "terminal_journal_event": "tool_background_task",
+      "terminal_actor_kind": "tool_result",
+      "terminal_result_delivery": "execution_journal_tool_result_actor_wake",
+      "polling_role": "manual_inspection_live_tail_recovery_control",
+      "semantic_cache_boundary": "background_mode_excluded"
+    },
+    "output_type": "browser",
+    "hide_tool_call": false,
+    "command_serialization_owner": "viewport_browser_control_plane",
+    "action_lock_enabled": false,
+    "share_db_session": false,
+    "tool_timeout_seconds": 360,
+    "x-kait-choice-observation": {"action": "snapshot", "text": ["snapshot.current_url", "snapshot.current_title", "snapshot.snapshot"]},
+    "x-kait-choice-bootstrap": {"action": "open", "args": {"runtime": "isolated"}, "slots": {"url": "url"}, "context": {"browser_session_id": "session_id"}},
+    "x-kait-choice-actions": {
+      "click": {"description": "Click a page element such as a link, button, tab or menu item."},
+      "type": {"description": "Type one of the prepared texts, into a chosen element when one is given.", "optional": ["ref"]},
+      "press": {"description": "Press one key, for example Enter to submit or Escape to close."},
+      "scroll": {"description": "Scroll the page to reveal more content.", "optional": ["delta_y"]},
+      "hover": {"description": "Move the pointer over an element to reveal a menu or tooltip."},
+      "check": {"description": "Check a checkbox or radio button."},
+      "uncheck": {"description": "Uncheck a checkbox."},
+      "go_back": {"description": "Go back to the previous page."},
+      "go_forward": {"description": "Go forward to the next page in history."},
+      "reload": {"description": "Reload the current page."},
+      "navigate": {"description": "Open one of the prepared URLs in this tab."},
+      "dialog_accept": {"description": "Accept (OK) the open dialog."},
+      "dialog_dismiss": {"description": "Dismiss (Cancel) the open dialog."},
+      "wait": {"description": "Do nothing for a moment and look again, for example while it is another player's turn or the page is still changing.", "group": ["time_ms"], "idle": true}
+    },
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "discover": {
+          "fields": [
+            "session_id",
+            "limit"
+          ],
+          "additionalProperties": false
+        },
+        "open": {
+          "fields": [
+            "url",
+            "session_id",
+            "runtime",
+            "browser",
+            "timeout_ms"
+          ],
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "navigate": {
+          "fields": [
+            "session_id",
+            "url",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "url"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "close": {
+          "fields": [
+            "session_id"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "snapshot": {
+          "fields": [
+            "session_id",
+            "ref",
+            "interactive",
+            "compact",
+            "depth",
+            "max_chars",
+            "refs_mode",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "ref": {
+              "description": "Optional ref from the latest full snapshot: read only that element's subtree. Read-only view; it keeps existing ref ids, mints none, and never replaces the full snapshot's refs."
+            }
+          },
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "extract": {
+          "fields": [
+            "session_id",
+            "kind",
+            "limit",
+            "max_chars",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "kind"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "kind": {
+              "enum": [
+                "visible_media",
+                "cards",
+                "text_excerpt",
+                "text",
+                "visible_text",
+                "markdown",
+                "content",
+                "latest_text_result",
+                "latest_result",
+                "latest_generated_assets"
+              ]
+            }
+          },
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "screenshot": {
+          "fields": [
+            "session_id",
+            "timeout_ms",
+            "clip",
+            "scale",
+            "ref",
+            "selector",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "overview": {
+          "fields": [
+            "session_id",
+            "view",
+            "columns",
+            "tile_height",
+            "max_tiles",
+            "max_height",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "get_state": {
+          "fields": [
+            "session_id",
+            "browser_action_id",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "session_id"
+            ],
+            [
+              "browser_action_id"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "download": {
+          "fields": [
+            "session_id",
+            "ref",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "button",
+            "timeout_ms",
+            "target",
+            "selector"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "x",
+              "y"
+            ],
+            [
+              "target"
+            ],
+            [
+              "selector"
+            ]
+          ]
+        },
+        "upload": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "sources",
+            "timeout_ms",
+            "target",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "sources"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "select": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "values",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "values"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "dialog_accept": {
+          "fields": [
+            "session_id",
+            "text",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "dialog_dismiss": {
+          "fields": [
+            "session_id",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "click": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "button",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "click_count",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "x",
+              "y"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "double_click": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "button",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "x",
+              "y"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "hover": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "x",
+              "y"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "check": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "uncheck": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "type": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "text",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "text"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "fill": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "text",
+            "value",
+            "timeout_ms",
+            "target",
+            "fields",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "fields"
+            ],
+            [
+              "target",
+              "text"
+            ],
+            [
+              "target",
+              "value"
+            ],
+            [
+              "ref",
+              "text"
+            ],
+            [
+              "ref",
+              "value"
+            ],
+            [
+              "selector",
+              "text"
+            ],
+            [
+              "selector",
+              "value"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "press": {
+          "fields": [
+            "session_id",
+            "key",
+            "modifiers",
+            "repeat",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "key": {
+          "fields": [
+            "session_id",
+            "key",
+            "modifiers",
+            "repeat",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "keydown": {
+          "fields": [
+            "session_id",
+            "key",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "keyup": {
+          "fields": [
+            "session_id",
+            "key",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "key"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "evaluate": {
+          "fields": [
+            "session_id",
+            "script",
+            "fn",
+            "max_chars",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "script"
+            ],
+            [
+              "fn"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "wait": {
+          "fields": [
+            "session_id",
+            "selector",
+            "text",
+            "text_gone",
+            "time_ms",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "selector"
+            ],
+            [
+              "text"
+            ],
+            [
+              "text_gone"
+            ],
+            [
+              "time_ms"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "scrollIntoView": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ]
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "scroll": {
+          "fields": [
+            "session_id",
+            "ref",
+            "selector",
+            "delta_x",
+            "delta_y",
+            "timeout_ms",
+            "target",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mousewheel": {
+          "fields": [
+            "session_id",
+            "delta_x",
+            "delta_y",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "ref",
+            "selector",
+            "target",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "x": {
+                      "type": "null"
+                    },
+                    "y": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ],
+          "required_any": [
+            [
+              "delta_x"
+            ],
+            [
+              "delta_y"
+            ]
+          ],
+          "additionalProperties": false
+        },
+        "mousemove": {
+          "fields": [
+            "session_id",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "target"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mousedown": {
+          "fields": [
+            "session_id",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "button",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mouseup": {
+          "fields": [
+            "session_id",
+            "x",
+            "y",
+            "coordinate_space",
+            "basis_frame_id",
+            "button",
+            "modifiers",
+            "timeout_ms",
+            "target",
+            "ref",
+            "selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "tabs": {
+          "fields": [
+            "session_id"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "tab_new": {
+          "fields": [
+            "session_id",
+            "url",
+            "foreground",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false
+        },
+        "tab_select": {
+          "fields": [
+            "session_id",
+            "target_id",
+            "target_generation",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id",
+            "target_id",
+            "target_generation"
+          ],
+          "additionalProperties": false
+        },
+        "tab_close": {
+          "fields": [
+            "session_id",
+            "target_id",
+            "target_generation",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id",
+            "target_id",
+            "target_generation"
+          ],
+          "additionalProperties": false
+        },
+        "go_back": {
+          "fields": [
+            "session_id",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "go_forward": {
+          "fields": [
+            "session_id",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "reload": {
+          "fields": [
+            "session_id",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "resize": {
+          "fields": [
+            "session_id",
+            "width",
+            "height",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "drag_and_drop": {
+          "fields": [
+            "session_id",
+            "source",
+            "target",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "source",
+            "target"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "record": {
+          "fields": [
+            "session_id",
+            "kind",
+            "operation",
+            "fps",
+            "duration_seconds"
+          ],
+          "required": [
+            "session_id",
+            "kind",
+            "operation"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "kind": {
+              "enum": [
+                "trace",
+                "video",
+                "gif"
+              ]
+            },
+            "operation": {
+              "enum": [
+                "start",
+                "stop",
+                "status"
+              ]
+            }
+          }
+        },
+        "console": {
+          "fields": [
+            "session_id",
+            "operation",
+            "cursor",
+            "limit",
+            "contains",
+            "errors_only",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "list"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "start",
+                        "clear",
+                        "status"
+                      ]
+                    },
+                    "contains": {
+                      "type": "null"
+                    },
+                    "errors_only": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ],
+          "field_overrides": {
+            "operation": {
+              "enum": [
+                "start",
+                "list",
+                "clear",
+                "status"
+              ]
+            }
+          }
+        },
+        "network": {
+          "fields": [
+            "session_id",
+            "kind",
+            "request_id",
+            "offset",
+            "limit",
+            "max_chars",
+            "cursor",
+            "contains",
+            "errors_only",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id",
+            "kind"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "kind": {
+              "enum": [
+                "list",
+                "response_body"
+              ]
+            },
+            "max_chars": {
+              "maximum": 65536
+            }
+          },
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "list"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "null"
+                    },
+                    "offset": {
+                      "type": "null"
+                    },
+                    "max_chars": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "response_body"
+                      ]
+                    },
+                    "cursor": {
+                      "type": "null"
+                    },
+                    "limit": {
+                      "type": "null"
+                    },
+                    "contains": {
+                      "type": "null"
+                    },
+                    "errors_only": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "request_id"
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "emulate": {
+          "fields": [
+            "session_id",
+            "color_scheme",
+            "mobile",
+            "touch",
+            "width",
+            "height",
+            "device_scale_factor",
+            "user_agent",
+            "reset",
+            "timeout_ms",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "color_scheme"
+            ],
+            [
+              "mobile"
+            ],
+            [
+              "touch"
+            ],
+            [
+              "width"
+            ],
+            [
+              "device_scale_factor"
+            ],
+            [
+              "user_agent"
+            ],
+            [
+              "reset"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "width": {
+                      "type": "null"
+                    },
+                    "height": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "width",
+                    "height"
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "reset": {
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "color_scheme": {
+                      "type": "null"
+                    },
+                    "mobile": {
+                      "type": "null"
+                    },
+                    "touch": {
+                      "type": "null"
+                    },
+                    "width": {
+                      "type": "null"
+                    },
+                    "height": {
+                      "type": "null"
+                    },
+                    "device_scale_factor": {
+                      "type": "null"
+                    },
+                    "user_agent": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "reset"
+                  ]
+                },
+                {
+                  "properties": {
+                    "reset": {
+                      "enum": [
+                        false
+                      ]
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "color_scheme"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mobile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "touch"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "width"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "device_scale_factor"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "user_agent"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ],
+          "field_overrides": {
+            "width": {
+              "maximum": 8192
+            },
+            "height": {
+              "maximum": 8192
+            }
+          }
+        },
+        "find": {
+          "description": "Search visible targets without focusing, scrolling or clicking. Match with one of target, ref, selector or text; text is a keyword filter over the page, not typed input.",
+          "fields": [
+            "session_id",
+            "target",
+            "ref",
+            "selector",
+            "text",
+            "limit",
+            "timeout_ms",
+            "frame_selector",
+            "target_id",
+            "target_generation"
+          ],
+          "required": [
+            "session_id"
+          ],
+          "additionalProperties": false,
+          "required_any": [
+            [
+              "target"
+            ],
+            [
+              "ref"
+            ],
+            [
+              "selector"
+            ],
+            [
+              "text"
+            ]
+          ],
+          "requirements": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_id": {
+                      "type": "null"
+                    },
+                    "target_generation": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "target_id",
+                    "target_generation"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "sequence": {
+          "fields": [
+            "session_id",
+            "steps",
+            "timeout_ms"
+          ],
+          "required": [
+            "session_id",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "field_overrides": {
+            "timeout_ms": {
+              "minimum": 1,
+              "maximum": 300000,
+              "description": "Whole-sequence deadline, default 120000 ms; no rollback."
+            }
+          }
+        }
+      }
+    }
+  },
+  "icon_url": "/tool-icons/browser/browser.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.browser.manager",
+    "function": "browser"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "discover",
+          "open",
+          "navigate",
+          "close",
+          "snapshot",
+          "extract",
+          "screenshot",
+          "overview",
+          "get_state",
+          "download",
+          "upload",
+          "select",
+          "dialog_accept",
+          "dialog_dismiss",
+          "click",
+          "double_click",
+          "hover",
+          "check",
+          "uncheck",
+          "type",
+          "fill",
+          "press",
+          "key",
+          "keydown",
+          "keyup",
+          "evaluate",
+          "wait",
+          "scrollIntoView",
+          "scroll",
+          "mousewheel",
+          "mousemove",
+          "mousedown",
+          "mouseup",
+          "tabs",
+          "tab_new",
+          "tab_select",
+          "tab_close",
+          "go_back",
+          "go_forward",
+          "reload",
+          "resize",
+          "drag_and_drop",
+          "record",
+          "console",
+          "network",
+          "emulate",
+          "find",
+          "sequence"
+        ],
+        "description": "Live UI. discover: limit/session_id only; runtime/browser: open only; upload: sources, not files/paths. Click via ref or target.text, not top-level text."
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Copy session_id exactly from open/discover for the intended window, never a lease id.",
+        "x-kait-choice-source": {"from": "context", "key": "browser_session_id"}
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "description": "Upload: local paths or <=5 http(s)/assets:// URLs (<=50 MiB each). Needs session_id + file input/label/chooser button ref, or x,y to drop."
+      },
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "description": "Exact option values for select, not labels or indexes (snapshot shows \"label\"=\"value\"); several need a multiple-select control."
+      },
+      "browser_action_id": {
+        "type": "string",
+        "description": "Background browser action id from a long-running download/extract acknowledgement; only with get_state."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Bounded item count for discover/find/console/network and extract cards/media/latest kinds; text size is max_chars."
+      },
+      "url": {
+        "type": "string",
+        "description": "URL for open or navigate; a bare host gets https:// (localhost/IP: http://). Choose browser when a rendered page/app state, viewport, or interaction workflow matters.",
+        "x-kait-choice-source": {"from": "input", "instruction": "If the next operation navigates, which prepared URL makes progress toward `goal`?"}
+      },
+      "runtime": {
+        "type": "string",
+        "enum": [
+          "visible",
+          "isolated",
+          "user_chrome"
+        ],
+        "description": "Browser runtime for open. visible joins the user's actual visible viewport and shared Chromium profile; prefer it for existing login/cookies, personalized or persistent account state, account-owned results, and live Owner collaboration. Open/reuse proactively; if blocked, issue the supported sign-in card. Ask only for the exact minimal action, then re-resolve the same explicit visible session_id and continue only if it remains connected and authorized after fresh state observation; otherwise fail closed and request recovery. isolated opens an AI-owned separated user-visible window for credential-free research, autonomous/disposable workflows, or dedicated credentials that do not require the user's existing profile; it is cleaned up on close, idle expiry, failure, and backend shutdown. user_chrome: the owner's Chrome/Edge (connector approved once); you see only your KAIT tab group plus tabs the owner drags in, and close only tabs you opened. JS dialogs wait for dialog_accept/dialog_dismiss; answering first covers the next action."
+      },
+      "browser": {
+        "type": "string",
+        "enum": [
+          "chrome",
+          "edge"
+        ],
+        "description": "user_chrome open only; default: the owner's."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "visible_media",
+          "cards",
+          "text_excerpt",
+          "text",
+          "visible_text",
+          "markdown",
+          "content",
+          "latest_text_result",
+          "latest_result",
+          "latest_generated_assets",
+          "list",
+          "response_body",
+          "trace",
+          "video",
+          "gif"
+        ],
+        "description": "extract: extraction kind; network: list/response_body; record: trace/video/gif."
+      },
+      "ref": {
+        "type": "string",
+        "description": "Stable session ref (e2). Snapshot: subtree, refs unchanged. Screenshot: capture only that element.",
+        "x-kait-choice-source": {"from": "observation", "pattern": "^\\s*-\\s*(?P<label>.*?)\\s*\\[ref=(?P<id>[^\\]\\s]+)\\]", "instruction": "Which page element should the next operation act on to make progress toward `goal`?"}
+      },
+      "selector": {
+        "type": "string",
+        "description": "CSS selector when no snapshot ref is available."
+      },
+      "x": {
+        "type": "integer",
+        "description": "Browser viewport x coordinate in coordinate_space (default DOM-client CSS px). Do not pass physical screen/display pixels."
+      },
+      "y": {
+        "type": "integer",
+        "description": "Browser viewport y coordinate in coordinate_space (default DOM-client CSS px). Do not pass physical screen/display pixels."
+      },
+      "coordinate_space": {
+        "type": "string",
+        "enum": [
+          "dom_client",
+          "ai_browser_viewport_css_px"
+        ],
+        "description": "Coordinate frame for x/y. Use dom_client for snapshot/DOM coordinates and ai_browser_viewport_css_px for full-viewport screenshot pixels; a screenshot reports its coordinate_frame."
+      },
+      "basis_frame_id": {
+        "type": "string",
+        "description": "Frame the x/y came from; a screenshot reports it. Bare coordinates still work."
+      },
+      "view": {
+        "type": "string",
+        "enum": ["full_page", "contact_sheet"],
+        "description": "Overview visual output: full_page attaches one long original PNG (GoFullPage-style); contact_sheet is the default AI-reading grid. Both artifact references remain available."
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "Overview contact-sheet columns; omit to choose from the bounded tile count."
+      },
+      "tile_height": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 4000,
+        "description": "Document CSS-pixel height of each numbered overview tile."
+      },
+      "max_tiles": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum numbered tiles included in the page overview."
+      },
+      "max_height": {
+        "type": "integer",
+        "minimum": 256,
+        "maximum": 100000,
+        "description": "Maximum document CSS-pixel height covered by the overview."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 0,
+        "description": "Text for type/fill, wait or dialog_accept; omit for dialog_dismiss.",
+        "x-kait-choice-source": {"from": "input", "instruction": "If the next operation types text, which prepared text makes progress toward `goal`?"}
+      },
+      "value": {
+        "type": ["string", "number", "boolean", "array"],
+        "description": "Single fill value (alias text)."
+      },
+      "key": {
+        "type": "string",
+        "description": "One key or chord (Enter, a, Control+a); other text fails. Untargeted keys go to the current focus.",
+        "x-kait-choice-source": {"from": "values", "values": ["Enter", "Tab", "Escape", "Backspace", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"], "instruction": "If the next operation presses a key, which key makes progress toward `goal`?"}
+      },
+      "button": {
+        "type": "string",
+        "description": "Mouse button for pointer actions."
+      },
+      "modifiers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Held Alt/Control/Meta/Shift for key and pointer actions (Control+click)."
+      },
+      "repeat": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Repeat count for key/press actions."
+      },
+      "script": {
+        "type": "string",
+        "description": "evaluate: JavaScript. Prefer one DOM read of result links and row status over repeated page fetches."
+      },
+      "fn": {
+        "type": "string",
+        "description": "JavaScript function source for evaluate."
+      },
+      "text_gone": {
+        "type": "string",
+        "description": "Wait until this text disappears."
+      },
+      "time_ms": {
+        "type": "integer",
+        "description": "Wait duration in milliseconds.",
+        "x-kait-choice-source": {"from": "values", "values": [1000, 3000], "instruction": "If the next operation waits, for how many milliseconds?"}
+      },
+      "timeout_ms": {
+        "type": "integer",
+        "description": "Navigation, wait, or action timeout in milliseconds."
+      },
+      "delta_x": {
+        "type": "integer",
+        "description": "Horizontal scroll or wheel delta."
+      },
+      "delta_y": {
+        "type": "integer",
+        "description": "Vertical scroll or wheel delta.",
+        "x-kait-choice-source": {"from": "values", "values": [-700, 700], "instruction": "If the next operation scrolls, which delta makes progress toward `goal` (negative scrolls up, positive scrolls down)?"}
+      },
+      "interactive": {
+        "type": "boolean",
+        "description": "For snapshot, focus on interactive elements."
+      },
+      "compact": {
+        "type": "boolean",
+        "description": "Prefer compact output."
+      },
+      "depth": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Snapshot traversal depth."
+      },
+      "max_chars": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000000,
+        "description": "Text bound for snapshot/extract/evaluate or network response_body."
+      },
+      "refs_mode": {
+        "type": "string",
+        "enum": [
+          "role",
+          "semantic"
+        ],
+        "description": "Snapshot ref generation mode."
+      },
+      "target": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "near_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "exact": {
+            "type": "boolean"
+          },
+          "element_token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame_selector": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            ],
+            "description": "Frame of the target (find items)."
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "ref"
+            ]
+          },
+          {
+            "required": [
+              "selector"
+            ]
+          },
+          {
+            "required": [
+              "role"
+            ]
+          },
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "text"
+            ]
+          },
+          {
+            "required": [
+              "near_text"
+            ]
+          },
+          {
+            "required": [
+              "element_token"
+            ]
+          }
+        ],
+        "description": "Semantic target; nth is zero-based. Ambiguous matches fail closed."
+      },
+      "target_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Exact tab id from tabs; other actions run on it without selecting it. Needs target_generation."
+      },
+      "target_generation": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991,
+        "description": "Generation returned with target_id; rejects a closed or replaced tab."
+      },
+      "foreground": {
+        "type": "boolean",
+        "description": "tab_new only: select the new tab; by default it opens in the background."
+      },
+      "click_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "click only: 1 single, 2 double, 3 triple."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "resize/emulate: viewport width, CSS px."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "resize/emulate: viewport height, CSS px."
+      },
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "near_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "exact": {
+            "type": "boolean"
+          },
+          "element_token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "ref"
+            ]
+          },
+          {
+            "required": [
+              "selector"
+            ]
+          },
+          {
+            "required": [
+              "role"
+            ]
+          },
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "text"
+            ]
+          },
+          {
+            "required": [
+              "near_text"
+            ]
+          },
+          {
+            "required": [
+              "element_token"
+            ]
+          }
+        ],
+        "description": "drag_and_drop source descriptor; target is the drop destination."
+      },
+      "clip": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10000
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "description": "Screenshot region in viewport CSS px (not with ref/selector/target); capture only, never an interaction frame."
+      },
+      "scale": {
+        "type": "number",
+        "minimum": 0.25,
+        "maximum": 4,
+        "description": "Screenshot output scale."
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "start",
+          "stop",
+          "status",
+          "list",
+          "clear"
+        ],
+        "description": "record: start/stop/status; console: start/list/clear/status (default list)."
+      },
+      "fps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "description": "Video frames per second."
+      },
+      "duration_seconds": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 300,
+        "description": "Bounded video recording duration; seconds."
+      },
+      "cursor": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "console/network list: resume after this next_cursor."
+      },
+      "contains": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "console/network list: case-insensitive substring of message/source or request URL, before limit."
+      },
+      "errors_only": {
+        "type": "boolean",
+        "description": "console/network list: error/assert/page errors; failed or HTTP>=400 requests."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2097152,
+        "description": "Network response_body character offset (not list pagination)."
+      },
+      "request_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Network request identity returned by network list.",
+        "maxLength": 160
+      },
+      "color_scheme": {
+        "type": "string",
+        "enum": [
+          "light",
+          "dark",
+          "no-preference"
+        ],
+        "description": "emulate: prefers-color-scheme."
+      },
+      "mobile": {
+        "type": "boolean",
+        "description": "emulate: phone device mode; isolated also sets Android UA and touch."
+      },
+      "touch": {
+        "type": "boolean",
+        "description": "emulate: touch input."
+      },
+      "device_scale_factor": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 3,
+        "description": "emulate: device pixel ratio."
+      },
+      "user_agent": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 2048,
+        "pattern": "^[^\\r\\n\\u0000]*$",
+        "description": "emulate: user agent; servers see it after a reload."
+      },
+      "reset": {
+        "type": "boolean",
+        "description": "Reset session-owned emulation overrides."
+      },
+      "fields": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "fill: batch independent controls (including multiline contenteditable) or one target/ref/selector + text/value. Verify before submit. Multi-select: nonempty string array; checkbox: boolean.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string"
+            },
+            "selector": {
+              "type": "string"
+            },
+            "target": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "selector": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "near_text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "element_token": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "selector"
+                  ]
+                },
+                {
+                  "required": [
+                    "role"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "text"
+                  ]
+                },
+                {
+                  "required": [
+                    "near_text"
+                  ]
+                },
+                {
+                  "required": [
+                    "element_token"
+                  ]
+                }
+              ],
+              "description": "Semantic target; nth is zero-based. Ambiguous matches fail closed."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "text",
+                "select",
+                "combobox",
+                "listbox",
+                "option",
+                "checkbox",
+                "radio",
+                "switch"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "selector"
+              ]
+            }
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "select",
+                      "combobox",
+                      "listbox",
+                      "option"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "checkbox",
+                      "radio",
+                      "switch"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\s*(?:|0|1|[Ff][Aa][Ll][Ss][Ee]|[Tt][Rr][Uu][Ee]|[Uu][Nn][Cc][Hh][Ee][Cc][Kk][Ee][Dd]|[Cc][Hh][Ee][Cc][Kk][Ee][Dd]|[Oo][Ff][Ff]|[Oo][Nn]|[Nn][Oo]|[Yy][Ee][Ss])\\s*$"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "description": "Same-session steps in order. Interaction steps use the top-level fields; observation steps use a narrower set (screenshot: clip/scale only, no element capture). Stop on first failure; no rollback or nested/session/native commands. Observation steps (screenshot<=4; snapshot/extract max_chars<=20000, 60000 total) return evidence. Ref steps use pre-sequence refs; a full snapshot step's refs apply after.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "navigate",
+                "screenshot",
+                "snapshot",
+                "extract",
+                "find",
+                "click",
+                "double_click",
+                "hover",
+                "check",
+                "uncheck",
+                "type",
+                "fill",
+                "press",
+                "key",
+                "keydown",
+                "keyup",
+                "evaluate",
+                "wait",
+                "scrollIntoView",
+                "scroll",
+                "mousewheel",
+                "mousemove",
+                "mousedown",
+                "mouseup",
+                "select",
+                "upload",
+                "dialog_accept",
+                "dialog_dismiss",
+                "tab_new",
+                "tab_select",
+                "tab_close",
+                "go_back",
+                "go_forward",
+                "reload",
+                "resize",
+                "drag_and_drop"
+              ]
+            },
+            "ref": {
+              "type": "string"
+            },
+            "selector": {
+              "type": "string"
+            },
+            "x": {
+              "type": "integer"
+            },
+            "y": {
+              "type": "integer"
+            },
+            "coordinate_space": {
+              "type": "string",
+              "enum": [
+                "dom_client",
+                "ai_browser_viewport_css_px"
+              ]
+            },
+            "basis_frame_id": {
+              "type": "string"
+            },
+            "button": {
+              "type": "string"
+            },
+            "timeout_ms": {
+              "type": "integer"
+            },
+            "target": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "selector": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "near_text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "element_token": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "selector"
+                  ]
+                },
+                {
+                  "required": [
+                    "role"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "text"
+                  ]
+                },
+                {
+                  "required": [
+                    "near_text"
+                  ]
+                },
+                {
+                  "required": [
+                    "element_token"
+                  ]
+                }
+              ]
+            },
+            "click_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "text": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "selector": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "selector": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "near_text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "nth": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "exact": {
+                        "type": "boolean"
+                      },
+                      "element_token": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "anyOf": [
+                      {
+                        "required": [
+                          "ref"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "selector"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "role"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "name"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "text"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "near_text"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "element_token"
+                        ]
+                      }
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "select",
+                      "combobox",
+                      "listbox",
+                      "option",
+                      "checkbox",
+                      "radio",
+                      "switch"
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "target"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "selector"
+                    ]
+                  }
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "value": {
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "select",
+                            "combobox",
+                            "listbox",
+                            "option"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "checkbox",
+                            "radio",
+                            "switch"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            {
+                              "type": "integer",
+                              "enum": [
+                                0,
+                                1
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\s*(?:|0|1|[Ff][Aa][Ll][Ss][Ee]|[Tt][Rr][Uu][Ee]|[Uu][Nn][Cc][Hh][Ee][Cc][Kk][Ee][Dd]|[Cc][Hh][Ee][Cc][Kk][Ee][Dd]|[Oo][Ff][Ff]|[Oo][Nn]|[Nn][Oo]|[Yy][Ee][Ss])\\s*$"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "key": {
+              "type": "string"
+            },
+            "modifiers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "repeat": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "script": {
+              "type": "string"
+            },
+            "fn": {
+              "type": "string"
+            },
+            "text_gone": {
+              "type": "string"
+            },
+            "time_ms": {
+              "type": "integer"
+            },
+            "delta_x": {
+              "type": "integer"
+            },
+            "delta_y": {
+              "type": "integer"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "url": {
+              "type": "string"
+            },
+            "foreground": {
+              "type": "boolean"
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "selector": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "near_text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "element_token": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "selector"
+                  ]
+                },
+                {
+                  "required": [
+                    "role"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "text"
+                  ]
+                },
+                {
+                  "required": [
+                    "near_text"
+                  ]
+                },
+                {
+                  "required": [
+                    "element_token"
+                  ]
+                }
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "max_chars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000
+            },
+            "interactive": {
+              "type": "boolean"
+            },
+            "compact": {
+              "type": "boolean"
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "refs_mode": {
+              "type": "string",
+              "enum": [
+                "role",
+                "semantic"
+              ]
+            },
+            "clip": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ]
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      },
+      "frame_selector": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        ],
+        "description": "find only: iframe selector chain, any origin; items carry it in target."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "counts": {
+        "type": "object"
+      },
+      "sessions": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "page_size": {
+        "type": "integer"
+      },
+      "returned_count": {
+        "type": "integer"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "surface_session": {
+        "type": "object"
+      },
+      "browser_session": {
+        "type": "object"
+      },
+      "live_state": {
+        "type": "object"
+      },
+      "display_snapshot": {
+        "type": "object"
+      },
+      "image": {
+        "type": "object",
+        "description": "Screenshot image summary including width, height, and coordinate_space when available."
+      },
+      "overview": {
+        "type": "object",
+        "description": "Page overview metadata and bounded artifact references. Document coordinates are orientation metadata only; take a fresh snapshot/frame before mutation."
+      },
+      "output_segments": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "external_content": {
+        "type": "object"
+      },
+      "content_text": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "tabs": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "snapshot": {
+        "type": "object"
+      },
+      "result": {
+        "type": "object"
+      },
+      "steps": {
+        "type": "array",
+        "description": "Compact per-step summaries when a browser workflow returns multiple bounded steps; raw action payloads are intentionally omitted."
+      },
+      "failed_step": {
+        "type": "object"
+      },
+      "navigation_result": {
+        "type": "object"
+      },
+      "closed": {
+        "type": "boolean",
+        "description": "For close, confirms the managed backend browser session was stopped. It does not by itself prove that a visible Studio panel or Electron webview was removed."
+      },
+      "runtime_disposition": {
+        "type": "string",
+        "description": "Machine-readable disposition of the managed browser runtime/session after close."
+      },
+      "visible_surface_closed": {
+        "type": "boolean",
+        "description": "True only when closure of the visible Studio/Electron browser surface is explicitly verified. Current backend-only close normally reports false because UI surface removal is not acknowledged."
+      },
+      "session_id": {
+        "type": "string"
+      },
+      "opened_url": {
+        "type": "string"
+      },
+      "page_state": {
+        "type": "object",
+        "description": "Compact canonical current page state (url/title/target/text summary), used to avoid repeating URL and title across nested browser result branches."
+      },
+      "recovery": {
+        "type": "object"
+      },
+      "browser_action_id": {
+        "type": "string"
+      },
+      "background_action_status": {
+        "type": "string"
+      },
+      "source_action": {
+        "type": "string"
+      },
+      "result_pending": {
+        "type": "boolean"
+      },
+      "terminal_result_available": {
+        "type": "boolean"
+      },
+      "result_summary": {
+        "type": "object"
+      },
+      "terminal_result": {
+        "type": "object"
+      },
+      "asset": {
+        "type": "object",
+        "description": "Materialized browser asset metadata for action=asset_capture."
+      },
+      "evidence": {
+        "type": "object",
+        "description": "Optional top-level model-viewable visual evidence attached by options.evidence.screenshot for rendered browser actions."
+      },
+      "evidence_error": {
+        "type": "object",
+        "description": "Structured non-fatal evidence capture errors; the main action ok value remains owned by the primary browser action."
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "provenance": {
+        "type": "object",
+        "description": "Canonical browser asset provenance in compact download results."
+      }
+    }
+  },
+  "guidance_ref": "docs/tool_guidance/browser.md",
+  "policy": {
+    "policy_domain": "filesystem",
+    "activation_gate": "browser_local_upload"
+  }
+}

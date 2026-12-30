@@ -1,0 +1,32 @@
+{
+  "template_id": "system:context_filter_combo:standard_reasoning_stack",
+  "scope": "system",
+  "family": "context_filter_combo",
+  "name": "Standard Reasoning Stack",
+  "slug": "standard_reasoning_stack",
+  "description": "Baseline context filter composition for profile + corpus + history reasoning.",
+  "category": "context",
+  "tags": ["context", "reasoning"],
+  "status": "active",
+  "payload_schema_version": 1,
+  "payload": {
+    "filter_refs": ["ai_profile_filter", "corpus_filter", "chat_history_filter"],
+    "perception_config_patch": {
+      "filter_configs": {
+        "chat_history_filter": {
+          "history_limit": 30
+        }
+      }
+    }
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "kait_os_main/template_catalog/system/context_filter_combo/standard_reasoning_stack.json"
+  },
+  "materialization": {
+    "applies_to": ["processor_unit"],
+    "mode": "merge"
+  },
+  "created_at": null,
+  "updated_at": null
+}

@@ -1,0 +1,99 @@
+{
+  "name": "discord_mute_member",
+  "display_name": "Discord - Server Mute/Deafen Member",
+  "description": "Discord 멤버에게 서버 음소거 또는 서버 청각 차단을 설정합니다. 음성 채널에서 말하거나 듣는 것을 막습니다. **주의**: 봇에게 'Mute Members', 'Deafen Members' 권한이 필요합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "서버(길드) ID"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "음소거할 사용자 ID"
+      },
+      "mute": {
+        "type": "boolean",
+        "description": "서버 마이크 음소거 여부 (true=음소거, false=해제)"
+      },
+      "deaf": {
+        "type": "boolean",
+        "description": "서버 청각 차단 여부 (true=차단, false=해제)"
+      }
+    },
+    "required": [
+      "guild_id",
+      "user_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "mute": {
+        "type": "boolean"
+      },
+      "deaf": {
+        "type": "boolean"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members/{user_id}",
+    "http_method": "PATCH",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "mute": "${inputs.mute}",
+      "deaf": "${inputs.deaf}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "멤버 서버 음소거",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "mute": true
+        }
+      },
+      {
+        "description": "멤버 음소거 해제",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "mute": false
+        }
+      },
+      {
+        "description": "멤버 청각 차단 (아무것도 못 듣게)",
+        "input": {
+          "guild_id": "1234567890",
+          "user_id": "9876543210",
+          "deaf": true
+        }
+      }
+    ]
+  }
+}

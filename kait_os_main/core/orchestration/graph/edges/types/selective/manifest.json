@@ -1,0 +1,19 @@
+{
+  "type_name": "selective",
+  "display_name": "Selective Flow",
+  "description": "Routes by processor-selected commands, structured output markers, or quality-based choice.",
+  "class_name": "SelectiveEdge",
+  "entry_point": "selective_edge.py",
+  "priority": 2,
+  "ui_config": {
+    "color": "#6366F1",
+    "line_style": "dotted",
+    "marker_end": "arrow-closed",
+    "allow_multiple_targets": true,
+    "properties_schema": {
+      "targets": {"type": "object"},
+      "fallback": {"type": "node_selector"},
+      "selection_mode": {"type": "string", "enum": ["tool", "json", "xml", "message", "auto", "quality_based"]}
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "name": "Chat History Filter",
+  "author": "KAIT System",
+  "version": "2.1.3",
+  "description": "세션의 대화 히스토리를 LLM 컨텍스트에 주입합니다. 멀티모달 콘텐츠, 도구 호출 복원, OpenAI 응답 ID 추적을 지원합니다.",
+  "entry_point": "chat_history_filter.py",
+  "class_name": "ChatHistoryFilter",
+  "filter_type": "chat_history",
+  "recommended": true,
+  "output_type": "history_parts",
+  "icon": "message-square",
+  "tags": [
+    "history",
+    "conversation",
+    "multimodal",
+    "tool-calls"
+  ],
+  "features": [
+    "멀티모달 콘텐츠 지원 (이미지, 파일)",
+    "도구 호출/결과 히스토리 복원",
+    "OpenAI response_id 추적 (Extended Thinking)",
+    "히스토리 제한 설정",
+    "이미지 개수 제한 및 리사이즈 설정"
+  ],
+  "config": {
+    "enabled": true,
+    "history_limit": 0,
+    "image_limit": 0,
+    "resize_old_images": true,
+    "old_image_max_dimension": 512,
+    "include_owner_actor_prefix": false,
+    "include_message_timestamps": false
+  },
+  "dependencies": [],
+  "apply_signature": {
+    "type": "history"
+  },
+  "runtime_contract": {
+    "input_contract": "manifest_apply_signature_kwargs",
+    "output_contract": "context_part_or_list",
+    "dependency_shape": "filter_type_names",
+    "database_requirement": "required",
+    "validation": {
+      "mode": "compat",
+      "normalize_legacy_context_part_aliases": true,
+      "enforce_output_bucket": true,
+      "drop_invalid_results_in_compat_mode": true
+    }
+  },
+  "caching": {
+    "cacheable": false,
+    "cache_key_includes": [
+      "processor_id",
+      "session_id",
+      "perception_hash",
+      "current_step",
+      "ai_instance_id",
+      "current_turn_user_message_id"
+    ],
+    "cache_scope": "request_dynamic"
+  },
+  "config_schema": {
+    "type": "object",
+    "description": "대화 히스토리 필터 설정",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "label": "필터 활성화",
+        "description": "대화 히스토리 필터 활성화 여부",
+        "default": true
+      },
+      "history_limit": {
+        "type": "integer",
+        "label": "히스토리 제한",
+        "description": "컨텍스트에 포함할 최대 메시지 수 (0 = 무제한)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000,
+        "helper": "토큰 사용량 관리를 위해 적절한 제한을 설정하세요"
+      },
+      "image_limit": {
+        "type": "integer",
+        "label": "이미지 제한",
+        "description": "컨텍스트에 포함할 최대 이미지 수 (0 = 무제한, 최신순). 0이면 모든 이미지가 원본 화질로 유지되어 프롬프트 캐시 접두사가 보존된다.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100,
+        "helper": "최근 N개의 이미지만 원본 품질로 포함합니다"
+      },
+      "resize_old_images": {
+        "type": "boolean",
+        "label": "이전 이미지 리사이즈",
+        "description": "image_limit을 초과하는 이전 이미지를 리사이즈하여 포함할지 여부 (false면 제외)",
+        "default": true
+      },
+      "old_image_max_dimension": {
+        "type": "integer",
+        "label": "이전 이미지 최대 크기",
+        "description": "리사이즈할 이전 이미지의 최대 가로/세로 크기 (픽셀)",
+        "default": 512,
+        "minimum": 64,
+        "maximum": 2048,
+        "helper": "작을수록 토큰 절약, 클수록 세부 정보 유지"
+      },
+      "include_message_timestamps": {
+        "type": "boolean",
+        "label": "메시지 시각 포함",
+        "description": "모델 컨텍스트에 사용자 입력 접수 시각과 확인된 AI 답변 완료 시각을 UTC로 표시합니다. 채팅 화면은 바뀌지 않습니다.",
+        "default": false
+      },
+      "include_owner_actor_prefix": {
+        "type": "boolean",
+        "label": "Owner Actor Prefix 강제",
+        "description": "true면 owner_user를 포함한 모든 user 히스토리에 [history_actor ...] prefix를 강제 주입합니다.",
+        "default": false
+      }
+    }
+  },
+  "usage_example": {
+    "config": {
+      "perception_pipeline_enabled": true,
+      "chat_history_filter": {
+        "enabled": true,
+        "history_limit": 30,
+        "image_limit": 5,
+        "resize_old_images": true,
+        "old_image_max_dimension": 256,
+        "include_owner_actor_prefix": false
+      }
+    }
+  },
+  "recommended_tool_categories": []
+}

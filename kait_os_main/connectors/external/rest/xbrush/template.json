@@ -1,0 +1,35 @@
+{
+  "contract_version": 1,
+  "connector_id": "xbrush",
+  "display_name": "XBRUSH Public API",
+  "description": "Canonical XBRUSH Public API generation, editing, dynamic-model, request-status, and workspace tools. Connector-native media actions delegate to durable GenerateTask ownership; request deletion means workspace trash rather than generation cancellation.",
+  "base_url": "https://api.xbrush.ai/v1",
+  "allowed_origins": [
+    "https://api.xbrush.ai"
+  ],
+  "auth_header": "X-API-Key",
+  "auth_prefix": "",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  },
+  "tools": [
+    "xbrush_generate_image",
+    "xbrush_edit_image",
+    "xbrush_upscale_image",
+    "xbrush_remove_image_background",
+    "xbrush_generate_video",
+    "xbrush_upscale_video",
+    "xbrush_list_models",
+    "xbrush_get_balance",
+    "xbrush_get_request",
+    "xbrush_move_request",
+    "xbrush_trash_request",
+    "xbrush_list_folders",
+    "xbrush_create_folder",
+    "xbrush_update_folder",
+    "xbrush_delete_folder",
+    "xbrush_move_output",
+    "xbrush_trash_output"
+  ]
+}

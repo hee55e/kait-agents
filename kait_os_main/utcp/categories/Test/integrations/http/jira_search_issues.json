@@ -1,0 +1,117 @@
+{
+  "name": "jira_search_issues",
+  "display_name": "Jira Search Issues",
+  "description": "Search Jira issues using JQL via REST API v3 search endpoint.",
+  "version": "1.0.0",
+  "category": "integrations/http",
+  "tags": [
+    "jira",
+    "jql",
+    "issues",
+    "project-management"
+  ],
+  "icon_url": "/tool-icons/external/atlassian.svg",
+  "env_keys": [
+    "JIRA_AUTH_HEADER"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://{jira_domain}/rest/api/3/search/jql",
+    "method": "POST",
+    "headers": {
+      "Authorization": "${env.JIRA_AUTH_HEADER}",
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "jql": "${inputs.jql}",
+      "maxResults": "${inputs.max_results}",
+      "fields": "${inputs.fields}",
+      "expand": "${inputs.expand}",
+      "nextPageToken": "${inputs.next_page_token}",
+      "reconcileIssues": "${inputs.reconcile_issues}",
+      "fieldsByKeys": "${inputs.fields_by_keys}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "jira_domain": {
+        "type": "string",
+        "description": "Jira domain (e.g., your-team.atlassian.net)"
+      },
+      "jql": {
+        "type": "string",
+        "description": "JQL query string"
+      },
+      "max_results": {
+        "type": "integer",
+        "default": 50,
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Maximum number of issues to return"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Field names to include"
+      },
+      "expand": {
+        "type": "string",
+        "description": "Expand expression"
+      },
+      "next_page_token": {
+        "type": "string",
+        "description": "Pagination token"
+      },
+      "reconcile_issues": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "Issue IDs used for reconciliation"
+      },
+      "fields_by_keys": {
+        "type": "boolean",
+        "default": false,
+        "description": "Interpret fields as keys"
+      }
+    },
+    "required": [
+      "jira_domain",
+      "jql"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Matched Jira issues"
+      },
+      "total": {
+        "type": "integer",
+        "description": "Total matching issues"
+      },
+      "nextPageToken": {
+        "type": "string",
+        "description": "Token for next page"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Find open bugs",
+      "input": {
+        "jira_domain": "my-team.atlassian.net",
+        "jql": "project = CORE AND type = Bug AND statusCategory != Done ORDER BY updated DESC",
+        "max_results": 25
+      }
+    }
+  ]
+}

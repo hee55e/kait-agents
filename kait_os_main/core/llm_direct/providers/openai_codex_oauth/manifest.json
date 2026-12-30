@@ -1,0 +1,21 @@
+{
+  "provider": "openai-codex-oauth",
+  "formatter": "openai",
+  "entry_point": "provider.py",
+  "class_name": "OpenAICodexOAuthProvider",
+  "display_name": "OpenAI Codex OAuth Transport",
+  "version": "1.0.0",
+  "description": "ChatGPT Codex OAuth 전용 Responses transport",
+  "icon": "openai",
+  "color": "#10A37F",
+  "hidden": true,
+  "auth_methods": [
+    {
+      "id": "oauth",
+      "label": "OAuth",
+      "kind": "oauth"
+    }
+  ],
+  "auth_default": "oauth",
+  "default_base_url": "https://chatgpt.com/backend-api/codex"
+}

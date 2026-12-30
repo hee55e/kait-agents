@@ -1,0 +1,360 @@
+{
+    "name": "wan_video",
+    "display_name": "Wan Video (DashScope International Singapore)",
+    "description": "Alibaba Cloud DashScope International(싱가포르) Wan 비디오 생성 API를 UTCP HTTP LRO로 래핑합니다. Text-to-Video와 first-frame Image-to-Video를 하나의 도구에서 지원합니다.",
+    "category": "media/video",
+    "env_keys": [
+        "DASHSCOPE_API_KEY"
+    ],
+    "version": "2.0.1",
+    "icon_url": "/tool-icons/external/qwen.svg",
+    "inputs": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "비디오 생성 프롬프트. Text-to-Video에서는 필수이며, Image-to-Video에서도 장면/동작/카메라/오디오를 구체적으로 설명할수록 결과가 좋아집니다."
+            },
+            "model": {
+                "type": "string",
+                "enum": [
+                    "wan2.6-t2v",
+                    "wan2.6-i2v-flash",
+                    "wan2.6-i2v",
+                    "wan2.5-t2v-preview",
+                    "wan2.5-i2v-preview",
+                    "wan2.2-t2v-plus",
+                    "wan2.2-i2v-plus",
+                    "wan2.2-i2v-flash",
+                    "wan2.1-t2v-plus",
+                    "wan2.1-t2v-turbo",
+                    "wan2.1-i2v-plus",
+                    "wan2.1-i2v-turbo"
+                ],
+                "default": "wan2.6-t2v",
+                "description": "DashScope Singapore region에서 지원되는 Wan 모델"
+            },
+            "negative_prompt": {
+                "type": "string",
+                "description": "피하고 싶은 요소를 키워드로 지정합니다."
+            },
+            "img_url": {
+                "type": "string",
+                "description": "Image-to-Video 시작 이미지. HTTP surface에서는 공개 URL 또는 Base64 data URI를 지원합니다. 비우면 첫 번째 첨부 이미지가 자동 사용됩니다."
+            },
+            "audio_url": {
+                "type": "string",
+                "description": "커스텀 오디오 URL. wan2.5/wan2.6에서 지원되며 공개 HTTP/HTTPS URL만 보장됩니다. 비우면 모델이 자동 더빙/배경음을 생성할 수 있습니다."
+            },
+            "size": {
+                "type": "string",
+                "description": "Text-to-Video 출력 크기. 예: 832*480, 1280*720, 1920*1080"
+            },
+            "resolution": {
+                "type": "string",
+                "enum": [
+                    "480P",
+                    "720P",
+                    "1080P"
+                ],
+                "description": "Image-to-Video 출력 해상도. 비율은 직접 지정하지 않으며 입력 이미지 비율을 최대한 유지합니다."
+            },
+            "duration": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 15,
+                "default": 5,
+                "description": "비디오 길이(초). 모델별 허용 범위가 다릅니다."
+            },
+            "prompt_extend": {
+                "type": "boolean",
+                "default": true,
+                "description": "프롬프트 리라이팅을 활성화합니다. multi-shot에서는 true 권장."
+            },
+            "shot_type": {
+                "type": "string",
+                "enum": [
+                    "single",
+                    "multi"
+                ],
+                "description": "멀티샷 내러티브 여부. wan2.6 계열만 multi 지원."
+            },
+            "watermark": {
+                "type": "boolean",
+                "default": false,
+                "description": "워터마크 삽입 여부"
+            },
+            "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "재현성을 높이기 위한 시드"
+            },
+            "audio": {
+                "type": "boolean",
+                "description": "wan2.6-i2v-flash에서만 지원되는 오디오 생성 토글. false면 무음 비디오를 요청합니다."
+            },
+            "filename": {
+                "type": "string",
+                "description": "Image-to-Video에 사용할 첨부 이미지 파일명/URL. 지정 시 해당 첨부가 우선 참조됩니다."
+            },
+            "reference_filenames": {
+                "type": "array",
+                "description": "참조 우선순위를 지정할 첨부 파일명 목록(최대 3개). 첫 번째 매칭 이미지가 사용됩니다.",
+                "items": {
+                    "type": "string"
+                },
+                "maxItems": 3
+            }
+        },
+        "required": [
+            "prompt"
+        ]
+    },
+    "outputs": {
+        "type": "object",
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "description": "DashScope 비동기 작업 ID"
+            },
+            "task_status": {
+                "type": "string",
+                "description": "작업 상태"
+            },
+            "video_url": {
+                "type": "string",
+                "description": "생성된 비디오 URL"
+            }
+        }
+    },
+    "tool_provider": {
+        "provider_type": "http",
+        "url_template": "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis",
+        "http_method": "POST",
+        "headers": {
+            "Authorization": "Bearer ${env.DASHSCOPE_API_KEY}",
+            "Content-Type": "application/json",
+            "X-DashScope-Async": "enable"
+        },
+        "body_template": {
+            "model": "${inputs.model}",
+            "input": {
+                "prompt": "${inputs.prompt}",
+                "negative_prompt": "${inputs.negative_prompt}",
+                "img_url": "${inputs.img_url}",
+                "audio_url": "${inputs.audio_url}"
+            },
+            "parameters": {
+                "size": "${inputs.size}",
+                "resolution": "${inputs.resolution}",
+                "duration": "${inputs.duration}",
+                "prompt_extend": "${inputs.prompt_extend}",
+                "shot_type": "${inputs.shot_type}",
+                "watermark": "${inputs.watermark}",
+                "seed": "${inputs.seed}",
+                "audio": "${inputs.audio}"
+            }
+        },
+        "attachment_based_defaults": {
+            "if_images_attached": {
+                "img_url": "data:${attachments.images[0].mime};base64,${attachments.images[0].base64}"
+            },
+            "if_audio_attached": {
+                "audio_url": "${attachments.audio[0].url}"
+            }
+        },
+        "body_preprocessor": {
+            "remove_empty_fields": [
+                "input.negative_prompt",
+                "input.img_url",
+                "input.audio_url",
+                "parameters.size",
+                "parameters.resolution",
+                "parameters.shot_type"
+            ]
+        },
+        "model_specific_overrides": {
+            "wan2.6-t2v": {
+                "remove_fields": [
+                    "input.img_url",
+                    "parameters.resolution",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.6-i2v-flash": {
+                "remove_fields": [
+                    "parameters.size"
+                ]
+            },
+            "wan2.6-i2v": {
+                "remove_fields": [
+                    "parameters.size",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.5-t2v-preview": {
+                "remove_fields": [
+                    "input.img_url",
+                    "parameters.resolution",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.5-i2v-preview": {
+                "remove_fields": [
+                    "parameters.size",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.2-t2v-plus": {
+                "remove_fields": [
+                    "input.img_url",
+                    "input.audio_url",
+                    "parameters.resolution",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.2-i2v-plus": {
+                "remove_fields": [
+                    "input.audio_url",
+                    "parameters.size",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.2-i2v-flash": {
+                "remove_fields": [
+                    "input.audio_url",
+                    "parameters.size",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.1-t2v-plus": {
+                "remove_fields": [
+                    "input.img_url",
+                    "input.audio_url",
+                    "parameters.resolution",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.1-t2v-turbo": {
+                "remove_fields": [
+                    "input.img_url",
+                    "input.audio_url",
+                    "parameters.resolution",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.1-i2v-plus": {
+                "remove_fields": [
+                    "input.audio_url",
+                    "parameters.size",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            },
+            "wan2.1-i2v-turbo": {
+                "remove_fields": [
+                    "input.audio_url",
+                    "parameters.size",
+                    "parameters.shot_type",
+                    "parameters.audio"
+                ]
+            }
+        },
+        "async_operation": {
+            "enabled": true,
+            "poll_url_template": "https://dashscope-intl.aliyuncs.com/api/v1/tasks/${operation_name}",
+            "operation_path": "output.task_id",
+            "completion_field": "output.task_status",
+            "completion_value": "SUCCEEDED",
+            "failure_value": "FAILED",
+            "result_path": "output.video_url",
+            "poll_interval_seconds": 10,
+            "max_wait_seconds": 900,
+            "download_result": false
+        }
+    },
+    "metadata": {
+        "output_type": "video",
+        "break_recursion": false,
+        "hide_tool_call": true,
+        "video_path": "output.video_url",
+        "preview_hints": {
+            "default_dimensions": {
+                "width": 1280,
+                "height": 720
+            },
+            "duration_from_input": "duration",
+            "default_duration": 5,
+            "format": "mp4"
+        },
+        "timing_hints": {
+            "estimated_seconds": 180,
+            "progress_poll_interval": 10,
+            "show_progress_bar": true
+        },
+        "examples": [
+            {
+                "description": "wan2.6 멀티샷 텍스트-투-비디오",
+                "input": {
+                    "prompt": "A thrilling detective chase story with cinematic storytelling. Shot 1 [0-3 s]: Wide shot of a rainy New York street at night, neon lights flickering, a detective in a black trench coat walking briskly. Shot 2 [3-6 s]: Medium shot of the detective entering an old building, rain soaking his coat. Shot 3 [6-9 s]: Close-up of the detective's focused eyes. Shot 4 [9-12 s]: Medium shot of the detective moving carefully down a dim hallway. Shot 5 [12-15 s]: Close-up of the detective discovering a key clue.",
+                    "model": "wan2.6-t2v",
+                    "size": "1280*720",
+                    "duration": 15,
+                    "shot_type": "multi",
+                    "prompt_extend": true,
+                    "watermark": true
+                }
+            },
+            {
+                "description": "wan2.6 Image-to-Video with custom audio",
+                "input": {
+                    "prompt": "A fox detective in a noir office slowly looks up and speaks to camera.",
+                    "model": "wan2.6-i2v",
+                    "resolution": "720P",
+                    "duration": 10,
+                    "audio_url": "https://example.com/dialogue.mp3",
+                    "prompt_extend": true
+                }
+            },
+            {
+                "description": "wan2.6-i2v-flash 무음 비디오",
+                "input": {
+                    "prompt": "A cat running on the grass",
+                    "model": "wan2.6-i2v-flash",
+                    "resolution": "720P",
+                    "duration": 5,
+                    "audio": false,
+                    "prompt_extend": true
+                }
+            }
+        ],
+        "notes": [
+            "DashScope Singapore region 전용 계약입니다. 모델, 엔드포인트, API 키는 같은 리전에 속해야 합니다.",
+            "wan2.6 계열만 multi-shot narrative(shot_type=multi)를 지원합니다.",
+            "wan2.5/wan2.6 계열만 audio_url 또는 자동 더빙 기반 오디오-비디오 동기화를 지원합니다.",
+            "wan2.6-i2v-flash만 audio=false로 무음 I2V를 명시 요청할 수 있습니다.",
+            "Image-to-Video는 img_url이 필요하며, 비우면 첫 번째 첨부 이미지가 자동 사용됩니다.",
+            "첨부 이미지는 data URI로 변환되어 img_url에 주입되며, 이는 DashScope HTTP API의 Base64 입력 방식과 호환됩니다.",
+            "audio_url은 공개 HTTP/HTTPS URL만 보장됩니다. 첨부 오디오는 첫 번째 audio attachment의 URL이 있을 때만 기본 주입됩니다.",
+            "I2V는 aspect_ratio를 직접 받지 않습니다. 출력 해상도는 resolution과 입력 이미지 비율을 기준으로 결정되며 width/height는 16의 배수로 보정될 수 있습니다.",
+            "SDK 문서의 file:// 로컬 이미지 경로는 SDK 전용 입력 방식입니다. 이 UTCP 도구는 HTTP wrapper이므로 공개 URL 또는 data URI 사용이 안전합니다.",
+            "video_url은 DashScope 응답 기준 24시간 후 만료될 수 있습니다."
+        ],
+        "tags": [
+            "video",
+            "wan",
+            "dashscope",
+            "text-to-video",
+            "image-to-video",
+            "audio-sync",
+            "async"
+        ]
+    }
+}

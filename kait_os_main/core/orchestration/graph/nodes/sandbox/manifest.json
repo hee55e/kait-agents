@@ -1,0 +1,75 @@
+{
+  "node_type": "sandbox_node",
+  "entry_point": "sandbox_node.py",
+  "class_name": "SandboxNodeExecutor",
+  "inline_runtime": {
+    "processor_type": "sandbox",
+    "name_keys": ["name", "label"],
+    "config_keys": ["config"],
+    "name_fallback_prefix": "Sandbox"
+  },
+  "display_name": "Sandbox Node",
+  "description": "사용자 정의 Python 코드를 샌드박스에서 실행하는 노드",
+  "icon": "terminal",
+  "color": "#F97316",
+  "data_schema": {
+    "input": {
+      "type": "any",
+      "description": "이전 노드 출력"
+    },
+    "output": {
+      "type": "any",
+      "description": "샌드박스 실행 결과"
+    }
+  },
+  "config_options": [
+    {
+      "key": "implementation",
+      "type": "nested_config",
+      "label": "Implementation",
+      "description": "실행 코드",
+      "nested_options": [
+        {
+          "key": "type",
+          "type": "select",
+          "label": "언어",
+          "default": "python",
+          "options": [
+            {"value": "python", "label": "Python"}
+          ]
+        },
+        {
+          "key": "code",
+          "type": "textarea",
+          "label": "코드",
+          "description": "execute(ctx, input_data, **kwargs) 함수 포함",
+          "rows": 10
+        }
+      ]
+    },
+    {
+      "key": "timeout_seconds",
+      "type": "number",
+      "label": "타임아웃 (초)",
+      "default": 5,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "allowed_modules",
+      "type": "text_list",
+      "label": "허용 모듈",
+      "description": "샌드박스에서 import 허용할 모듈"
+    },
+    {
+      "key": "max_memory_mb",
+      "type": "number",
+      "label": "최대 메모리 (MB)",
+      "default": 128,
+      "min": 32,
+      "max": 1024,
+      "step": 32
+    }
+  ]
+}

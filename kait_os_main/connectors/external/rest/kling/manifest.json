@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "connector_id": "kling",
+  "display_name": "Kling AI",
+  "description": "Kling AI media APIs backed by system UTCP tools. Uses Access Key + Secret Key to sign request-time bearer tokens.",
+  "icon_url": "https://app.klingai.com/favicon.ico",
+  "auth_type": "aksk_jwt",
+  "auth_modes": [
+    "aksk_jwt"
+  ],
+  "client_id_env": "KLING_ACCESS_KEY",
+  "client_secret_env": "KLING_SECRET_KEY",
+  "token_env": "KLING_ACCESS_TOKEN",
+  "connector_type": "rest",
+  "jwt_signing_config": {
+    "algorithm": "HS256",
+    "issuer_claim": "iss",
+    "expires_claim": "exp",
+    "not_before_claim": "nbf",
+    "token_ttl_seconds": 1800,
+    "not_before_skew_seconds": 5
+  },
+  "is_ready": true,
+  "metadata": {
+    "auth_only": true,
+    "uses_system_utcp_tools": true
+  }
+}

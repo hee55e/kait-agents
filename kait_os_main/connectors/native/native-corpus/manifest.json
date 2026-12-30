@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-corpus",
+  "display_name": "Corpus",
+  "description": "Neural knowledge/memory asset management surface for corpus list/read/write/patch/delete and context projection control.",
+  "icon_url": "/connector-icons/native/native-corpus.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "utcp_tools": [
+      "corpus",
+      "corpus_list",
+      "corpus_read",
+      "corpus_write",
+      "corpus_edit",
+      "corpus_delete",
+      "corpus_context_projection",
+      "corpus_bulk"
+    ],
+    "capabilities": [
+      "corpus.knowledge",
+      "corpus.memory",
+      "corpus.context_projection",
+      "corpus.bulk_maintenance"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "granular_first_action_first",
+      "summary": "Corpus exposes the action-based corpus tool first while retaining older granular corpus manuals for compatibility/detail.",
+      "actions": [
+        {
+          "id": "corpus",
+          "tool": "corpus",
+          "label": "Corpus",
+          "description": "List, read, write, patch, delete, and set context projection for knowledge or memory corpus assets.",
+          "risk": "high",
+          "presentation": "primary"
+        }
+      ],
+      "detail_groups": [
+        {
+          "id": "granular",
+          "label": "Granular corpus manuals",
+          "collapsed": true,
+          "tools": [
+            "corpus_list",
+            "corpus_read",
+            "corpus_write",
+            "corpus_edit",
+            "corpus_delete",
+            "corpus_context_projection",
+            "corpus_bulk"
+          ],
+          "description": "Granular corpus manuals kept as collapsed detail behind the action tool."
+        }
+      ],
+      "policy_surfaces": [
+        "corpus.kind",
+        "corpus.context_projection",
+        "corpus.overwrite",
+        "corpus.audit"
+      ]
+    }
+  }
+}

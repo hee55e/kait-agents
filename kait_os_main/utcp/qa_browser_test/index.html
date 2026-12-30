@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser QA Harness</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.4; }
+    .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+    .panel { border: 1px solid #bbb; border-radius: 8px; padding: 12px; min-width: 320px; }
+    .targets { position: relative; width: 220px; height: 90px; border: 1px dashed #888; margin-top: 8px; }
+    .small-btn { position: absolute; top: 28px; width: 28px; height: 28px; padding: 0; font-size: 11px; }
+    #smallTarget { left: 30px; }
+    #neighborTarget { left: 64px; }
+    #bigTarget { margin-top: 10px; }
+    label { display: block; margin: 10px 0 4px; }
+    input[type="text"] { width: 260px; padding: 6px; }
+    .state { display: grid; grid-template-columns: 140px 1fr; gap: 4px 10px; margin-top: 10px; }
+    code, pre { background: #f6f6f6; }
+    pre { padding: 10px; height: 240px; overflow: auto; white-space: pre-wrap; }
+    .muted { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Browser QA Harness</h1>
+  <p class="muted">Deterministic page for click, keyboard, rerender, and state extraction tests.</p>
+
+  <div class="row">
+    <section class="panel" aria-label="Click panel">
+      <h2>Click targets</h2>
+      <button id="bigTarget" aria-label="Big Target">Big Target</button>
+      <div id="smallButtonsMount">
+        <div class="targets" aria-label="Small target zone">
+          <button id="smallTarget" class="small-btn" aria-label="Small Target">S</button>
+          <button id="neighborTarget" class="small-btn" aria-label="Neighbor Target">N</button>
+        </div>
+      </div>
+      <button id="rerenderTargets" aria-label="Rerender Targets">Rerender Targets</button>
+    </section>
+
+    <section class="panel" aria-label="Keyboard panel">
+      <h2>Keyboard input</h2>
+      <label for="qaInput">Search Input</label>
+      <input id="qaInput" aria-label="Search Input" type="text" autocomplete="off" />
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="focusInput" aria-label="Focus Input">Focus Input</button>
+        <button id="clearInput" aria-label="Clear Input">Clear Input</button>
+      </div>
+      <p class="muted">Press Enter while the input is focused to increment submit count.</p>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="State panel" style="margin-top:20px; max-width: 760px;">
+    <h2>Visible state</h2>
+    <div class="state">
+      <div>Render version</div><div id="renderVersion">1</div>
+      <div>Last click</div><div id="lastClick">none</div>
+      <div>Input value</div><div id="inputValue"></div>
+      <div>Last keydown</div><div id="lastKeydown">none</div>
+      <div>Last keyup</div><div id="lastKeyup">none</div>
+      <div>Keydown count</div><div id="keydownCount">0</div>
+      <div>Keyup count</div><div id="keyupCount">0</div>
+      <div>Input event count</div><div id="inputEventCount">0</div>
+      <div>Submit count</div><div id="submitCount">0</div>
+      <div>Active element</div><div id="activeElement">body</div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Log panel" style="margin-top:20px; max-width:760px;">
+    <h2>Event log</h2>
+    <button id="clearLog" aria-label="Clear Log">Clear Log</button>
+    <pre id="eventLog" aria-label="Event Log"></pre>
+  </section>
+
+  <script>
+    const state = {
+      renderVersion: 1,
+      lastClick: 'none',
+      inputValue: '',
+      lastKeydown: 'none',
+      lastKeyup: 'none',
+      keydownCount: 0,
+      keyupCount: 0,
+      inputEventCount: 0,
+      submitCount: 0,
+      activeElement: 'body'
+    };
+
+    function updateState() {
+      document.getElementById('renderVersion').textContent = String(state.renderVersion);
+      document.getElementById('lastClick').textContent = state.lastClick;
+      document.getElementById('inputValue').textContent = state.inputValue;
+      document.getElementById('lastKeydown').textContent = state.lastKeydown;
+      document.getElementById('lastKeyup').textContent = state.lastKeyup;
+      document.getElementById('keydownCount').textContent = String(state.keydownCount);
+      document.getElementById('keyupCount').textContent = String(state.keyupCount);
+      document.getElementById('inputEventCount').textContent = String(state.inputEventCount);
+      document.getElementById('submitCount').textContent = String(state.submitCount);
+      document.getElementById('activeElement').textContent = state.activeElement;
+    }
+
+    function log(message) {
+      const logEl = document.getElementById('eventLog');
+      const timestamp = new Date().toISOString().split('T')[1].replace('Z', '');
+      logEl.textContent += `[${timestamp}] ${message}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setLastClick(value) {
+      state.lastClick = value;
+      updateState();
+      log(`click:${value}`);
+    }
+
+    function attachTargetHandlers() {
+      document.getElementById('bigTarget').onclick = () => setLastClick('big');
+      document.getElementById('smallTarget').onclick = () => setLastClick(`small-v${state.renderVersion}`);
+      document.getElementById('neighborTarget').onclick = () => setLastClick(`neighbor-v${state.renderVersion}`);
+    }
+
+    function rerenderTargets() {
+      state.renderVersion += 1;
+      const mount = document.getElementById('smallButtonsMount');
+      mount.innerHTML = `
+        <div class="targets" aria-label="Small target zone rerendered version ${state.renderVersion}">
+          <button id="smallTarget" class="small-btn" aria-label="Small Target">S</button>
+          <button id="neighborTarget" class="small-btn" aria-label="Neighbor Target">N</button>
+        </div>`;
+      attachTargetHandlers();
+      updateState();
+      log(`rerender:${state.renderVersion}`);
+    }
+
+    function watchFocus() {
+      document.addEventListener('focusin', () => {
+        const ae = document.activeElement;
+        state.activeElement = ae?.getAttribute('aria-label') || ae?.id || ae?.tagName?.toLowerCase() || 'unknown';
+        updateState();
+        log(`focus:${state.activeElement}`);
+      });
+    }
+
+    function attachInputHandlers() {
+      const input = document.getElementById('qaInput');
+      input.addEventListener('input', (e) => {
+        state.inputValue = e.target.value;
+        state.inputEventCount += 1;
+        updateState();
+        log(`input:${e.target.value}`);
+      });
+      input.addEventListener('keydown', (e) => {
+        state.lastKeydown = e.key;
+        state.keydownCount += 1;
+        updateState();
+        log(`keydown:${e.key}`);
+        if (e.key === 'Enter') {
+          state.submitCount += 1;
+          updateState();
+          log(`submit:${input.value}`);
+          e.preventDefault();
+        }
+      });
+      input.addEventListener('keyup', (e) => {
+        state.lastKeyup = e.key;
+        state.keyupCount += 1;
+        updateState();
+        log(`keyup:${e.key}`);
+      });
+    }
+
+    document.getElementById('rerenderTargets').addEventListener('click', rerenderTargets);
+    document.getElementById('focusInput').addEventListener('click', () => document.getElementById('qaInput').focus());
+    document.getElementById('clearInput').addEventListener('click', () => {
+      document.getElementById('qaInput').value = '';
+      state.inputValue = '';
+      updateState();
+      log('clear-input');
+    });
+    document.getElementById('clearLog').addEventListener('click', () => {
+      document.getElementById('eventLog').textContent = '';
+      log('log-cleared');
+    });
+
+    attachTargetHandlers();
+    attachInputHandlers();
+    watchFocus();
+    updateState();
+    log('page-ready');
+  </script>
+</body>
+</html>

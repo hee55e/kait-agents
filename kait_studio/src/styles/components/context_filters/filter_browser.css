@@ -1,0 +1,499 @@
+@layer components {
+  .filter-browser-modal {
+    --filter-browser-edge: color-mix(in oklab, var(--border-default) 70%, color-mix(in oklab, var(--accent-primary) 30%, transparent 70%) 30%);
+    --filter-browser-shadow:
+      0 30px 84px -50px color-mix(in oklab, var(--text-primary) 38%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--accent-primary) 7%, transparent);
+    border-color: var(--filter-browser-edge) !important;
+    box-shadow: var(--filter-browser-shadow) !important;
+  }
+
+  .filter-browser-modal::before {
+    background:
+      radial-gradient(circle at 14% 0%, color-mix(in oklab, var(--accent-primary) 8%, transparent) 0, transparent 34%),
+      radial-gradient(circle at 86% 6%, color-mix(in oklab, var(--text-primary) 4%, transparent) 0, transparent 28%),
+      linear-gradient(135deg,
+        color-mix(in oklab, var(--kait-surface-modal-solid) 91%, var(--bg-elevated) 9%) 0%,
+        var(--kait-surface-modal-solid) 45%,
+        color-mix(in oklab, var(--kait-surface-modal-solid) 88%, var(--panel-bg-elevated) 12%) 100%);
+  }
+
+  .filter-browser-modal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(90deg, color-mix(in oklab, var(--border-default) 30%, transparent) 1px, transparent 1px),
+      linear-gradient(180deg, color-mix(in oklab, var(--border-default) 22%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(180deg, black 0%, black 42%, transparent 88%);
+    opacity: 0.18;
+  }
+
+  .filter-browser-modal__topbar {
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 76%, var(--accent-primary) 4%) 0%,
+        color-mix(in oklab, var(--panel-bg) 84%, transparent) 100%);
+    box-shadow:
+      inset 0 -1px 0 color-mix(in oklab, var(--border-default) 60%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--text-primary) 7%, transparent);
+  }
+
+  .filter-browser-modal__searchbar {
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--panel-bg) 64%, transparent) 0%,
+        color-mix(in oklab, var(--bg-secondary) 42%, transparent) 100%);
+  }
+
+  .filter-browser-modal__content {
+    background:
+      linear-gradient(90deg,
+        color-mix(in oklab, var(--panel-bg) 72%, transparent) 0%,
+        color-mix(in oklab, var(--bg-secondary) 50%, transparent) 26%,
+        color-mix(in oklab, var(--bg-secondary) 54%, transparent) 74%,
+        color-mix(in oklab, var(--panel-bg) 70%, transparent) 100%);
+  }
+
+  .filter-browser-modal__nav,
+  .filter-browser-modal__detail {
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--panel-bg-elevated) 58%, transparent) 0%,
+        color-mix(in oklab, var(--panel-bg) 42%, transparent) 100%);
+  }
+
+  .filter-browser-modal__main {
+    background:
+      radial-gradient(circle at 48% -10%, color-mix(in oklab, var(--accent-primary) 5%, transparent) 0, transparent 42%),
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--bg-secondary) 58%, transparent) 0%,
+        color-mix(in oklab, var(--bg-primary) 34%, transparent) 100%);
+  }
+
+  /* ============================================================
+     Assembly Language — 모달 공용 시각 프리미티브 (fb-*)
+     도크(CONTEXT ASSEMBLY)의 언어를 모달 전체가 공유한다:
+     파트 휴 맵 → 그라디언트 타일 → 틴트 칩 → 모노 라벨 → 함몰 인셋.
+     ============================================================ */
+  .filter-browser-modal { --fb-hue: var(--accent-primary); }
+
+  [data-fb-part="system_prompt_parts"] { --fb-hue: var(--accent-primary); }
+  [data-fb-part="history_parts"] { --fb-hue: var(--status-info-text); }
+  [data-fb-part="user_prompt_parts"] { --fb-hue: var(--status-warning-text); }
+  [data-fb-part="late_context_parts"] { --fb-hue: var(--status-success-text); }
+  [data-fb-part="other"] { --fb-hue: color-mix(in oklab, var(--text-primary) 55%, transparent); }
+
+  /* ---- 그라디언트 아이콘 타일 ---- */
+  .fb-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    border-radius: 12px;
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, var(--fb-hue), color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary) 18%));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 35%, transparent),
+      0 4px 10px -4px color-mix(in oklab, var(--fb-hue) 45%, transparent);
+  }
+
+  /* ---- 틴트 칩 ---- */
+  .fb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 2.5px 8px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .fb-chip--hue {
+    color: color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary));
+    background: color-mix(in oklab, var(--fb-hue) 10%, var(--panel-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 24%, transparent);
+  }
+  .fb-chip--neutral {
+    color: color-mix(in oklab, var(--text-primary) 62%, transparent);
+    background: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border-default) 52%, transparent);
+  }
+  .fb-chip--accent { --fb-hue: var(--accent-primary); }
+  .fb-chip--warm { --fb-hue: var(--status-warning-text); }
+
+  /* ---- 모노 섹션 라벨 ---- */
+  .fb-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--text-primary) 55%, transparent);
+  }
+
+  /* ---- 함몰 인셋 서피스 (검색/셀렉트) ---- */
+  .fb-inset {
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--bg-secondary) 68%, transparent);
+    box-shadow:
+      inset 0 1.5px 4px color-mix(in oklab, var(--text-primary) 6%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--border-default) 45%, transparent);
+  }
+
+  /* ---- 라이브러리 카드 ---- */
+  .fb-card {
+    border-radius: 16px;
+    background: var(--panel-bg-elevated);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--border-default) 55%, transparent),
+      0 1px 2px color-mix(in oklab, var(--text-primary) 5%, transparent),
+      0 6px 16px -8px color-mix(in oklab, var(--text-primary) 10%, transparent);
+    transition:
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .fb-card:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--fb-hue) 26%, transparent),
+      0 2px 4px color-mix(in oklab, var(--text-primary) 6%, transparent),
+      0 12px 28px -10px color-mix(in oklab, var(--text-primary) 16%, transparent);
+  }
+  .fb-card.is-selected {
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--fb-hue) 6%, var(--panel-bg-elevated)),
+      color-mix(in oklab, var(--fb-hue) 2.5%, var(--panel-bg-elevated)));
+    box-shadow:
+      0 0 0 1.5px color-mix(in oklab, var(--fb-hue) 42%, transparent),
+      0 1px 2px color-mix(in oklab, var(--text-primary) 5%, transparent),
+      0 6px 16px -8px color-mix(in oklab, var(--fb-hue) 18%, transparent);
+  }
+  .fb-card.is-focused {
+    box-shadow:
+      0 0 0 1.5px color-mix(in oklab, var(--fb-hue) 55%, transparent),
+      0 0 0 5px color-mix(in oklab, var(--fb-hue) 12%, transparent),
+      0 6px 16px -8px color-mix(in oklab, var(--text-primary) 12%, transparent);
+  }
+
+  /* ---- 좌측 내비 아이템 ---- */
+  .fb-nav-item {
+    border-radius: 12px;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fb-nav-item:hover {
+    background: var(--surface-quiet-hover);
+  }
+  .fb-nav-item.is-active {
+    background: color-mix(in oklab, var(--fb-hue) 9%, var(--panel-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 26%, transparent);
+  }
+  .fb-nav-item.is-active .fb-nav-title {
+    color: color-mix(in oklab, var(--fb-hue) 70%, var(--text-primary));
+  }
+  .fb-nav-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 10px;
+    color: color-mix(in oklab, var(--text-primary) 50%, transparent);
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fb-nav-item:hover .fb-nav-tile {
+    color: color-mix(in oklab, var(--text-primary) 75%, transparent);
+  }
+  .fb-nav-item.is-active .fb-nav-tile {
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, var(--fb-hue), color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary) 18%));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 35%, transparent),
+      0 3px 8px -3px color-mix(in oklab, var(--fb-hue) 50%, transparent);
+  }
+  .fb-count {
+    font-size: 10px;
+    font-weight: 650;
+    padding: 1.5px 7px;
+    border-radius: 100px;
+    color: color-mix(in oklab, var(--text-primary) 55%, transparent);
+    background: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+  }
+
+  /* ---- 상세 패널 선택 버튼 ---- */
+  .fb-select-btn {
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fb-select-btn--idle {
+    color: color-mix(in oklab, var(--text-primary) 60%, transparent);
+    background: color-mix(in oklab, var(--text-primary) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border-default) 55%, transparent);
+  }
+  .fb-select-btn--idle:hover {
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 40%, transparent);
+  }
+  .fb-select-btn--on {
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, var(--fb-hue), color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary) 18%));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 30%, transparent),
+      0 4px 10px -4px color-mix(in oklab, var(--fb-hue) 50%, transparent);
+  }
+
+  /* ============================================================
+     Pipeline Assembly Dock — 하단 조립 레인
+     순서 진실은 pendingFilterSelection, 레인은 그 투영.
+     ============================================================ */
+  .filter-dock {
+    position: relative;
+    z-index: 1;
+    padding: 8px 14px 12px;
+    border-top: 1px solid color-mix(in oklab, var(--border-default) 55%, transparent);
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--panel-bg) 88%, transparent) 0%,
+        color-mix(in oklab, var(--panel-bg-elevated) 80%, transparent) 100%);
+  }
+
+  .filter-dock__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px 8px;
+  }
+  .filter-dock__pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    animation: filter-dock-pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes filter-dock-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent-primary) 40%, transparent); }
+    50% { box-shadow: 0 0 0 5px transparent; }
+  }
+  .filter-dock__label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: var(--text-secondary);
+    opacity: 0.75;
+  }
+  .filter-dock__count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    opacity: 0.8;
+  }
+  .filter-dock__hint {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: color-mix(in oklab, var(--text-primary) 45%, transparent);
+  }
+  .filter-dock__loading {
+    padding: 14px 4px;
+    font-size: 11px;
+    color: color-mix(in oklab, var(--text-primary) 50%, transparent);
+  }
+
+  .filter-dock__lanes {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .filter-dock__link {
+    align-self: center;
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: color-mix(in oklab, var(--text-primary) 30%, transparent);
+  }
+
+  /* ---- 레인: 함몰 트랙 + 파트 틴트 ---- */
+  /* 휴는 공용 [data-fb-part] 맵에서 상속 */
+  .filter-dock__lane {
+    flex: 1;
+    min-width: 0;
+    border-radius: 14px;
+    padding: 8px 10px 10px;
+    background:
+      linear-gradient(180deg,
+        color-mix(in oklab, var(--fb-hue) 7%, var(--bg-secondary)) 0%,
+        color-mix(in oklab, var(--fb-hue) 3.5%, var(--bg-secondary)) 100%);
+    box-shadow:
+      inset 0 1.5px 4px color-mix(in oklab, var(--text-primary) 7%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 14%, transparent);
+    transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .filter-dock__lane[data-fb-part="system_prompt_parts"] { flex: 1.7; }
+  .filter-dock__lane.is-droppable {
+    box-shadow:
+      inset 0 1.5px 4px color-mix(in oklab, var(--text-primary) 7%, transparent),
+      inset 0 0 0 1.5px color-mix(in oklab, var(--fb-hue) 55%, transparent),
+      0 0 18px -4px color-mix(in oklab, var(--fb-hue) 40%, transparent);
+  }
+
+  .filter-dock__lane-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .filter-dock__coin {
+    width: 17px;
+    height: 17px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, var(--fb-hue), color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary) 18%));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--bg-primary) 35%, transparent),
+      0 2px 5px -2px color-mix(in oklab, var(--fb-hue) 55%, transparent);
+  }
+  .filter-dock__lane-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: color-mix(in oklab, var(--fb-hue) 72%, var(--text-primary));
+  }
+  .filter-dock__badge {
+    margin-left: auto;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 100px;
+    color: color-mix(in oklab, var(--fb-hue) 68%, var(--text-primary));
+    background: color-mix(in oklab, var(--fb-hue) 9%, var(--panel-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 24%, transparent);
+  }
+  .filter-dock__lane-n {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    color: color-mix(in oklab, var(--text-primary) 55%, transparent);
+  }
+
+  .filter-dock__lane-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 66px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  /* ---- 빈 싱글톤/레인 소켓 ---- */
+  .filter-dock__socket {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1.5px dashed color-mix(in oklab, var(--fb-hue) 32%, transparent);
+    background: color-mix(in oklab, var(--fb-hue) 3%, transparent);
+    color: color-mix(in oklab, var(--fb-hue) 55%, var(--text-primary) 25%);
+    font-size: 10.5px;
+    font-weight: 550;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: filter-dock-breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes filter-dock-breathe {
+    0%, 100% { border-color: color-mix(in oklab, var(--fb-hue) 32%, transparent); }
+    50% { border-color: color-mix(in oklab, var(--fb-hue) 16%, transparent); }
+  }
+  .filter-dock__socket span { overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- 모듈 칩 ---- */
+  .filter-dock__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 5px 7px 5px 5px;
+    border-radius: 9px;
+    background: var(--panel-bg-elevated);
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent),
+      0 3px 8px -4px color-mix(in oklab, var(--text-primary) 12%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--border-default) 60%, transparent);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .filter-dock__chip:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 2px 4px color-mix(in oklab, var(--text-primary) 9%, transparent),
+      0 6px 14px -6px color-mix(in oklab, var(--text-primary) 18%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--fb-hue) 35%, transparent);
+  }
+  .filter-dock__chip.is-focused {
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent),
+      0 3px 8px -4px color-mix(in oklab, var(--text-primary) 12%, transparent),
+      inset 0 0 0 1.5px color-mix(in oklab, var(--fb-hue) 60%, transparent);
+  }
+  .filter-dock__chip.drop-before { box-shadow: -3px 0 0 0 var(--fb-hue), inset 0 0 0 1px color-mix(in oklab, var(--border-default) 60%, transparent); }
+  .filter-dock__chip.drop-after { box-shadow: 3px 0 0 0 var(--fb-hue), inset 0 0 0 1px color-mix(in oklab, var(--border-default) 60%, transparent); }
+
+  .filter-dock__grip {
+    color: color-mix(in oklab, var(--text-primary) 24%, transparent);
+    cursor: grab;
+    flex: none;
+  }
+  .filter-dock__chip:active .filter-dock__grip { cursor: grabbing; }
+  .filter-dock__chip-icon { color: color-mix(in oklab, var(--fb-hue) 78%, var(--text-primary)); flex: none; }
+  .filter-dock__chip-img { width: 14px; height: 14px; border-radius: 4px; object-fit: cover; flex: none; }
+  .filter-dock__chip-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+  .filter-dock__chip-gear,
+  .filter-dock__chip-x {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: color-mix(in oklab, var(--text-primary) 38%, transparent);
+    cursor: pointer;
+    flex: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .filter-dock__chip-gear:hover {
+    background: color-mix(in oklab, var(--fb-hue) 14%, transparent);
+    color: color-mix(in oklab, var(--fb-hue) 80%, var(--text-primary));
+  }
+  .filter-dock__chip-x:hover {
+    background: color-mix(in oklab, var(--status-danger-text) 14%, transparent);
+    color: var(--status-danger-text);
+  }
+}

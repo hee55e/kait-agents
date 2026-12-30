@@ -1,0 +1,52 @@
+/* ========================================
+   Color Style: Obsidian Opal
+   Black mineral substrate with restrained mint and lilac opal refraction.
+   Opal light is atmospheric only; accent remains state-owned by --accent-primary.
+   ======================================== */
+
+[data-theme="dark"][data-color-style="obsidianOpal"] {
+  --color-base: oklch(0.108 0.006 220);
+  --color-mantle: oklch(0.138 0.008 218);
+  --color-crust: oklch(0.172 0.010 216);
+  --color-surface-0: oklch(0.214 0.012 214);
+  --color-surface-1: oklch(0.256 0.014 212);
+  --color-surface-2: oklch(0.302 0.016 210);
+  --color-panel-border: oklch(0.388 0.018 210);
+  --color-overlay-0: oklch(0.592 0.024 210);
+  --color-overlay-1: oklch(0.784 0.022 210);
+  --color-text: oklch(0.944 0.012 82);
+  --color-subtext-0: oklch(0.720 0.020 214);
+  --color-subtext-1: oklch(0.612 0.018 214);
+  --color-style-gradient-focus-a-x: 22%;
+  --color-style-gradient-focus-a-y: 14%;
+  --color-style-gradient-focus-a-stop: 34%;
+  --color-style-gradient-focus-a-feather-stop: 18%;
+  --color-style-gradient-focus-a-color: oklch(0.875 0.080 170 / 0.150);
+  --color-style-gradient-focus-b-x: 84%;
+  --color-style-gradient-focus-b-y: 22%;
+  --color-style-gradient-focus-b-stop: 30%;
+  --color-style-gradient-focus-b-feather-stop: 16%;
+  --color-style-gradient-focus-b-color: oklch(0.780 0.085 286 / 0.115);
+  --color-style-gradient-focus-core-blend: 40%;
+  --color-style-gradient-focus-feather-blend: 16%;
+  --color-style-gradient-ambient-soft-blend: 10%;
+  --color-style-gradient-ambient-blend: 16%;
+  --color-style-gradient-ambient-strong-blend: 10%;
+  --color-style-gradient-canvas-angle: 196deg;
+  --color-style-gradient-canvas-mid-stop: 56%;
+  --color-style-gradient-canvas-start: oklch(0.108 0.006 220);
+  --color-style-gradient-canvas-mid: oklch(0.156 0.012 216);
+  --color-style-gradient-canvas-end: oklch(0.220 0.018 210);
+  --color-style-gradient-panel-angle: 152deg;
+  --color-style-gradient-panel-mid-stop: 46%;
+  --color-style-gradient-panel-start: oklch(0.135 0.008 218 / 0.965);
+  --color-style-gradient-panel-mid: oklch(0.180 0.012 214 / 0.976);
+  --color-style-gradient-panel-end: oklch(0.242 0.018 210 / 0.986);
+  --color-style-gradient-chrome-angle: 136deg;
+  --color-style-gradient-chrome-mid-stop: 40%;
+  --color-style-gradient-chrome-start: oklch(0.128 0.008 218 / 0.972);
+  --color-style-gradient-chrome-mid: oklch(0.172 0.012 214 / 0.984);
+  --color-style-gradient-chrome-end: oklch(0.232 0.018 210 / 0.990);
+  --shell-spotlight: oklch(0.880 0.070 172 / 0.026);
+  --panel-ambient-shadow: 0 18px 48px oklch(0 0 0 / 0.300);
+}

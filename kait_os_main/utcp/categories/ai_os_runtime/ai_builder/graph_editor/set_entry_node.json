@@ -1,0 +1,50 @@
+{
+  "name": "set_entry_node",
+  "display_name": "Set Entry Node",
+  "description": "그래프의 진입 노드를 설정합니다. 실행 시작점을 변경합니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": ["graph", "entry", "start", "builder"],
+  "icon_url": "/tool-icons/ai_builder/set_entry_node.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_set_entry_node",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_set_entry_node"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "진입 노드로 설정할 노드 ID"
+      }
+    },
+    "additionalProperties": false,
+    "required": ["node_id"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "previous_entry": {"type": "string"},
+      "new_entry": {"type": "string"},
+      "message": {"type": "string"}
+    }
+  },
+  "examples": [
+    {
+      "name": "진입 노드 설정",
+      "input": {
+        "node_id": "input_processor"
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": ["ai_instance"],
+    "emits_sse_event": "graph_updated"
+  }
+}

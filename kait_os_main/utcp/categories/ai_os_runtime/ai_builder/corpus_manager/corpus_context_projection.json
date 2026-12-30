@@ -1,0 +1,221 @@
+{
+  "name": "corpus_context_projection",
+  "display_name": "Corpus Context Projection",
+  "description": "[Caution] Provide only corpus_context_projection-specific parameters. Sets cognitive placement: content=compact body worth repeated default-context cost, index=noticeable path/name hook without the body, none=intentional hidden/search-only storage rather than an undecided state. If unsure, prefer index. Supports path, paths[], or path_prefix. Directory path/paths without recursive=true change only the folder node and return warning/next_action; path_prefix is already an explicit subtree selector and is not recursively expanded again. Default atomic=false preserves best-effort partial-apply compatibility; atomic=true validates the complete target set before mutation and rolls back the authoritative batch if an apply-time failure occurs. Use dry_run=true preview before recursive apply.",
+  "version": "1.3.2",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "context_projection",
+    "projection",
+    "batch"
+  ],
+  "icon_url": "/tool-icons/corpus/context_projection.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Optional value. Omitting it is recommended (determined automatically from the tool name)."
+      },
+      "path": {
+        "type": "string",
+        "description": "Single target path. If this is a directory/folder and recursive is omitted/false, only the folder node is targeted; descendants are not changed."
+      },
+      "paths": {
+        "type": "array",
+        "description": "List of target paths for batch updates. Can be an array of strings or {path, expected_version} objects. Directory entries are single folder-node targets unless recursive=true.",
+        "items": {
+          "type": [
+            "string",
+            "object"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "expected_version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "path_prefix": {
+        "type": "string",
+        "description": "Batch update all paths within the directory-boundary prefix. Use this for explicit subtree targeting when you already intend all matching paths."
+      },
+      "fuzzy": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to auto-correct to a similar path when path matching fails"
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": false,
+        "description": "For directory path/paths targets: false/omitted changes only the folder node and returns a warning/next_action; true expands descendants, supports dry_run preview, and returns affected/projection summaries."
+      },
+      "atomic": {
+        "type": "boolean",
+        "default": false,
+        "description": "false preserves best-effort compatibility. true prevalidates the complete resolved batch and rolls back all authoritative projection changes if an apply-time failure occurs."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false,
+        "description": "Preview planned truth/search-projection receipt without applying the change. Recommended before recursive=true directory updates."
+      },
+      "expected_version": {
+        "type": "string",
+        "description": "Version token for optimistic concurrency control"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Reason for the change (for audit logs)"
+      },
+      "context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Choose deliberately: content=compact body worth repeated default-context cost; index=noticeable path/name hook without the body; none=intentional hidden/search-only storage, not an undecided placeholder. If unsure, prefer index. Not user visibility requests. Folder/INDEX nodes should usually stay index."
+      }
+    },
+    "required": [
+      "context_projection"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "context_projection"
+        ]
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint. slot=corpus, state(view_mode, processor_id, focus_path)"
+      },
+      "dry_run": {
+        "type": "boolean"
+      },
+      "path_prefix": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "changed_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "unchanged_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "failed_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "atomic": {
+        "type": "boolean",
+        "description": "Whether the batch used all-or-nothing authoritative mutation semantics."
+      },
+      "execution_mode": {
+        "type": "string",
+        "enum": [
+          "best_effort",
+          "atomic"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial_success",
+          "failed",
+          "dry_run"
+        ]
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 1000
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      },
+      "context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Resulting cognitive placement; none means intentional hidden/search-only storage."
+      }
+    }
+  }
+}

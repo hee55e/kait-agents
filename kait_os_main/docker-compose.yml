@@ -1,0 +1,199 @@
+# KAIT OS - Docker Compose (Development)
+#
+# Usage:
+#   docker-compose up              # 전체 실행
+#   docker-compose up -d           # 백그라운드 실행
+#   docker-compose logs -f api     # API 로그만 보기
+#   docker-compose restart worker  # 워커만 재시작
+#   docker-compose down            # 전체 종료
+
+services:
+  # =============================================================================
+  # Infrastructure
+  # =============================================================================
+  postgres:
+    image: postgres:15-alpine
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${DB_NAME:-kait_os_main_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # =============================================================================
+  # Application
+  # =============================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    command: python -m kait_os_main.run --profile server --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app/kait_os_main       # 코드 변경 실시간 반영
+      - ./chroma_data:/app/chroma_data
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-kait_os_main_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DOCKER_DB_PASSWORD:-postgres}
+      - REDIS_URL=redis://redis:6379/0
+      - KAIT_EXECUTION_BACKEND=arq
+      - KAIT_PROCESS_NAME=backend
+      - KAIT_VIEWPORT_OWNER_API_BASE_URL=http://api:8000/api/v1/viewport
+      - KAIT_RUNTIME_INSTANCE_ID=api-1
+      - KAIT_VIEWPORT_CONTROL_PLANE_API_BASE_URL=http://api:8000/api/v1/viewport
+      - KAIT_VIEWPORT_CONTROL_PLANE_RUNTIME_INSTANCE_ID=api-1
+      - KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY=${KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY:?set KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY}
+      - WORKERS=1
+      - WEB_CONCURRENCY=1
+      - CHROMA_PERSIST_DIR=/app/chroma_data
+      - CHROMA_MODE=persistent
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  graph_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    command: watchfiles "python -m kait_os_main.workers.arq_worker_entrypoint kait_os_main.workers.graph_worker.WorkerSettings" /app/kait_os_main
+    volumes:
+      - .:/app/kait_os_main
+      - ./chroma_data:/app/chroma_data
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-kait_os_main_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DOCKER_DB_PASSWORD:-postgres}
+      - REDIS_URL=redis://redis:6379/0
+      - KAIT_EXECUTION_BACKEND=arq
+      - KAIT_PROCESS_NAME=graph_worker_1
+      - KAIT_VIEWPORT_CONTROL_PLANE_API_BASE_URL=http://api:8000/api/v1/viewport
+      - KAIT_VIEWPORT_CONTROL_PLANE_RUNTIME_INSTANCE_ID=api-1
+      - KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY=${KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY:?set KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY}
+      - GRAPH_WORKER_MAX_JOBS=24
+      - KAIT_WORKER_INSTANCE_INDEX=1
+      - KAIT_WORKER_PROCESS_COUNT=2
+      - CHROMA_PERSIST_DIR=/app/chroma_data
+      - CHROMA_MODE=persistent
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  graph_worker_2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    command: watchfiles "python -m kait_os_main.workers.arq_worker_entrypoint kait_os_main.workers.graph_worker.WorkerSettings" /app/kait_os_main
+    volumes:
+      - .:/app/kait_os_main
+      - ./chroma_data:/app/chroma_data
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-kait_os_main_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DOCKER_DB_PASSWORD:-postgres}
+      - REDIS_URL=redis://redis:6379/0
+      - KAIT_EXECUTION_BACKEND=arq
+      - KAIT_PROCESS_NAME=graph_worker_2
+      - KAIT_VIEWPORT_CONTROL_PLANE_API_BASE_URL=http://api:8000/api/v1/viewport
+      - KAIT_VIEWPORT_CONTROL_PLANE_RUNTIME_INSTANCE_ID=api-1
+      - KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY=${KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY:?set KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY}
+      - GRAPH_WORKER_MAX_JOBS=24
+      - KAIT_WORKER_INSTANCE_INDEX=2
+      - KAIT_WORKER_PROCESS_COUNT=2
+      - CHROMA_PERSIST_DIR=/app/chroma_data
+      - CHROMA_MODE=persistent
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  memory_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    command: watchfiles "python -m kait_os_main.workers.arq_worker_entrypoint kait_os_main.workers.memory_worker.WorkerSettings" /app/kait_os_main
+    volumes:
+      - .:/app/kait_os_main
+      - ./chroma_data:/app/chroma_data
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-kait_os_main_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DOCKER_DB_PASSWORD:-postgres}
+      - REDIS_URL=redis://redis:6379/0
+      - MEMORY_ENABLED=true
+      - KAIT_EXECUTION_BACKEND=arq
+      - KAIT_PROCESS_NAME=memory_worker
+      - KAIT_VIEWPORT_CONTROL_PLANE_API_BASE_URL=http://api:8000/api/v1/viewport
+      - KAIT_VIEWPORT_CONTROL_PLANE_RUNTIME_INSTANCE_ID=api-1
+      - KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY=${KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY:?set KAIT_BROWSER_COMMAND_OWNER_SIGNING_KEY}
+      - MEMORY_WORKER_MAX_JOBS=4
+      - KAIT_WORKER_INSTANCE_INDEX=1
+      - KAIT_WORKER_PROCESS_COUNT=1
+      - CHROMA_PERSIST_DIR=/app/chroma_data
+      - CHROMA_MODE=persistent
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

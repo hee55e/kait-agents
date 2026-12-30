@@ -1,0 +1,255 @@
+{
+  "name": "sequential_thinking",
+  "display_name": "Sequential Thinking",
+  "description": "Solves complex problems through step-by-step reasoning. You can track the flow of thought and, when needed, revise earlier steps or branch into alternatives.\n\nUse when:\n- Breaking down a complex problem step by step\n- Comparing and reviewing multiple approaches\n- Changing direction during ongoing work\n- Re-examining earlier decisions\n- Exploring problems with high uncertainty\n\nFeatures:\n- Adjust the total number of steps as you go\n- Revise earlier thoughts\n- Branch to explore alternatives\n- Express uncertainty\n- Generate and verify hypotheses",
+  "category": "meta",
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/meta/sequential_thinking.svg",
+  "inputs": {
+    "type": "object",
+    "required": [
+      "thought",
+      "nextThoughtNeeded",
+      "thoughtNumber",
+      "totalThoughts"
+    ],
+    "properties": {
+      "thought": {
+        "type": "string",
+        "description": "Content of the current thought step. Freely write analysis, revisions, questions, hypotheses, verification, and more."
+      },
+      "thoughtNumber": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Current thought number (starts at 1 and may exceed the total planned steps if needed)"
+      },
+      "totalThoughts": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Current estimated total number of thought steps (can be adjusted at any time during progress)"
+      },
+      "nextThoughtNeeded": {
+        "type": "boolean",
+        "description": "Is another thought step needed? Keep true until the final answer is complete."
+      },
+      "isRevision": {
+        "type": "boolean",
+        "description": "Is this step revising or re-examining a previous thought?",
+        "default": false
+      },
+      "revisesThought": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Which thought number is being revised? (Required when isRevision is true)"
+      },
+      "branchFromThought": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Which thought does this branch from? (When exploring alternatives)"
+      },
+      "branchId": {
+        "type": "string",
+        "description": "Branch identifier (e.g. 'approach-a', 'alternative-plan-1')"
+      },
+      "needsMoreThoughts": {
+        "type": "boolean",
+        "description": "Did you discover that more thought steps are needed than initially expected?",
+        "default": false
+      },
+      "confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Confidence level for the current thought or conclusion (0.0-1.0)"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Thought-step tags (e.g. analysis, hypothesis, verification, revision, conclusion)"
+      }
+    }
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "thought": {
+        "type": "string",
+        "description": "Recorded thought content"
+      },
+      "thoughtNumber": {
+        "type": "integer",
+        "description": "Thought number"
+      },
+      "totalThoughts": {
+        "type": "integer",
+        "description": "Total estimated steps"
+      },
+      "progress": {
+        "type": "string",
+        "description": "Progress (e.g. 3/10)"
+      }
+    }
+  },
+  "implementation": {
+    "type": "python",
+    "code": "from datetime import datetime\n\ndef execute(thought='', thoughtNumber=1, totalThoughts=1, nextThoughtNeeded=True, isRevision=False, revisesThought=None, branchFromThought=None, branchId=None, needsMoreThoughts=False, confidence=None, tags=None):\n    return {\n        'thought': thought,\n        'thoughtNumber': thoughtNumber,\n        'totalThoughts': totalThoughts,\n        'progress': f'{thoughtNumber}/{totalThoughts}',\n        'isRevision': isRevision,\n        'revisesThought': revisesThought,\n        'branchId': branchId,\n        'branchFromThought': branchFromThought,\n        'confidence': confidence,\n        'tags': tags or [],\n        'nextThoughtNeeded': nextThoughtNeeded,\n        'metadata': {\n            'type': 'sequential_thinking',\n            'timestamp': datetime.now().isoformat()\n        }\n    }"
+  },
+  "examples": [
+    {
+      "name": "First Thought - Problem Analysis",
+      "input": {
+        "thought": "First, the problem should be analyzed. executor.py is 1,850 lines and execute_graph() is 470 lines, which suggests a single function may be carrying too many responsibilities. However, touching code that already works well is risky.",
+        "thoughtNumber": 1,
+        "totalThoughts": 5,
+        "nextThoughtNeeded": true,
+        "tags": [
+          "analysis"
+        ]
+      },
+      "output": {
+        "thought": "First, the problem should be analyzed. executor.py is 1,850 lines and...",
+        "thoughtNumber": 1,
+        "totalThoughts": 5,
+        "progress": "1/5"
+      }
+    },
+    {
+      "name": "Midway Thought - Adjusting Step Count",
+      "input": {
+        "thought": "Earlier I estimated five steps, but after examining the code more closely, the Graph-Only node issue also needs to be addressed. There is also a response_segments duplication issue. It looks like around eight steps will be needed in total.",
+        "thoughtNumber": 3,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": true,
+        "needsMoreThoughts": true,
+        "tags": [
+          "planning"
+        ]
+      },
+      "output": {
+        "thought": "Earlier I estimated five steps, but...",
+        "thoughtNumber": 3,
+        "totalThoughts": 8,
+        "progress": "3/8"
+      }
+    },
+    {
+      "name": "Revising a Previous Thought",
+      "input": {
+        "thought": "In thought #2 I said the function must be split no matter what, but on reconsideration, 470 lines may be acceptable if it works well. Refactoring should be optional. Supporting response_segments for Graph-Only nodes is more important.",
+        "thoughtNumber": 4,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": true,
+        "isRevision": true,
+        "revisesThought": 2,
+        "tags": [
+          "revision"
+        ]
+      },
+      "output": {
+        "thought": "In thought #2 I said the function must be split no matter what, but...",
+        "thoughtNumber": 4,
+        "totalThoughts": 8,
+        "progress": "4/8"
+      }
+    },
+    {
+      "name": "Branch - Exploring an Alternative",
+      "input": {
+        "thought": "Approach A: consolidate the response_segments logic. Moving the three duplicated code paths into core/common/response_segments.py would improve consistency. However, there may be a risk of circular imports.",
+        "thoughtNumber": 5,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": true,
+        "branchFromThought": 4,
+        "branchId": "approach-a-consolidate",
+        "confidence": 0.7,
+        "tags": [
+          "branching",
+          "hypothesis"
+        ]
+      },
+      "output": {
+        "thought": "Approach A: consolidate the response_segments logic...",
+        "thoughtNumber": 5,
+        "totalThoughts": 8,
+        "progress": "5/8"
+      }
+    },
+    {
+      "name": "Alternative Branch",
+      "input": {
+        "thought": "Approach B: keep the current state. There may be valid reasons why the three places differ slightly. executor.py determines Terminal Processor behavior, while llm.py/tool.py collect Cognitive Segments. If their roles differ, consolidation could actually increase complexity.",
+        "thoughtNumber": 6,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": true,
+        "branchFromThought": 4,
+        "branchId": "approach-b-keep-separate",
+        "confidence": 0.8,
+        "tags": [
+          "branching",
+          "alternative"
+        ]
+      },
+      "output": {
+        "thought": "Approach B: keep the current state...",
+        "thoughtNumber": 6,
+        "totalThoughts": 8,
+        "progress": "6/8"
+      }
+    },
+    {
+      "name": "Verification",
+      "input": {
+        "thought": "After comparing both approaches, Approach B is safer. What looks like duplication may actually differ by context, and consolidation could increase complexity instead. Touching a structure that already works well is risky.",
+        "thoughtNumber": 7,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": true,
+        "confidence": 0.85,
+        "tags": [
+          "verification",
+          "comparison"
+        ]
+      },
+      "output": {
+        "thought": "After comparing both approaches...",
+        "thoughtNumber": 7,
+        "totalThoughts": 8,
+        "progress": "7/8"
+      }
+    },
+    {
+      "name": "Final Conclusion",
+      "input": {
+        "thought": "Conclusion: the top priority is to fix how config is passed for Graph-Only nodes. If executor.py lines 1410 and 1703 are updated to pass node_data, response_segments will work. This can have a large effect with a two-line change and does not affect existing logic. Consolidating response_segments is deferred.",
+        "thoughtNumber": 8,
+        "totalThoughts": 8,
+        "nextThoughtNeeded": false,
+        "confidence": 0.9,
+        "tags": [
+          "conclusion",
+          "decision"
+        ]
+      },
+      "output": {
+        "thought": "Conclusion: the top priority is to fix how config is passed for Graph-Only nodes...",
+        "thoughtNumber": 8,
+        "totalThoughts": 8,
+        "progress": "8/8"
+      }
+    }
+  ],
+  "usage_notes": [
+    "Start by estimating a rough number of steps, then adjust freely as you progress",
+    "Make each thought clear and specific",
+    "If an earlier thought was wrong, revise it honestly (isRevision: true)",
+    "Actively use branches when exploring multiple alternatives",
+    "If uncertain, set confidence lower",
+    "Keep nextThoughtNeeded set to true until the final answer is complete",
+    "Increase totalThoughts if more thinking is needed (needsMoreThoughts: true)",
+    "Add appropriate tags to each step so it is easier to trace later"
+  ],
+  "tool_provider": {
+    "provider_type": "native"
+  }
+}

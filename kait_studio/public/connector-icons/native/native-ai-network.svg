@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-ai-network-title native-ai-network-desc">
+  <title id="native-ai-network-title">AI Network</title>
+  <desc id="native-ai-network-desc">Hub connected to worker nodes with one active delegation on an indigo app tile.</desc>
+  <defs>
+    <linearGradient id="native-ai-network-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7C8AF8"/>
+      <stop offset="1" stop-color="#4F5DE4"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-ai-network-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <path d="M128 128 56 60M128 128l72-68M128 128l-72 68M128 128l72 68" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="56" cy="60" r="19" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="12"/>
+    <circle cx="200" cy="60" r="19" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12"/>
+    <circle cx="56" cy="196" r="19" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="12"/>
+    <circle cx="200" cy="196" r="19" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="12"/>
+    <circle cx="128" cy="128" r="32" fill="#FFFFFF" fill-opacity=".2" stroke="#FFFFFF" stroke-width="14"/>
+    <circle cx="128" cy="128" r="11" fill="#FFFFFF"/>
+  </g>
+</svg>

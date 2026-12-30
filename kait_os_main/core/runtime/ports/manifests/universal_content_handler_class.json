@@ -1,0 +1,8 @@
+{
+  "type_name": "universal_content_handler_class",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.core.runtime.ports.manifests.constants",
+  "target_symbol": "UNIVERSAL_CONTENT_HANDLER_CLASS",
+  "invoke": false
+}

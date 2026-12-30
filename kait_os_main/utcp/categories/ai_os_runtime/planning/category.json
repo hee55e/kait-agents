@@ -1,0 +1,25 @@
+{
+  "name": "planning",
+  "display_name": "Planning",
+  "description": "Execution planning, persistent goal continuation, and evidence-gated technical decision continuity",
+  "icon": "🗺️",
+  "order": 36,
+  "profiles": {
+    "core": {
+      "description": "Use plan for steps, goal for cross-turn continuation, and decision for evidence-backed judgment continuity",
+      "tools": [
+        "plan",
+        "goal",
+        "decision"
+      ]
+    },
+    "full": {
+      "description": "Planning execution spine, active_goal continuation, and session decision ledger on the same durability owner",
+      "tools": [
+        "plan",
+        "goal",
+        "decision"
+      ]
+    }
+  }
+}

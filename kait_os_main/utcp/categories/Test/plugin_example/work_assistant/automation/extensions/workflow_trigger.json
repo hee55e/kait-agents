@@ -1,0 +1,140 @@
+{
+  "name": "workflow_trigger",
+  "display_name": "Workflow Trigger",
+  "description": "Trigger GitHub Actions workflow_dispatch.",
+  "version": "1.0.0",
+  "category": "work_assistant/automation",
+  "icon_url": "/tool-icons/work_assistant/default.svg",
+  "env_keys": [
+    "GITHUB_TOKEN"
+  ],
+  "tool_provider": {
+    "provider_type": "http",
+    "method": "POST",
+    "url_template": "https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches",
+    "headers": {
+      "Authorization": "Bearer ${env.GITHUB_TOKEN}",
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "ref": "${inputs.ref}",
+      "inputs": "${inputs.inputs}"
+    }
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string"
+      },
+      "repo": {
+        "type": "string"
+      },
+      "workflow_id": {
+        "type": "string",
+        "description": "Workflow file name or workflow id"
+      },
+      "ref": {
+        "type": "string",
+        "default": "main"
+      },
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "default": {}
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "workflow_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "status_code": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "success"
+    ]
+  },
+  "tags": [
+    "work_assistant",
+    "github_actions"
+  ],
+  "metadata": {
+    "serial_execution": true,
+    "serial_execution_mode": "mutating",
+    "serial_execution_scope": "distributed"
+  }
+}

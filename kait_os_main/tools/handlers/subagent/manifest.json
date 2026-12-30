@@ -1,0 +1,23 @@
+{
+  "handler_name": "subagent",
+  "provider_types": [
+    "subagent"
+  ],
+  "entry_point": "subagent_handler.py",
+  "class_name": "SubagentHandler",
+  "category": "complex",
+  "required_extras": [
+    "tool_executor"
+  ],
+  "display_name": "Subagent Handler",
+  "description": "Nested agent execution",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": true,
+    "recursive": true
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

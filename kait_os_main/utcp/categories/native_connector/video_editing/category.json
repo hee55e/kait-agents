@@ -1,0 +1,74 @@
+{
+  "name": "video_editing",
+  "display_name": "Video Editing",
+  "description": "Transcript-first video editing tools inspired by video-use. `video_edit(action=...)` is the unified action surface; sub tools remain available for graph/tool routing.",
+  "icon": "🎬",
+  "order": 36,
+  "profiles": {
+    "agent_minimal": {
+      "description": "Unified video editing action surface.",
+      "tools": [
+        "video_edit",
+        "video_plan_overlays",
+        "video_generate_overlays",
+        "video_execute_overlay_workers",
+        "video_submit_overlay_workers",
+        "video_overlay_worker_status"
+      ]
+    },
+    "agent_extended": {
+      "description": "Unified action plus sub-operation routing tools.",
+      "tools": [
+        "video_edit",
+        "video_inventory",
+        "video_transcribe",
+        "video_transcribe_batch",
+        "video_pack_transcripts",
+        "video_timeline_view",
+        "video_render_edl",
+        "video_self_eval",
+        "video_plan_overlays",
+        "video_generate_overlays",
+        "video_execute_overlay_workers",
+        "video_submit_overlay_workers",
+        "video_overlay_worker_status"
+      ]
+    }
+  },
+  "tool_tiers": {
+    "video_edit": "core",
+    "video_inventory": "sub",
+    "video_transcribe": "sub",
+    "video_transcribe_batch": "sub",
+    "video_pack_transcripts": "sub",
+    "video_timeline_view": "sub",
+    "video_render_edl": "sub",
+    "video_self_eval": "sub",
+    "video_plan_overlays": "sub",
+    "video_generate_overlays": "sub",
+    "video_execute_overlay_workers": "sub",
+    "video_submit_overlay_workers": "sub",
+    "video_overlay_worker_status": "sub"
+  },
+  "groups": {
+    "core": {
+      "description": "One action-oriented all-in-one tool."
+    },
+    "sub": {
+      "description": "Narrow operations used by graphs and advanced agents."
+    }
+  },
+  "routing_matrix": {
+    "overlay_authoring": [
+      "video_edit",
+      "video_plan_overlays",
+      "video_generate_overlays",
+      "video_execute_overlay_workers"
+    ],
+    "overlay_background_runtime": [
+      "video_edit",
+      "video_submit_overlay_workers",
+      "video_overlay_worker_status"
+    ]
+  }
+}

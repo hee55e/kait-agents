@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>KAIT Browser Connector</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="connect.js"></script>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="">
+      <div>
+        <h1 id="page-title">KAIT Browser Connector</h1>
+        <p class="muted">KAIT Browser Connector</p>
+      </div>
+    </div>
+
+    <section id="error-panel" class="card hidden" role="alert">
+      <p class="status-error" data-i18n="connectInvalid">This connection request cannot be used.</p>
+      <p id="error-text"></p>
+    </section>
+
+    <section id="request-panel" class="hidden">
+      <div class="card">
+        <p id="asks"></p>
+        <p class="muted" data-i18n="connectCompare">Check that KAIT shows the same code:</p>
+        <p class="code" id="pairing-code" aria-label="Pairing code"></p>
+      </div>
+
+      <div class="warning">
+        <strong data-i18n="connectWhatHappens">What happens when you allow it</strong>
+        <ul>
+          <li data-i18n="connectPointGroup"></li>
+          <li data-i18n="connectPointInvisible"></li>
+          <li data-i18n="connectPointNewTabs"></li>
+          <li data-i18n="connectPointShare"></li>
+          <li data-i18n="connectPointStop"></li>
+          <li data-i18n="connectPointOnce"></li>
+        </ul>
+      </div>
+
+      <p id="helper-hint" class="card hidden" role="note" data-i18n="connectHelperMissing"></p>
+      <p id="pin-hint" class="card hidden" role="note" data-i18n="connectPinHint"></p>
+      <p id="file-access-hint" class="card hidden" role="note"></p>
+
+      <div class="actions">
+        <button type="button" id="deny" data-i18n="connectDeny">Deny</button>
+        <button type="button" class="primary" id="approve" data-i18n="connectAllow">Allow</button>
+      </div>
+    </section>
+
+    <section id="result-panel" class="card hidden" role="status" aria-live="polite">
+      <p id="result-title"></p>
+      <p id="result-text" class="muted"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,411 @@
+{
+  "name": "xai_imagine_video",
+  "display_name": "xAI Grok Imagine - Generate Video",
+  "description": "Generate videos with xAI Grok Imagine 1.5. Supports text-to-video, image-to-video, and reference-to-video with up to 7 reference images and 3 preset voices.",
+  "category": "media/video",
+  "env_keys": [],
+  "version": "0.3.0",
+  "icon_url": "/tool-icons/external/grok.svg",
+  "metadata": {
+    "connector_id": "xai",
+    "connector_type": "rest",
+    "connector_display_name": "xAI Grok Imagine",
+    "output_type": "video",
+    "provider_identity": "xai",
+    "video_path": "data.video_url",
+    "api_surface": "xai_imagine_videos_generations_async",
+    "official_endpoint": "POST /v1/videos/generations then GET /v1/videos/{request_id}",
+    "default_model": "grok-imagine-video-1.5",
+    "default_resolution": "480p",
+    "schema_validation_mode": "strict",
+    "auth_precedence": [
+      "OAuth Bearer token from Grok/xAI storage mapping",
+      "XAI_API_KEY fallback"
+    ],
+    "tags": [
+      "video",
+      "generation",
+      "xai",
+      "grok",
+      "imagine",
+      "async",
+      "text-to-video",
+      "image-to-video",
+      "reference-to-video",
+      "preset-voice",
+      "oauth"
+    ],
+    "notes": [
+      "Generate media auth intentionally reuses the Grok/xAI OAuth Bearer token before falling back to XAI_API_KEY.",
+      "The native handler starts a video request, polls /v1/videos/{request_id} when wait_for_completion=true, and returns video.url when status is done.",
+      "A single image input selects image-to-video and sends image. Multiple Generate sources or mode=reference-to-video send reference_images.",
+      "Reference-to-video requires at least one reference image or preset voice, supports at most 7 reference images and 3 reference_audios voice_id entries, and is capped at 720p.",
+      "Image-to-video, reference-to-video, video editing, and video extension are mutually exclusive request modes."
+    ],
+    "examples": [
+      {
+        "description": "Text-to-video",
+        "input": {
+          "prompt": "A cinematic slow pan over a neon rainforest at night",
+          "options": {
+            "model": "grok-imagine-video-1.5",
+            "mode": "text-to-video",
+            "duration": 12,
+            "resolution": "720p",
+            "aspect_ratio": "16:9"
+          }
+        }
+      },
+      {
+        "description": "Image-to-video from a first-frame image URL",
+        "input": {
+          "prompt": "Make the water crash down and slowly pan out the camera",
+          "options": {
+            "mode": "image-to-video",
+            "image": "https://docs.x.ai/assets/api-examples/video/waterfall-still.png",
+            "duration": 12
+          }
+        }
+      },
+      {
+        "description": "Reference-to-video with multiple images and a preset voice",
+        "input": {
+          "prompt": "The person from <IMAGE_0> wears the jacket from <IMAGE_1> and speaks with <AUDIO_0>.",
+          "options": {
+            "mode": "reference-to-video",
+            "reference_images": [
+              {
+                "url": "https://example.com/person.png"
+              },
+              {
+                "file_id": "file_jacket"
+              }
+            ],
+            "reference_audios": [
+              {
+                "voice_id": "eve"
+              }
+            ],
+            "duration": 8,
+            "resolution": "720p"
+          }
+        }
+      }
+    ],
+    "async_operation": {
+      "enabled": true,
+      "start_endpoint": "POST /v1/videos/generations",
+      "poll_endpoint": "GET /v1/videos/{request_id}",
+      "operation_path": "request_id",
+      "completion_field": "status",
+      "completion_value": "done",
+      "failure_values": [
+        "failed",
+        "expired"
+      ],
+      "result_path": "video.url"
+    },
+    "credential_env_fallbacks": [
+      "XAI_OAUTH_ACCESS_TOKEN",
+      "XAI_API_KEY"
+    ],
+    "reference_to_video": {
+      "max_reference_images": 7,
+      "max_reference_audios": 3,
+      "reference_image_inputs": [
+        "public_https_url",
+        "base64_data_uri",
+        "file_id"
+      ],
+      "reference_audio_input": "preset_voice_id",
+      "max_duration_seconds": 15,
+      "max_resolution": "720p",
+      "mutually_exclusive_with": [
+        "image-to-video",
+        "video-editing",
+        "video-extension"
+      ]
+    }
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.xai_imagine",
+    "function": "xai_imagine_video"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural-language video prompt."
+      },
+      "options": {
+        "type": "object",
+        "description": "Optional xAI Imagine settings. GenerateService passes provider-specific options in this envelope; the native handler flattens it with top-level values.",
+        "properties": {
+          "provider_payload": {
+            "type": "string",
+            "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+          }
+        },
+        "additionalProperties": true
+      },
+      "model": {
+        "type": "string",
+        "default": "grok-imagine-video-1.5",
+        "enum": [
+          "grok-imagine-video-1.5",
+          "grok-imagine-video"
+        ]
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "text-to-video",
+          "image-to-video",
+          "reference-to-video"
+        ],
+        "default": "auto",
+        "description": "Explicit video mode. auto infers from image/reference_images/reference_audios and fails closed on mixed modes."
+      },
+      "image": {
+        "description": "Optional single first-frame image URL/data URI/file_id/object for image-to-video. Mutually exclusive with reference_images and reference_audios.",
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "provider_payload": {
+                "type": "string",
+                "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "reference_images": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "provider_payload": {
+                  "type": "string",
+                  "description": "Optional serialized provider-specific object payload when structured fields are not modeled."
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 7,
+        "description": "Reference-to-video inputs. Accepts up to 7 public HTTPS URLs, base64 data URIs, file_id values, or mixed object forms; does not lock the first frame."
+      },
+      "reference_audios": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "Optional preset voices for grok-imagine-video-1.5 reference-to-video. Prompt tags use <AUDIO_0>, <AUDIO_1>, and <AUDIO_2>.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "voice_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Case-insensitive xAI preset voice identifier, for example eve."
+            }
+          },
+          "required": [
+            "voice_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "default": 12
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "480p",
+        "description": "1080p is available only for grok-imagine-video-1.5 text-to-video/image-to-video. Reference-to-video is capped at 720p."
+      },
+      "wait_for_completion": {
+        "type": "boolean",
+        "default": true
+      },
+      "poll_interval_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 5
+      },
+      "max_wait_seconds": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 3600,
+        "default": 900
+      },
+      "auth_mode": {
+        "type": "string",
+        "enum": [
+          "oauth",
+          "api_key"
+        ],
+        "description": "Credential mode override: oauth or api_key."
+      },
+      "base_url": {
+        "type": "string",
+        "default": "https://api.x.ai/v1"
+      },
+      "request_timeout_seconds": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1800,
+        "default": 120
+      },
+      "oauth_token": {
+        "type": "string",
+        "description": "Optional explicit OAuth access token; normally resolved from the Grok/xAI OAuth store."
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "action": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "auth_mode": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "api_path": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": "integer"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "wait_for_completion": {
+            "type": "boolean"
+          },
+          "poll_attempts": {
+            "type": "integer"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          },
+          "studio_segments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 1
+          },
+          "mode": {
+            "type": "string"
+          },
+          "reference_image_count": {
+            "type": "integer"
+          },
+          "reference_audio_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "detail": {
+        "type": "object"
+      },
+      "status_code": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "success",
+      "ok"
+    ]
+  }
+}

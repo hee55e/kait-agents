@@ -1,0 +1,254 @@
+{
+  "name": "session",
+  "display_name": "Session",
+  "category": "ai_os_runtime/History",
+  "version": "1.7.0",
+  "description": "Inspect the current session boundary, resume what the session was doing before each compaction boundary, search/read persisted history, or update bounded session metadata. resume locates persisted compaction boundaries on the time axis and reports the closed slice before each one, so 'what were we doing / where did we leave off' needs no keyword guess. History search uses only caller-supplied date filters (no implicit time cutoff) and returns bounded locators, not evidence. For lifecycle artifacts, prefer stable canonical markers over broad semantic queries, then verify matched messages with read_history.",
+  "icon_url": "/tool-icons/memory/search_session_history.svg",
+  "tool_provider": {
+    "provider_type": "session_history",
+    "action": "session"
+  },
+  "inputs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "get_current",
+          "resume",
+          "search_history",
+          "read_history",
+          "update_metadata"
+        ],
+        "description": "Choose one action. resume needs no keyword and reports the work closed by each compaction boundary plus the origin request; search_history requires query; read_history requires message_id; update_metadata requires name and/or description. get_current needs no history fields."
+      },
+      "query": {
+        "type": "string",
+        "description": "Required for action='search_history': non-empty keyword or short natural-language search query. session_id only narrows the search; it does not replace query. Use search to locate Message IDs, then read exact evidence."
+      },
+      "filter": {
+        "type": "object",
+        "description": "Search filters.",
+        "additionalProperties": false,
+        "properties": {
+          "target_ai_id": {
+            "type": "string",
+            "description": "Full AI UUID for exact-AI search."
+          },
+          "session_scope": {
+            "type": "string",
+            "description": "History boundary; exact session uses session_id, exact AI uses target_ai_id. all covers the full persisted period unless start_date/end_date are supplied.",
+            "enum": [
+              "current_session",
+              "current_ai",
+              "all"
+            ]
+          },
+          "sender_type": {
+            "type": "string",
+            "enum": [
+              "user",
+              "ai",
+              "tool",
+              "system"
+            ]
+          },
+          "content_scope": {
+            "type": "string",
+            "description": "Search surface; defaults to auto.",
+            "enum": [
+              "auto",
+              "body_only",
+              "tools_only"
+            ]
+          },
+          "start_date": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": "string"
+          }
+        }
+      },
+      "message_id": {
+        "type": "string",
+        "description": "Required for action='read_history': full Message ID UUID copied from search_history output. session_id alone cannot select a message, turn or turn_summary. Search first; do not invent an ID."
+      },
+      "session_id": {
+        "type": "string"
+      },
+      "read_scope": {
+        "type": "string",
+        "description": "Read message, canonical turn, or compact turn summary.",
+        "enum": [
+          "message",
+          "turn",
+          "turn_summary"
+        ]
+      },
+      "options": {
+        "type": "object",
+        "description": "Controls for resume, search_history and read_history only; get_current and update_metadata reject options.",
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "type": "integer",
+            "description": "resume only: how many compaction boundaries to walk back from the most recent, 1-20.",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "turns_per_boundary": {
+            "type": "integer",
+            "description": "resume only: owner turns shown from the head and the tail of each closed slice, 1-8.",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "newest",
+              "oldest"
+            ]
+          },
+          "context_window": {
+            "type": "integer",
+            "description": "Adjacent rows before and after a search/message result, 0-5.",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Search pagination offset, 0-10000.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "include_tools": {
+            "type": "string",
+            "description": "read_history only: tool activity detail level for assistant/tool rows.",
+            "enum": [
+              "none",
+              "summary",
+              "full"
+            ]
+          },
+          "include_canonical_turn_transcript": {
+            "type": "boolean",
+            "description": "For turn reads, include the stored canonical transcript when present."
+          },
+          "include_metadata": {
+            "type": "boolean",
+            "description": "read_history only: include stored message metadata in the bounded result."
+          },
+          "max_chars": {
+            "type": "integer",
+            "description": "read_history only: maximum characters returned by the bounded read.",
+            "minimum": 500,
+            "maximum": 60000
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          }
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "New session name; omit to keep it unchanged."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "New session description; omit to keep it unchanged."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputs": {
+    "type": "string",
+    "description": "Compact session context, resume briefing, history result, or metadata update receipt. resume reports persisted compaction boundaries with the owner turns closed by each, plus the origin request; it is the route for 'what were we doing' when no keyword is known. Search results disclose full date scope and bounded-projection recall; read_history remains the exact persisted-history verification surface."
+  },
+  "metadata": {
+    "requires_db": true,
+    "data_sovereignty": true,
+    "connector_id": "native-session",
+    "connector_type": "native",
+    "connector_display_name": "Session",
+    "non_goals": [
+      "session_create",
+      "delete",
+      "compaction_execution",
+      "runtime_interrupt",
+      "history_rewrite"
+    ],
+    "history_authority": "canonical_turn_transcript",
+    "action_contract": {
+      "style": "flat_action",
+      "discriminator": "action",
+      "actions": {
+        "get_current": {
+          "fields": [],
+          "additionalProperties": false
+        },
+        "resume": {
+          "fields": [
+            "session_id",
+            "options"
+          ],
+          "default_target": "current_session",
+          "additionalProperties": false
+        },
+        "search_history": {
+          "fields": [
+            "query",
+            "filter",
+            "session_id",
+            "options"
+          ],
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "read_history": {
+          "fields": [
+            "message_id",
+            "session_id",
+            "read_scope",
+            "options"
+          ],
+          "required": [
+            "message_id"
+          ],
+          "additionalProperties": false
+        },
+        "update_metadata": {
+          "fields": [
+            "session_id",
+            "name",
+            "description"
+          ],
+          "required_any": [
+            "name",
+            "description"
+          ],
+          "default_target": "current_session",
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

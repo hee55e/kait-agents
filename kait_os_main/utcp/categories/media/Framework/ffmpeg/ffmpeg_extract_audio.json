@@ -1,0 +1,88 @@
+{
+  "name": "ffmpeg_extract_audio",
+  "display_name": "FFmpeg Extract Audio",
+  "description": "Extract audio track from video file using FFmpeg.\n\nOutput formats: mp3, aac, wav, flac, ogg, m4a\n\nIMPORTANT: Use absolute paths from allowed directories.",
+  "version": "1.0.0",
+  "category": "ffmpeg",
+  "tags": [
+    "ffmpeg",
+    "audio",
+    "extract",
+    "video",
+    "mp3",
+    "wav"
+  ],
+  "metadata": {
+    "requires_binary": "ffmpeg",
+    "output_type": "multimedia"
+  },
+  "icon_url": "https://ffmpeg.org/favicon.ico",
+  "tool_provider": {
+    "provider_type": "cli",
+    "command_name": "ffmpeg",
+    "param_style": "template",
+    "command_template": "-y -i {input} -vn {audio_args} {output}",
+    "output_format": "text"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "description": "Input video file path"
+      },
+      "output": {
+        "type": "string",
+        "description": "Output audio file path (e.g., output.mp3)"
+      },
+      "audio_args": {
+        "type": "string",
+        "description": "Audio encoding arguments",
+        "default": "-acodec libmp3lame -ab 192k"
+      }
+    },
+    "required": [
+      "input",
+      "output"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "stdout": {
+        "type": "string"
+      },
+      "stderr": {
+        "type": "string"
+      },
+      "exit_code": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Extract MP3 from video",
+      "input": {
+        "input": "C:/Videos/movie.mp4",
+        "output": "C:/Audio/soundtrack.mp3"
+      }
+    },
+    {
+      "name": "Extract high-quality WAV",
+      "input": {
+        "input": "C:/Videos/concert.mkv",
+        "output": "C:/Audio/concert.wav",
+        "audio_args": "-acodec pcm_s16le -ar 44100"
+      }
+    },
+    {
+      "name": "Extract AAC audio",
+      "input": {
+        "input": "C:/Videos/video.mp4",
+        "output": "C:/Audio/audio.m4a",
+        "audio_args": "-acodec aac -ab 256k"
+      }
+    }
+  ]
+}

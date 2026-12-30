@@ -1,0 +1,54 @@
+{
+  "name": "remove_node",
+  "display_name": "Remove Graph Node",
+  "description": "그래프에서 노드를 제거합니다. 연결된 엣지도 함께 제거됩니다.",
+  "version": "1.0.0",
+  "category": "ai_builder",
+  "subcategory": "graph_editor",
+  "tags": ["graph", "node", "delete", "remove", "builder"],
+  "icon_url": "/tool-icons/ai_builder/remove_node.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "handler": "graph_remove_node",
+    "module": "tools.handlers.ai_builder.graph_editor.handler",
+    "function": "graph_remove_node"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "node_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "제거할 노드 ID"
+      }
+    },
+    "additionalProperties": false,
+    "required": ["node_id"]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "node_id": {"type": "string"},
+      "removed_edges": {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": "함께 제거된 엣지 ID 목록"
+      },
+      "message": {"type": "string"}
+    }
+  },
+  "examples": [
+    {
+      "name": "노드 제거",
+      "input": {
+        "node_id": "old_analyzer"
+      }
+    }
+  ],
+  "metadata": {
+    "requires_context": true,
+    "context_fields": ["ai_instance"],
+    "emits_sse_event": "graph_node_removed"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "name": "manage_app",
+  "display_name": "Manage UI App",
+  "description": "Create, update, patch, or delete interactive UI apps. Default to standalone HTML; use React only when substantial component composition or complex client-side state makes HTML impractical, not merely because the result is interactive or app-like. Managed /files and runtime asset references are promoted to UI App-owned durable files before persistence; do not embed signed/public delivery URLs as durable app source. Use this tool when the user wants a visual or interactive result instead of plain text code. Reuse the same app_id to iterate on the same app.",
+  "version": "3.5.0",
+  "category": "viewport",
+  "tags": [
+    "app",
+    "ui",
+    "react",
+    "frontend",
+    "visualize",
+    "sandbox"
+  ],
+  "metadata": {
+    "output_type": "app"
+  },
+  "icon_url": "/tool-icons/viewport/manage_app.svg",
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.viewport",
+    "function": "manage_app"
+  },
+  "ai_guidance": {
+    "PRIMARY_RULE": "Use this tool when the user wants to see, render, demo, visualize, or interact with something. Prefer an app over plain text code for visual output, and prefer standalone HTML unless React is clearly necessary for substantial component composition or complex client-side state.",
+    "app_id_system": {
+      "description": "Each app uses one stable kebab-case app_id.",
+      "rules": [
+        "Assign a descriptive app_id when creating, for example 'todo-list' or 'data-chart'.",
+        "Reuse the same app_id to update the same app instead of creating duplicates.",
+        "Keep one app_id per concept.",
+        "If validation fails, fix the code and retry with the same app_id."
+      ]
+    },
+    "user_request_triggers": {
+      "description": "Typical requests that should use this tool.",
+      "examples": [
+        "Create a dashboard",
+        "Show me a calculator",
+        "Build an interactive form",
+        "Render this chart",
+        "Turn this into a webpage",
+        "Make a playable demo",
+        "Display this image in a page",
+        "Visualize this flow"
+      ]
+    },
+    "when_to_use": [
+      "The user asks to create, build, make, show, render, or demo something visual.",
+      "The user wants interactive UI such as buttons, forms, counters, calculators, or games.",
+      "The user wants code rendered or executed instead of shown as text.",
+      "The user asks for a diagram, chart, flow, or other visualization.",
+      "The user provides an image URL and wants it displayed in a page or component."
+    ],
+    "image_url_handling": {
+      "description": "Use canonical managed /files/... or runtime asset URLs in app source. The write boundary promotes those bytes into content-addressed /files/ui-app/assets/... dependencies before persistence.",
+      "example_react": "<img src=\"/files/attachments/user-id/image.jpg\" alt=\"User image\" className=\"w-full\" />",
+      "example_html": "<img src=\"/files/attachments/user-id/image.jpg\" alt=\"User image\" style=\"max-width:100%\">",
+      "note": "Never persist /api/v1/assets/access/... or /api/v1/assets/public/... delivery URLs in a UI App. Use the canonical /files/... or runtime asset URL so save-time promotion can own the dependency."
+    },
+    "critical_rules": [
+      "Use this tool for visual output instead of plain text code.",
+      "Default to standalone HTML. Do not choose React merely because the result is interactive or app-like.",
+      "Always provide an app_id.",
+      "Reuse the same app_id to modify an existing app.",
+      "On validation failure, retry with corrected code and the same app_id.",
+      "Use canonical /files/... or runtime asset URLs directly; they are promoted to durable UI App-owned dependencies before save.",
+      "Never embed signed/public asset delivery URLs as durable UI App source."
+    ],
+    "anti_pattern_warning": "Avoid returning only markdown code when the intended result is something the user should see or interact with."
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "operation": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update",
+          "patch",
+          "delete",
+          "upsert"
+        ],
+        "description": "App action. Use patch for search/replace edits and upsert for create-or-update.",
+        "default": "create"
+      },
+      "app_id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Stable kebab-case app ID, for example 'todo-list' or 'weather-widget'. Reuse it for updates."
+      },
+      "code": {
+        "type": "string",
+        "description": "App source code. Required for create. For update, send full code or use search/replace."
+      },
+      "search": {
+        "type": "string",
+        "description": "Exact text to replace during patch. It should be unique in the current code."
+      },
+      "replace": {
+        "type": "string",
+        "description": "Replacement text for patch."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "html",
+          "react",
+          "mermaid",
+          "svg"
+        ],
+        "default": "html",
+        "description": "Runtime format. Omit to use standalone HTML. Choose React only when substantial component composition, reusable stateful UI, or complex client-side state would make HTML impractical; interactivity alone is not a reason to choose React."
+      },
+      "title": {
+        "type": "string",
+        "description": "App window title."
+      },
+      "styles": {
+        "type": "string",
+        "description": "Extra CSS to inject for html or react apps."
+      },
+      "is_streaming": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set true when sending incremental code updates."
+      },
+      "return_content": {
+        "type": "boolean",
+        "default": false,
+        "description": "If true, include full app code in the response."
+      },
+      "return_visual_content": {
+        "type": "boolean",
+        "default": true,
+        "description": "If false, omit inline visual content from __visual_block__."
+      }
+    },
+    "required": [
+      "app_id"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated",
+          "deleted",
+          "error"
+        ]
+      },
+      "app_id": {
+        "type": "string"
+      },
+      "persisted_at": {
+        "type": "string",
+        "description": "Write-through persistence timestamp in UTC ISO-8601 format."
+      },
+      "version": {
+        "type": "integer"
+      },
+      "code": {
+        "type": "string",
+        "description": "Returned only when return_content=true."
+      },
+      "type": {
+        "type": "string",
+        "description": "App artifact type such as react or html."
+      },
+      "__visual_block__": {
+        "type": "object",
+        "description": "Frontend rendering payload for the app result."
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Create a Calculator App",
+      "input": {
+        "operation": "create",
+        "app_id": "calculator-app",
+        "type": "react",
+        "title": "React Calculator",
+        "code": "export default function App() { return <div>Calculator</div> }"
+      },
+      "output": {
+        "status": "created",
+        "app_id": "calculator-app",
+        "version": 1,
+        "type": "react",
+        "persisted_at": "2026-03-05T04:54:45Z"
+      }
+    },
+    {
+      "name": "Update the Calculator",
+      "input": {
+        "operation": "update",
+        "app_id": "calculator-app",
+        "type": "react",
+        "title": "React Calculator v2",
+        "code": "export default function App() { return <div>Calculator v2 <button>Add</button></div> }"
+      },
+      "output": {
+        "status": "updated",
+        "app_id": "calculator-app",
+        "version": 2
+      }
+    },
+    {
+      "name": "Patch an Existing App",
+      "input": {
+        "operation": "patch",
+        "app_id": "calculator-app",
+        "search": "Calculator",
+        "replace": "Calculator v3"
+      },
+      "output": {
+        "status": "updated",
+        "app_id": "calculator-app",
+        "version": 3
+      }
+    }
+  ]
+}

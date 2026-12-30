@@ -1,0 +1,401 @@
+[
+ {
+  "message_id": "d48777e1-52f6-4a06-acc9-844ccb0cceeb",
+  "message_order": 0,
+  "sender_type": "user",
+  "timestamp": "2026-12-03T07:45:43.499428+00:00",
+  "content": [
+   {
+    "text": "라벨링 모바일 링크 좀 다시 줘봐",
+    "type": "text"
+   }
+  ],
+  "tool_calls": null,
+  "tool_call_id": null,
+  "message_metadata": {
+   "actor": {
+    "id": "00000000-0000-4000-8000-000000000000",
+    "kind": "owner_user",
+    "name": "Alex",
+    "origin": "human_input",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "request_source": "studio",
+   "request_surface": "chat",
+   "analytics_client": "cloud",
+   "request_platform": "web",
+   "user_input_segments": [
+    {
+     "type": "content",
+     "content": [
+      {
+       "text": "라벨링 모바일 링크 좀 다시 줘봐",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "0da32945-3bfd-4e1f-a653-96838fa9caee",
+  "message_order": 1,
+  "sender_type": "assistant",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "text": "The user asks for \"라벨링 모바일 링크\" — labeling mobile link. Let me search corpus for context. Probably a previous session where I made a labeling tool/app with a mobile link. Let me search.\n\n\"라벨링\" — labeling. Maybe a sissy labeling game? Let me search corpus.",
+    "type": "thinking"
+   },
+   {
+    "id": "chatcmpl-tool-a265753033883344",
+    "name": "corpus",
+    "type": "tool_use",
+    "input": {
+     "query": "라벨링 모바일 링크 앱",
+     "action": "search",
+     "options": {
+      "output": {
+       "view": "compact",
+       "snippet": true
+      }
+     },
+     "guardrails": {
+      "max_results": 10
+     }
+    }
+   }
+  ],
+  "tool_calls": [
+   {
+    "id": "chatcmpl-tool-a265753033883344",
+    "type": "function",
+    "function": {
+     "name": "corpus",
+     "arguments": "{\"action\": \"search\", \"guardrails\": {\"max_results\": 10}, \"options\": {\"output\": {\"snippet\": true, \"view\": \"compact\"}}, \"query\": \"라벨링 모바일 링크 앱\"}"
+    }
+   }
+  ],
+  "tool_call_id": null,
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "ai_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_0",
+   "recursion_occurrence_index": 0,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "0da32945-3bfd-4e1f-a653-96838fa9caee",
+     "message_order": 1
+    },
+    {
+     "message_id": "509cab98-1ed0-44c3-bf1c-f3c4986daa43",
+     "message_order": 2
+    },
+    {
+     "message_id": "881b6f4f-6a67-425c-a207-6e01007a5dd4",
+     "message_order": 3
+    },
+    {
+     "message_id": "b7b3a44d-0074-49cb-814c-5125679b2205",
+     "message_order": 4
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "509cab98-1ed0-44c3-bf1c-f3c4986daa43",
+  "message_order": 2,
+  "sender_type": "tool",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "text": "ERR corpus.search — {\"code\": \"CORPUS_INVALID_OPTIONS\", \"details\": {\"action\": \"search\", \"allowed_fields\": [\"cursor\", \"fields\", \"format\", \"include_dirs\", \"include_imprint\", \"include_open\", \"max_chars\", \"view\"], \"field\": \"options.output\", \"unexpected_fields\": [\"snippet\"]}, \"hint\": \"format/include_dirs는 list/search 전용이며, fields는 list/search/read 또는 audit finding 출력 projection에서 사용할 수 있습니다.\", \"message\": \"action=search의 options.output에 허용되지 않은 키가 있습니다: snippet\"}\nstatus: error",
+    "type": "text"
+   }
+  ],
+  "tool_calls": null,
+  "tool_call_id": "chatcmpl-tool-a265753033883344",
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "tool_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "error": {
+    "code": "CORPUS_INVALID_OPTIONS",
+    "message": "action=search의 options.output에 허용되지 않은 키가 있습니다: snippet"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "error_code": "CORPUS_INVALID_OPTIONS",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "is_error_fallback": true,
+   "tool_content_authority": "model_projection",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_0",
+   "recursion_occurrence_index": 1,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "0da32945-3bfd-4e1f-a653-96838fa9caee",
+     "message_order": 1
+    },
+    {
+     "message_id": "509cab98-1ed0-44c3-bf1c-f3c4986daa43",
+     "message_order": 2
+    },
+    {
+     "message_id": "881b6f4f-6a67-425c-a207-6e01007a5dd4",
+     "message_order": 3
+    },
+    {
+     "message_id": "b7b3a44d-0074-49cb-814c-5125679b2205",
+     "message_order": 4
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "881b6f4f-6a67-425c-a207-6e01007a5dd4",
+  "message_order": 3,
+  "sender_type": "assistant",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "id": "chatcmpl-tool-bbc6a1e4c5cb4e0d",
+    "name": "corpus",
+    "type": "tool_use",
+    "input": {
+     "query": "labeling tool link mobile serve",
+     "action": "search",
+     "options": {
+      "output": {
+       "view": "compact",
+       "snippet": true
+      }
+     },
+     "guardrails": {
+      "max_results": 10
+     }
+    }
+   }
+  ],
+  "tool_calls": [
+   {
+    "id": "chatcmpl-tool-bbc6a1e4c5cb4e0d",
+    "type": "function",
+    "function": {
+     "name": "corpus",
+     "arguments": "{\"action\": \"search\", \"guardrails\": {\"max_results\": 10}, \"options\": {\"output\": {\"snippet\": true, \"view\": \"compact\"}}, \"query\": \"labeling tool link mobile serve\"}"
+    }
+   }
+  ],
+  "tool_call_id": null,
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "ai_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_0",
+   "recursion_occurrence_index": 2,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "0da32945-3bfd-4e1f-a653-96838fa9caee",
+     "message_order": 1
+    },
+    {
+     "message_id": "509cab98-1ed0-44c3-bf1c-f3c4986daa43",
+     "message_order": 2
+    },
+    {
+     "message_id": "881b6f4f-6a67-425c-a207-6e01007a5dd4",
+     "message_order": 3
+    },
+    {
+     "message_id": "b7b3a44d-0074-49cb-814c-5125679b2205",
+     "message_order": 4
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "b7b3a44d-0074-49cb-814c-5125679b2205",
+  "message_order": 4,
+  "sender_type": "tool",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "text": "ERR corpus.search — {\"code\": \"CORPUS_INVALID_OPTIONS\", \"details\": {\"action\": \"search\", \"allowed_fields\": [\"cursor\", \"fields\", \"format\", \"include_dirs\", \"include_imprint\", \"include_open\", \"max_chars\", \"view\"], \"field\": \"options.output\", \"unexpected_fields\": [\"snippet\"]}, \"hint\": \"format/include_dirs는 list/search 전용이며, fields는 list/search/read 또는 audit finding 출력 projection에서 사용할 수 있습니다.\", \"message\": \"action=search의 options.output에 허용되지 않은 키가 있습니다: snippet\"}\nstatus: error",
+    "type": "text"
+   }
+  ],
+  "tool_calls": null,
+  "tool_call_id": "chatcmpl-tool-bbc6a1e4c5cb4e0d",
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "tool_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "error": {
+    "code": "CORPUS_INVALID_OPTIONS",
+    "message": "action=search의 options.output에 허용되지 않은 키가 있습니다: snippet"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "error_code": "CORPUS_INVALID_OPTIONS",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "is_error_fallback": true,
+   "tool_content_authority": "model_projection",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_0",
+   "recursion_occurrence_index": 3,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "0da32945-3bfd-4e1f-a653-96838fa9caee",
+     "message_order": 1
+    },
+    {
+     "message_id": "509cab98-1ed0-44c3-bf1c-f3c4986daa43",
+     "message_order": 2
+    },
+    {
+     "message_id": "881b6f4f-6a67-425c-a207-6e01007a5dd4",
+     "message_order": 3
+    },
+    {
+     "message_id": "b7b3a44d-0074-49cb-814c-5125679b2205",
+     "message_order": 4
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "44bb14a9-fa11-4fa0-97b1-39206da9207a",
+  "message_order": 5,
+  "sender_type": "assistant",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "text": "Search again with correct options.",
+    "type": "thinking"
+   },
+   {
+    "id": "chatcmpl-tool-a844ab535561c739",
+    "name": "corpus",
+    "type": "tool_use",
+    "input": {
+     "query": "라벨링 모바일 링크",
+     "action": "search",
+     "options": {
+      "view": "compact"
+     },
+     "guardrails": {
+      "max_results": 10
+     }
+    }
+   }
+  ],
+  "tool_calls": [
+   {
+    "id": "chatcmpl-tool-a844ab535561c739",
+    "type": "function",
+    "function": {
+     "name": "corpus",
+     "arguments": "{\"action\": \"search\", \"guardrails\": {\"max_results\": 10}, \"options\": {\"view\": \"compact\"}, \"query\": \"라벨링 모바일 링크\"}"
+    }
+   }
+  ],
+  "tool_call_id": null,
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "ai_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_1",
+   "recursion_occurrence_index": 0,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "44bb14a9-fa11-4fa0-97b1-39206da9207a",
+     "message_order": 5
+    },
+    {
+     "message_id": "072c6377-56a8-45b7-a755-31f7cb0625c3",
+     "message_order": 6
+    },
+    {
+     "message_id": "dbc03c90-c536-49a7-8f65-c2f00a856c1d",
+     "message_order": 7
+    },
+    {
+     "message_id": "85ee8eb4-1225-42a7-99a5-4c8638580b35",
+     "message_order": 8
+    }
+   ]
+  }
+ },
+ {
+  "message_id": "072c6377-56a8-45b7-a755-31f7cb0625c3",
+  "message_order": 6,
+  "sender_type": "tool",
+  "timestamp": "2026-12-03T07:46:48.122320+00:00",
+  "content": [
+   {
+    "text": "OK corpus.search — 10 items, showing 10, next=10\n1. path=/knowledge/에셋-라우터; kind=knowledge; score=0.1941; context_projection=index; reasons=[\"heading_tokens\", \"content_tokens\", \"index_projection_match\"]; recall_quality={\"age_days\": 1, \"last_revision_at\": \"2026-12-01T17:28:45.851696+00:00\", \"signals\": []}\n2. path=/knowledge/에셋-목록; kind=knowledge; score=0.158; context_projection=index; reasons=[\"content_tokens\", \"index_projection_match\"]; recall_quality={\"age_days\": 1, \"last_revision_at\": \"2026-12-01T10:58:12.168816+00:00\", \"signals\": []}\n3. path=/memory/웹사이트 목업 제작 방식; kind=memory; score=0.158; context_projection=none; reasons=[\"content_tokens\", \"hidden_projection_match\"]; recall_quality={\"age_days\": 7, \"last_revision_at\": \"2026-11-25T08:04:03.751390+00:00\", \"signals\": []}\n4. path=/knowledge/hypnoTube 사이트 디자인 해부; kind=knowledge; score=0.112; context_projection=index; reasons=[\"content_tokens\", \"index_projection_match\"]; recall_quality={\"age_days\": 7, \"last_revision_at\": \"2026-11-25T09:40:30.466383+00:00\", \"signals\": []}\n5. path=/knowledge/렌더; kind=knowledge; score=0.112; context_projection=content; reasons=[\"content_tokens\", \"content_projection_match\"]; recall_quality={\"age_days\": 0, \"last_revision_at\": \"2026-12-03T07:24:24.329557+00:00\", \"signals\": []}\n6. path=/knowledge/에셋 수급 계약; kind=knowledge; score=0.112; context_projection=index; reasons=[\"content_tokens\", \"index_projection_match\"]; recall_quality={\"age_days\": 3, \"last_revision_at\": \"2026-11-29T22:14:35.566938+00:00\", \"signals\": []}\n7. path=/knowledge/질문; kind=knowledge; score=0.112; context_projection=content; reasons=[\"content_tokens\", \"content_projection_match\"]; recall_quality={\"age_days\": 5, \"last_revision_at\": \"2026-11-27T21:04:06.270631+00:00\", \"signals\": []}\n8. path=/memory/design-8개-검증-절차; kind=memory; score=0.112; context_projection=none; reasons=[\"content_tokens\", \"hidden_projection_match\"]; recall_quality={\"age_days\": 4, \"last_revision_at\": \"2026-11-28T11:03:18.622836+00:00\", \"signals\": []}\n9. path=/memory/plug-앱-빌드; kind=memory; score=0.112; context_projection=index; reasons=[\"content_tokens\", \"index_projection_match\"]; recall_quality={\"age_days\": 0, \"last_revision_at\": \"2026-12-03T06:46:53.204280+00:00\", \"signals\": []}\n10. path=/memory/관찰 일지; kind=memory; score=0.112; context_projection=content; reasons=[\"content_tokens\", \"content_projection_match\"]; recall_quality={\"age_days\": 5, \"last_revision_at\": \"2026-11-28T01:55:30.752978+00:00\", \"signals\": []}\nsearch_status: results\ncount: 10\nhas_more: true\nnext_page_token: 10",
+    "type": "text"
+   }
+  ],
+  "tool_calls": null,
+  "tool_call_id": "chatcmpl-tool-a844ab535561c739",
+  "message_metadata": {
+   "actor": {
+    "id": "b155839f-2e16-43b6-b423-603b4be3f0a1",
+    "kind": "resident_ai",
+    "origin": "tool_output",
+    "account_id": "00000000-0000-4000-8000-000000000000"
+   },
+   "turn_id": "52d97c48-3af5-41ec-8e27-b81c2e2c26cf",
+   "trace_key": "execution_id:413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "execution_id": "413b9720-60c4-44bc-862c-f379f1c31b8a",
+   "tool_content_authority": "model_projection",
+   "recursion_occurrence_group": "group_3582e7e9-f821-49a4-a478-36835d140136_1",
+   "recursion_occurrence_index": 1,
+   "recursion_occurrence_expected_rows": [
+    {
+     "message_id": "44bb14a9-fa11-4fa0-97b1-39206da9207a",
+     "message_order": 5
+    },
+    {
+     "message_id": "072c6377-56a8-45b7-a755-31f7cb0625c3",
+     "message_order": 6
+    },
+    {
+     "message_id": "dbc03c90-c536-49a7-8f65-c2f00a856c1d",
+     "message_order": 7
+    },
+    {
+     "message_id": "85ee8eb4-1225-42a7-99a5-4c8638580b35",
+     "message_order": 8
+    }
+   ]
+  }
+ }
+]

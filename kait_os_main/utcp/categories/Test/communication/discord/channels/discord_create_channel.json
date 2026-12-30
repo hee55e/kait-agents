@@ -1,0 +1,125 @@
+{
+  "name": "discord_create_channel",
+  "display_name": "Discord - Create Channel",
+  "description": "Discord 서버에 새 채널을 생성합니다. 텍스트 채널, 음성 채널, 카테고리 등을 만들 수 있습니다. **주의**: 봇에게 '채널 관리' 권한이 필요합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "채널을 생성할 서버(길드) ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "채널 이름 (1~100자)"
+      },
+      "type": {
+        "type": "integer",
+        "description": "채널 타입: 0=텍스트, 2=음성, 4=카테고리, 5=공지, 13=스테이지, 15=포럼",
+        "default": 0
+      },
+      "topic": {
+        "type": "string",
+        "description": "채널 주제/설명 (최대 1024자, 텍스트 채널만)"
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "부모 카테고리 ID (카테고리 내에 채널 생성 시)"
+      },
+      "nsfw": {
+        "type": "boolean",
+        "description": "연령 제한 채널 여부",
+        "default": false
+      },
+      "rate_limit_per_user": {
+        "type": "integer",
+        "description": "슬로우 모드 (초, 0~21600 = 0초~6시간)",
+        "default": 0
+      }
+    },
+    "required": [
+      "guild_id",
+      "name"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "생성된 채널 ID"
+      },
+      "name": {
+        "type": "string",
+        "description": "채널 이름"
+      },
+      "type": {
+        "type": "integer",
+        "description": "채널 타입"
+      },
+      "guild_id": {
+        "type": "string",
+        "description": "서버 ID"
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/channels",
+    "http_method": "POST",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "body_template": {
+      "name": "${inputs.name}",
+      "type": "${inputs.type}",
+      "topic": "${inputs.topic}",
+      "parent_id": "${inputs.parent_id}",
+      "nsfw": "${inputs.nsfw}",
+      "rate_limit_per_user": "${inputs.rate_limit_per_user}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "텍스트 채널 생성",
+        "input": {
+          "guild_id": "1234567890",
+          "name": "일반-채팅",
+          "topic": "자유롭게 대화하세요!"
+        }
+      },
+      {
+        "description": "음성 채널 생성",
+        "input": {
+          "guild_id": "1234567890",
+          "name": "음성채팅",
+          "type": 2
+        }
+      },
+      {
+        "description": "카테고리 생성",
+        "input": {
+          "guild_id": "1234567890",
+          "name": "게임",
+          "type": 4
+        }
+      }
+    ],
+    "channel_types": {
+      "GUILD_TEXT": 0,
+      "GUILD_VOICE": 2,
+      "GUILD_CATEGORY": 4,
+      "GUILD_ANNOUNCEMENT": 5,
+      "GUILD_STAGE_VOICE": 13,
+      "GUILD_FORUM": 15
+    }
+  }
+}

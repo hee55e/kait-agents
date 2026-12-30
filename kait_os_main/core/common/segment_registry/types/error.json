@@ -1,0 +1,72 @@
+{
+  "type_name": "error",
+  "version": "1.0.0",
+  "category": "ui",
+
+  "description": "Error display segment for pipeline/execution errors",
+
+  "schema": {
+    "type": "object",
+    "required": ["content"],
+    "properties": {
+      "content": {
+        "type": "string",
+        "description": "Error message"
+      },
+      "error_type": {
+        "type": "string",
+        "description": "Error classification (e.g., ValidationError, APIError)"
+      },
+      "traceback": {
+        "type": "string",
+        "description": "Full traceback for debugging"
+      },
+      "processor_name": {
+        "type": "string"
+      },
+      "processor_type": {
+        "type": "string"
+      },
+      "node_id": {
+        "type": "string"
+      },
+      "step": {
+        "type": "integer"
+      },
+      "line": {
+        "type": "integer",
+        "description": "Line number in source code"
+      },
+      "target_pipeline_id": {
+        "type": "string",
+        "description": "Pipeline that caused the error"
+      }
+    }
+  },
+
+  "behavior": {
+    "persist": {
+      "default": true,
+      "configurable": false,
+      "description": "Errors are always persisted for debugging"
+    },
+    "stream": {
+      "default": true,
+      "event_type": "error",
+      "chunk_mode": "replace"
+    }
+  },
+
+  "style": {
+    "preset": "error",
+    "overridable": ["collapsible"]
+  },
+
+  "frontend": {
+    "default_template": "minimal",
+    "available_templates": ["minimal"],
+    "template_hints": {
+      "minimal": "Compact error marker with expandable traceback and diagnostic context"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "handler_name": "workspace_manager",
+  "provider_types": [
+    "workspace_manager"
+  ],
+  "entry_point": "handler.py",
+  "class_name": "WorkspaceManagerHandler",
+  "category": "context",
+  "required_extras": [
+    "db"
+  ],
+  "display_name": "Workspace Manager Handler",
+  "description": "AI workspace filter management",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "capabilities": {
+    "streaming": false
+  },
+  "dependencies": {
+    "packages": []
+  }
+}

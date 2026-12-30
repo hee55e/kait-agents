@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "connector_id": "trello",
+  "display_name": "Trello",
+  "description": "Trello 보드와 카드 활동을 자동화합니다.",
+  "icon_url": "https://cdn.worldvectorlogo.com/logos/trello.svg",
+  "auth_type": "oauth1_manual",
+  "authorization_url": "https://trello.com/1/OAuthAuthorizeToken",
+  "api_key_env": "TRELLO_API_KEY",
+  "app_name": "KAIT_CONNECTOR",
+  "connector_type": "oauth1",
+  "is_ready": false,
+  "_note": "OAuth1 핸들러 미구현"
+}

@@ -1,0 +1,8 @@
+{
+  "type_name": "orchestration_unit_of_work",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.orchestration_uow",
+  "target_symbol": "SQLAlchemyOrchestrationUnitOfWork",
+  "invoke": true
+}

@@ -1,0 +1,35 @@
+{
+    "type_name": "script_result",
+    "version": "1.0.0",
+    "category": "tool",
+    "description": "Result of a script execution (Python/Node.js etc)",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "output": {
+                "type": "string"
+            },
+            "stdout": {
+                "type": "string"
+            },
+            "stderr": {
+                "type": "string"
+            },
+            "exit_code": {
+                "type": "integer"
+            }
+        }
+    },
+    "behavior": {
+        "persist": {
+            "default": false
+        },
+        "stream": {
+            "default": true,
+            "chunk_mode": "append"
+        }
+    },
+    "style": {
+        "preset": "code_block"
+    }
+}

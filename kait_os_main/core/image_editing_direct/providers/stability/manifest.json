@@ -1,0 +1,54 @@
+{
+  "provider": "stability",
+  "display_name": "Stability AI",
+  "description": "Stability AI의 이미지 편집 API (Stable Diffusion 기반)",
+
+  "supported_operations": [
+    "inpaint",
+    "outpaint",
+    "remove_obj",
+    "remove_bg",
+    "img2img",
+    "upscale"
+  ],
+
+  "mask_format": "white_edit",
+
+  "constraints": {
+    "max_width": 1536,
+    "max_height": 1536,
+    "min_width": 64,
+    "min_height": 64,
+    "requires_square": false,
+    "size_multiple": 64
+  },
+
+  "api": {
+    "base_url": "https://api.stability.ai/v2beta",
+    "endpoints": {
+      "inpaint": "/stable-image/edit/inpaint",
+      "outpaint": "/stable-image/edit/outpaint",
+      "remove_bg": "/stable-image/edit/remove-background",
+      "upscale": "/stable-image/upscale/fast",
+      "img2img": "/stable-image/generate/sd3"
+    }
+  },
+
+  "entry_point": "provider.py",
+  "class_name": "StabilityProvider",
+  "api_key_env": "STABILITY_API_KEY",
+
+  "pricing": {
+    "inpaint": "$0.04/image",
+    "outpaint": "$0.04/image",
+    "remove_bg": "$0.04/image",
+    "upscale": "$0.02/image (fast)",
+    "img2img": "$0.065/image"
+  },
+
+  "notes": [
+    "Stable Diffusion 3 기반",
+    "mask_format은 white_edit (흰색 = 수정 영역)",
+    "이미지 크기는 64의 배수여야 함"
+  ]
+}

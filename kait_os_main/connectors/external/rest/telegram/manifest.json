@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "connector_id": "telegram",
+  "display_name": "Telegram",
+  "description": "Telegram Bot API를 사용해 메시지를 전송하고 업데이트를 조회합니다.",
+  "icon_url": "https://telegram.org/img/t_logo.png",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "TELEGRAM_BOT_TOKEN",
+  "connector_type": "rest",
+  "is_ready": true
+}

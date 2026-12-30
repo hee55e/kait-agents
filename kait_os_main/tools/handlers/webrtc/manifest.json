@@ -1,0 +1,26 @@
+{
+  "handler_name": "webrtc",
+  "provider_types": [
+    "webrtc"
+  ],
+  "entry_point": "webrtc_handler.py",
+  "class_name": "WebRTCHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "WebRTC Handler",
+  "description": "WebRTC peer-to-peer communication",
+  "version": "1.0.0",
+  "author": "KAIT",
+  "deprecated": true,
+  "deprecated_since": "2.0.0",
+  "deprecated_message": "No UTCP tools currently use this handler. Will be removed in v3.0 unless utilized.",
+  "capabilities": {
+    "streaming": true,
+    "bidirectional": true
+  },
+  "dependencies": {
+    "packages": [
+      "aiortc"
+    ]
+  }
+}

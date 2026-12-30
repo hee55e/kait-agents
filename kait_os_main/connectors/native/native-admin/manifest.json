@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "connector_id": "native-admin",
+  "display_name": "Admin Control",
+  "description": "Guarded runtime lifecycle control and backend log inspection for administrators",
+  "icon_url": "/connector-icons/native/native-admin.svg",
+  "auth_type": "none",
+  "connector_type": "native",
+  "metadata": {
+    "ui_group": "native",
+    "settings_panel": "admin",
+    "utcp_categories": [
+      "ai_os_runtime/admin"
+    ],
+    "utcp_tools": [
+      "admin"
+    ],
+    "capability_surface": {
+      "contract_version": 1,
+      "operating_pattern": "single_action_surface",
+      "summary": "Admin Control exposes one compact admin(action=...) tool for runtime lifecycle control and backend logs.",
+      "actions": [
+        {
+          "id": "admin",
+          "tool": "admin",
+          "label": "Admin",
+          "description": "Inspect bounded backend logs or manage guarded runtime lifecycle operations through one tool.",
+          "risk": "critical",
+          "presentation": "primary"
+        }
+      ],
+      "policy_surfaces": [
+        "admin.operator_authority",
+        "admin.runtime_control",
+
+        "admin.log_visibility",
+        "admin.emergency_stop_confirmation"
+      ]
+    }
+  }
+}

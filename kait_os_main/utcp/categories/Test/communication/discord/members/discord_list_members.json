@@ -1,0 +1,107 @@
+{
+  "name": "discord_list_members",
+  "display_name": "Discord - List Server Members",
+  "description": "Discord 서버의 멤버 목록을 조회합니다. 멤버 ID, 닉네임, 역할 등의 정보를 반환합니다. 최대 1000명까지 조회 가능합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "멤버 목록을 조회할 서버(길드) ID"
+      },
+      "limit": {
+        "type": "integer",
+        "description": "조회할 최대 멤버 수 (1~1000, 기본값: 100)",
+        "default": 100
+      },
+      "after": {
+        "type": "string",
+        "description": "이 user_id 이후의 멤버들을 조회 (페이지네이션용)"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "사용자 ID"
+            },
+            "username": {
+              "type": "string",
+              "description": "사용자명"
+            },
+            "global_name": {
+              "type": "string",
+              "description": "글로벌 표시 이름"
+            },
+            "avatar": {
+              "type": "string",
+              "description": "아바타 해시"
+            },
+            "bot": {
+              "type": "boolean",
+              "description": "봇 여부"
+            }
+          }
+        },
+        "nick": {
+          "type": "string",
+          "description": "서버 닉네임"
+        },
+        "roles": {
+          "type": "array",
+          "description": "멤버가 가진 역할 ID 목록"
+        },
+        "joined_at": {
+          "type": "string",
+          "description": "서버 가입 시간"
+        },
+        "premium_since": {
+          "type": "string",
+          "description": "부스트 시작 시간"
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/members?limit={limit}&after={after}",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "서버 멤버 100명 조회",
+        "input": {
+          "guild_id": "1234567890"
+        }
+      },
+      {
+        "description": "서버 멤버 50명 조회 (특정 ID 이후)",
+        "input": {
+          "guild_id": "1234567890",
+          "limit": 50,
+          "after": "9876543210"
+        }
+      }
+    ]
+  }
+}

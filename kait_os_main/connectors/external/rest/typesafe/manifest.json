@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "connector_id": "typesafe",
+  "display_name": "TypeSafe",
+  "description": "API key connection for the System One typed evaluation processor. Not an LLM chat or MCP connector.",
+  "auth_type": "token",
+  "auth_modes": [
+    "token"
+  ],
+  "token_env": "TYPESAFE_API_KEY",
+  "connector_type": "rest",
+  "is_ready": true,
+  "metadata": {
+    "auth_only": true,
+    "provider_identity": "typesafe",
+    "preferred_surface": "rest",
+    "token_label": "TypeSafe API Key",
+    "token_setup_guide_url": "https://docs.typesafe.ai/api",
+    "token_setup_instructions": "Create an API key in your TypeSafe account and save it here. System One uses this connection; never place keys in processor configuration.",
+    "official_url": "https://typesafe.ai",
+    "documentation_url": "https://docs.typesafe.ai/api",
+    "models_url": "https://api.typesafe.ai/v1/models",
+    "notes": "Stores credentials via the existing token connector flow. Connected means a credential was saved, not that an authenticated request succeeded. System One owns fixed-origin POST execution; no connector tools or background health probe are registered.",
+    "service_capabilities": [
+      "system_one"
+    ],
+    "integration_surfaces": [
+      {
+        "surface": "rest",
+        "role": "system_one_direct"
+      }
+    ]
+  }
+}

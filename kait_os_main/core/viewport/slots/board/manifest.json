@@ -1,0 +1,84 @@
+{
+  "slot_type": "board",
+  "title": "Native Board",
+  "icon": "LayoutDashboard",
+  "description": "Persistent Native Board document rendered through the shared Viewport runtime.",
+  "version": "0.1.0",
+  "entry_point": "session.py",
+  "class_name": "BoardViewportSession",
+  "capabilities": {
+    "singleton": false,
+    "closable": true,
+    "ai_controllable": true,
+    "requires_backend": true,
+    "supports_streaming": true,
+    "owner_scoped": true,
+    "readonly": true,
+    "multi_instance": true
+  },
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "board_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Canonical Board identity. Viewport metadata stores only this identity, never Board document state."
+      },
+      "create_if_missing": {
+        "type": "boolean",
+        "default": false
+      },
+      "initial_view": {
+        "type": "string",
+        "enum": ["overview", "storyboard", "flow", "execution"],
+        "default": "overview"
+      },
+      "initial_frame_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "readonly": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "stream_events": [
+    "board_state",
+    "board_delta",
+    "board_loading",
+    "board_error",
+    "board_snapshot_requested",
+    "board_focus_requested"
+  ],
+  "actions": {
+    "open_board": {
+      "description": "Load a Board by canonical board_id through BoardService."
+    },
+    "create_board": {
+      "description": "Create a Board through BoardService and open it in this viewport session."
+    },
+    "set_view": {
+      "description": "Persist the Board active perspective through a revision-guarded Board patch."
+    },
+    "select_frame": {
+      "description": "Persist the Board active Frame cursor through a revision-guarded Board patch."
+    },
+    "apply_patch": {
+      "description": "Forward an atomic revision-guarded patch to BoardService."
+    },
+    "checkpoint": {
+      "description": "Create a canonical Board checkpoint through BoardService."
+    },
+    "request_snapshot": {
+      "description": "Emit a renderer-owned snapshot request without creating Board state."
+    },
+    "focus_selection": {
+      "description": "Emit an ephemeral renderer focus request without creating Board state."
+    },
+    "refresh": {
+      "description": "Reload the canonical Board aggregate and current revision from BoardService."
+    }
+  },
+  "tools": []
+}

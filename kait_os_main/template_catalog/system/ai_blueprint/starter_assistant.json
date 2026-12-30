@@ -1,0 +1,223 @@
+{
+  "template_id": "system:ai_blueprint:starter_assistant",
+  "scope": "system",
+  "family": "ai_blueprint",
+  "name": "Assistant AI",
+  "slug": "starter_assistant",
+  "description": "A practical assistant for scheduling, messages, reminders, and routine coordination.",
+  "category": "ai_os.assistant",
+  "tags": [
+    "starter",
+    "assistant",
+    "operations"
+  ],
+  "status": "active",
+  "payload_schema_version": 2,
+  "payload": {
+    "snapshot_kind": "ai_full_state",
+    "snapshot_version": 1,
+    "onboarding_role": "assistant",
+    "summary": "Best when the user wants a lightweight operator that handles repeated personal or work tasks.",
+    "export_data": {
+      "export_version": "1.0",
+      "exported_at": "2026-04-28T00:00:00Z",
+      "ai_instance": {
+        "original_id": "ai_starter",
+        "name": "Assistant AI",
+        "description": "A practical assistant for scheduling, messages, reminders, and routine coordination.",
+        "tags": [
+          "starter",
+          "assistant",
+          "operations"
+        ],
+        "category": "ai_os.assistant",
+        "cognitive_pipeline": {
+          "nodes": {
+            "starter_processor": {
+              "type": "processor",
+              "label": "Assistant AI Primary Processor",
+              "processor_id": "processor_primary",
+              "processor_type": "llm",
+              "x": 120,
+              "y": 120,
+              "is_terminal": true
+            }
+          },
+          "edges": [],
+          "entry_node_id": "starter_processor"
+        }
+      },
+      "processors": [
+        {
+          "original_id": "processor_primary",
+          "name": "Assistant AI Primary Processor",
+          "description": "Primary LLM runtime shell for Assistant AI.",
+          "processor_type": "llm",
+          "config": {
+            "provider": "openai-codex",
+            "model": "gpt-5.3-codex-spark",
+            "auth_mode": "oauth",
+            "system_prompt": "You are a practical assistant. Keep tasks organized, ask for missing constraints, and turn requests into precise actions. Prefer simple checklists and clear confirmations.",
+            "enable_tool_recursion": true,
+            "max_iterations": 120,
+            "multimodal": true,
+            "tools": [
+              "calendar_list_events",
+              "calendar_create_event",
+              "mail_search_threads",
+              "mail_draft_create",
+              "reminder_schedule",
+              "corpus"
+            ]
+          },
+          "perception_config": {
+            "filter_configs": {
+              "chat_history": {
+                "history_limit": 30
+              },
+              "corpus": {
+                "include_active": true
+              }
+            }
+          },
+          "perception_pipeline": [
+            "filter_ai_profile",
+            "filter_corpus",
+            "filter_system_prompt",
+            "filter_chat_history",
+            "filter_user_prompt"
+          ],
+          "allowed_tools": [
+            "calendar_list_events",
+            "calendar_create_event",
+            "mail_search_threads",
+            "mail_draft_create",
+            "reminder_schedule",
+            "corpus"
+          ],
+          "exclude_from_final_context": false,
+          "category": "ai_os.assistant"
+        }
+      ],
+      "filters": [
+        {
+          "original_id": "filter_ai_profile",
+          "name": "AI Profile Filter",
+          "description": "AI identity, role, and profile context.",
+          "filter_type": "ai_profile",
+          "config": {}
+        },
+        {
+          "original_id": "filter_corpus",
+          "name": "Corpus Filter",
+          "description": "Activated memory and knowledge context.",
+          "filter_type": "corpus",
+          "config": {}
+        },
+        {
+          "original_id": "filter_system_prompt",
+          "name": "System Prompt Filter",
+          "description": "Processor-owned operating instructions.",
+          "filter_type": "system_prompt",
+          "config": {}
+        },
+        {
+          "original_id": "filter_chat_history",
+          "name": "Chat History Filter",
+          "description": "Recent conversation continuity.",
+          "filter_type": "chat_history",
+          "config": {}
+        },
+        {
+          "original_id": "filter_user_prompt",
+          "name": "User Prompt Filter",
+          "description": "The current user request.",
+          "filter_type": "user_prompt",
+          "config": {}
+        }
+      ],
+      "tools": [
+        {
+          "tool_name": "calendar_list_events",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "calendar_create_event",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "mail_search_threads",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "mail_draft_create",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "reminder_schedule",
+          "is_user_tool": false
+        },
+        {
+          "tool_name": "corpus",
+          "is_user_tool": false
+        }
+      ],
+      "corpus_imprints": [
+        {
+          "original_id": "imprint_operating_note",
+          "original_processor_id": "processor_primary",
+          "imprint_type": "knowledge",
+          "name": "Assistant AI Operating Note",
+          "content": "Use this AI for routine coordination. It should keep track of obligations, draft concise messages, and protect the user from repeated setup work.",
+          "imprint_metadata": {
+            "source": "starter_onboarding",
+            "template_slug": "starter_assistant"
+          },
+          "context_projection": "content",
+          "node_type": "concept",
+          "visual_x": 80,
+          "visual_y": 80,
+          "embed_enabled": true,
+          "embed_inherited": true
+        }
+      ],
+      "corpus_edges": [],
+      "metadata": {
+        "source_system": "KAIT",
+        "source_version": "onboarding-starter-v1",
+        "required_processor_types": [
+          "llm"
+        ],
+        "required_filter_types": [
+          "ai_profile",
+          "corpus",
+          "system_prompt",
+          "chat_history",
+          "user_prompt"
+        ],
+        "required_tools": [
+          "calendar_list_events",
+          "calendar_create_event",
+          "mail_search_threads",
+          "mail_draft_create",
+          "reminder_schedule",
+          "corpus"
+        ],
+        "corpus_imprint_count": 1,
+        "corpus_edge_count": 0
+      }
+    }
+  },
+  "source": {
+    "kind": "system_manifest",
+    "ref": "template_catalog/system/ai_blueprint/starter_assistant.json"
+  },
+  "materialization": {
+    "applies_to": [
+      "ai_instance"
+    ],
+    "mode": "instantiate"
+  },
+  "created_at": null,
+  "updated_at": null
+}

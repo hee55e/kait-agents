@@ -1,0 +1,175 @@
+{
+  "name": "filesystem",
+  "display_name": "Filesystem",
+  "description": "Filesystem tools for discovery, reading, writing, editing, moving, copying, deleting, creating folders, and checking file or directory metadata. Includes `discovery(action=...)` and `file_ops(action=...)` as unified entry points while keeping granular tools available.",
+  "icon": "🗂️",
+  "order": 30,
+  "profiles": {
+    "agent_minimal": {
+      "description": "The minimum 14 tools needed for a real agent work loop (explore → modify → verify → rollback)",
+      "tools": [
+        "list_directory",
+        "discovery",
+        "glob",
+        "read_file",
+        "file_ops",
+        "read_multiple_files",
+        "grep",
+        "edit_file",
+        "write_file",
+        "create_directory",
+        "move_file",
+        "copy_file",
+        "validate_syntax",
+        "patch_tx"
+      ]
+    },
+    "agent_extended": {
+      "description": "agent_minimal plus analysis, reporting, media, and large-scale refactoring tools",
+      "tools": [
+        "list_directory",
+        "discovery",
+        "glob",
+        "read_file",
+        "file_ops",
+        "read_multiple_files",
+        "grep",
+        "edit_file",
+        "write_file",
+        "create_directory",
+        "move_file",
+        "validate_syntax",
+        "patch_tx",
+        "directory_tree",
+        "search_files",
+        "get_file_info",
+        "generate_repo_map",
+        "copy_file",
+        "delete_file",
+        "export_attachment_to_workspace",
+        "read_media_file",
+        "view_file_outline",
+        "view_code_item",
+        "bulk_edit_files",
+        "workspace_snapshot"
+      ]
+    }
+  },
+  "tool_tiers": {
+    "list_directory": "core",
+    "discovery": "core",
+    "glob": "core",
+    "read_file": "core",
+    "file_ops": "core",
+    "read_multiple_files": "core",
+    "grep": "core",
+    "edit_file": "core",
+    "write_file": "core",
+    "create_directory": "core",
+    "move_file": "core",
+    "copy_file": "core",
+    "validate_syntax": "core",
+    "patch_tx": "core",
+    "directory_tree": "advanced",
+    "search_files": "advanced",
+    "get_file_info": "advanced",
+    "generate_repo_map": "advanced",
+    "delete_file": "advanced",
+    "export_attachment_to_workspace": "advanced",
+    "read_media_file": "advanced",
+    "view_file_outline": "advanced",
+    "view_code_item": "advanced",
+    "bulk_edit_files": "advanced",
+    "workspace_snapshot": "advanced"
+  },
+  "groups": {
+    "core": {
+      "description": "Focused on exploration, reading, and precise edits"
+    },
+    "sub": {
+      "description": "Analysis, media, and extension management"
+    }
+  },
+  "routing_matrix": {
+    "preflight_acl": [
+      "discovery"
+    ],
+    "structure_scan": [
+      "discovery",
+      "directory_tree",
+      "list_directory",
+      "glob"
+    ],
+    "content_discovery": [
+      "discovery",
+      "grep",
+      "search_files",
+      "generate_repo_map",
+      "view_file_outline"
+    ],
+    "read_phase": [
+      "file_ops",
+      "read_file",
+      "read_multiple_files",
+      "view_code_item",
+      "get_file_info"
+    ],
+    "mutate_phase": [
+      "file_ops",
+      "edit_file",
+      "write_file",
+      "move_file",
+      "create_directory",
+      "copy_file",
+      "delete_file",
+      "bulk_edit_files",
+      "patch_tx"
+    ],
+    "verify_and_recover": [
+      "validate_syntax",
+      "workspace_snapshot"
+    ],
+    "media_and_attachment": [
+      "read_media_file",
+      "export_attachment_to_workspace"
+    ]
+  },
+  "workflow_playbooks": {
+    "safe_refactor": [
+      "discovery",
+      "directory_tree",
+      "grep",
+      "read_file",
+      "file_ops",
+      "workspace_snapshot",
+      "edit_file",
+      "validate_syntax"
+    ],
+    "bulk_rename_or_rewrite": [
+      "discovery",
+      "search_files",
+      "workspace_snapshot",
+      "bulk_edit_files",
+      "patch_tx",
+      "validate_syntax"
+    ],
+    "new_file_bootstrap": [
+      "discovery",
+      "create_directory",
+      "file_ops",
+      "write_file",
+      "validate_syntax"
+    ]
+  },
+  "anti_patterns": [
+    "read_before_write_missing",
+    "write_file_for_small_patch",
+    "bulk_edit_without_snapshot",
+    "delete_without_recovery_plan",
+    "grep_result_edit_without_read_context"
+  ],
+  "description_contract": {
+    "template": "What it does + when to use + tool pairing/boundary in one compact sentence.",
+    "goal": "Minimize selection ambiguity for AI while keeping prompt context small."
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="native-assets-title native-assets-desc">
+  <title id="native-assets-title">Assets</title>
+  <desc id="native-assets-desc">Stacked media cards with an ingest badge on an orange app tile.</desc>
+  <defs>
+    <linearGradient id="native-assets-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9AE3F"/>
+      <stop offset="1" stop-color="#EE8410"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="64" fill="url(#native-assets-bg)"/>
+  <g transform="translate(128 128) scale(.78) translate(-128 -128)">
+    <rect x="68" y="40" width="140" height="100" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="10"/>
+    <rect x="36" y="72" width="156" height="120" rx="20" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-width="14"/>
+    <circle cx="78" cy="112" r="13" fill="#FFFFFF"/>
+    <path d="M58 168l36-42 26 28 16-18 34 38" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="196" cy="188" r="30" fill="#FFFFFF"/>
+    <path d="M196 174v28M182 188h28" stroke="#EE8410" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</svg>

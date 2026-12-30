@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" fill="none">
+  <defs>
+    <radialGradient id="topology-core" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 332) rotate(90) scale(132 132)">
+      <stop offset="0" stop-color="#f8fbff" stop-opacity=".98"/>
+      <stop offset=".26" stop-color="#dce9ff" stop-opacity=".72"/>
+      <stop offset=".62" stop-color="#7bb2ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7bb2ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="topology-halo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 332) rotate(90) scale(228 228)">
+      <stop offset="0" stop-color="#a8cbff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#a8cbff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topology-edge" x1="152" y1="100" x2="580" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dce8ff" stop-opacity=".06"/>
+      <stop offset=".48" stop-color="#f4f8ff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#dce8ff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="topology-ring" x1="170" y1="180" x2="548" y2="486" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eff6ff" stop-opacity=".28"/>
+      <stop offset=".46" stop-color="#9ec5ff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#eff6ff" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="topology-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="topology-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+
+    <path id="packet-orbit-a" d="M185 337c0-86.1 78.3-155.8 175-155.8S535 250.9 535 337s-78.3 155.8-175 155.8S185 423.1 185 337Z"/>
+    <path id="packet-orbit-b" d="M250 210c58-20.2 137.1-21.7 205.1 10.8 68 32.6 111.2 92.8 116.4 152.7"/>
+    <path id="packet-orbit-c" d="M156 410c46.5-5.1 96.3-20.7 143.2-52.7C383.6 300 438.8 239 458 170"/>
+
+    <style>
+      .ring-a { animation: spin-a 24s linear infinite; transform-origin: 360px 337px; }
+      .ring-b { animation: spin-b 18s linear infinite; transform-origin: 360px 337px; }
+      .ring-c { animation: breathe 8.8s ease-in-out infinite; transform-origin: 360px 332px; }
+      .beam { stroke-dasharray: 7 16; animation: sweep 12s linear infinite; }
+      .beam-2 { animation-duration: 15s; animation-direction: reverse; }
+      .beam-3 { animation-duration: 13s; }
+      .node { animation: pulse 4.8s ease-in-out infinite; transform-origin: center; }
+      .node-b { animation-delay: .7s; }
+      .node-c { animation-delay: 1.3s; }
+      .node-d { animation-delay: 1.9s; }
+      .scan { animation: scan 10s ease-in-out infinite; }
+      .core-shell { animation: breathe 7.2s ease-in-out infinite; transform-origin: 360px 332px; }
+
+      @keyframes spin-a {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes spin-b {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(-360deg); }
+      }
+
+      @keyframes breathe {
+        0%, 100% { transform: scale(.985); opacity: .78; }
+        50% { transform: scale(1.03); opacity: 1; }
+      }
+
+      @keyframes sweep {
+        from { stroke-dashoffset: 0; opacity: .2; }
+        45% { opacity: .65; }
+        to { stroke-dashoffset: -92; opacity: .2; }
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: .62; transform: scale(.94); }
+        50% { opacity: 1; transform: scale(1.22); }
+      }
+
+      @keyframes scan {
+        0%, 100% { transform: translateY(-18px); opacity: .15; }
+        50% { transform: translateY(18px); opacity: .4; }
+      }
+    </style>
+  </defs>
+
+  <rect width="720" height="720" fill="transparent"/>
+  <g opacity=".92">
+    <ellipse cx="360" cy="332" rx="248" ry="118" fill="url(#topology-halo)"/>
+    <ellipse cx="360" cy="332" rx="182" ry="86" fill="url(#topology-core)" opacity=".18" class="core-shell"/>
+
+    <g filter="url(#topology-soft)">
+      <ellipse cx="360" cy="332" rx="238" ry="104" stroke="url(#topology-ring)" stroke-width="1.2" class="ring-a"/>
+      <ellipse cx="360" cy="332" rx="170" ry="168" stroke="#f1f7ff" stroke-opacity=".12" stroke-width="1.1" stroke-dasharray="10 16" class="ring-b"/>
+      <ellipse cx="360" cy="332" rx="118" ry="110" stroke="#f1f7ff" stroke-opacity=".14" stroke-width="1.3" class="ring-c"/>
+    </g>
+
+    <g stroke="url(#topology-edge)" stroke-linecap="round">
+      <path d="M360 122 214 430" class="beam" />
+      <path d="M360 122 506 430" class="beam beam-2" />
+      <path d="M214 430 506 430" class="beam beam-3" />
+      <path d="M160 228 360 122 560 228" stroke-opacity=".18" />
+      <path d="M160 484 360 542 560 484" stroke-opacity=".14" />
+      <path d="M214 430 160 484" stroke-opacity=".18" />
+      <path d="M506 430 560 484" stroke-opacity=".18" />
+    </g>
+
+    <g filter="url(#topology-glow)">
+      <circle cx="360" cy="122" r="6" fill="#f6fbff" class="node"/>
+      <circle cx="214" cy="430" r="5" fill="#edf5ff" class="node node-b"/>
+      <circle cx="506" cy="430" r="5" fill="#edf5ff" class="node node-c"/>
+      <circle cx="160" cy="228" r="3.2" fill="#d3e4ff" fill-opacity=".74" class="node node-d"/>
+      <circle cx="560" cy="228" r="3.2" fill="#d3e4ff" fill-opacity=".74" class="node"/>
+      <circle cx="160" cy="484" r="3.2" fill="#d3e4ff" fill-opacity=".58" class="node node-b"/>
+      <circle cx="560" cy="484" r="3.2" fill="#d3e4ff" fill-opacity=".58" class="node node-c"/>
+      <circle cx="360" cy="332" r="42" fill="url(#topology-core)" class="core-shell"/>
+      <circle cx="360" cy="332" r="16" fill="#f8fbff"/>
+    </g>
+
+    <g class="scan">
+      <path d="M188 332c48 22 109 34 172 34 63.8 0 124.3-12.5 172-34" stroke="#7bb2ff" stroke-opacity=".26" stroke-width="1.2"/>
+    </g>
+
+    <g filter="url(#topology-glow)">
+      <circle r="4.4" fill="#f7fbff">
+        <animateMotion dur="7.2s" repeatCount="indefinite" rotate="auto">
+          <mpath href="#packet-orbit-a"/>
+        </animateMotion>
+      </circle>
+      <circle r="3.2" fill="#7bb2ff" fill-opacity=".92">
+        <animateMotion dur="8.8s" repeatCount="indefinite" rotate="auto">
+          <mpath href="#packet-orbit-b"/>
+        </animateMotion>
+      </circle>
+      <circle r="2.8" fill="#dce9ff" fill-opacity=".88">
+        <animateMotion dur="6.6s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1">
+          <mpath href="#packet-orbit-c"/>
+        </animateMotion>
+      </circle>
+    </g>
+  </g>
+</svg>

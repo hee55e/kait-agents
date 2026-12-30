@@ -1,0 +1,220 @@
+{
+  "name": "corpus_bulk",
+  "display_name": "Corpus Bulk",
+  "description": "[Caution] Provide only corpus_bulk-specific parameters. Executes corpus batch operations in one request. Use one top-level op: context_projection|delete|move.",
+  "version": "1.1.0",
+  "category": "ai_builder/corpus_manager",
+  "tags": [
+    "corpus",
+    "bulk",
+    "batch",
+    "context_projection",
+    "delete",
+    "move"
+  ],
+  "icon_url": "/tool-icons/corpus/list.svg",
+  "tool_provider": {
+    "provider_type": "corpus_manager",
+    "handler": "corpus_manager"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "Optional value. Omitting it is recommended."
+      },
+      "op": {
+        "type": "string",
+        "enum": [
+          "context_projection",
+          "delete",
+          "move"
+        ]
+      },
+      "items": {
+        "type": "array",
+        "description": "Array of work items. Each item is an object and should include only the fields appropriate for the top-level op. Item-level op/action values are unnecessary.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Target VFS path (required)"
+            },
+            "new_path": {
+              "type": "string",
+              "description": "Destination path when op=move"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Per-item reason (takes precedence over top-level reason)"
+            },
+            "expected_version": {
+              "type": "string",
+              "description": "Version hash for optimistic locking (optional)"
+            },
+            "dry_run": {
+              "type": "boolean",
+              "description": "Per-item dry_run override"
+            },
+            "context_projection": {
+              "type": "string",
+              "enum": [
+                "content",
+                "index",
+                "none"
+              ],
+              "description": "Per-item projection when op=context_projection (takes precedence over top-level context_projection)"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      "dry_run": {
+        "type": "boolean",
+        "default": false
+      },
+      "continue_on_error": {
+        "type": "boolean",
+        "default": true
+      },
+      "reason": {
+        "type": "string",
+        "description": "Shared reason for the batch operation"
+      },
+      "context_projection": {
+        "type": "string",
+        "enum": [
+          "content",
+          "index",
+          "none"
+        ],
+        "description": "Shared default projection when op=context_projection"
+      }
+    },
+    "required": [
+      "op",
+      "items"
+    ]
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "bulk"
+        ]
+      },
+      "open": {
+        "type": "object",
+        "description": "Viewport open hint. slot=corpus, state(view_mode, processor_id, focus_path)"
+      },
+      "op": {
+        "type": "string",
+        "enum": [
+          "context_projection",
+          "delete",
+          "move"
+        ]
+      },
+      "dry_run": {
+        "type": "boolean"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "success_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "failed_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "success": {
+              "type": "boolean"
+            },
+            "result": {
+              "type": "object"
+            },
+            "error": {
+              "type": "object"
+            },
+            "error_code": {
+              "type": "string"
+            },
+            "error_message": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "error": {
+        "type": "object",
+        "description": "Canonical public tool error object on failure. This is the sole public owner for error code, message, hint, type, retryability, and details.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Structured error code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Compact retry guidance when the next action is obvious."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional error category."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "True when retry may succeed without changing request semantics."
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Suggested retry delay in milliseconds when applicable."
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "Structured error details. Omitted when no detail is available."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  }
+}

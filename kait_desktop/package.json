@@ -1,0 +1,166 @@
+{
+  "name": "kait-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KAIT Desktop (Tray) - wraps the local KAIT engine and hosts kait_studio in a window.",
+  "main": "dist-app/main.js",
+  "scripts": {
+    "build:ts:app": "tsc -p tsconfig.json",
+    "build:ts:scripts": "tsc -p tsconfig.scripts.json",
+    "build:ts": "npm run build:ts:app && npm run build:ts:scripts",
+    "start": "npm run build:ts && electron .",
+    "dev": "npm run build:ts && cross-env KAIT_DEV_MODE=true electron . --dev",
+    "build:win": "npm run build:ts && node dist-app/scripts/generate-icons.js && electron-builder --win --x64",
+    "generate-icons": "npm run build:ts:scripts && node dist-app/scripts/generate-icons.js",
+    "register:files:dev": "npm run build:ts && node dist-app/scripts/generate-icons.js && node dist-app/scripts/windows-file-associations.js register-dev",
+    "unregister:files:dev": "node dist-app/scripts/windows-file-associations.js unregister-dev",
+    "memory:budget": "npm run build:ts:scripts && node dist-app/scripts/memory-budget.js",
+    "render:page-book": "npm run build:ts:scripts && node dist-app/scripts/run-page-book-renderer.js"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "cross-env": "^7.0.3",
+    "electron": "44.4.3",
+    "electron-builder": "^25.0.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3"
+  },
+  "build": {
+    "appId": "com.kait.desktop",
+    "productName": "KAIT",
+    "afterPack": "dist-app/scripts/windows-file-associations.js",
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://REPLACE-ME.example.com/kait/updates",
+        "channel": "latest"
+      }
+    ],
+    "icon": "assets/icon-256.png",
+    "files": [
+      "dist-app/main.js",
+      "dist-app/preload.js",
+      "dist-app/browser/**/*.js",
+      "dist-app/desktop/**/*.js",
+      "dist-app/scripts/render-page-book.js",
+      "dist-app/scripts/run-page-book-renderer.js",
+      "!dist-app/**/*.test.js",
+      "!dist-app/**/*-test.js",
+      "assets/file-associations.json",
+      "assets/icon-128.png",
+      "assets/icon-16.png",
+      "assets/icon-256.png",
+      "assets/icon-32.png",
+      "assets/icon-48.png",
+      "assets/icon-512.png",
+      "assets/icon-64.png",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "assets/icon.svg",
+      "assets/tray-16.png",
+      "assets/tray-16@2x.png",
+      "assets/tray-22.png",
+      "assets/tray-22@2x.png",
+      "assets/tray-24.png",
+      "assets/tray-24@2x.png",
+      "assets/tray.png",
+      "assets/vendor/twp/checkedLastError.js",
+      "assets/vendor/twp/config.js",
+      "assets/vendor/twp/languages.js",
+      "assets/vendor/twp/LICENSE",
+      "assets/vendor/twp/pageTranslator.js",
+      "assets/vendor/twp/README.upstream.md",
+      "assets/vendor/twp/SHA256SUMS.tsv",
+      "assets/vendor/twp/translationCache.js",
+      "assets/vendor/twp/translationService.js"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/tray.png",
+        "to": "assets/tray.png"
+      },
+      {
+        "from": "assets/icon-256.png",
+        "to": "assets/icon-256.png"
+      },
+      {
+        "from": "assets/icon.svg",
+        "to": "assets/icon.svg"
+      },
+      {
+        "from": "../dist/kait_engine.exe",
+        "to": "engine/kait_engine.exe"
+      },
+      {
+        "from": "../kait_browser_extension",
+        "to": "kait_browser_extension",
+        "filter": [
+          "_locales/en/messages.json",
+          "_locales/ko/messages.json",
+          "icons/icon128.png",
+          "icons/icon16.png",
+          "icons/icon32.png",
+          "icons/icon48.png",
+          "manifest.json",
+          "src/agent_group.js",
+          "src/background.js",
+          "src/browser_brand.js",
+          "src/capabilities.js",
+          "src/connect_params.js",
+          "src/connector.js",
+          "src/connector_crypto.js",
+          "src/connector_protocol.js",
+          "src/protocol.js",
+          "src/relay_session.js",
+          "src/tab_rules.js",
+          "src/trust_store.js",
+          "ui/connect.html",
+          "ui/connect.js",
+          "ui/i18n.js",
+          "ui/popup.html",
+          "ui/popup.js",
+          "ui/styles.css"
+        ]
+      },
+      {
+        "from": "../kait_rust_tools/target/release/kait-browser-host.exe",
+        "to": "browser_connector_host/kait-browser-host.exe"
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "assets/icon-256.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "icon": "assets/icon-512.png"
+    },
+    "linux": {
+      "icon": "assets/icon-256.png"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "nsis": {
+      "include": "dist-app/installer-open-with.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.14.1",
+    "cross-fetch": "^4.1.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-chrome-web-store": "^0.13.0",
+    "electron-updater": "^6.8.9",
+    "fake-indexeddb": "^6.2.5",
+    "semver": "6.3.1",
+    "xhr2": "^0.2.1"
+  },
+  "overrides": {
+    "js-yaml": "4.3.1"
+  }
+}

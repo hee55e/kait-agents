@@ -1,0 +1,100 @@
+{
+  "name": "perceive_multimodal",
+  "display_name": "Perceive Multimodal",
+  "description": "Compatibility wrapper over assets(action='perceive'). User-message attachments are normally already provided through the model's built-in multimodal input path. In most cases you do not need this tool for images, audio, or video attached to the user's message. Use this tool mainly for media that is not already attached in the current turn, such as local files, runtime /files URLs, web URLs, or data URLs.",
+  "version": "1.0.0",
+  "category": "sensory",
+  "tags": [
+    "multimodal",
+    "image",
+    "audio",
+    "video",
+    "perception",
+    "compatibility",
+    "deprecated"
+  ],
+  "icon_url": "/tool-icons/filesystem/media.svg",
+  "metadata": {
+    "output_type": "default",
+    "deprecated": true,
+    "replacement_tool": "assets",
+    "replacement_action": "perceive"
+  },
+  "tool_provider": {
+    "provider_type": "native",
+    "module": "tools.handlers.sensory",
+    "function": "perceive_multimodal"
+  },
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "targets": {
+        "type": "array",
+        "description": "Media targets to perceive.",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Absolute local path, runtime /files URL, web URL, or data URL. Prefer this for external or indirect media sources. Do not use it for normal user-message attachments unless there is a specific reason to inspect a separate source."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "image",
+                "audio",
+                "video",
+                "auto"
+              ],
+              "default": "auto",
+              "description": "Media type hint. auto infers from MIME/extension."
+            }
+          },
+          "required": [
+            "source"
+          ]
+        }
+      }
+    },
+    "required": [
+      "targets"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "description": "Direct multimodal content parts only (zero-noise output).",
+    "items": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "examples": [
+    {
+      "name": "Perceive local image",
+      "input": {
+        "targets": [
+          {
+            "source": "workspace/image.png",
+            "type": "image"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Perceive mixed web media",
+      "input": {
+        "targets": [
+          {
+            "source": "https://example.com/photo.jpg",
+            "type": "auto"
+          },
+          {
+            "source": "https://example.com/audio.mp3",
+            "type": "audio"
+          }
+        ]
+      }
+    }
+  ]
+}

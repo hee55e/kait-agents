@@ -1,0 +1,56 @@
+{
+  "provider": "openai_realtime",
+  "aliases": ["openai-realtime"],
+  "entry_point": "provider.py",
+  "class_name": "OpenAIRealtimeProvider",
+  "display_name": "OpenAI Realtime API",
+  "version": "1.0.0",
+  "description": "Provider-native realtime voice session transport for OpenAI Realtime API over WebSocket.",
+  "oauth_provider": "openai",
+  "icon": "audio-lines",
+  "color": "#10A37F",
+  "supported_models": [
+    {
+      "id": "gpt-realtime",
+      "display_name": "GPT Realtime",
+      "supports": [
+        "audio_input",
+        "audio_output",
+        "input_transcription",
+        "turn_detection",
+        "interruptions"
+      ]
+    }
+  ],
+  "config_options": [
+    {
+      "key": "model",
+      "type": "text",
+      "label": "Model",
+      "default": "gpt-realtime"
+    },
+    {
+      "key": "voice",
+      "type": "text",
+      "label": "Voice",
+      "default": "alloy"
+    },
+    {
+      "key": "websocket_url",
+      "type": "text",
+      "label": "WebSocket URL",
+      "default": "wss://api.openai.com/v1/realtime"
+    }
+  ],
+  "presets": [
+    {
+      "id": "openai-realtime-default",
+      "label": "OpenAI Realtime Default",
+      "config": {
+        "model": "gpt-realtime",
+        "voice": "alloy",
+        "api_key_env": "OPENAI_API_KEY"
+      }
+    }
+  ]
+}

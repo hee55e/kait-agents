@@ -1,0 +1,7 @@
+{
+  "type_name": "execution_history_journal_recovery",
+  "entry_point": "provider.py",
+  "class_name": "ImportSymbolProvider",
+  "target_module": "kait_os_main.services.execution.journal_recovery",
+  "target_symbol": "augment_session_history_with_journal_recovery"
+}

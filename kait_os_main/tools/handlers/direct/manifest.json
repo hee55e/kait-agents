@@ -1,0 +1,12 @@
+{
+  "handler_name": "direct",
+  "provider_types": ["direct"],
+  "entry_point": "handler.py",
+  "class_name": "DirectHandler",
+  "category": "simple",
+  "required_extras": [],
+  "display_name": "Direct Provider Handler",
+  "description": "Execute Direct providers via UTCP (manifest-driven).",
+  "version": "1.0.0",
+  "author": "KAIT"
+}

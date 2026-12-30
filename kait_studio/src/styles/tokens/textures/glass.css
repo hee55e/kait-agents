@@ -1,0 +1,18 @@
+/* ========================================
+   Texture Entry: Glass
+   ========================================
+   Role:
+   - keep the stable import path used by textures/index.css
+   - compose the glass texture implementation from responsibility-based partials
+
+   If you need to change the glass appearance, edit ./glass/*.css.
+   If a rule is shared across textures, move it out of this entry tree.
+*/
+
+@import "./glass/00-tokens.css";
+@import "./glass/10-shell-and-panels.css";
+@import "./glass/20-canvas-and-controls.css";
+@import "./glass/30-backdrop-effects.css";
+@import "./glass/40-light-theme.css";
+@import "./glass/50-accessibility.css";
+@import "./glass/60-responsive.css";

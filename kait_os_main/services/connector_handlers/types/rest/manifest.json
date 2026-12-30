@@ -1,0 +1,7 @@
+{
+  "connector_type": "rest",
+  "entry_point": "kait_os_main.services.connector_handlers.rest_handler",
+  "class_name": "RESTConnectorHandler",
+  "display_name": "REST Connector",
+  "description": "REST 기반 커넥터 핸들러"
+}

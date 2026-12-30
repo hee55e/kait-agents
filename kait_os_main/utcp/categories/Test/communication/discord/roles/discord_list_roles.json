@@ -1,0 +1,81 @@
+{
+  "name": "discord_list_roles",
+  "display_name": "Discord - List Server Roles",
+  "description": "Discord 서버의 모든 역할 목록을 조회합니다. 역할 ID, 이름, 색상, 권한, 위치(순위) 등의 정보를 반환합니다. 역할 부여/제거 시 role_id 확인에 유용합니다.",
+  "category": "communication",
+  "env_keys": [
+    "DISCORD_TOKEN"
+  ],
+  "version": "1.0.0",
+  "icon_url": "/tool-icons/external/discord.svg",
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "type": "string",
+        "description": "역할 목록을 조회할 서버(길드) ID"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "outputs": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "역할 ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "역할 이름"
+        },
+        "color": {
+          "type": "integer",
+          "description": "역할 색상 (10진수)"
+        },
+        "hoist": {
+          "type": "boolean",
+          "description": "멤버 목록에서 별도 표시 여부"
+        },
+        "position": {
+          "type": "integer",
+          "description": "역할 순위 (높을수록 권한 높음)"
+        },
+        "permissions": {
+          "type": "string",
+          "description": "권한 비트마스크"
+        },
+        "managed": {
+          "type": "boolean",
+          "description": "봇/연동에 의해 관리되는 역할 여부"
+        },
+        "mentionable": {
+          "type": "boolean",
+          "description": "멘션 가능 여부"
+        }
+      }
+    }
+  },
+  "tool_provider": {
+    "provider_type": "http",
+    "url_template": "https://discord.com/api/v10/guilds/{guild_id}/roles",
+    "http_method": "GET",
+    "headers": {
+      "Authorization": "Bot ${env.DISCORD_TOKEN}"
+    }
+  },
+  "metadata": {
+    "examples": [
+      {
+        "description": "서버의 모든 역할 조회",
+        "input": {
+          "guild_id": "1234567890"
+        }
+      }
+    ]
+  }
+}

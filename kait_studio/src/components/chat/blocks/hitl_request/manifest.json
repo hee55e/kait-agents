@@ -1,0 +1,26 @@
+{
+  "type": "hitl_request",
+  "label": "HITL Request",
+  "category": "ui",
+
+  "templates": {
+    "inline": {
+      "label": "Inline",
+      "description": "Inline approval card in chat (Recursion-Level)",
+      "component": "./InlineStyle.tsx",
+      "default": true,
+      "features": ["approval_buttons", "risk_indicator", "expandable_args"]
+    },
+    "modal": {
+      "label": "Modal",
+      "description": "Full-screen modal for complex decisions (Graph-Level)",
+      "component": "./InlineStyle.tsx",
+      "features": ["approval_buttons", "risk_indicator", "expandable_args"]
+    }
+  },
+
+  "props": {
+    "required": ["block"],
+    "optional": ["onApprove", "onReject", "onInlineHitlDecision"]
+  }
+}
