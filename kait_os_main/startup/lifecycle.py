@@ -733,6 +733,205 @@ async def _cancel_execution_startup_recovery_task(app: FastAPI, logger) -> None:
         logger.error("Post-ready execution startup recovery task failed during shutdown: %s", exc)
 
 
+async def _cancel_execution_lease_tail_task(app: FastAPI, logger) -> None:
+    task = getattr(app.state, "execution_lease_tail_task", None)
+    if task is None:
+        return
+    if not task.done():
+        task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        logger.info("Post-ready expired-lease tail re-scan task cancelled")
+    except Exception as exc:
+        logger.error("Post-ready expired-lease tail re-scan task failed during shutdown: %s", exc)
+
+
+EXPIRED_LEASE_TAIL_DEFAULT_MAX_WAIT_SECONDS = 180.0
+EXPIRED_LEASE_TAIL_DEFAULT_POLL_SECONDS = 1.0
+EXPIRED_LEASE_TAIL_DEFAULT_MAX_ROUNDS = 4
+
+
+def _expired_lease_tail_enabled() -> bool:
+    from kait_os_main.core.common.env_flags import is_truthy_env_var
+
+    return is_truthy_env_var("KAIT_EXPIRED_LEASE_TAIL_RESCAN_ENABLED", default="true")
+
+
+def _expired_lease_tail_local_backend_owned() -> bool:
+    """Only the in-process (client_local) backend lacks the ARQ minutely cron."""
+
+    from kait_os_main.core.common.enums import ExecutionBackend
+    from kait_os_main.core.execution.backend_resolver import resolve_execution_backend
+
+    return resolve_execution_backend() == ExecutionBackend.LOCAL
+
+
+def _as_aware_utc(value):
+    from datetime import UTC
+
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
+async def _pending_foreign_lease_deadline(session_factory=None) -> tuple[int, Any]:
+    """Return (candidate_count, earliest lease expiry) for foreign RUNNING rows."""
+
+    from kait_os_main.services.execution import execution_recovery
+    from kait_os_main.services.execution.process_identity import build_execution_process_identity
+
+    if session_factory is None:
+        from kait_os_main.db_models.database import AsyncSessionLocal
+
+        session_factory = AsyncSessionLocal
+    identity = build_execution_process_identity(component="startup-recovery:api")
+    async with session_factory() as db:
+        rows = await execution_recovery.list_foreign_running_lease_candidates(
+            db,
+            process_generation=identity.process_generation,
+            limit=100,
+        )
+    expiries = [_as_aware_utc(getattr(row, "lease_expires_at", None)) for row in rows]
+    expiries = [expiry for expiry in expiries if expiry is not None]
+    # A long or renewed lease must not hide a shorter one inside the window.
+    return len(rows), (min(expiries) if expiries else None)
+
+
+async def _run_expired_lease_tail_rescan(
+    app: FastAPI,
+    logger,
+    *,
+    startup_task=None,
+    session_factory=None,
+    enqueue_execution=None,
+) -> None:
+    """Bounded post-ready re-scan for predecessor leases still live at boot.
+
+    The post-ready startup recovery runs once. When the predecessor died shortly
+    before this process booted, its lease can still be live at that instant, so
+    the expired scan correctly finds nothing and the row stays RUNNING after the
+    lease expires. ARQ deployments already have the minutely graph-worker cron;
+    the in-process (client_local) backend has no such owner. This tail waits for
+    the initial pass, then re-runs only the expired-lease scan after the
+    outstanding lease expires, a bounded number of rounds, and never repeats the
+    full startup side effects.
+    """
+
+    from datetime import UTC, datetime
+
+    from kait_os_main.core.common.env_flags import env_float, env_int
+
+    report: dict[str, Any] = {"status": "skipped", "rounds": 0, "scans": []}
+    try:
+        if not _expired_lease_tail_enabled():
+            report["status"] = "disabled"
+            return
+        if not _expired_lease_tail_local_backend_owned():
+            report["status"] = "external_periodic_owner"
+            return
+        if startup_task is not None:
+            try:
+                await startup_task
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                pass
+
+        max_wait = env_float(
+            "KAIT_EXPIRED_LEASE_TAIL_MAX_WAIT_SECONDS",
+            EXPIRED_LEASE_TAIL_DEFAULT_MAX_WAIT_SECONDS,
+            minimum=0.0,
+        )
+        poll = env_float(
+            "KAIT_EXPIRED_LEASE_TAIL_POLL_SECONDS",
+            EXPIRED_LEASE_TAIL_DEFAULT_POLL_SECONDS,
+            minimum=0.05,
+        )
+        max_rounds = env_int(
+            "KAIT_EXPIRED_LEASE_TAIL_MAX_ROUNDS",
+            EXPIRED_LEASE_TAIL_DEFAULT_MAX_ROUNDS,
+            minimum=1,
+        )
+        deadline = time.monotonic() + max_wait
+        report["status"] = "running"
+
+        for round_index in range(max_rounds):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                report["status"] = "deadline_reached"
+                break
+            try:
+                candidate_count, earliest_expiry = await _pending_foreign_lease_deadline(
+                    session_factory
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.warning("Expired lease tail candidate probe failed: %s", exc)
+                report["status"] = "probe_failed"
+                break
+            if candidate_count == 0:
+                report["status"] = "clear"
+                break
+            wait_seconds = 0.0
+            if earliest_expiry is not None:
+                wait_seconds = max(
+                    0.0,
+                    (earliest_expiry - datetime.now(UTC)).total_seconds(),
+                ) + 0.25
+            if wait_seconds > 0:
+                if wait_seconds >= remaining:
+                    # The lease outlives this bounded tail; leave it to the next
+                    # boot or periodic owner instead of waiting unbounded.
+                    report["status"] = "lease_outlives_tail_window"
+                    break
+                await asyncio.sleep(wait_seconds)
+            from kait_os_main.services.execution.startup_recovery import (
+                recover_expired_lease_tail,
+            )
+
+            scan = await recover_expired_lease_tail(
+                actor_component="api",
+                session_factory=session_factory,
+                enqueue_execution=enqueue_execution,
+            )
+            report["rounds"] = round_index + 1
+            report["scans"].append(scan)
+            if scan.get("deferred"):
+                report["status"] = "deferred"
+                break
+            if int(scan.get("candidate_count") or 0) == 0:
+                report["status"] = "clear"
+                break
+            if int(scan.get("claimed_count") or 0) > 0:
+                # The claimed row is terminalized; re-probe for any remaining
+                # foreign lease, but never spin faster than the poll interval.
+                if poll > 0:
+                    await asyncio.sleep(min(poll, max(0.0, deadline - time.monotonic())))
+        else:
+            report["status"] = "rounds_exhausted"
+    except asyncio.CancelledError:
+        report["status"] = "cancelled"
+        raise
+    finally:
+        app.state.expired_lease_tail_report = report
+        if report.get("scans"):
+            last = report["scans"][-1]
+            logger.info(
+                "Expired lease tail re-scan finished: status=%s rounds=%s candidates=%s "
+                "claimed=%s continuations=%s enqueued=%s",
+                report.get("status"),
+                report.get("rounds"),
+                last.get("candidate_count", 0),
+                last.get("claimed_count", 0),
+                last.get("continuation_count", 0),
+                last.get("enqueued_count", 0),
+            )
+
+
 async def _cancel_managed_restart_recovery_task(app: FastAPI, logger) -> None:
     task = getattr(app.state, "managed_restart_recovery_task", None)
     if task is None:
@@ -815,6 +1014,7 @@ async def _shutdown_lifespan_resources(app: FastAPI, logger) -> None:
     await _stop_park_watcher(app)
     await _stop_direct_approval_retention(app)
     await _cancel_deferred_startup_task(app, logger)
+    await _cancel_execution_lease_tail_task(app, logger)
     await _cancel_execution_startup_recovery_task(app, logger)
     await _cancel_managed_restart_recovery_task(app, logger)
     await run_shutdown_sequence(
@@ -837,6 +1037,7 @@ def build_lifespan(logger, startup_policy: StartupPolicy | None = None):
         app.state.runtime_plugin_watch_service = None
         app.state.deferred_startup_task = None
         app.state.execution_startup_recovery_task = None
+        app.state.execution_lease_tail_task = None
         app.state.managed_restart_recovery_task = None
         app.state.database_bootstrap_evidence = None
         app.state.direct_approval_retention_task = None
@@ -1068,6 +1269,14 @@ def build_lifespan(logger, startup_policy: StartupPolicy | None = None):
             app.state.execution_startup_recovery_task = asyncio.create_task(
                 _recover_expired_executions(app, logger, _mark_startup),
                 name="post-ready-execution-startup-recovery",
+            )
+            app.state.execution_lease_tail_task = asyncio.create_task(
+                _run_expired_lease_tail_rescan(
+                    app,
+                    logger,
+                    startup_task=app.state.execution_startup_recovery_task,
+                ),
+                name="post-ready-expired-lease-tail-rescan",
             )
         logger.info("KAIT AI OS ready")
         logger.info(

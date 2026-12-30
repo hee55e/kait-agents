@@ -586,6 +586,14 @@ def _build_registry_hitl_actionability_payload(
     if isinstance(questions, list) and questions:
         payload["questions"] = questions
 
+    # 재시작 후 재수화되는 승인 카드도 live 이벤트와 같은 인자 요약을 보여야 한다.
+    # 레지스트리는 tool_args를 보존하지만 이 빌더가 투영하지 않으면 Studio가
+    # 방법·대상·기술 페이로드를 잃는다. 민감 키/문자열 마스킹은 아래
+    # _normalize_runtime_actionability_payload의 skeleton_args 화이트리스트가 수행한다.
+    tool_args = pending_info.get("tool_args")
+    if isinstance(tool_args, dict) and tool_args:
+        payload["skeleton_args"] = tool_args
+
     return _normalize_runtime_actionability_payload(payload)
 
 

@@ -2249,6 +2249,140 @@ async def recover_startup_executions(
     return report
 
 
+async def recover_expired_lease_tail(
+    *,
+    actor_component: str,
+    session_factory: SessionFactory | None = None,
+    process_identity: ExecutionProcessIdentity | None = None,
+    enqueue_execution: EnqueueExecution | None = None,
+    now: datetime | None = None,
+    batch_limit: int = DEFAULT_RECOVERY_BATCH_LIMIT,
+) -> dict[str, Any]:
+    """Run only the expired-lease recovery scan, without startup side effects.
+
+    ``recover_startup_executions`` is the one-shot startup owner and performs
+    fleet-wide reconciliation side effects (session slot rollout, recursion HITL
+    bridge, worker-fact/background-task/direct-pending recovery, session
+    continuation recovery, HOLD inventory). Repeating that whole sequence after
+    a short delay would re-run unrelated startup work.
+
+    This entry point is the narrow tail for a predecessor lease that was still
+    live when the post-ready startup scan ran. It lists the same expired
+    foreign-generation RUNNING candidates and recovers each through the same
+    atomic claim and continuation path, and nothing else. The claim predicate
+    still requires ``lease_expires_at <= now`` and a foreign generation, so a
+    live owner is never disturbed and a second pass cannot duplicate a
+    continuation.
+    """
+
+    if session_factory is None:
+        from kait_os_main.db_models.database import AsyncSessionLocal
+
+        session_factory = AsyncSessionLocal
+    identity = process_identity or build_execution_process_identity(
+        component=f"startup-recovery:{str(actor_component or '').strip() or 'unknown'}"
+    )
+    enqueue = enqueue_execution or enqueue_graph_execution
+    now_ts = now or datetime.now(UTC)
+    normalized_limit = max(1, int(batch_limit))
+
+    report: dict[str, Any] = {
+        "actor_component": actor_component,
+        "lease_owner": identity.lease_owner,
+        "process_generation": identity.process_generation,
+        "mode": "expired_lease_tail",
+        "candidate_count": 0,
+        "claimed_count": 0,
+        "hold_count": 0,
+        "continuation_count": 0,
+        "enqueued_count": 0,
+        "enqueue_failures": [],
+        "errors": [],
+    }
+
+    async with session_factory() as db:
+        try:
+            await restart_admission.assert_managed_restart_operation_admission_open(db)
+        except restart_admission.RestartAdmissionBlockedError as exc:
+            deferred_fence_reason = restart_admission.transient_admission_fence_reason(
+                exc.detail
+            )
+            if deferred_fence_reason is None:
+                raise
+            await db.rollback()
+            return _managed_restart_deferred_report(
+                report, deferred_reason=deferred_fence_reason
+            )
+
+    candidate_ids: list[UUID] = []
+    try:
+        async with session_factory() as db:
+            candidates = await execution_recovery.list_expired_execution_recovery_candidates(
+                db,
+                process_generation=identity.process_generation,
+                now=now_ts,
+                limit=normalized_limit,
+            )
+            candidate_ids = [UUID(str(state.execution_id)) for state in candidates]
+    except Exception as exc:
+        logger.exception("[StartupRecovery] Lease tail expired candidate scan failed")
+        report["errors"].append(
+            {
+                "stage": "expired_execution_scan",
+                "error": str(exc) or exc.__class__.__name__,
+            }
+        )
+    report["candidate_count"] = len(candidate_ids)
+
+    for source_execution_id in candidate_ids:
+        try:
+            outcome = await _recover_one_source(
+                session_factory=session_factory,
+                enqueue_execution=enqueue,
+                process_identity=identity,
+                source_execution_id=source_execution_id,
+                now=now_ts,
+            )
+        except Exception as exc:
+            logger.exception(
+                "[StartupRecovery] Lease tail recovery failed for execution %s",
+                source_execution_id,
+            )
+            report["errors"].append(
+                {
+                    "execution_id": str(source_execution_id),
+                    "error": str(exc) or exc.__class__.__name__,
+                }
+            )
+            continue
+        deferred_fence_reason = str(outcome.get("deferred_reason") or "").strip()
+        if deferred_fence_reason in restart_admission.TRANSIENT_ADMISSION_FENCE_REASONS:
+            return _managed_restart_deferred_report(
+                report, deferred_reason=deferred_fence_reason
+            )
+        if not outcome.get("claimed"):
+            report.setdefault("claim_skipped_execution_ids", []).append(
+                str(source_execution_id)
+            )
+            continue
+        report["claimed_count"] += 1
+        if outcome.get("continuation_execution_id"):
+            report["continuation_count"] += 1
+        else:
+            report["hold_count"] += 1
+        if outcome.get("enqueued"):
+            report["enqueued_count"] += 1
+        if outcome.get("enqueue_error"):
+            report["enqueue_failures"].append(
+                {
+                    "execution_id": outcome.get("continuation_execution_id"),
+                    "error": outcome.get("enqueue_error"),
+                }
+            )
+
+    return report
+
+
 __all__ = [
     "DEFAULT_RECOVERY_BATCH_LIMIT",
     "MAX_RECOVERY_JOURNAL_EVENTS",
@@ -2256,6 +2390,7 @@ __all__ = [
     "STARTUP_RECOVERY_INPUT_SOURCE",
     "STARTUP_RECOVERY_ERROR_CODE",
     "STARTUP_RECOVERY_SOURCE",
+    "recover_expired_lease_tail",
     "recover_managed_restart_caller_execution",
     "recover_startup_execution",
     "recover_startup_executions",
