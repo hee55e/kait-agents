@@ -14,13 +14,13 @@ The supported target is Windows. macOS and Linux are not verified yet; a portabi
 
 Requirements: Python 3.11+ (3.12 is the primary target), Node.js 22 with npm, and Git.
 
-The launcher bootstraps everything on first run:
+The normal start is a double-click of `Start-KAIT.cmd` in the repository root. It bootstraps everything on first run. For development, run it from a terminal with hot reload off and no Desktop window (open Studio at `http://127.0.0.1:3001`):
 
 ```powershell
-.\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload -NoDesktop
+.\Start-KAIT.cmd -NoDesktop -NoHotReload
 ```
 
-It creates a root `.venv`, installs the engine (`pip install -e .`) and `kait_os_main/requirements-dev.txt`, and restores `kait_studio` with `npm ci`.
+It creates a root `.venv`, installs the engine (`pip install -e .`) and `kait_os_main/requirements-dev.txt`, restores `kait_studio` with `npm ci`, and restores `kait_desktop` with `npm ci` plus the Electron binary download.
 
 To set up by hand from the repository root:
 

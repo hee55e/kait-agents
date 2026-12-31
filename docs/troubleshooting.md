@@ -4,9 +4,9 @@ Common problems when running KAIT from source on Windows, and how to reset it cl
 
 ## Port conflicts
 
-The defaults are engine `17801` and Studio `3001`. If either is taken, the launcher fails instead of silently picking another port (Studio runs with `--strictPort`).
+The defaults are engine `17801` and Studio `3001`. A plain double-click of `Start-KAIT.cmd` uses them. If either is taken, the launcher fails instead of silently picking another port (Studio runs with `--strictPort`).
 
-Pick free ports and pass them to the launcher:
+Pick free ports and pass them to the launcher from a terminal in the repository root:
 
 ```powershell
 .\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload -BackendPort 17821 -FrontendPort 3021
@@ -30,7 +30,7 @@ If the port is held by something else, find and stop that program yourself, or c
 
 Requirements: Python 3.11+ (3.12 is the primary target), Node.js 22 with npm, and Git.
 
-The first run of `Start-KAIT.cmd` creates a root `.venv`, installs the engine (`pip install -e .`) plus `kait_os_main/requirements-dev.txt`, and restores `kait_studio` with `npm ci`. If it stops:
+The first run of `Start-KAIT.cmd` (double-click or terminal) creates a root `.venv`, installs the engine (`pip install -e .`) plus `kait_os_main/requirements-dev.txt`, restores `kait_studio` with `npm ci`, and restores `kait_desktop` with `npm ci` followed by the Electron binary download. If it stops:
 
 - **"Backend Python environment is missing and no Python 3.11+ interpreter was found on PATH."** Install Python 3.11+ and reopen the terminal, or set it up by hand from the repository root:
   ```powershell
@@ -39,8 +39,8 @@ The first run of `Start-KAIT.cmd` creates a root `.venv`, installs the engine (`
   .\.venv\Scripts\python.exe -m pip install -r kait_os_main\requirements-dev.txt
   ```
 - **`pip install` fails.** Check network access and the Python version. Re-run the same command; it resumes installed packages. If a partially installed environment is in the way, delete `.venv` and let the launcher recreate it.
-- **`npm ci` fails.** Check Node.js is 22 and npm is on PATH. Delete `kait_studio/node_modules` and re-run.
-- **Electron or Desktop fails.** Try `-NoDesktop` to run Studio in a browser and check whether the engine and Studio work on their own. The Desktop dependencies are installed separately from Studio.
+- **`npm ci` fails.** Check Node.js is 22 and npm is on PATH. Delete `kait_studio/node_modules` (or `kait_desktop/node_modules`) and re-run.
+- **Electron or Desktop fails.** Try `-NoDesktop` to run Studio in a browser and check whether the engine and Studio work on their own. The Desktop dependencies are installed separately from Studio; if the Electron binary is still missing, check `kait_desktop/node_modules/electron`.
 - **Optional features fail.** Voice, memory/RAG and document parsing have their own dependencies in `kait_os_main/requirements-optional.txt`; install them only when you need that feature.
 
 Error details are written to the runtime log:

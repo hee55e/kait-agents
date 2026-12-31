@@ -20,15 +20,26 @@ LangGraph·CrewAI 같은 에이전트 프레임워크는 라이브러리입니�
 
 **OS 지원:** Windows만 검증했습니다. macOS와 Linux는 아직 미검증이며 기여를 환영합니다([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 Git으로 내려받고 시작 스크립트를 검토하세요. 이미 내려받았다면 저장소 루트에서 마지막 줄만 실행하세요. 첫 실행은 인터넷으로 의존성을 내려받습니다.
+Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 시작 스크립트를 검토하세요. 준비는 두 단계입니다.
 
-```powershell
-git clone https://github.com/hee55e/kait-agents.git
-cd kait-agents
-.\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload
-```
+1. 저장소를 받습니다: `git clone https://github.com/hee55e/kait-agents.git` (또는 ZIP을 내려받아 압축을 풉니다).
+2. 탐색기에서 `kait-agents` 폴더를 열고 **`Start-KAIT.cmd`를 더블클릭**합니다.
 
-브라우저만 사용하려면 `-NoDesktop`을 덧붙이세요. Studio는 `http://127.0.0.1:3001`, 엔진 상태는 `http://127.0.0.1:17801/health`에서 확인합니다. 같은 포트를 쓰는 다른 설치본과 동시에 실행하지 마세요.
+시작은 이것으로 끝입니다. 인자 없이 실행하면 새 체크아웃에서는 로컬 모드(SQLite, `.kait-runtime/local-data`, 데이터베이스 서버 불필요)가 자동 선택되고, 모바일 공개 접속은 꺼진 채로 엔진과 Studio를 기다린 뒤 KAIT Desktop 창을 엽니다. 첫 실행은 `.venv`, `kait_studio/node_modules`, `kait_desktop/node_modules`에 의존성을 내려받으므로 인터넷이 필요하고 몇 분 걸립니다. 별도 KAIT 계정은 필요 없습니다.
+
+`Start-KAIT.cmd`를 다시 실행하면 이 폴더가 띄운 프로세스를 재시작합니다(기존 실행을 유지하려면 `-ReuseRunning`). 이 체크아웃이 띄운 것을 모두 멈추려면 폴더에서 PowerShell을 열고 `\Stop-KAIT.ps1`을 실행하세요. Studio는 `http://127.0.0.1:3001`, 엔진 상태는 `http://127.0.0.1:17801/health`에서 확인합니다. 같은 포트를 쓰는 다른 설치본과 동시에 실행하지 마세요.
+
+선택 플래그는 터미널에서 `Start-KAIT.cmd` 뒤에 붙이거나 바로가기 대상 끝에 붙입니다.
+
+| 플래그 | 효과 |
+| --- | --- |
+| `-NoDesktop` | Desktop 창을 띄우지 않음; Studio는 브라우저에서 `http://127.0.0.1:3001` 직접 열기 |
+| `-NoHotReload` | 핫리로드 끄기(Development 프로필 기본 켜짐) |
+| `-LocalOnly` | 로컬 모드 강제(DB가 없으면 이미 자동 선택) |
+| `-DisableMobilePublic` | 모바일 공개 접속 강제 끄기(기본 꺼짐) |
+| `-BackendPort 17821 -FrontendPort 3021` | 17801 또는 3001이 사용 중일 때 다른 포트 사용 |
+
+바탕화면 바로가기는 `Start-KAIT.cmd`를 오른쪽 클릭해 **보내기 → 바탕 화면(바로 가기 만들기)**를 고르면 됩니다. 더블클릭과 똑같이 시작합니다.
 
 ## 첫 대화
 
