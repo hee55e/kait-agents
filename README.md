@@ -20,15 +20,26 @@ Agent frameworks such as LangGraph and CrewAI give you a library: you write code
 
 **OS support:** Windows is the tested target. macOS and Linux are not verified yet — contributions welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. If you already cloned the repository, run only the last line from its root. The first run downloads dependencies and creates a local environment. No hosted KAIT account is required.
+Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. Then two steps:
 
-```powershell
-git clone https://github.com/hee55e/kait-agents.git
-cd kait-agents
-.\Start-KAIT.cmd -LocalOnly -DisableMobilePublic -NoHotReload
-```
+1. Get the repository: `git clone https://github.com/hee55e/kait-agents.git` (or download the ZIP and extract it).
+2. Open the `kait-agents` folder in File Explorer and **double-click `Start-KAIT.cmd`**.
 
-Add `-NoDesktop` for Studio in a browser. Open `http://127.0.0.1:3001` and check the engine at `http://127.0.0.1:17801/health`. Use unused ports if either address is occupied. Do not run the launcher alongside another installation on the same ports.
+That is the whole start step. Run with no arguments, the launcher picks local mode on a fresh checkout (SQLite in `.kait-runtime/local-data`, no database server needed), keeps mobile public access off, waits for the engine and Studio, and opens the KAIT Desktop window. The first run downloads dependencies into `.venv`, `kait_studio/node_modules` and `kait_desktop/node_modules`, so it needs internet access and takes a few minutes. No hosted KAIT account is required.
+
+Running `Start-KAIT.cmd` again restarts the processes this folder started (pass `-ReuseRunning` to keep an existing run). To stop everything this checkout started, open PowerShell in the folder and run `\Stop-KAIT.ps1`. Studio is at `http://127.0.0.1:3001` and the engine at `http://127.0.0.1:17801/health`. Do not run the launcher alongside another installation on the same ports.
+
+Optional flags go after `Start-KAIT.cmd` in a terminal, or at the end of a shortcut's target:
+
+| Flag | Effect |
+| --- | --- |
+| `-NoDesktop` | Skip the Desktop window; open Studio yourself at `http://127.0.0.1:3001` |
+| `-NoHotReload` | Turn off hot reload (on by default in the Development profile) |
+| `-LocalOnly` | Force local mode (already chosen automatically when no database is configured) |
+| `-DisableMobilePublic` | Force mobile public access off (off by default) |
+| `-BackendPort 17821 -FrontendPort 3021` | Use other ports when 17801 or 3001 is taken |
+
+For a desktop shortcut, right-click `Start-KAIT.cmd` and choose **Send to → Desktop (create shortcut)**. It starts exactly like a double-click.
 
 ## First graph without a paid API
 
