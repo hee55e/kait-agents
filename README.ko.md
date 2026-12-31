@@ -6,13 +6,19 @@
 
 Studio에서 팀원마다 모델과 도구를 정하고, 누가 누구에게 일을 맡길지 설계하세요. 로컬에서 실행하는 건 KAIT입니다. 연결한 외부 모델로는 데이터가 전송될 수 있습니다.
 
-[English](README.md) · [설치](#windows에서-시작하기) · [첫 대화](#첫-대화) · [코드 지도](#코드-지도) · [Grok](kait_os_main/core/llm_direct/providers/grok/) · [Apache 2.0](LICENSE)
+[English](README.md) · [왜 KAIT인가](#왜-kait인가) · [설치](#windows에서-시작하기) · [첫 대화](#첫-대화) · [실제 모델 연결](#실제-모델-연결) · [코드 지도](#코드-지도) · [Grok](kait_os_main/core/llm_direct/providers/grok/) · [Apache 2.0](LICENSE)
 
 ![Studio에서 Atlas에 프로세서를 추가하고 그래프를 저장한 뒤 응답을 받는 과정](docs/demo.gif)
 
 *15초 · 실제 Studio 화면을 편집한 GIF입니다. 첫 에이전트 하나로 실행 경로를 확인합니다. Mock 응답에는 API 키가 필요 없습니다.*
 
+## 왜 KAIT인가
+
+LangGraph·CrewAI 같은 에이전트 프레임워크는 라이브러리입니다. 프롬프트와 도구를 잇는 코드를 직접 쓰고 배포·운영해야 합니다. KAIT는 같은 아이디어를 눈으로 보고 고칠 수 있는 그래프로 실행하는 로컬 애플리케이션입니다. 에이전트는 모델·도구·컨텍스트 필터·스킬·재귀·컴팩션 프로세서로 이루어진 그래프이며, 글루 코드 대신 Studio에서 조립합니다. 에이전트끼리 동료로 일을 위임할 수 있고(AI Network), 실행·승인·위임 임차는 내구성이 있어 재시작해도 진행 중인 인계가 조용히 사라지지 않습니다. 기본 데이터베이스는 SQLite이며 내 컴퓨터에서 실행되고, 제공자는 매니페스트로 꽂혀 같은 그래프에 외부 모델, 로컬 OpenAI 호환 서버, 오프라인 mock을 모두 쓸 수 있습니다.
+
 ## Windows에서 시작하기
+
+**OS 지원:** Windows만 검증했습니다. macOS와 Linux는 아직 미검증이며 기여를 환영합니다([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 Git으로 내려받고 시작 스크립트를 검토하세요. 이미 내려받았다면 저장소 루트에서 마지막 줄만 실행하세요. 첫 실행은 인터넷으로 의존성을 내려받습니다.
 
@@ -29,6 +35,27 @@ cd kait-agents
 로컬 계정을 만들고 Studio에서 새 AI에 LLM 프로세서를 추가하세요. 제공자를 mock, 모델을 `mock-model`로 설정하고 그래프를 저장한 뒤 메시지를 보내세요. `Mock response from mock-model`은 그래프 실행 경로를 확인하는 고정 응답입니다. 실제 추론은 별도 모델 연결이 필요하며 비용이 발생할 수 있습니다.
 
 개인 설정과 키는 저장소에 올리지 마세요. 서버를 외부로 열지 말고 에이전트에 필요한 도구만 연결하세요. 내부 테스트·작업 기록과 선택형 드라이버의 사전 빌드 파일은 제외했습니다. 수정과 빌드, 라이선스 정보는 [영문 안내](README.md)를 참고하세요.
+
+## 실제 모델 연결
+
+1. 위처럼 KAIT를 시작하고 Studio(`http://127.0.0.1:3001`)를 엽니다.
+2. 헤더의 아바타를 눌러 **설정 → 공급자**를 엽니다.
+3. 원하는 제공자의 계정(OAuth 로그인)을 연결하거나 API 키를 붙여 넣습니다. 목록은 `kait_os_main/core/llm_direct/providers/`의 제공자 매니페스트에서 옵니다.
+4. AI를 만들고 LLM 프로세서에서 제공자와 모델을 고른 뒤 그래프를 저장하고 메시지를 보냅니다.
+
+| 제공자 | 연결 방법 |
+| --- | --- |
+| OpenAI | ChatGPT 로그인(기기 코드), OAuth, 또는 API 키(`OPENAI_API_KEY`) |
+| Anthropic (Claude) | OAuth 계정 또는 API 키(`ANTHROPIC_API_KEY`) |
+| Google (Gemini) | OAuth 계정 또는 API 키(`GOOGLE_API_KEY`) |
+| xAI Grok | OAuth 계정 또는 API 키(`XAI_API_KEY`) |
+| DeepSeek | API 키(`DEEPSEEK_API_KEY`) |
+| Moonshot AI Kimi | API 키(`MOONSHOT_API_KEY`) |
+| KAIT Provider | OAuth 계정 또는 API 키(`KAIT_API_KEY`) |
+| Custom (OpenAI 호환) | 기본 URL과 모델; Ollama(`http://localhost:11434/v1`), LM Studio(`http://localhost:1234/v1`), vLLM(`http://localhost:8000/v1`) 같은 로컬 서버는 키가 필요 없습니다 |
+| Mock | 인증 없음; `mock-model`은 그래프 왕복만 확인합니다 |
+
+인증 정보는 내 컴퓨터에만 저장되며 커밋하지 않습니다. 같은 패널의 고급 설정에서 환경 변수를 직접 쓰는 방법도 남아 있습니다. 선택 목록에서 숨겨진 내장 전송 어댑터는 여기에 적지 않았습니다.
 
 ## 팀으로 확장하기
 
