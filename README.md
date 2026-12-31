@@ -18,7 +18,7 @@ Agent frameworks such as LangGraph and CrewAI give you a library: you write code
 
 ## Run on Windows
 
-**OS support:** Windows is the tested target. macOS and Linux are not verified yet — contributions welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+**OS support:** Windows is the tested target (launcher and Desktop app). The engine and Studio also run from source on Linux — verified in an isolated guest through account creation, a mock LLM node and a chat round trip. macOS is not verified yet — contributions welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. Then two steps:
 

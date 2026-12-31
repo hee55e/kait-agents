@@ -18,7 +18,7 @@ LangGraph·CrewAI 같은 에이전트 프레임워크는 라이브러리입니�
 
 ## Windows에서 시작하기
 
-**OS 지원:** Windows만 검증했습니다. macOS와 Linux는 아직 미검증이며 기여를 환영합니다([CONTRIBUTING.md](CONTRIBUTING.md)).
+**OS 지원:** Windows가 검증 대상입니다(런처·Desktop 앱). 엔진과 Studio는 Linux에서 소스로도 실행되며, 격리 게스트에서 계정 생성·mock LLM 노드·대화 왕복까지 확인했습니다. macOS는 아직 미검증이며 기여를 환영합니다([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작하지 않는 환경에서 시작 스크립트를 검토하세요. 준비는 두 단계입니다.
 

@@ -10,7 +10,7 @@ Thanks for helping. KAIT is a source preview; small, focused changes are the eas
 
 ## Local setup (Windows)
 
-The supported target is Windows. macOS and Linux are not verified yet; a portability fix is welcome as a focused change.
+The supported target is Windows (launcher and Desktop app). The engine and Studio were also run from source on Linux in an isolated guest; macOS is not verified yet. A portability fix is welcome as a focused change.
 
 Requirements: Python 3.11+ (3.12 is the primary target), Node.js 22 with npm, and Git.
 
