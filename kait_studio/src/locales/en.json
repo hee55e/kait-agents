@@ -11787,7 +11787,7 @@
         },
         "email": {
           "label": "Email",
-          "placeholder": "you@studio.local"
+          "placeholder": "you@yourdomain.com"
         },
         "password": {
           "label": "Password",

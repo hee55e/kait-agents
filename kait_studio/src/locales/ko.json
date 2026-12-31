@@ -11787,7 +11787,7 @@
         },
         "email": {
           "label": "이메일",
-          "placeholder": "you@studio.local"
+          "placeholder": "you@yourdomain.com"
         },
         "password": {
           "label": "비밀번호",
