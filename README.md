@@ -6,13 +6,19 @@
 
 Give each agent a role, a model and a set of tools. Use Studio to design the graph and chat with the agents you build. KAIT runs locally; cloud providers can still receive data.
 
-[한국어](README.ko.md) · [Install](#run-on-windows) · [First graph](#first-graph-without-a-paid-api) · [Source map](#source-map) · [Grok](kait_os_main/core/llm_direct/providers/grok/) · [Apache 2.0](LICENSE)
+[한국어](README.ko.md) · [Why KAIT](#why-kait) · [Install](#run-on-windows) · [First graph](#first-graph-without-a-paid-api) · [Connect a model](#connect-a-real-model) · [Source map](#source-map) · [Grok](kait_os_main/core/llm_direct/providers/grok/) · [Apache 2.0](LICENSE)
 
 ![Add a processor to Atlas, save the graph and get a reply in Studio](docs/demo.gif)
 
 *15 seconds · Captured in Studio. One agent, one mock processor, no API key. This checks the graph, not model inference.*
 
+## Why KAIT
+
+Agent frameworks such as LangGraph and CrewAI give you a library: you write code that chains prompts and tools, then deploy and operate it yourself. KAIT is a local application that runs the same idea as a graph you can see and edit. An agent is a graph of processors — model, tools, context filters, skills, recursion, compaction — composed in Studio instead of glue code. Agents can delegate to each other as peers (AI Network), and runs, approvals and delegation leases are durable, so a restart does not silently drop an in-flight handoff. Everything runs on your machine with SQLite by default, and providers are pluggable manifests, so the same graph can use a hosted model, a local OpenAI-compatible server or the offline mock.
+
 ## Run on Windows
+
+**OS support:** Windows is the tested target. macOS and Linux are not verified yet — contributions welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Install Python 3.11+ and Node.js 22 with npm. Use a new folder on a machine without a running KAIT instance. Review the startup scripts before running. If you already cloned the repository, run only the last line from its root. The first run downloads dependencies and creates a local environment. No hosted KAIT account is required.
 
@@ -27,6 +33,27 @@ Add `-NoDesktop` for Studio in a browser. Open `http://127.0.0.1:3001` and check
 ## First graph without a paid API
 
 Create a local account, open Studio and create an AI with an LLM processor. Select the mock provider and `mock-model`, save the graph, then send a message. `Mock response from mock-model` proves a round trip through the graph, **not** inference. For inference, configure your own supported model separately. Provider charges may apply. Never commit credentials, chat records, user data or generated files.
+
+## Connect a real model
+
+1. Start KAIT as above and open Studio (`http://127.0.0.1:3001`).
+2. Click your avatar in the header and open **Settings → Providers** (한국어 UI: **설정 → 공급자**).
+3. Connect an account (OAuth sign-in) or paste an API key for the provider you want. The list comes from the provider manifests under `kait_os_main/core/llm_direct/providers/`.
+4. Create an AI with an LLM processor, pick the provider and model, save the graph and send a message.
+
+| Provider | How to connect |
+| --- | --- |
+| OpenAI | Sign in with ChatGPT (device code), OAuth, or API key (`OPENAI_API_KEY`) |
+| Anthropic (Claude) | OAuth account or API key (`ANTHROPIC_API_KEY`) |
+| Google (Gemini) | OAuth account or API key (`GOOGLE_API_KEY`) |
+| xAI Grok | OAuth account or API key (`XAI_API_KEY`) |
+| DeepSeek | API key (`DEEPSEEK_API_KEY`) |
+| Moonshot AI Kimi | API key (`MOONSHOT_API_KEY`) |
+| KAIT Provider | OAuth account or API key (`KAIT_API_KEY`) |
+| Custom (OpenAI-compatible) | Base URL and model; no key needed for a local server such as Ollama (`http://localhost:11434/v1`), LM Studio (`http://localhost:1234/v1`) or vLLM (`http://localhost:8000/v1`) |
+| Mock | No credentials; `mock-model` only checks the graph round trip |
+
+Credentials stay on your machine and are never committed. Raw environment variables remain available as an advanced fallback in the same panel. Built-in transport adapters that are hidden from the picker are not listed here.
 
 ## From one agent to a team
 
