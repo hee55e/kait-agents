@@ -2,7 +2,7 @@
 
 All notable changes to KAIT are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/).
 
-## [v0.1.0-preview] — 2026-12-31
+## v0.1.0-preview — 2026-12-31
 
 First public source preview of KAIT OS. See [docs/release-notes-v0.1.0-preview.md](docs/release-notes-v0.1.0-preview.md) for the full scope and known limits.
 
@@ -31,5 +31,3 @@ First public source preview of KAIT OS. See [docs/release-notes-v0.1.0-preview.m
 - Windows is the only tested target; macOS and Linux are unverified.
 - `mock-model` returns a fixed reply that proves the graph round trip, not inference.
 - Optional integrations may need separate setup and their own dependencies.
-
-[v0.1.0-preview]: https://github.com/hee55e/kait-agents/releases/tag/v0.1.0-preview
