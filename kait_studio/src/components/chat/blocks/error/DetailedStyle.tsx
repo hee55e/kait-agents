@@ -89,10 +89,13 @@ function DetailedStyle({ block, expanded: propExpanded, setExpanded: propSetExpa
   const [localExpanded, setLocalExpanded] = useState(false)
   const expanded = propExpanded ?? localExpanded
   const setExpanded = propSetExpanded ?? setLocalExpanded
-  const message = normalizeText(block.content) || 'Unknown error'
+  const rawMessage = normalizeText(block.content) || 'Unknown error'
   const detailPayload = useMemo(() => stringifyDetailPayload(block), [block])
   const errorType = normalizeText(block.errorType)
   const needsProcessorSetup = errorType === 'pipeline_no_processor'
+  // The engine sends this failure as a Korean sentence with a stable error_type.
+  // Show the sentence in the reader's locale instead of the engine's language.
+  const message = needsProcessorSetup ? t('chat.message.pipelineNoProcessorBody') : rawMessage
 
   return (
     <div className="text-xs" role="alert">

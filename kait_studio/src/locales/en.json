@@ -1495,6 +1495,7 @@
       "imageUnavailable": "Image unavailable",
       "attachmentReference": "Attachment reference",
       "openAiSettings": "Open AI settings",
+      "pipelineNoProcessorBody": "This AI has no processor in its graph yet, so it cannot answer.",
       "pipelineNoProcessorHint": "This AI has no model processor yet. In the Design tab, add a processor to its graph and save and it can answer; or create a new AI with a model in Studio setup.",
       "copied": "Copied!",
       "copy": "Copy",

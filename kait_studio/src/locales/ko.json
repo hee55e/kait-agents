@@ -1495,6 +1495,7 @@
       "imageUnavailable": "이미지를 불러올 수 없습니다",
       "attachmentReference": "첨부 참조",
       "openAiSettings": "AI 설정 열기",
+      "pipelineNoProcessorBody": "이 AI의 그래프에 아직 프로세서가 없어 답할 수 없습니다.",
       "pipelineNoProcessorHint": "이 AI에는 아직 모델 프로세서가 없습니다. Design 탭에서 프로세서를 그래프에 추가하고 저장하면 답할 수 있고, Studio 시작 설정에서 모델을 연결한 새 AI를 만들 수도 있습니다.",
       "copied": "복사됨!",
       "copy": "복사",
