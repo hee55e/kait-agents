@@ -89,6 +89,38 @@ _STORE_CACHE_LOCK = asyncio.Lock()
 _INFLIGHT_TASKS: set[asyncio.Task[Any]] = set()
 
 
+# Readiness reasons already reported. The same configuration gap must not log a
+# warning on every turn save.
+_LOGGED_READINESS_REASONS: set[str] = set()
+
+
+def _session_embedding_provider_not_ready_reason() -> str | None:
+    """Why the configured embedding provider cannot run, or ``None`` when it can.
+
+    The session vector layer is optional. When the provider has no usable
+    credential the layer is skipped (writes) or degrades to the lexical path
+    (reads) instead of calling a provider that is guaranteed to fail.
+    """
+    try:
+        from kait_os_main.core.memory.embedding.vector_service import resolve_embedding_provider_readiness
+
+        ready, reason = resolve_embedding_provider_readiness(
+            None, None, purpose="session turn search embedding"
+        )
+    except Exception:  # noqa: BLE001 - a broken readiness probe must not break turn saving
+        return None
+    if ready:
+        return None
+    return reason or "embedding provider is not configured"
+
+
+def _log_readiness_once(reason: str) -> None:
+    if reason in _LOGGED_READINESS_REASONS:
+        return
+    _LOGGED_READINESS_REASONS.add(reason)
+    logger.warning("[SessionEmbedding] %s", reason)
+
+
 def _first_ai_instance_id(projections: Sequence[Any]) -> UUID | str | None:
     """The ``ai`` axis value a batch of turn projections belongs to.
 
@@ -294,6 +326,11 @@ async def index_session_turn_search_embeddings(
     if not usable:
         return 0
 
+    readiness_reason = _session_embedding_provider_not_ready_reason()
+    if readiness_reason:
+        _log_readiness_once(readiness_reason)
+        return 0
+
     texts: list[str] = []
     truncated_flags: list[bool] = []
     for projection in usable:
@@ -383,6 +420,10 @@ def schedule_session_turn_search_embedding(projections: Sequence[Any]) -> asynci
     """
     if not session_turn_embedding_enabled(_first_ai_instance_id(projections)):
         return None
+    readiness_reason = _session_embedding_provider_not_ready_reason()
+    if readiness_reason:
+        _log_readiness_once(readiness_reason)
+        return None
     usable = [p for p in projections if p is not None and getattr(p, "document_key", None)]
     if not usable:
         return None
@@ -451,6 +492,10 @@ async def search_session_turn_embeddings(
     if not user_id:
         return []
     if not session_turn_embedding_search_enabled(ai_instance_id):
+        return []
+    readiness_reason = _session_embedding_provider_not_ready_reason()
+    if readiness_reason:
+        _log_readiness_once(readiness_reason)
         return []
 
     # Chroma accepts exactly one operator per `where` dict, so two or more
@@ -568,7 +613,12 @@ async def session_turn_embedding_stats(
         "vector_count": 0,
         "ready": False,
         "readiness_reason": None,
+        "provider_ready": True,
+        "provider_readiness_reason": None,
     }
+    provider_reason = _session_embedding_provider_not_ready_reason()
+    stats["provider_ready"] = provider_reason is None
+    stats["provider_readiness_reason"] = provider_reason
     try:
         store = await _get_session_turn_store(persist_directory)
         stats["vector_count"] = int(await store.count(use_cache=False))

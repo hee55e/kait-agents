@@ -37,6 +37,28 @@ from kait_os_main.core.common.backoff import compute_backoff_delay
 logger = logging.getLogger(__name__)
 
 
+class EmbeddingProviderNotConfiguredError(RuntimeError):
+    """The configured embedding provider is missing required configuration.
+
+    A missing credential (or any other deterministic configuration gap) is not a
+    transient failure: repeating the same call cannot succeed. Callers must not
+    retry it, and repeated identical failures must not be logged as an ERROR
+    with a traceback on every turn.
+    """
+
+
+# Reasons already reported. A configuration gap is reported once per distinct
+# message, not once per turn save.
+_LOGGED_EMBEDDING_CONFIGURATION_REASONS: set[str] = set()
+
+
+def _log_embedding_configuration_once(reason: str | None) -> None:
+    if not reason or reason in _LOGGED_EMBEDDING_CONFIGURATION_REASONS:
+        return
+    _LOGGED_EMBEDDING_CONFIGURATION_REASONS.add(reason)
+    logger.warning("[VectorService] %s", reason)
+
+
 # 임베딩 캐시 (LRU, 쿼리 + 텍스트 통합)
 class LRUCache:
     """Thread-safe LRU Cache for embeddings"""
@@ -105,6 +127,8 @@ def resolve_embedding_provider_api_key(config_obj: Any, provider: str) -> str | 
 def resolve_embedding_provider_readiness(
     config_obj: Any | None = None,
     provider: str | None = None,
+    *,
+    purpose: str | None = None,
 ) -> tuple[bool, str | None]:
     """Return whether configured memory embeddings can run without guaranteed key failure.
 
@@ -125,10 +149,18 @@ def resolve_embedding_provider_readiness(
     if resolve_embedding_provider_api_key(config_obj, normalized_provider):
         return True, None
 
+    if purpose is None:
+        # Legacy wording, kept verbatim for the memory indexing callers.
+        return (
+            False,
+            f"EMBEDDING_PROVIDER={normalized_provider} requires {required_env} when MEMORY_ENABLED=true; "
+            "memory indexing skipped until configured",
+        )
+
     return (
         False,
-        f"EMBEDDING_PROVIDER={normalized_provider} requires {required_env} when MEMORY_ENABLED=true; "
-        "memory indexing skipped until configured",
+        f"EMBEDDING_PROVIDER={normalized_provider} requires {required_env}; "
+        f"{purpose} skipped until configured",
     )
 
 
@@ -201,10 +233,33 @@ class VectorService:
     def _resolve_provider_api_key(config_obj: Any, provider: str) -> str | None:
         return resolve_embedding_provider_api_key(config_obj, provider)
 
+    def _provider_configuration_error(self, exc: Exception) -> EmbeddingProviderNotConfiguredError | None:
+        """Return the typed configuration error when ``exc`` is a missing-credential failure.
+
+        Readiness is the single source of truth, so this does not depend on the
+        wording of a provider's exception message.
+        """
+        if isinstance(exc, EmbeddingProviderNotConfiguredError):
+            return exc
+        ready, reason = resolve_embedding_provider_readiness(None, self.provider)
+        if ready:
+            return None
+        _log_embedding_configuration_once(reason)
+        return EmbeddingProviderNotConfiguredError(reason or "embedding provider is not configured")
+
     def _ensure_embedder(self):
         """DirectEmbedding 지연 초기화"""
         if self._embedder is not None:
             return
+
+        # A provider with no usable credential is a deterministic configuration
+        # gap, not a transient failure. Raise before constructing a client or
+        # issuing a request, so an unconfigured provider is never called (and
+        # never retried) on every turn save. Because ``_embedder`` stays unset,
+        # configuring the credential later resumes embedding without a restart.
+        ready, reason = resolve_embedding_provider_readiness(None, self.provider)
+        if not ready:
+            raise EmbeddingProviderNotConfiguredError(reason or "embedding provider is not configured")
 
         from kait_os_main.core.embedding_direct import DirectEmbedding
 
@@ -281,6 +336,9 @@ class VectorService:
             embeddings = await self._embedder.embed_documents([processed_text])
             return embeddings[0] if embeddings else []
         except Exception as e:
+            configuration_error = self._provider_configuration_error(e)
+            if configuration_error is not None:
+                raise configuration_error from e
             # ``str(e)`` is empty for ``asyncio.TimeoutError`` and for httpx transport
             # errors raised without a message, so this line printed nothing at all and
             # the failure was unattributable (measured 2026-12-09: "Embedding failed: "
@@ -405,6 +463,10 @@ class VectorService:
             try:
                 return await self._embedder.embed_documents(batch_texts)
             except Exception as e:
+                configuration_error = self._provider_configuration_error(e)
+                if configuration_error is not None:
+                    # One doomed request is enough: do not fan out per text.
+                    raise configuration_error from e
                 logger.warning(f"[VectorService] Parallel batch failed, falling back: {e}")
                 # 개별 재시도
                 results = []
@@ -435,6 +497,9 @@ class VectorService:
                 all_results.append(batch_embeddings)
                 logger.debug(f"[VectorService] Batch {batch_idx + 1}/{len(batches)}: {len(batch_texts)} texts embedded")
             except Exception as e:
+                configuration_error = self._provider_configuration_error(e)
+                if configuration_error is not None:
+                    raise configuration_error from e
                 logger.error(f"[VectorService] Batch {batch_idx} failed: {e}")
                 # 개별 재시도
                 batch_results = []
@@ -488,6 +553,9 @@ class VectorService:
         for attempt in range(max_retries):
             try:
                 return await self.embed_text(text)
+            except EmbeddingProviderNotConfiguredError:
+                # Configuration gap: the same call cannot succeed on retry.
+                raise
             except Exception as e:
                 last_error = e
                 if attempt < max_retries - 1:
