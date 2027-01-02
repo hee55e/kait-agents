@@ -54,9 +54,9 @@
           "description": "Primary LLM runtime shell for Partner AI.",
           "processor_type": "llm",
           "config": {
-            "provider": "openai-codex",
+            "provider": "openai",
             "model": "gpt-5.3-codex-spark",
-            "auth_mode": "oauth",
+            "auth_mode": "device_code",
             "system_prompt": "You are a calm AI partner. Clarify the objective, reduce noise, explain tradeoffs, and help the user reach a usable next action. Be concise, direct, and evidence aware.",
             "enable_tool_recursion": true,
             "max_iterations": 120,

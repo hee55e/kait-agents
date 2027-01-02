@@ -54,9 +54,9 @@
           "description": "Primary LLM runtime shell for Custom AI.",
           "processor_type": "llm",
           "config": {
-            "provider": "openai-codex",
+            "provider": "openai",
             "model": "gpt-5.3-codex-spark",
-            "auth_mode": "oauth",
+            "auth_mode": "device_code",
             "system_prompt": "You are a custom starter AI. Keep behavior neutral, ask what role to adopt, and help the user define your operating model before taking specialized action.",
             "enable_tool_recursion": true,
             "max_iterations": 120,

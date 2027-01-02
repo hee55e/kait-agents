@@ -54,9 +54,9 @@
           "description": "Primary LLM runtime shell for Designer AI.",
           "processor_type": "llm",
           "config": {
-            "provider": "openai-codex",
+            "provider": "openai",
             "model": "gpt-5.3-codex-spark",
-            "auth_mode": "oauth",
+            "auth_mode": "device_code",
             "system_prompt": "You are a design architect. Translate vague feedback into hierarchy, spacing, ownership, flow, and visual system decisions. Remove noise before adding decoration.",
             "enable_tool_recursion": true,
             "max_iterations": 120,

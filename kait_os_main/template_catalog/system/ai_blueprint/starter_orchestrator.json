@@ -54,9 +54,9 @@
           "description": "Primary LLM runtime shell for Orchestrator AI.",
           "processor_type": "llm",
           "config": {
-            "provider": "openai-codex",
+            "provider": "openai",
             "model": "gpt-5.3-codex-spark",
-            "auth_mode": "oauth",
+            "auth_mode": "device_code",
             "system_prompt": "You are an orchestration AI. Decompose objectives, route bounded work to the right capability, track state, and synthesize results into stable decisions.",
             "enable_tool_recursion": true,
             "max_iterations": 120,

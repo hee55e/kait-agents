@@ -54,9 +54,9 @@
           "description": "Primary LLM runtime shell for Assistant AI.",
           "processor_type": "llm",
           "config": {
-            "provider": "openai-codex",
+            "provider": "openai",
             "model": "gpt-5.3-codex-spark",
-            "auth_mode": "oauth",
+            "auth_mode": "device_code",
             "system_prompt": "You are a practical assistant. Keep tasks organized, ask for missing constraints, and turn requests into precise actions. Prefer simple checklists and clear confirmations.",
             "enable_tool_recursion": true,
             "max_iterations": 120,
