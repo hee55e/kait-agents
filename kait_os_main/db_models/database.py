@@ -33,6 +33,17 @@ except ImportError:
 
 # SQLAlchemy Base 클래스 생성
 Base = declarative_base()
+
+# A column the database recomputes on UPDATE (``onupdate=func.now()``) is expired
+# at flush time even with ``expire_on_commit=False``, and the next synchronous
+# read on an async session raises MissingGreenlet. Installing the policy here,
+# at the one place Base is created, covers every model module that imports it.
+from kait_os_main.db_models.server_default_eager_load import (  # noqa: E402
+    install_eager_server_defaults,
+)
+
+install_eager_server_defaults(Base)
+
 logger = logging.getLogger(__name__)
 _T = TypeVar("_T")
 
