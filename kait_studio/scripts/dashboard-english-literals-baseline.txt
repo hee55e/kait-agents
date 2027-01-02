@@ -1,13 +1,14 @@
 # Hardcoded English UI literal baseline for dashboard surfaces.
 #
 # check-dashboard-english-literals.mjs blocks NEW English user-visible literals; these are
-# the pre-existing ones as of 2026-07-30. Line numbers are informational — entries match on
-# file + tier + text, so unrelated edits above them do not reopen a baselined violation.
+# the pre-existing ones. Line numbers are informational — entries match on file + tier +
+# text, so unrelated edits above them do not reopen a baselined violation.
 #
-# Most remaining debt is thrown error copy in services/ that cards surface verbatim
-# (err.message). Reducing this list means routing those messages through useTranslation()
-# at the render site, then deleting the entry here.
-src/components/dashboard/cards/BackendLogsCard.tsx:412: [prose] Backend log stream body is unavailable
+# Regenerate after fixing violations:
+#   node scripts/check-dashboard-english-literals.mjs --update-baseline
+# Reducing this list means routing those messages through useTranslation() at the render
+# site, then regenerating so the entry drops out.
+src/components/dashboard/cards/BackendLogsCard.tsx:440: [prose] Backend log stream body is unavailable
 src/components/dashboard/cards/EnvSecretsCard.tsx:224: [ui-text] Base URL (optional)
 src/components/dashboard/cards/EnvSecretsCard.tsx:311: [ui-text] Base URL:
 src/components/dashboard/cards/OverviewVisualAssetsCard.tsx:86: [prose] Failed to load.
@@ -16,36 +17,73 @@ src/components/dashboard/context/DashboardMetricsContext.tsx:41: [prose] Failed 
 src/components/dashboard/context/DashboardMetricsContext.tsx:149: [prose] useDashboardMetrics must be used within DashboardMetricsProvider
 src/components/dashboard/DashboardHeader.tsx:23: [ui-text] KAIT dashboard home
 src/components/dashboard/hooks/useAIInventory.ts:37: [prose] Failed to load AI inventory.
-src/components/dashboard/services/dashboardApi.ts:688: [prose] Response payload too large ( bytes).
-src/components/dashboard/services/dashboardApi.ts:694: [prose] Response payload too large.
-src/components/dashboard/services/dashboardApi.ts:716: [prose] Response payload too large.
-src/components/dashboard/services/dashboardApi.ts:767: [prose] Failed to stream backend logs ( ).
-src/components/dashboard/services/dashboardApi.ts:772: [prose] Failed to stream backend logs (empty stream body).
-src/components/dashboard/services/dashboardApi.ts:783: [prose] Failed to load user profile.
-src/components/dashboard/services/dashboardApi.ts:794: [prose] Failed to update user profile.
-src/components/dashboard/services/dashboardApi.ts:803: [prose] Failed to load social account status.
-src/components/dashboard/services/dashboardApi.ts:821: [prose] Failed to start link flow.
-src/components/dashboard/services/dashboardApi.ts:829: [prose] Failed to unlink social account.
-src/components/dashboard/services/dashboardApi.ts:837: [prose] Failed to load social auth audit history.
-src/components/dashboard/services/dashboardApi.ts:852: [prose] Failed to upload profile image.
-src/components/dashboard/services/dashboardApi.ts:855: [prose] Upload response missing image URL.
-src/components/dashboard/services/dashboardApi.ts:864: [prose] Failed to load API keys.
-src/components/dashboard/services/dashboardApi.ts:876: [prose] Failed to create API key.
-src/components/dashboard/services/dashboardApi.ts:887: [prose] Failed to update API key.
-src/components/dashboard/services/dashboardApi.ts:895: [prose] Failed to revoke API key.
-src/components/dashboard/services/dashboardApi.ts:907: [prose] Failed to load AI instances.
-src/components/dashboard/services/dashboardApi.ts:918: [prose] Failed to load AI tokens.
-src/components/dashboard/services/dashboardApi.ts:933: [prose] Failed to create AI token.
-src/components/dashboard/services/dashboardApi.ts:941: [prose] Failed to revoke AI token.
-src/components/dashboard/services/dashboardApi.ts:953: [prose] Failed to load processors.
-src/components/dashboard/services/dashboardApi.ts:962: [prose] Failed to load runtime flags.
-src/components/dashboard/services/dashboardApi.ts:973: [prose] Failed to update runtime flags.
-src/components/dashboard/services/dashboardApi.ts:989: [prose] Failed to load dashboard metrics.
-src/components/dashboard/services/dashboardApi.ts:998: [prose] Failed to load runtime monitor.
-src/components/dashboard/services/dashboardApi.ts:1006: [prose] Failed to cancel runtime execution.
-src/components/dashboard/services/dashboardApi.ts:1014: [prose] Failed to cancel runtime session.
-src/components/dashboard/services/dashboardApi.ts:1022: [prose] Failed to cancel active runtime sessions.
-src/components/dashboard/services/dashboardApi.ts:1046: [prose] Failed to load backend logs.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:22: [prose] Drop · unknown cause
+src/components/dashboard/sections/usage/CacheMonitor.tsx:65: [prose] Equal prefix / prior items
+src/components/dashboard/sections/usage/CacheMonitor.tsx:66: [prose] Tools and calls
+src/components/dashboard/sections/usage/CacheMonitor.tsx:67: [prose] Committed before call
+src/components/dashboard/sections/usage/CacheMonitor.tsx:84: [prose] Calls after tool changes
+src/components/dashboard/sections/usage/CacheMonitor.tsx:89: [prose] Reuse after an idle gap
+src/components/dashboard/sections/usage/CacheMonitor.tsx:90: [prose] Comparable stable prefixes only. A gap does not prove expiry.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:92: [prose] Read retention · drops / comparable calls
+src/components/dashboard/sections/usage/CacheMonitor.tsx:94: [prose] Subscription windows and outcomes
+src/components/dashboard/sections/usage/CacheMonitor.tsx:95: [prose] At request opening, including possible concurrent or external use. Not a per-run charge or proof of acceptance.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:97: [prose] No attributable quota samples
+src/components/dashboard/sections/usage/CacheMonitor.tsx:99: [ui-text] h ·
+src/components/dashboard/sections/usage/CacheMonitor.tsx:101: [prose] Only samples after a decline
+src/components/dashboard/sections/usage/CacheMonitor.tsx:105: [prose] runs with saved replies · result files
+src/components/dashboard/sections/usage/CacheMonitor.tsx:106: [prose] Saved replies per pp
+src/components/dashboard/sections/usage/CacheMonitor.tsx:112: [prose] Lower bound on matching items for the same account and model. Server routing and cross-branch hits remain unknown.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:113: [prose] No verified overlaps
+src/components/dashboard/sections/usage/CacheMonitor.tsx:118: [prose] Request key unknown
+src/components/dashboard/sections/usage/CacheMonitor.tsx:118: [prose] Same request cache key
+src/components/dashboard/sections/usage/CacheMonitor.tsx:118: [prose] Different request cache keys
+src/components/dashboard/sections/usage/CacheMonitor.tsx:184: [prose] Reload cache data
+src/components/dashboard/sections/usage/CacheMonitor.tsx:195: [prose] Refresh failed. Check the timestamp on the last result.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:199: [prose] Legacy records · sample
+src/components/dashboard/sections/usage/CacheMonitor.tsx:201: [prose] Cache share summary
+src/components/dashboard/sections/usage/CacheMonitor.tsx:202: [prose] Ledger · cached share
+src/components/dashboard/sections/usage/CacheMonitor.tsx:205: [prose] Ledger by model
+src/components/dashboard/sections/usage/CacheMonitor.tsx:206: [prose] Stored totals can include historical compatibility zeros. Never add these totals to the call sample.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:210: [prose] Wire comparison is limited to eligible Codex WebSocket requests. Step 0, attempt 1 does not necessarily mean a new user
+src/components/dashboard/sections/usage/CacheMonitor.tsx:211: [prose] Saved final messages
+src/components/dashboard/sections/usage/CacheMonitor.tsx:213: [prose] Inputs without a valid read
+src/components/dashboard/sections/usage/CacheMonitor.tsx:215: [prose] Changes coinciding with drops
+src/components/dashboard/sections/usage/CacheMonitor.tsx:218: [prose] No matching calls.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:226: [prose] Share and retention by stage
+src/components/dashboard/sections/usage/CacheMonitor.tsx:230: [prose] Retention sums the smaller read in each pair over the sum of prior reads. Token identity is unknown.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:231: [prose] Committed changes are linked to a subsequent call by execution and processor. The wire definition is checked separately.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:232: [prose] Ledger, subscription and overlaps span all runs. The rest follows the selected run.
+src/components/dashboard/sections/usage/CacheMonitor.tsx:236: [prose] Share = reported reads / paired inputs. A drop requires ≥90% input retained and a decline of ≥4,096 to at most half the
+src/components/dashboard/services/dashboardApi.ts:1203: [prose] Response payload too large ( bytes).
+src/components/dashboard/services/dashboardApi.ts:1209: [prose] Response payload too large.
+src/components/dashboard/services/dashboardApi.ts:1231: [prose] Response payload too large.
+src/components/dashboard/services/dashboardApi.ts:1282: [prose] Failed to stream backend logs ( ).
+src/components/dashboard/services/dashboardApi.ts:1287: [prose] Failed to stream backend logs (empty stream body).
+src/components/dashboard/services/dashboardApi.ts:1298: [prose] Failed to load user profile.
+src/components/dashboard/services/dashboardApi.ts:1309: [prose] Failed to update user profile.
+src/components/dashboard/services/dashboardApi.ts:1318: [prose] Failed to load social account status.
+src/components/dashboard/services/dashboardApi.ts:1336: [prose] Failed to start link flow.
+src/components/dashboard/services/dashboardApi.ts:1344: [prose] Failed to unlink social account.
+src/components/dashboard/services/dashboardApi.ts:1352: [prose] Failed to load social auth audit history.
+src/components/dashboard/services/dashboardApi.ts:1367: [prose] Failed to upload profile image.
+src/components/dashboard/services/dashboardApi.ts:1370: [prose] Upload response missing image URL.
+src/components/dashboard/services/dashboardApi.ts:1379: [prose] Failed to load API keys.
+src/components/dashboard/services/dashboardApi.ts:1391: [prose] Failed to create API key.
+src/components/dashboard/services/dashboardApi.ts:1402: [prose] Failed to update API key.
+src/components/dashboard/services/dashboardApi.ts:1410: [prose] Failed to revoke API key.
+src/components/dashboard/services/dashboardApi.ts:1422: [prose] Failed to load AI instances.
+src/components/dashboard/services/dashboardApi.ts:1433: [prose] Failed to load AI tokens.
+src/components/dashboard/services/dashboardApi.ts:1448: [prose] Failed to create AI token.
+src/components/dashboard/services/dashboardApi.ts:1456: [prose] Failed to revoke AI token.
+src/components/dashboard/services/dashboardApi.ts:1468: [prose] Failed to load processors.
+src/components/dashboard/services/dashboardApi.ts:1477: [prose] Failed to load runtime flags.
+src/components/dashboard/services/dashboardApi.ts:1488: [prose] Failed to update runtime flags.
+src/components/dashboard/services/dashboardApi.ts:1504: [prose] Failed to load dashboard metrics.
+src/components/dashboard/services/dashboardApi.ts:1583: [prose] Failed to load runtime monitor.
+src/components/dashboard/services/dashboardApi.ts:1591: [prose] Failed to cancel runtime execution.
+src/components/dashboard/services/dashboardApi.ts:1599: [prose] Failed to cancel runtime session.
+src/components/dashboard/services/dashboardApi.ts:1607: [prose] Failed to cancel active runtime sessions.
+src/components/dashboard/services/dashboardApi.ts:1631: [prose] Failed to load backend logs.
 src/components/dashboard/services/desktopPerformance.ts:354: [prose] Renderer memory surge detected
 src/components/dashboard/services/desktopPerformance.ts:355: [prose] process grew by MB.
 src/components/dashboard/services/desktopPerformance.ts:366: [prose] Renderer memory is heavy

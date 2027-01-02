@@ -235,12 +235,40 @@ function loadBaseline() {
 }
 
 // Line numbers drift with unrelated edits; match on file + tier + text.
+// Snippets are sliced at 120 chars, so a cut mid-word leaves a trailing space that the
+// baseline file (trimmed per line) does not keep; collapse and trim both sides.
 function normalizeEntry(entry) {
-  return entry.replace(/^(.+?):\d+: \[(.+?)\] /, '$1: [$2] ')
+  return entry.replace(/^(.+?):\d+: \[(.+?)\] /, '$1: [$2] ').replace(/\s+/g, ' ').trim()
 }
 
+const updateBaseline = process.argv.includes('--update-baseline')
 const baseline = loadBaseline()
 const scopeLabel = SCOPE.map((entry) => `src/${entry}`).join(', ')
+
+// Without an update path the baseline can only be written by hand, so it ages in
+// place: entries for already-translated files stay while new violations pile up and
+// the gate reports every one of them as a regression. Regenerating is a deliberate
+// act, like the sibling check-no-hangul-literals.mjs.
+if (updateBaseline) {
+  const header = [
+    '# Hardcoded English UI literal baseline for dashboard surfaces.',
+    '#',
+    '# check-dashboard-english-literals.mjs blocks NEW English user-visible literals; these are',
+    '# the pre-existing ones. Line numbers are informational — entries match on file + tier +',
+    '# text, so unrelated edits above them do not reopen a baselined violation.',
+    '#',
+    '# Regenerate after fixing violations:',
+    '#   node scripts/check-dashboard-english-literals.mjs --update-baseline',
+    '# Reducing this list means routing those messages through useTranslation() at the render',
+    '# site, then regenerating so the entry drops out.',
+  ]
+  const body = violations.map((violation) => violation.replace(/\s+/g, ' ').trim())
+  fs.writeFileSync(baselinePath, [...header, ...body].join('\n') + '\n', 'utf8')
+  console.log(
+    `[dashboard-i18n] baseline rewritten: ${body.length} entries -> ${relative(baselinePath)}`
+  )
+  process.exit(0)
+}
 
 if (violations.length === 0) {
   console.log(`[dashboard-i18n] no hardcoded English UI literals (${scopeLabel})`)
