@@ -37,6 +37,7 @@ Python 3.11 이상과 Node.js 22, npm을 설치하세요. 다른 KAIT가 동작�
 | `-NoHotReload` | 핫리로드 끄기(Development 프로필 기본 켜짐) |
 | `-LocalOnly` | 로컬 모드 강제(DB가 없으면 이미 자동 선택) |
 | `-DisableMobilePublic` | 모바일 공개 접속 강제 끄기(기본 꺼짐) |
+| `-IncludeDevDependencies` | 개발 도구(pytest, black, mypy, mkdocs)까지 `kait_os_main/requirements-dev.txt`에서 설치. 첫 실행을 빠르게 유지하려고 기본은 꺼짐 |
 | `-BackendPort 17821 -FrontendPort 3021` | 17801 또는 3001이 사용 중일 때 다른 포트 사용 |
 
 바탕화면 바로가기는 `Start-KAIT.cmd`를 오른쪽 클릭해 **보내기 → 바탕 화면(바로 가기 만들기)**를 고르면 됩니다. 더블클릭과 똑같이 시작합니다.

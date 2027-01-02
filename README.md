@@ -37,6 +37,7 @@ Optional flags go after `Start-KAIT.cmd` in a terminal, or at the end of a short
 | `-NoHotReload` | Turn off hot reload (on by default in the Development profile) |
 | `-LocalOnly` | Force local mode (already chosen automatically when no database is configured) |
 | `-DisableMobilePublic` | Force mobile public access off (off by default) |
+| `-IncludeDevDependencies` | Also install developer tooling (pytest, black, mypy, mkdocs) from `kait_os_main/requirements-dev.txt`; off by default so a first run stays fast |
 | `-BackendPort 17821 -FrontendPort 3021` | Use other ports when 17801 or 3001 is taken |
 
 For a desktop shortcut, right-click `Start-KAIT.cmd` and choose **Send to → Desktop (create shortcut)**. It starts exactly like a double-click.
