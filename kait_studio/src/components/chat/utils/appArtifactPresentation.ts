@@ -42,6 +42,8 @@ export interface AppArtifactBlockLike {
   status?: unknown
   completed?: unknown
   isStreaming?: unknown
+  /** Block carriers (BlockData, AssistantExecutionBlock) are open records. */
+  [key: string]: unknown
 }
 
 /**
@@ -64,16 +66,17 @@ export function asRecord(value: unknown): Record<string, unknown> | null {
 
 export function parseResult(value: unknown): AppResult {
   let parsed: unknown = value
-  if (typeof parsed === 'string') {
+  if (typeof value === 'string') {
+    const text = value
     try {
-      parsed = JSON.parse(parsed)
+      parsed = JSON.parse(text)
     } catch {
       // A folded tool result is persisted as the human-facing envelope
       // (`OK <tool>` plus `key: value` lines), not JSON. Decoding it keeps a
       // receipt to one honest line instead of echoing the whole payload —
       // including a `callable_schema` blob the Owner never asked to read.
-      const envelope = readCompactToolEnvelope(parsed)
-      return envelope ? envelope as AppResult : { message: parsed }
+      const envelope = readCompactToolEnvelope(text)
+      return envelope ? envelope as AppResult : { message: text }
     }
   }
 
