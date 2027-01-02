@@ -2479,6 +2479,7 @@ function Stop-KaitManagedRoleProcesses {
 # The packaged launcher (native_windows/Lifecycle.cs LaunchMode.LocalNoDocker) and the
 # source client_local entrypoint already define that SQLite + in-process contract; the
 # one-line Windows entry point must reach it instead of refusing to start.
+# KAIT_LOCAL_MODE_DECISION_BEGIN
 $localModeEnabled = $false
 if (-not $managedRestartEnabled -and -not $productionProfileEnabled) {
     $hasDatabaseConfig = -not [string]::IsNullOrWhiteSpace($env:DATABASE_URL) -or
@@ -2494,8 +2495,27 @@ if (-not $managedRestartEnabled -and -not $productionProfileEnabled) {
         if ($defaultDbListeners.Count -eq 0 -and -not (Test-Path -LiteralPath $recoveryPostgresLockFile)) {
             $localModeEnabled = $true
         }
+    } else {
+        # A database variable can exist while nothing is actually listening on its
+        # endpoint: an inherited DB_HOST/DB_NAME from another shell, or a stale
+        # .env. A fresh checkout must not refuse to start in that case (2027-01-02:
+        # an inherited DB_HOST/DB_NAME made the one-line Windows entry point throw
+        # "Database port 5432 is free" after a full dependency install). Fall back
+        # to SQLite only when the configured endpoint is a loopback address with no
+        # listener and no recovery lock; a remote or named host is never replaced.
+        $configuredDbHost = Get-KaitRuntimeDbHost
+        $configuredDbPort = [int](Get-KaitRuntimeDbPort)
+        $isLoopbackDbHost = $configuredDbHost -in @("127.0.0.1", "localhost", "::1", "[::1]")
+        if ($isLoopbackDbHost) {
+            $configuredDbListeners = @(Get-ListeningPids -Port $configuredDbPort)
+            if ($configuredDbListeners.Count -eq 0 -and -not (Test-Path -LiteralPath $recoveryPostgresLockFile)) {
+                $localModeEnabled = $true
+                Write-Host ("Database variables are set (host {0}, port {1}) but nothing listens there; starting local mode instead of refusing to start." -f $configuredDbHost, $configuredDbPort) -ForegroundColor Yellow
+            }
+        }
     }
 }
+# KAIT_LOCAL_MODE_DECISION_END
 $localDataDir = Join-Path $runtimeDir "local-data"
 if ($localModeEnabled) {
     New-Item -ItemType Directory -Force -Path (Join-Path $localDataDir "db") | Out-Null
