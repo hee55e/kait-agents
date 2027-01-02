@@ -6,6 +6,7 @@ KAIT SDK - Presets 모듈
 
 from typing import Any
 
+from kait_os_main.kait_sdk.builders_graph import GraphBuilder
 from kait_os_main.kait_sdk.models import AIInstance, AIInstanceCreate, ProcessorUnit, ProcessorUnitCreate
 
 # 프리셋 정의
@@ -170,18 +171,11 @@ class PresetMixin:
         # 1. 프로세서 생성
         processor = await self.create_from_preset(preset_name, f"{ai_name} Processor", **overrides)
 
-        # 2. 단일 노드 그래프 생성
-        graph = {
-            "nodes": [
-                {
-                    "id": "main",
-                    "processor_id": str(processor.processor_id),
-                    "type": "processor",
-                }
-            ],
-            "edges": [],
-            "metadata": {"entry_node": "main"},
-        }
+        # 2. 단일 노드 그래프 생성 (정본 GraphBuilder 경유 — 서버 CognitivePipelineSchema 계약)
+        builder = GraphBuilder()
+        builder.add_processor_node("main", processor.processor_id)
+        builder.set_entry_point("main")
+        graph = builder.build()
 
         # 3. AI 생성 (설명이 없으면 프리셋 설명 사용)
         if not description:

@@ -7,6 +7,7 @@ KAIT SDK - Quick Create 모듈
 from typing import Any
 from uuid import UUID
 
+from kait_os_main.kait_sdk.builders_graph import GraphBuilder
 from kait_os_main.kait_sdk.models import (
     AIInstance,
     AIInstanceCreate,
@@ -142,18 +143,8 @@ class QuickCreateMixin:
                 )
             )
 
-        # 2. 단일 노드 그래프 생성
-        graph = {
-            "nodes": [
-                {
-                    "id": "main",
-                    "processor_id": str(processor.processor_id),
-                    "type": "processor",
-                }
-            ],
-            "edges": [],
-            "metadata": {"entry_node": "main"},
-        }
+        # 2. 단일 노드 그래프 생성 (정본 GraphBuilder 경유 — 서버 CognitivePipelineSchema 계약)
+        graph = self._single_node_graph(processor.processor_id)
 
         # 3. AI 인스턴스 생성
         return await self.ai_instances.create(
@@ -190,11 +181,7 @@ class QuickCreateMixin:
             ...     processor_id=existing_processor.processor_id
             ... )
         """
-        graph = {
-            "nodes": [{"id": "main", "processor_id": str(processor_id), "type": "processor"}],
-            "edges": [],
-            "metadata": {"entry_node": "main"},
-        }
+        graph = self._single_node_graph(processor_id)
 
         return await self.ai_instances.create(
             AIInstanceCreate(
@@ -204,6 +191,19 @@ class QuickCreateMixin:
                 cognitive_pipeline=graph,
             )
         )
+
+    @staticmethod
+    def _single_node_graph(processor_id: Any) -> dict[str, Any]:
+        """서버 `CognitivePipelineSchema`가 요구하는 정본 형태의 단일 노드 그래프.
+
+        `nodes`는 노드 id를 키로 하는 dict, 진입점은 최상위 `entry_node_id`다.
+        (과거 quick-create는 `nodes`를 리스트로 만들고 진입점을
+        `metadata.entry_node`에 넣어 서버 검증에서 400을 받았다.)
+        """
+        builder = GraphBuilder()
+        builder.add_processor_node("main", processor_id)
+        builder.set_entry_point("main")
+        return builder.build()
 
     def _build_config_from_manifest(self, manifest: dict[str, Any], user_config: dict[str, Any]) -> dict[str, Any]:
         """
