@@ -20,7 +20,7 @@ The normal start is a double-click of `Start-KAIT.cmd` in the repository root. I
 .\Start-KAIT.cmd -NoDesktop -NoHotReload
 ```
 
-It creates a root `.venv`, installs the engine (`pip install -e .`) and `kait_os_main/requirements-dev.txt`, restores `kait_studio` with `npm ci`, and restores `kait_desktop` with `npm ci` plus the Electron binary download.
+It creates a root `.venv`, installs the engine (`pip install -e .`), restores `kait_studio` with `npm ci`, and restores `kait_desktop` with `npm ci` plus the Electron binary download. Developer tooling (`kait_os_main/requirements-dev.txt`: pytest, black, mypy, mkdocs) is opt-in so a first run stays fast; add `-IncludeDevDependencies` to the launch command, or install it by hand as below.
 
 To set up by hand from the repository root:
 
@@ -35,13 +35,13 @@ Optional features have their own dependency list in `kait_os_main/requirements-o
 
 ## Running tests
 
-The public tree ships two contract tests. Run them from the repository root with the dev dependencies installed:
+The public tree ships contract tests under `tests/` and `kait_os_main/tests/system/`. Run them from the repository root with the dev dependencies installed:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests/test_expired_lease_tail_rescan_contract.py tests/test_restart_approval_projection.py
+.\.venv\Scripts\python.exe -m pytest -q tests kait_os_main/tests/system
 ```
 
-`docs/FORM-restart.md` describes the manual restart integration test those two files support. The internal test runner (`workbench/`) is not part of this distribution.
+`docs/FORM-restart.md` describes the manual restart integration test `tests/test_restart_approval_projection.py` supports. The internal test runner (`workbench/`) is not part of this distribution.
 
 For the web client:
 
