@@ -35,6 +35,9 @@ from kait_os_main.schemas.ai_export import (
     strip_nonportable_connector_state,
 )
 from kait_os_main.services.ai.export_service import AIExportService, AIImportService
+from kait_os_main.services.system.provider_credentials_projection import (
+    build_provider_availability_index,
+)
 from kait_os_main.template_catalog.adapters.custom_templates import adapt_custom_template
 from kait_os_main.template_catalog.adapters.legacy_ai_templates import adapt_ai_template
 from kait_os_main.template_catalog.loader import SYSTEM_TEMPLATE_ROOT, load_system_templates
@@ -84,6 +87,21 @@ def _ai_state_export_payload(entry: TemplateCatalogEntry) -> dict | None:
     if {"ai_instance", "processors", "filters", "tools"}.issubset(payload.keys()):
         return strip_nonportable_connector_state(payload)
     return None
+
+
+def _blueprint_provider_targets(export_payload: dict) -> list[tuple[str, str, str]]:
+    """(processor name, provider, auth_mode) for every llm processor in a blueprint."""
+    targets: list[tuple[str, str, str]] = []
+    for proc in export_payload.get("processors") or []:
+        if not isinstance(proc, dict):
+            continue
+        cfg = proc.get("config") if isinstance(proc.get("config"), dict) else {}
+        provider = str(cfg.get("provider") or "").strip().lower()
+        if not provider:
+            continue
+        auth_mode = str(cfg.get("auth_mode") or cfg.get("auth_method") or "").strip()
+        targets.append((str(proc.get("name") or "processor"), provider, auth_mode))
+    return targets
 
 
 class TemplateCatalogService:
@@ -223,6 +241,37 @@ class TemplateCatalogService:
         )
         return CustomTemplateRecord.model_validate(row)
 
+    async def _provider_connection_warnings(self, export_payload: dict) -> list[str]:
+        """Warn when a materialized processor uses a provider the user has not connected.
+
+        Importing a blueprint does not validate provider credentials, so a fresh
+        install could create an AI whose first turn fails with "OAuth access token
+        is required". Report that at materialize time instead of at first chat.
+        """
+        targets = _blueprint_provider_targets(export_payload)
+        if not targets:
+            return []
+        providers = list(dict.fromkeys(provider for _name, provider, _auth in targets))
+        try:
+            availability = await build_provider_availability_index(self.db, self.user_id, providers)
+        except Exception:
+            return []
+        warnings: list[str] = []
+        for name, provider, auth_mode in targets:
+            state = availability.get(provider) or {}
+            if state.get("status") == "available":
+                continue
+            setup = ", ".join(str(item) for item in (state.get("setup") or []))
+            auth_note = f" (auth: {auth_mode})" if auth_mode else ""
+            setup_note = f" Needed: {setup}." if setup else ""
+            warnings.append(
+                f"Processor '{name}' uses provider '{provider}'{auth_note}, which is not connected yet."
+                f"{setup_note} The AI was created, but its first conversation will fail until you"
+                " connect this provider in Settings > Providers or switch the processor to one you have configured."
+            )
+        return warnings
+
+
     async def materialize_template(
         self,
         *,
@@ -358,7 +407,8 @@ class TemplateCatalogService:
                         mode="json"
                     ),
                 },
-                warnings=import_result.warnings,
+                warnings=list(import_result.warnings)
+                + await self._provider_connection_warnings(export_payload),
             )
 
         raise ValueError(
