@@ -28,6 +28,10 @@ param(
     [ValidateRange(1024, 65535)][int]$FrontendPort = 3001,
     # Electron을 띄우지 않고 백엔드/Studio만 기동합니다(헤드리스·CI·격리 검증).
     [switch]$NoDesktop,
+    # Default (false): install only runtime dependencies (pip install -e .).
+    # Developer tooling (pytest, black, mypy, ...) is installed only when the
+    # contributor explicitly asks for it, so a first run stays fast and small.
+    [switch]$IncludeDevDependencies,
     # Automatic (Delayed Start) services may need a few minutes after Windows boot.
     # A normal developer launch waits for SCM instead of requiring elevation.
     [ValidateRange(10, 600)][int]$PostgresAutoStartWaitSeconds = 240,
@@ -924,7 +928,8 @@ function Set-KaitDependencyStamp {
 function Invoke-KaitBackendDependencyInstall {
     param(
         [Parameter(Mandatory = $true)][string]$Root,
-        [Parameter(Mandatory = $true)][string]$Python
+        [Parameter(Mandatory = $true)][string]$Python,
+        [switch]$IncludeDevDependencies
     )
     Push-Location $Root
     try {
@@ -933,11 +938,16 @@ function Invoke-KaitBackendDependencyInstall {
         if ($LASTEXITCODE -ne 0) {
             throw "pip install -e . failed with exit code $LASTEXITCODE"
         }
-        $devRequirements = Join-Path $Root "kait_os_main\requirements-dev.txt"
-        if (Test-Path -LiteralPath $devRequirements) {
-            & $Python -m pip install -r $devRequirements | Out-Host
-            if ($LASTEXITCODE -ne 0) {
-                throw "pip install -r kait_os_main\requirements-dev.txt failed with exit code $LASTEXITCODE"
+        # Runtime dependencies are already covered by `pip install -e .` (pyproject reads
+        # kait_os_main/requirements.txt). Developer tooling (pytest, black, mypy, mkdocs, ...)
+        # is opt-in so a first run does not download hundreds of extra packages.
+        if ($IncludeDevDependencies) {
+            $devRequirements = Join-Path $Root "kait_os_main\requirements-dev.txt"
+            if (Test-Path -LiteralPath $devRequirements) {
+                & $Python -m pip install -r $devRequirements | Out-Host
+                if ($LASTEXITCODE -ne 0) {
+                    throw "pip install -r kait_os_main\requirements-dev.txt failed with exit code $LASTEXITCODE"
+                }
             }
         }
     } catch {
@@ -956,8 +966,7 @@ function Ensure-BackendDependencies {
 
     $manifestPaths = @(
         (Join-Path $Root "pyproject.toml"),
-        (Join-Path $Root "kait_os_main\requirements.txt"),
-        (Join-Path $Root "kait_os_main\requirements-dev.txt")
+        (Join-Path $Root "kait_os_main\requirements.txt")
     )
     $manifestDigest = Get-KaitDependencyManifestDigest -Paths $manifestPaths
 
@@ -967,7 +976,7 @@ function Ensure-BackendDependencies {
             return $resolved
         }
         Write-Host "Backend dependency manifests changed since the last install. Updating .venv packages..." -ForegroundColor Yellow
-        if (-not (Invoke-KaitBackendDependencyInstall -Root $Root -Python $resolved)) {
+        if (-not (Invoke-KaitBackendDependencyInstall -Root $Root -Python $resolved -IncludeDevDependencies:$IncludeDevDependencies)) {
             return $null
         }
         Set-KaitDependencyStamp -Root $Root -Name "backend" -Digest $manifestDigest
@@ -984,7 +993,7 @@ function Ensure-BackendDependencies {
             "Or create the environment manually from the repository root:",
             "  python -m venv .venv",
             "  .\.venv\Scripts\python.exe -m pip install -e .",
-            "  .\.venv\Scripts\python.exe -m pip install -r kait_os_main\requirements-dev.txt"
+            "  .\.venv\Scripts\python.exe -m pip install -r kait_os_main\requirements-dev.txt   # contributors only, optional"
         ) -join [Environment]::NewLine
         Write-Host $message -ForegroundColor Red
         Write-EngineProblemTraceRecord -Level "ERROR" -Message $message -Logger "Start-KAIT.backend_dependencies"
@@ -1015,7 +1024,7 @@ function Ensure-BackendDependencies {
         return $null
     }
 
-    if (-not (Invoke-KaitBackendDependencyInstall -Root $Root -Python $venvPython)) {
+    if (-not (Invoke-KaitBackendDependencyInstall -Root $Root -Python $venvPython -IncludeDevDependencies:$IncludeDevDependencies)) {
         return $null
     }
 
