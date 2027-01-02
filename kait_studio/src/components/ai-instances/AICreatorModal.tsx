@@ -33,6 +33,7 @@ interface CreationResult {
   predicted_quality: number
   graph_summary?: GraphSummary
   source: 'generated' | 'template'
+  warnings?: string[]
 }
 
 interface AIInstance {
@@ -227,6 +228,7 @@ function AICreatorModal() {
           complexity: 'template',
         },
         source: 'template',
+        warnings: Array.isArray(materialized.warnings) ? materialized.warnings.filter(Boolean) : [],
       })
 
       invalidateAICatalogResourceCaches()
@@ -323,6 +325,20 @@ function AICreatorModal() {
                   <p className="text-sm text-ide-muted">{result.name}</p>
                 </div>
               </div>
+
+              {result.warnings && result.warnings.length > 0 && (
+                <div role="status" className="flex items-start gap-3 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+                  <AlertCircle size={20} className="text-amber-500 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <h4 className="font-medium text-amber-500 mb-1">Needs attention before the first conversation</h4>
+                    <ul className="list-disc space-y-1 pl-4 text-sm text-ide-muted">
+                      {result.warnings.map((warning, index) => (
+                        <li key={index}>{warning}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
 
               {/* AI Info */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">

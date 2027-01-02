@@ -7896,6 +7896,9 @@
     }
   },
   "aiInstanceEditor": {
+    "templateWarnings": {
+      "title": "The AI was created, but it needs attention before the first conversation"
+    },
     "layout": {
       "profileInfo": "Profile information",
       "images": "Profile images",

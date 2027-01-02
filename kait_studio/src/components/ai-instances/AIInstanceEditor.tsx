@@ -650,6 +650,7 @@ function AIInstanceEditor({ aiInstanceId: requestedAIInstanceId, initialCategory
   const [isExporting, setIsExporting] = useState(false)
   const [isCapturingTemplate, setIsCapturingTemplate] = useState(false)
   const [templateNotice, setTemplateNotice] = useState<string | null>(null)
+  const [templateWarnings, setTemplateWarnings] = useState<string[]>([])
   const [fullStateTemplates, setFullStateTemplates] = useState<TemplateCatalogEntry[]>([])
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(false)
   const [materializingTemplateId, setMaterializingTemplateId] = useState<string | null>(null)
@@ -791,6 +792,7 @@ function AIInstanceEditor({ aiInstanceId: requestedAIInstanceId, initialCategory
     setMaterializingTemplateId(template.template_id)
     setError(null)
     setTemplateNotice(null)
+    setTemplateWarnings([])
 
     try {
       const result = await apiClient.materializeTemplate({
@@ -815,7 +817,9 @@ function AIInstanceEditor({ aiInstanceId: requestedAIInstanceId, initialCategory
       storeState.refreshAIInstances?.()
       storeState.setCurrentAI?.(createdAI)
       onSave?.(createdAI)
-      onClose?.()
+      const warnings = Array.isArray(result.warnings) ? result.warnings.filter(Boolean) : []
+      setTemplateWarnings(warnings)
+      if (warnings.length === 0) onClose?.()
     } catch (err) {
       console.error('AI full-state template materialize failed', err)
       setError(toErrorMessage(err, 'aiInstanceEditor.errors.createFailed'))
@@ -1094,6 +1098,18 @@ function AIInstanceEditor({ aiInstanceId: requestedAIInstanceId, initialCategory
           <div className="px-6 pt-4">
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
               {templateNotice}
+            </div>
+          </div>
+        )}
+        {templateWarnings.length > 0 && !error && (
+          <div className="px-6 pt-4">
+            <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              <p className="mb-1 font-medium">{t('aiInstanceEditor.templateWarnings.title')}</p>
+              <ul className="list-disc space-y-1 pl-4">
+                {templateWarnings.map((warning, index) => (
+                  <li key={index}>{warning}</li>
+                ))}
+              </ul>
             </div>
           </div>
         )}
