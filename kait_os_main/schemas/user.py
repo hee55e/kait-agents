@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from kait_os_main.schemas.account_email import AccountEmail
 from kait_os_main.schemas.profile_image import (
     reconcile_profile_image_output,
     validate_profile_image_url_input,
@@ -14,7 +15,9 @@ from kait_os_main.schemas.profile_image import (
 
 # --- User Schemas ---
 class UserBase(BaseModel):
-    email: EmailStr
+    # 로컬 설치(client_local)에서만 특수용도 도메인(.local 등)을 계정 식별자로 허용한다.
+    # 공개 프로필에서는 기존 EmailStr과 동일하게 엄격 검증한다.
+    email: AccountEmail
     full_name: str | None = None
     username: str | None = None
     description: str | None = None
